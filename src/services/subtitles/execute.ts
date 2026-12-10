@@ -16,6 +16,8 @@ export interface SubtitleExecutionItem {
   key: string;
   text: string;
   context: string;
+  /** Aborted once this cue loses its last subscriber. */
+  signal?: AbortSignal;
 }
 export interface SubtitleExecution {
   config: Config;
@@ -31,63 +33,75 @@ export interface SubtitleExecution {
   onItem?: (key: string, text: string) => void;
 }
 export async function executeSubtitleBatch(input: SubtitleExecution): Promise<Map<string, string>> {
-  const { source, target, items, signal } = input;
+  const { source, target, signal } = input;
   if (input.provider.kind === 'google-mt') {
     const results = await Promise.all(
-      items.map(async (item) => {
-        const out = await sharedAdmission.run({ ...input.admission, providerId: input.provider.id, signal }, () =>
-          googleFreeTranslate(item.text, source as SourceLang, target as LangCode, undefined, signal)
-        );
-        if (out.text) input.onItem?.(item.key, out.text);
-        return [item.key, out.text] as const;
+      input.items.map(async (item) => {
+        const cueSignal = item.signal ? AbortSignal.any([signal, item.signal]) : signal;
+        try {
+          const out = await sharedAdmission.run(
+            { ...input.admission, providerId: input.provider.id, signal: cueSignal },
+            () => googleFreeTranslate(item.text, source as SourceLang, target as LangCode, undefined, cueSignal)
+          );
+          cueSignal.throwIfAborted();
+          if (out.text) input.onItem?.(item.key, out.text);
+          return [item.key, out.text] as const;
+        } catch (error) {
+          if (item.signal?.aborted && !signal.aborted) return null;
+          throw error;
+        }
       })
     );
-    return new Map(results);
+    return new Map(results.filter((item) => item !== null));
   }
-  // Each marked item has its OWN explicit stable context. Batch membership does
-  // not supply context, and context is never included in the requested output.
-  const built = buildBatchPrompt(
-    items.map((item) => item.text),
-    source as SourceLang,
-    target as LangCode,
-    input.config.prompt
-  );
-  built.system =
-    [
-      `Translate spoken video subtitles from ${source} into ${target}. Use concise, natural language.`,
-      'Return only each exact marker followed by that subtitle translation. Translate each item independently using only its own reference. Other batch items are unrelated. Never translate reference context or add commentary.',
-      `Title: ${input.title ?? ''}`,
-      ...items.map(
-        (item, i) =>
-          `Reference for marker ${i + 1} (do not translate): ${item.context}\nTerminology for this item: ${JSON.stringify(resolveGlossary(input.config.glossary, input.domain ?? 'www.youtube.com', item.text))}`
-      ),
-      `Preserve paragraph tokens [[${built.salt}~n]] and all numbered markers exactly.`,
-    ].join('\n') +
-    styleBlock(
-      resolvePromptStyle(input.config.prompt, input.domain ?? 'www.youtube.com'),
-      'subtitle marker and output-format rules'
-    );
-  const parser = createBatchParser(built.salt);
-  const strip = createThinkStripper();
-  const acc = new Map<number, string>();
-  const output = new Map<string, string>();
-  const apply = (events: ReturnType<typeof parser.push>) => {
-    for (const event of events) {
-      const item = items[event.index - 1];
-      if (!item || output.has(item.key)) continue;
-      acc.set(event.index, (acc.get(event.index) ?? '') + event.delta);
-      if (event.done) {
-        const text = decodeNewlineTokens(acc.get(event.index) ?? '', built.salt).trim();
-        if (text) {
-          output.set(item.key, text);
-          input.onItem?.(item.key, text);
-        }
-      }
-    }
-  };
-  await sharedAdmission.run({ ...input.admission, providerId: input.provider.id, signal }, async () => {
+  return sharedAdmission.run({ ...input.admission, providerId: input.provider.id, signal }, async () => {
     const provider = input.provider;
     const model = await createLlmModel(provider, requireApiKey(provider));
+    signal.throwIfAborted();
+    // Some cues can lose their final subscriber while this batch waits for admission.
+    const items = input.items.filter((item) => !item.signal?.aborted);
+    if (!items.length) return new Map<string, string>();
+    // Each marked item has its OWN explicit stable context. Batch membership does
+    // not supply context, and context is never included in the requested output.
+    const built = buildBatchPrompt(
+      items.map((item) => item.text),
+      source as SourceLang,
+      target as LangCode,
+      input.config.prompt
+    );
+    built.system =
+      [
+        `Translate spoken video subtitles from ${source} into ${target}. Use concise, natural language.`,
+        'Return only each exact marker followed by that subtitle translation. Translate each item independently using only its own reference. Other batch items are unrelated. Never translate reference context or add commentary.',
+        `Title: ${input.title ?? ''}`,
+        ...items.map(
+          (item, i) =>
+            `Reference for marker ${i + 1} (do not translate): ${item.context}\nTerminology for this item: ${JSON.stringify(resolveGlossary(input.config.glossary, input.domain ?? 'www.youtube.com', item.text))}`
+        ),
+        `Preserve paragraph tokens [[${built.salt}~n]] and all numbered markers exactly.`,
+      ].join('\n') +
+      styleBlock(
+        resolvePromptStyle(input.config.prompt, input.domain ?? 'www.youtube.com'),
+        'subtitle marker and output-format rules'
+      );
+    const parser = createBatchParser(built.salt);
+    const strip = createThinkStripper();
+    const acc = new Map<number, string>();
+    const output = new Map<string, string>();
+    const apply = (events: ReturnType<typeof parser.push>) => {
+      for (const event of events) {
+        const item = items[event.index - 1];
+        if (!item || item.signal?.aborted || output.has(item.key)) continue;
+        acc.set(event.index, (acc.get(event.index) ?? '') + event.delta);
+        if (event.done) {
+          const text = decodeNewlineTokens(acc.get(event.index) ?? '', built.salt).trim();
+          if (text) {
+            output.set(item.key, text);
+            input.onItem?.(item.key, text);
+          }
+        }
+      }
+    };
     const localAbort = new AbortController();
     const watchdog = makeWatchdog(
       AbortSignal.any([signal, localAbort.signal]),
@@ -133,6 +147,6 @@ export async function executeSubtitleBatch(input: SubtitleExecution): Promise<Ma
     } finally {
       watchdog.done();
     }
+    return output;
   });
-  return output;
 }

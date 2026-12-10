@@ -89,6 +89,8 @@ describe('independent subtitle request manager', () => {
     await h.manager.updateWindow('one', windowOf([cue('kept', 'current')], 1));
     await settle();
     expect(h.calls[0].input.signal.aborted).toBe(false);
+    expect(h.calls[0].input.items.find((item) => item.key === 'old')?.signal?.aborted).toBe(true);
+    expect(h.calls[0].input.items.find((item) => item.key === 'kept')?.signal?.aborted).toBe(false);
     h.calls[0].resolve(
       new Map([
         ['old', 'late'],
