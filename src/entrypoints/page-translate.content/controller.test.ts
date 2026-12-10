@@ -425,6 +425,20 @@ describe('sub-frames', () => {
     else delete (window as { top?: unknown }).top;
   });
 
+  it('a failed bootstrap config read still lets the next config turn input translation on', async () => {
+    state.reads.push(Promise.reject(new Error('storage unavailable')));
+    // main() itself rejects with that read; observe it at once (boot() would flush first).
+    const done = (definition as unknown as { main: (ctx: unknown) => Promise<void> }).main({
+      onInvalidated: (cb: () => void) => cleanups.push(cb),
+    });
+    await expect(done).rejects.toThrow('storage unavailable');
+    await flush();
+    expect(state.inputs).toHaveLength(0);
+    state.watchers.forEach((cb) => cb(state.config)); // the next config change
+    await flush();
+    expect(state.inputs).toHaveLength(1); // the embedding hosts were kept
+  });
+
   it('input waits for the first applied state, then carries the inherited cutoff', async () => {
     const answer = deferred<unknown>();
     state.frameAnswer = () => answer.promise;

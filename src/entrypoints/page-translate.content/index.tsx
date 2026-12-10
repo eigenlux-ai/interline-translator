@@ -282,9 +282,15 @@ export default defineContentScript({
         })
       );
       void refresh();
-      const [hosts, config] = await Promise.all([embeddedInputHosts(), getPublicConfig()]);
+      // Two independent reads: a failed config read must not discard the
+      // hosts (the config watcher would then never turn input translation on).
+      void embeddedInputHosts().then((hosts) => {
+        if (invalidated) return;
+        inputHosts = hosts;
+        if (latestInputConfig) applyInputConfig(latestInputConfig);
+      });
+      const config = await getPublicConfig();
       if (invalidated) return;
-      inputHosts = hosts;
       applyInputConfig(latestInputConfig ?? config);
       allowed ??= siteAllowed(config);
       return;
