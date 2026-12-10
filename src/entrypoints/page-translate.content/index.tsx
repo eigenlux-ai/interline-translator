@@ -20,7 +20,19 @@ import { closeInjectorPort } from '@/dom/input/port-handshake';
 import { PageTranslator } from '@/dom/page-translation';
 import { syncUiLocaleFrom } from '@/i18n';
 import { getPublicConfig, watchPublicConfig } from '@/services/config/public';
-import { isSiteEnabled, shouldAutoTranslate } from '@/services/config/site-control';
+import { isInputTranslationAllowed, isSiteEnabled, shouldAutoTranslate } from '@/services/config/site-control';
+
+async function embeddedInputHosts(): Promise<string[]> {
+  const hostname = effectiveHostname();
+  try {
+    const topHost = window.top?.location.hostname;
+    if (hostname && topHost) return [topHost, hostname];
+  } catch {
+    // The background can read the top URL even when the frame cannot.
+  }
+  const context = await sendMessage('getInputContext', undefined).catch(() => null);
+  return context?.hosts ?? [];
+}
 
 export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
@@ -37,13 +49,16 @@ export default defineContentScript({
       closeInjectorPort();
     });
     // Keep input policy and gesture settings live in every frame.
+    const topFrame = window.self === window.top;
+    let inputHosts = topFrame ? [effectiveHostname()].filter(Boolean) : [];
+    let latestInputConfig: Awaited<ReturnType<typeof getPublicConfig>> | undefined;
     let inputTranslator: InputTranslator | null = null;
     let inputSignature = '';
     const applyInputConfig = (config: Awaited<ReturnType<typeof getPublicConfig>>) => {
       if (invalidated) return;
+      latestInputConfig = config;
       syncUiLocaleFrom(config);
-      const hostname = effectiveHostname();
-      const enabled = config.inputTranslation.enabled && !!hostname && isSiteEnabled(config.siteControl, hostname);
+      const enabled = isInputTranslationAllowed(config, inputHosts);
       const signature = JSON.stringify([
         enabled,
         config.translate.source,
@@ -64,9 +79,10 @@ export default defineContentScript({
     };
     ctx.onInvalidated(watchPublicConfig(applyInputConfig));
     ctx.onInvalidated(() => inputTranslator?.stop());
-    if (window.self !== window.top) {
-      const config = await getPublicConfig();
-      if (!inputSignature) applyInputConfig(config);
+    if (!topFrame) {
+      const [hosts, config] = await Promise.all([embeddedInputHosts(), getPublicConfig()]);
+      inputHosts = hosts;
+      applyInputConfig(latestInputConfig ?? config);
       return;
     }
     let translator: PageTranslator | null = null;

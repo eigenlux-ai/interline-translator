@@ -3,10 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InputTranslator } from './index';
 
 const { translate } = vi.hoisted(() => ({ translate: vi.fn() }));
-vi.mock('@/services/translation/contract', () => ({
-  getTranslationService: () => ({ translate, detectLang: vi.fn(), validateProvider: vi.fn() }),
-}));
-vi.mock('@/services/keep-alive', () => ({ withKeepAlive: (fn: () => unknown) => fn() }));
+vi.mock('@/services/stream/client', () => ({ translateInput: translate }));
 
 const { injectViaMainWorld, richSnapshot } = vi.hoisted(() => ({
   injectViaMainWorld: vi.fn(async () => 'applied' as const),
@@ -32,7 +29,7 @@ function pressSpace(el: Element, init: KeyboardEventInit = {}, { trusted = true 
 
 beforeEach(() => {
   translate.mockReset();
-  translate.mockResolvedValue({ text: '你好', providerId: 'mock' });
+  translate.mockResolvedValue('你好');
   injectViaMainWorld.mockClear();
   document.body.innerHTML = '';
 });
@@ -168,7 +165,7 @@ describe('InputTranslator', () => {
     // Translation resolves only AFTER the user has moved on.
     translate.mockImplementation(async () => {
       other.focus();
-      return { text: '你好', providerId: 'mock' };
+      return '你好';
     });
     const t = new InputTranslator({ defaultTarget: 'zh-CN' });
     t.start();
@@ -183,7 +180,7 @@ describe('InputTranslator', () => {
   });
 
   it('keeps the draft when the engine returns an EMPTY translation (no destructive wipe)', async () => {
-    translate.mockResolvedValue({ text: '', providerId: 'mock' }); // think-only output / untranslatable
+    translate.mockResolvedValue(''); // think-only output / untranslatable
     const input = document.createElement('input');
     input.value = 'my precious draft';
     document.body.appendChild(input);
@@ -206,7 +203,7 @@ describe('InputTranslator', () => {
     document.body.appendChild(input);
     input.focus();
     const t = new InputTranslator({ defaultTarget: 'en' });
-    translate.mockResolvedValue({ text: 'hello', providerId: 'mock' });
+    translate.mockResolvedValue('hello');
     t.start();
 
     pressSpace(input);
@@ -230,7 +227,7 @@ describe('InputTranslator', () => {
     document.body.appendChild(input);
     input.focus();
     const t = new InputTranslator({ defaultTarget: 'en' });
-    translate.mockResolvedValue({ text: 'hello', providerId: 'mock' });
+    translate.mockResolvedValue('hello');
     t.start();
 
     pressSpace(input);
@@ -262,7 +259,7 @@ describe('InputTranslator', () => {
     document.body.append(input, sendButton);
     input.focus();
     const t = new InputTranslator({ defaultTarget: 'en' });
-    translate.mockResolvedValue({ text: 'hello', providerId: 'mock' });
+    translate.mockResolvedValue('hello');
     t.start();
 
     pressSpace(input);
@@ -305,7 +302,7 @@ describe('InputTranslator', () => {
     editable.innerHTML = '<p>hello <strong>world</strong></p>';
     document.body.appendChild(editable);
     editable.focus();
-    translate.mockResolvedValue({ text: '你好世界', providerId: 'mock' });
+    translate.mockResolvedValue('你好世界');
     const t = new InputTranslator({ defaultTarget: 'zh-CN' });
     t.start();
 
@@ -329,8 +326,8 @@ describe('InputTranslator', () => {
   });
 });
 
-it('stop prevents an in-flight translation from modifying the draft', async () => {
-  let release!: (value: { text: string; providerId: string }) => void;
+it('stop propagates cancellation and prevents a late result from modifying the draft', async () => {
+  let release!: (value: string) => void;
   translate.mockImplementationOnce(
     () =>
       new Promise((resolve) => {
@@ -348,7 +345,8 @@ it('stop prevents an in-flight translation from modifying the draft', async () =
   pressSpace(input);
   await tick();
   t.stop();
-  release({ text: 'translated draft', providerId: 'mock' });
+  expect((translate.mock.calls[0][1] as AbortSignal).aborted).toBe(true);
+  release('translated draft');
   await tick();
   expect(input.value).toBe('original draft');
 });

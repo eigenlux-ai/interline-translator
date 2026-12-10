@@ -28,6 +28,9 @@ interface Task<R> {
   resolve: (r: R) => void;
   reject: (e: unknown) => void;
   attempt: number;
+  signal?: AbortSignal;
+  detach?: () => void;
+  retryTimer?: ReturnType<typeof setTimeout>;
 }
 
 const DEFAULTS: Required<RequestQueueOptions> = {
@@ -73,16 +76,30 @@ export class RequestQueue {
 
   /**
    * Schedule `run` under `key`. If an identical key is already in-flight, the
-   * existing promise is returned (deduped) — `run` is not invoked again.
+   * existing promise is returned. Cancellable calls own their job so one caller
+   * cannot abort another caller's work.
    */
-  enqueue<R>(key: string, run: () => Promise<R>, priority = 0): Promise<R> {
-    const existing = this.inflight.get(key);
+  enqueue<R>(key: string, run: () => Promise<R>, priority = 0, signal?: AbortSignal): Promise<R> {
+    if (signal?.aborted) return Promise.reject(signal.reason);
+    const existing = signal ? undefined : this.inflight.get(key);
     if (existing) return existing as Promise<R>;
 
     const promise = new Promise<R>((resolve, reject) => {
-      this.queue.push({ key, priority, run, resolve, reject, attempt: 0 });
+      const task: Task<R> = { key, priority, run, resolve, reject, attempt: 0, signal };
+      if (signal) {
+        const abort = () => {
+          const index = this.queue.indexOf(task);
+          if (index >= 0) this.queue.splice(index, 1);
+          clearTimeout(task.retryTimer);
+          reject(signal.reason);
+          this.drain();
+        };
+        signal.addEventListener('abort', abort, { once: true });
+        task.detach = () => signal.removeEventListener('abort', abort);
+      }
+      this.queue.push(task);
     });
-    this.inflight.set(key, promise);
+    if (!signal) this.inflight.set(key, promise);
     // Cleanup happens deterministically in start() when the task FINALLY settles
     // (kept during retries) — not via a detached .finally(), which would race
     // the caller's await continuation.
@@ -115,32 +132,38 @@ export class RequestQueue {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private start(task: Task<any>): void {
+  private start<R>(task: Task<R>): void {
     this.active++;
     this.lastStart = Date.now();
-    task.run().then(
+    const run = async () => task.run();
+    run().then(
       (result) => {
         this.active--;
-        this.inflight.delete(task.key);
+        this.finish(task);
         task.resolve(result);
         this.drain();
       },
       (error) => {
         this.active--;
-        if (task.attempt < this.opts.maxRetries && isRetryable(error)) {
+        if (!task.signal?.aborted && task.attempt < this.opts.maxRetries && isRetryable(error)) {
           task.attempt++; // still in-flight: keep the dedup entry during retries
           const backoff = this.opts.baseBackoffMs * 2 ** (task.attempt - 1);
-          setTimeout(() => {
+          task.retryTimer = setTimeout(() => {
+            task.retryTimer = undefined;
             this.queue.push(task);
             this.drain();
           }, backoff);
         } else {
-          this.inflight.delete(task.key);
+          this.finish(task);
           task.reject(error);
         }
         this.drain();
       }
     );
+  }
+
+  private finish<R>(task: Task<R>): void {
+    task.detach?.();
+    if (!task.signal) this.inflight.delete(task.key);
   }
 }

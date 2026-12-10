@@ -13,9 +13,9 @@
  */
 
 import { randomId } from '@/core/uid';
-import type { AnnotateStart, StreamServerMessage, TranslateRequest } from '@/data/models';
+import type { AnnotateStart, InputStreamStart, StreamServerMessage, TranslateRequest } from '@/data/models';
 import { connectKeepAlive } from '@/services/keep-alive';
-import { STREAM_PORT_NAME } from './index';
+import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME } from './index';
 
 /** Open the port, post `start`, and yield chunk deltas until done/error. */
 async function* streamOverPort(
@@ -111,6 +111,21 @@ export function streamTranslate(
   signal?: AbortSignal
 ): AsyncGenerator<string, void, unknown> {
   return streamOverPort({ type: 'start', requestId, request }, signal);
+}
+
+/** Use the port's cancellation lifecycle while keeping editor translations atomic. */
+export async function translateInput(request: TranslateRequest, signal: AbortSignal): Promise<string> {
+  const start: InputStreamStart = {
+    type: 'inputStart',
+    requestId: randomId(),
+    request,
+    deadline: Date.now() + INPUT_TRANSLATION_TIMEOUT_MS,
+  };
+  const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS)]);
+  let text = '';
+  for await (const chunk of streamOverPort({ ...start }, requestSignal)) text += chunk;
+  requestSignal.throwIfAborted();
+  return text;
 }
 
 /** Stream annotation notes for a translated selection. Throws on server error (incl. MT engines). */

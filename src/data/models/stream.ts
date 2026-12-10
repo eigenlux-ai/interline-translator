@@ -22,6 +22,14 @@ export interface StreamStart {
   request: TranslateRequest;
 }
 
+/** Run a queued editor translation and return its completed text in one chunk. */
+export interface InputStreamStart {
+  type: 'inputStart';
+  requestId: string;
+  request: TranslateRequest;
+  deadline: number;
+}
+
 /** content → background: cancel an in-flight stream (no AbortSignal across RPC). */
 export interface StreamCancel {
   type: 'cancel';
@@ -71,4 +79,4 @@ export type BatchStreamServerMessage =
   | { type: 'batchDone'; requestId: string }
   | { type: 'batchError'; requestId: string; message: string };
 
-export type StreamClientMessage = StreamStart | StreamCancel | BatchStreamStart | AnnotateStart;
+export type StreamClientMessage = StreamStart | StreamCancel | BatchStreamStart | AnnotateStart | InputStreamStart;

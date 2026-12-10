@@ -15,5 +15,6 @@ import type { StreamClientMessage, StreamServerMessage } from '@/data/models';
 
 /** `browser.runtime.connect({ name })` channel name for streaming translations. */
 export const STREAM_PORT_NAME = `${PROJECT_PREFIX}-stream`;
+export const INPUT_TRANSLATION_TIMEOUT_MS = 30_000;
 
 export type { StreamClientMessage, StreamServerMessage };

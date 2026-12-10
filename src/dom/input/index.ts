@@ -14,8 +14,7 @@
 
 import type { LangCode, SourceLang } from '@/data/models';
 import { watchDocumentRoot } from '@/dom/document-root';
-import { withKeepAlive } from '@/services/keep-alive';
-import { getTranslationService } from '@/services/translation/contract';
+import { translateInput } from '@/services/stream/client';
 import { classifyEditable, getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
 import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
@@ -194,34 +193,22 @@ export class InputTranslator {
       if (!text.trim()) return;
 
       this.hint.spinner(el);
-      // Timeout INSIDE the keep-alive: `busy` serializes gestures, so a
-      // never-settling translate would otherwise mute input translation on
-      // this page forever — and the keep-alive must be RELEASED when that
-      // timeout fires (wrapped the other way round, the very hang the timeout
-      // exists for would leave the 20s ping pinning the SW until page close).
-      const out = await withKeepAlive(() =>
-        withTimeout(
-          getTranslationService().translate({
-            text,
-            source: this.opts.source ?? 'auto',
-            target: target ?? this.opts.defaultTarget,
-            // Per-site PromptStyle rules apply to input translation too —
-            // styling what you WRITE on a site is a legitimate use; the title
-            // hints at the venue's register (issue tracker vs forum).
-            context: {
-              domain: effectiveHostname() || undefined,
-              title: document.title.trim().slice(0, 200) || undefined,
-            },
-          }),
-          TRANSLATE_TIMEOUT_MS
-        )
+      const translated = await translateInput(
+        {
+          text,
+          source: this.opts.source ?? 'auto',
+          target: target ?? this.opts.defaultTarget,
+          // The background supplies the frame domain for per-site PromptStyle rules.
+          context: { title: document.title.trim().slice(0, 200) || undefined },
+        },
+        signal
       );
       if (signal.aborted) return;
       // Empty output guard: engines legitimately return '' (think-only LLM
       // output, untranslatable scraps). Writing '' isn't a no-op — the replace
       // chains CLEAR the field first and only then fail verification, wiping
       // the draft with no undo affordance. Nothing to show → keep the draft.
-      if (!out.text.trim()) {
+      if (!translated.trim()) {
         this.hint.fail(el);
         return;
       }
@@ -241,7 +228,7 @@ export class InputTranslator {
         this.hint.hide();
         return;
       }
-      const applied = await replaceEditableText(el, kind, out.text, { expectedBefore: baseline, signal });
+      const applied = await replaceEditableText(el, kind, translated, { expectedBefore: baseline, signal });
       if (signal.aborted) return;
       if (applied) {
         this.lastEdit = { el, kind, original: baseline, ...(model?.rich ? { rich: model.rich } : {}) };
@@ -276,23 +263,4 @@ export class InputTranslator {
 
 function now(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
-}
-
-/** Generous ceiling — slow LLMs are fine, a hung promise is not. */
-const TRANSLATE_TIMEOUT_MS = 30_000;
-
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('[input] translation timed out')), ms);
-    p.then(
-      (v) => {
-        clearTimeout(timer);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(timer);
-        reject(e);
-      }
-    );
-  });
 }

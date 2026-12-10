@@ -10,7 +10,7 @@
  * (paths, regex escapes) harden in M4.
  */
 
-import type { SiteControlConfig, SiteMode } from '@/data/models';
+import type { Config, SiteControlConfig, SiteMode } from '@/data/models';
 
 /**
  * Match a hostname against a glob pattern. Supports `*` (any run of label
@@ -64,6 +64,18 @@ export function shouldAutoTranslate(config: SiteControlConfig, hostname: string)
 /** Is translation allowed at all on this site? (`never` blocks even manual triggers.) */
 export function isSiteEnabled(config: SiteControlConfig, hostname: string): boolean {
   return resolveSiteMode(config, hostname) !== 'never';
+}
+
+/** Both the document and its embedding site must allow draft translation. */
+export function isInputTranslationAllowed(
+  config: Pick<Config, 'inputTranslation' | 'siteControl'>,
+  hosts: readonly string[]
+): boolean {
+  return (
+    config.inputTranslation.enabled &&
+    hosts.length > 0 &&
+    hosts.every((host) => isSiteEnabled(config.siteControl, host))
+  );
 }
 
 /**

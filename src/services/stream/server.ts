@@ -14,12 +14,19 @@
  */
 
 import { streamText, type LanguageModel } from 'ai';
-import type { AnnotateStart, StreamClientMessage, StreamServerMessage, TranslateRequest } from '@/data/models';
+import type {
+  AnnotateStart,
+  InputStreamStart,
+  StreamClientMessage,
+  StreamServerMessage,
+  TranslateRequest,
+} from '@/data/models';
 import { getConfig } from '@/services/config/storage';
 import { sharedAdmission } from '@/services/translation/admission';
 import { singleTranslationKey } from '@/services/translation/cache/cache-key';
 import { dexieCache } from '@/services/translation/cache/db';
 import { executeTranslate } from '@/services/translation/execute';
+import { translateInputForSender } from '@/services/translation/impl';
 import {
   llmCallOptions,
   requireApiKey,
@@ -32,7 +39,7 @@ import { createLlmModel } from '@/services/translation/provider/llm';
 import { createThinkStripper } from '@/services/translation/reasoning';
 import { handleBatchStart } from './batch-server';
 import { runStreamHandler } from './handler';
-import { STREAM_PORT_NAME } from './index';
+import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME } from './index';
 import { makeWatchdog, shortStopError, watchdogError } from './limiter';
 
 /** The runtime Port type, extracted from the onConnect listener signature. */
@@ -116,6 +123,8 @@ export function registerStreamServer(): void {
         controllers.delete(msg.requestId);
       } else if (msg.type === 'start') {
         void handleStart(port, msg.requestId, msg.request, controllers);
+      } else if (msg.type === 'inputStart') {
+        void handleInputStart(port, msg, controllers);
       } else if (msg.type === 'batchStart') {
         void handleBatchStart(port, msg, controllers);
       } else if (msg.type === 'annotate') {
@@ -133,6 +142,28 @@ export function registerStreamServer(): void {
       controllers.clear();
     });
   });
+}
+
+async function handleInputStart(
+  port: RuntimePort,
+  { requestId, request, deadline }: InputStreamStart,
+  controllers: Map<string, AbortController>
+): Promise<void> {
+  const post = makePost(port);
+  await runStreamHandler(
+    requestId,
+    controllers,
+    (message) => post({ type: 'error', requestId, message }),
+    async (ac) => {
+      const remaining = Math.min(INPUT_TRANSLATION_TIMEOUT_MS, deadline - Date.now());
+      if (!Number.isInteger(remaining) || remaining <= 0) throw new Error('Input translation timed out');
+      const signal = AbortSignal.any([ac.signal, AbortSignal.timeout(remaining)]);
+      const out = await translateInputForSender(request, port.sender, signal);
+      signal.throwIfAborted();
+      post({ type: 'chunk', requestId, delta: out.text });
+      post({ type: 'done', requestId });
+    }
+  );
 }
 
 /** try/catch-safe post factory for one port. */

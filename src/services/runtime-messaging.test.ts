@@ -83,13 +83,37 @@ it('preserves the browser-supplied translation owner and rejects foreign senders
   expect(executeTranslate).toHaveBeenCalledWith(
     expect.anything(),
     expect.anything(),
-    expect.objectContaining({ admission: { owner: `${tab.id}:fixture-document`, kind: 'interactive' } })
+    expect.objectContaining({
+      admission: expect.objectContaining({ owner: `${tab.id}:fixture-document`, kind: 'interactive' }),
+    })
   );
   sender = { ...sender, id: 'foreign-extension' };
   await expect(getTranslationService().translate({ text: 'Hello', source: 'auto', target: 'en' })).rejects.toThrow(
     'Unauthorized'
   );
   expect(executeTranslate).toHaveBeenCalledOnce();
+});
+
+it.each(['reader.example.test', 'editor.example.test'])('enforces a never rule for either host (%s)', async (host) => {
+  const base = await getConfig();
+  const config = structuredClone(base);
+  config.siteControl.rules.push({ pattern: host, mode: 'never' });
+  await setConfig(config, base);
+  const tab = await fakeBrowser.tabs.create({ url: 'https://reader.example.test/article' });
+  sender = {
+    id: fakeBrowser.runtime.id,
+    tab,
+    frameId: 1,
+    url: 'about:srcdoc',
+    origin: 'https://editor.example.test',
+  };
+  await expect(sendMessage('getInputContext', undefined)).resolves.toEqual({
+    hosts: ['reader.example.test', 'editor.example.test'],
+  });
+  await expect(getTranslationService().translate({ text: 'Test draft', source: 'auto', target: 'en' })).rejects.toThrow(
+    'Input translation is unavailable for this site'
+  );
+  expect(executeTranslate).not.toHaveBeenCalled();
 });
 
 it('keeps settings and maintenance operations inaccessible to content senders', async () => {

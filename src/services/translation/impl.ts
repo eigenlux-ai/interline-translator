@@ -2,12 +2,12 @@
  * @module services/translation/impl
  *
  * BACKGROUND-ONLY implementation of the translation engine. This file (and its
- * transitive deps — providers/queue/cache/prompts, ai-sdk, dexie) must be
- * imported ONLY from `entrypoints/background.ts` via `registerTranslationService()`.
+ * transitive deps — providers/queue/cache/prompts, ai-sdk, dexie) stay in
+ * the background (including the input-translation port handler).
  * Importing it from content/UI would drag ai-sdk into that bundle and break the
  * size red line — the eslint `import/no-restricted-paths` rule forbids it.
  *
- * Every PROXY-path call (popup panel, input translation) funnels through one
+ * Completed-text translation calls funnel through one
  * shared RequestQueue: concurrency cap, in-flight dedup, retry with backoff.
  * The STREAMING paths (selection / whole-page batch) deliberately do not — they need
  * incremental output, and their upstream pressure is bounded by the stream
@@ -15,6 +15,7 @@
  */
 
 import { registerService } from '@webext-core/proxy-service';
+import type { Browser } from '#imports';
 import { generateText } from 'ai';
 import { onMessage } from '@/core/messaging';
 import {
@@ -25,12 +26,15 @@ import {
   type TranslateRequest,
   type TranslateResult,
 } from '@/data/models';
+import { isInputTranslationAllowed } from '@/services/config/site-control';
 import { getConfig } from '@/services/config/storage';
+import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { stableProviderFingerprint, stableStringify } from './cache/cache-key';
 import { dexieCache } from './cache/db';
 import { TRANSLATION_SERVICE_KEY, type ProviderValidation, type TranslationService } from './contract';
 import { executeTranslate } from './execute';
+import { inputSenderContext } from './input-sender';
 import { llmCallOptions, requireApiKey, resolveProvider } from './preflight';
 import { buildSummaryPrompt } from './prompts';
 import { createLlmModel } from './provider/llm';
@@ -38,7 +42,7 @@ import { googleFreeTranslate } from './provider/mt';
 import { RequestQueue } from './queue/request-queue';
 import { stripThink } from './reasoning';
 
-/** Shared across every request (page/selection/input) so the API is never blasted. */
+/** Shared by the completed-text translation entry points. */
 const queue = new RequestQueue({ maxConcurrent: 6, maxRetries: 2, baseBackoffMs: 800 });
 
 /**
@@ -68,12 +72,54 @@ export function jobKey(config: Config, req: TranslateRequest): string {
   ]);
 }
 
+function assertInputPolicy(config: Config, hosts: readonly string[]): void {
+  if (!isInputTranslationAllowed(config, hosts)) {
+    throw Object.assign(new Error('Input translation is unavailable for this site'), { isRetryable: false });
+  }
+}
+
+async function translateQueued(
+  req: TranslateRequest,
+  admission?: Omit<AdmissionMeta, 'providerId'>,
+  inputHosts?: readonly string[]
+): Promise<TranslateResult> {
+  const signal = admission?.signal;
+  signal?.throwIfAborted();
+  const config = await getConfig();
+  if (inputHosts) assertInputPolicy(config, inputHosts);
+  const beforeRequest = inputHosts ? async () => assertInputPolicy(await getConfig(), inputHosts) : undefined;
+  return queue.enqueue(
+    signal ? '' : `${admission?.owner ?? 'proxy'}:${jobKey(config, req)}`,
+    () => executeTranslate(req, config, { cache: dexieCache, admission, signal, beforeRequest }),
+    0,
+    signal
+  );
+}
+
+function assertTranslationRequest(req: TranslateRequest): void {
+  if (!req || typeof req.text !== 'string' || req.text.length > 100_000 || typeof req.source !== 'string') {
+    throw new Error('Invalid translation request');
+  }
+}
+
+export async function translateInputForSender(
+  req: TranslateRequest,
+  sender: Browser.runtime.MessageSender | undefined,
+  signal: AbortSignal = AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS)
+): Promise<TranslateResult> {
+  assertTranslationRequest(req);
+  const scope = inputSenderContext(sender, browser.runtime.id);
+  if (!scope) throw new Error('Input translation site could not be verified');
+  return translateQueued(
+    { ...req, context: { ...req.context, domain: scope.hostname } },
+    { owner: scope.owner, kind: 'interactive', signal },
+    scope.hosts
+  );
+}
+
 class TranslationServiceImpl implements TranslationService {
-  async translate(req: TranslateRequest, admission?: Omit<AdmissionMeta, 'providerId'>): Promise<TranslateResult> {
-    const config = await getConfig();
-    return queue.enqueue(`${admission?.owner ?? 'proxy'}:${jobKey(config, req)}`, () =>
-      executeTranslate(req, config, { cache: dexieCache, admission })
-    );
+  translate(req: TranslateRequest): Promise<TranslateResult> {
+    return translateQueued(req);
   }
 
   async detectLang(text: string): Promise<LangCode> {
@@ -164,12 +210,18 @@ function replyError(error: unknown): Error {
 /** Call exactly once from the background entrypoint. */
 export function registerTranslationService() {
   const service = new TranslationServiceImpl();
+  onMessage('getInputContext', ({ sender }) => {
+    const input = inputSenderContext(sender, browser.runtime.id);
+    return input ? { hosts: input.hosts } : null;
+  });
   onMessage('translate', ({ data: req, sender }) => {
     if (sender.id !== browser.runtime.id) throw new Error('Unauthorized translation request');
-    if (!req || typeof req.text !== 'string' || req.text.length > 100_000 || typeof req.source !== 'string')
-      throw new Error('Invalid translation request');
+    assertTranslationRequest(req);
     const owner = `${sender.tab?.id ?? 'extension'}:${sender.documentId ?? sender.url ?? ''}`;
-    return service.translate(req, { owner, kind: 'interactive' }).catch((error: unknown) => {
+    const result = sender.url?.startsWith(browser.runtime.getURL(''))
+      ? translateQueued(req, { owner, kind: 'interactive' })
+      : translateInputForSender(req, sender);
+    return result.catch((error: unknown) => {
       throw replyError(error);
     });
   });
