@@ -70,9 +70,12 @@ export default defineContentScript({
     // lives in a cross-origin iframe is otherwise never translated.
     const isTop = window.self === window.top;
     // about:blank/srcdoc frames have no hostname of their own: gate them by the
-    // site that created them, as input translation does.
-    const siteAllowed = (config: Awaited<ReturnType<typeof getPublicConfig>>) =>
-      isSiteEnabled(config.siteControl, effectiveHostname());
+    // site that created them, and skip them when it is unknown, as input
+    // translation does.
+    const siteAllowed = (config: Awaited<ReturnType<typeof getPublicConfig>>) => {
+      const hostname = effectiveHostname();
+      return !!hostname && isSiteEnabled(config.siteControl, hostname);
+    };
     let translator: PageTranslator | null = null;
     // Monotonic intent counter. `start()` reads config asynchronously, so two
     // near-simultaneous triggers (e.g. the ball's Translate this page + a command toggle)
@@ -151,7 +154,12 @@ export default defineContentScript({
         }
       );
       onMessage('pageTranslationChanged', () => void refresh());
-      let allowed = true;
+      ctx.onInvalidated(stop);
+      const config = await getPublicConfig();
+      if (invalidated) return;
+      if (!inputSignature) applyInputConfig(config);
+      // A frame whose site becomes allowed again asks the top once more.
+      let allowed = siteAllowed(config);
       ctx.onInvalidated(
         watchPublicConfig((c) => {
           const now = siteAllowed(c);
@@ -161,10 +169,6 @@ export default defineContentScript({
           allowed = now;
         })
       );
-      ctx.onInvalidated(stop);
-      const config = await getPublicConfig();
-      if (invalidated) return;
-      if (!inputSignature) applyInputConfig(config);
       void refresh();
       return;
     }

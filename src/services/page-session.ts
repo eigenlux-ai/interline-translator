@@ -36,8 +36,9 @@ const key = (tabId: number) => `${PROJECT_PREFIX}:pt-session:${tabId}`;
 export function registerPageSession(): void {
   onMessage('setTabPageTranslation', async ({ data, sender }) => {
     const tabId = sender.tab?.id;
-    // Only the top document owns the tab's state.
-    if (tabId == null || sender.frameId !== 0) return;
+    // Only the top document owns the tab's state (frameId 0; absent where a
+    // browser doesn't report it).
+    if (tabId == null || (sender.frameId ?? 0) !== 0) return;
     // The top frame has no listener for this; a tab without sub-frames rejects.
     void sendMessage('pageTranslationChanged', undefined, tabId).catch(() => {});
     await browser.storage.session.set({ [key(tabId)]: data satisfies TabPageState });
