@@ -12,8 +12,10 @@
 import type { Browser } from '#imports';
 import { onMessage } from '@/core/messaging';
 import type { CacheClearScope, CacheStats } from '@/data/models';
+import { cacheConfigSchema } from '@/services/config/schema';
 import { clearSubtitleCache } from '@/services/subtitles/cache';
-import { cacheStats, clearPageCache } from './db';
+import { cacheStats, clearPageCache, countRemovedBy, getCachePolicy, sweepExpired } from './db';
+import { reloadCachePolicy } from './policy';
 
 const SCOPES: readonly CacheClearScope[] = ['page', 'subtitle', 'all'];
 
@@ -37,11 +39,27 @@ async function clear(scope: CacheClearScope): Promise<CacheStats> {
 export function registerCacheServer(): void {
   onMessage('getCacheStats', ({ sender }) => {
     assertTrusted(sender);
-    return cacheStats();
+    // Count only live entries under the saved policy: expired ones would
+    // otherwise linger until the daily sweep (e.g. right after shortening it).
+    reloadCachePolicy();
+    return sweepExpired().then(cacheStats);
   });
   onMessage('clearTranslationCache', ({ data, sender }) => {
     assertTrusted(sender);
     if (!SCOPES.includes(data)) throw new Error('Invalid cache scope');
     return clear(data);
+  });
+  onMessage('previewCachePolicy', ({ data, sender }) => {
+    assertTrusted(sender);
+    return countRemovedBy(cacheConfigSchema.parse(data));
+  });
+  // Called after the settings page saved config.cache: off drops everything
+  // (it would never be read again), a shorter lifetime drops what it expires.
+  onMessage('applyCachePolicy', async ({ sender }) => {
+    assertTrusted(sender);
+    reloadCachePolicy();
+    if (!(await getCachePolicy()).enabled) return clear('all');
+    await sweepExpired();
+    return cacheStats();
   });
 }

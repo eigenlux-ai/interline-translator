@@ -7,14 +7,22 @@ import { defaultConfig } from './config/schema';
 import { getConfig, setConfig } from './config/storage';
 import { clearSubtitleCache } from './subtitles/cache';
 import { registerSubtitleServer } from './subtitles/server';
-import { cacheStats, clearPageCache } from './translation/cache/db';
+import { cacheStats, clearPageCache, countRemovedBy, getCachePolicy, sweepExpired } from './translation/cache/db';
 import { registerCacheServer } from './translation/cache/server';
 import { getTranslationService } from './translation/contract';
 import { executeTranslate } from './translation/execute';
 import { registerTranslationService } from './translation/impl';
 
 vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn() }));
-vi.mock('./translation/cache/db', () => ({ dexieCache: {}, cacheStats: vi.fn(), clearPageCache: vi.fn() }));
+vi.mock('./translation/cache/db', () => ({
+  dexieCache: {},
+  cacheStats: vi.fn(),
+  clearPageCache: vi.fn(),
+  setCachePolicy: vi.fn(),
+  getCachePolicy: vi.fn(),
+  countRemovedBy: vi.fn(async () => 7),
+  sweepExpired: vi.fn(async () => 0),
+}));
 vi.mock('./subtitles/cache', () => ({ clearSubtitleCache: vi.fn() }));
 vi.mock('./subtitles/manager', () => ({
   SubtitleRequestManager: class {
@@ -77,8 +85,7 @@ it('delivers all four asynchronous replies through the callback transport', asyn
     providerId: 'fixture',
   });
   await expect(sendMessage('exportSubtitleDiagnostics', undefined)).resolves.toEqual({ version: 1, events: [] });
-  await expect(sendMessage('clearSubtitleCache', undefined)).resolves.toEqual({ ok: true });
-  expect(clearSubtitleCache).toHaveBeenCalledOnce();
+  await expect(sendMessage('getCacheStats', undefined)).resolves.toEqual({ page: 1, subtitle: 2 });
 });
 
 it('preserves the browser-supplied translation owner and rejects foreign senders', async () => {
@@ -103,15 +110,13 @@ it('keeps settings and maintenance operations inaccessible to content senders', 
   const next = { ...base, providers: [] };
   await expect(setConfig(next, base)).rejects.toThrow('Configuration could not be saved');
   await expect(sendMessage('exportSubtitleDiagnostics', undefined)).rejects.toThrow('Unauthorized');
-  await expect(sendMessage('clearSubtitleCache', undefined)).rejects.toThrow('Unauthorized');
-  expect(clearSubtitleCache).not.toHaveBeenCalled();
   expect((await getConfig()).providers).toEqual(base.providers);
 });
 
 it('relays asynchronous failures and allows subsequent requests to succeed', async () => {
   vi.mocked(clearSubtitleCache).mockRejectedValueOnce(new Error('Cache unavailable'));
-  await expect(sendMessage('clearSubtitleCache', undefined)).rejects.toThrow('Cache unavailable');
-  await expect(sendMessage('clearSubtitleCache', undefined)).resolves.toEqual({ ok: true });
+  await expect(sendMessage('clearTranslationCache', 'subtitle')).rejects.toThrow('Cache unavailable');
+  await expect(sendMessage('clearTranslationCache', 'subtitle')).resolves.toEqual({ page: 1, subtitle: 2 });
   // Non-retryable failure: prove the original error reaches the caller.
   vi.mocked(executeTranslate).mockRejectedValueOnce(Object.assign(new Error('Invalid API key'), { status: 401 }));
   await expect(getTranslationService().translate({ text: 'Fail', source: 'auto', target: 'en' })).rejects.toThrow(
@@ -142,6 +147,7 @@ it('relays asynchronous failures and allows subsequent requests to succeed', asy
 
 it('serves cache counts and scoped clearing to extension pages', async () => {
   await expect(sendMessage('getCacheStats', undefined)).resolves.toEqual({ page: 1, subtitle: 2 });
+  expect(sweepExpired).toHaveBeenCalledBefore(vi.mocked(cacheStats));
   for (const [scope, page, subtitle] of [
     ['page', 1, 0],
     ['subtitle', 0, 1],
@@ -162,4 +168,26 @@ it('keeps cache maintenance inaccessible to content senders', async () => {
   await expect(sendMessage('clearTranslationCache', 'all')).rejects.toThrow('Unauthorized');
   expect(clearPageCache).not.toHaveBeenCalled();
   expect(clearSubtitleCache).not.toHaveBeenCalled();
+});
+
+it('previews and applies the saved cache policy for extension pages only', async () => {
+  const policy = { enabled: false, ttlDays: 30, renewOnHit: true };
+  await expect(sendMessage('previewCachePolicy', policy)).resolves.toBe(7);
+  expect(countRemovedBy).toHaveBeenCalledWith(policy);
+  await expect(sendMessage('previewCachePolicy', { ...policy, ttlDays: 0 })).rejects.toThrow();
+
+  vi.mocked(getCachePolicy).mockResolvedValue(policy);
+  await expect(sendMessage('applyCachePolicy', undefined)).resolves.toEqual({ page: 1, subtitle: 2 });
+  expect(clearPageCache).toHaveBeenCalledOnce();
+  expect(clearSubtitleCache).toHaveBeenCalledOnce();
+
+  vi.mocked(getCachePolicy).mockResolvedValue({ ...policy, enabled: true });
+  vi.mocked(sweepExpired).mockClear();
+  await sendMessage('applyCachePolicy', undefined);
+  expect(sweepExpired).toHaveBeenCalledOnce();
+  expect(clearPageCache).toHaveBeenCalledOnce(); // unchanged: nothing cleared wholesale
+
+  sender = { id: fakeBrowser.runtime.id, url: 'https://example.test/editor' };
+  await expect(sendMessage('previewCachePolicy', policy)).rejects.toThrow('Unauthorized');
+  await expect(sendMessage('applyCachePolicy', undefined)).rejects.toThrow('Unauthorized');
 });

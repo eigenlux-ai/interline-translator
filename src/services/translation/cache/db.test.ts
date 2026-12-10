@@ -1,18 +1,23 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defaultCacheConfig } from '@/services/config/cache-defaults';
 import {
   CACHE_PROTOCOL,
-  CACHE_TTL_MS,
   cacheStats,
   capEntryCount,
   clearCache,
   clearCacheNamespace,
   clearPageCache,
+  countRemovedBy,
   dexieCache,
   getCached,
   putCached,
+  setCachePolicy,
+  sweepExpired,
   sweepOlderThan,
 } from './db';
+
+const DAY = 24 * 60 * 60 * 1000;
 
 beforeEach(() => {
   vi.spyOn(Date, 'now').mockReturnValue(10_000);
@@ -20,6 +25,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
+  setCachePolicy(defaultCacheConfig());
   await clearCache();
 });
 
@@ -62,7 +68,7 @@ describe('translation cache (Dexie)', () => {
 });
 
 it('rejects expired entries even before the scheduled sweep runs', async () => {
-  vi.mocked(Date.now).mockReturnValue(CACHE_TTL_MS + 10_000);
+  vi.mocked(Date.now).mockReturnValue(30 * DAY + 10_000);
   await putCached({ key: 'expired', value: 'old', createdAt: 10_000, protocol: CACHE_PROTOCOL });
   await putCached({ key: 'fresh', value: 'new', createdAt: 10_001, protocol: CACHE_PROTOCOL });
   expect(await getCached('expired')).toBeUndefined();
@@ -90,4 +96,69 @@ it('counts and clears page entries without touching the subtitle range', async (
   expect(await getCached('subtitle:1')).toBe('subtitle:1');
   await clearCacheNamespace('subtitle:');
   expect(await cacheStats()).toEqual({ page: 0, subtitle: 0 });
+});
+
+describe('cache policy', () => {
+  const at = (ms: number) => vi.mocked(Date.now).mockReturnValue(ms);
+
+  it('neither reads nor writes while the cache is off', async () => {
+    await dexieCache.set('kept', 'cached');
+    setCachePolicy({ ...defaultCacheConfig(), enabled: false });
+    expect(await dexieCache.get('kept')).toBeUndefined();
+    await dexieCache.set('skipped', 'value');
+    setCachePolicy(defaultCacheConfig());
+    expect(await dexieCache.get('kept')).toBe('cached');
+    expect(await dexieCache.get('skipped')).toBeUndefined();
+  });
+
+  it('waits for a policy that is still loading', async () => {
+    let resolve!: (value: ReturnType<typeof defaultCacheConfig>) => void;
+    setCachePolicy(new Promise((r) => (resolve = r)));
+    await putCached({ key: 'k', value: 'v', createdAt: 10_000, protocol: CACHE_PROTOCOL });
+    const read = dexieCache.get('k');
+    resolve({ ...defaultCacheConfig(), enabled: false });
+    expect(await read).toBeUndefined();
+  });
+
+  it('expires entries after the configured number of days', async () => {
+    setCachePolicy({ enabled: true, ttlDays: 7, renewOnHit: false });
+    await putCached({ key: 'k', value: 'v', createdAt: 0, protocol: CACHE_PROTOCOL });
+    at(7 * DAY - 1);
+    expect(await getCached('k')).toBe('v');
+    at(7 * DAY + 1);
+    expect(await getCached('k')).toBeUndefined();
+    expect(await sweepExpired()).toBe(1);
+  });
+
+  it('renews an entry on use, at most once a day', async () => {
+    setCachePolicy({ enabled: true, ttlDays: 7, renewOnHit: true });
+    await putCached({ key: 'k', value: 'v', createdAt: 0, protocol: CACHE_PROTOCOL });
+    at(DAY / 2);
+    expect(await getCached('k')).toBe('v'); // within a day: no write
+    expect(await sweepOlderThan(1)).toBe(1);
+    await putCached({ key: 'k', value: 'v', createdAt: 0, protocol: CACHE_PROTOCOL });
+    at(6 * DAY);
+    expect(await getCached('k')).toBe('v'); // renews the lifetime from day 6
+    at(12 * DAY);
+    await vi.waitFor(async () => expect(await getCached('k')).toBe('v'));
+  });
+
+  it('counts what a policy would delete without deleting it', async () => {
+    await putCached({ key: 'old', value: 'o', createdAt: 0, protocol: CACHE_PROTOCOL });
+    await putCached({ key: 'new', value: 'n', createdAt: 10 * DAY, protocol: CACHE_PROTOCOL });
+    at(12 * DAY);
+    expect(await countRemovedBy({ enabled: true, ttlDays: 7, renewOnHit: true })).toBe(1);
+    expect(await countRemovedBy({ enabled: true, ttlDays: 30, renewOnHit: true })).toBe(0);
+    expect(await countRemovedBy({ enabled: false, ttlDays: 30, renewOnHit: true })).toBe(2);
+    expect(await cacheStats()).toEqual({ page: 2, subtitle: 0 });
+  });
+
+  it('keeps a fixed lifetime when renewal is off', async () => {
+    setCachePolicy({ enabled: true, ttlDays: 7, renewOnHit: false });
+    await putCached({ key: 'k', value: 'v', createdAt: 0, protocol: CACHE_PROTOCOL });
+    at(6 * DAY);
+    expect(await getCached('k')).toBe('v');
+    at(12 * DAY);
+    expect(await getCached('k')).toBeUndefined();
+  });
 });

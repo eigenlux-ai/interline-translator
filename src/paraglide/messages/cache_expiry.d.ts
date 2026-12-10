@@ -1,16 +1,16 @@
 /**
 * | output |
 * | --- |
-* | "Cached translations expire after 30 days." |
+* | "Expiry" |
 *
-* @param {Cache_Ttl_NoteInputs} inputs
+* @param {Cache_ExpiryInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
 * @returns {LocalizedString}
 */
-export const cache_ttl_note: ((inputs?: Cache_Ttl_NoteInputs, options?: {
+export const cache_expiry: ((inputs?: Cache_ExpiryInputs, options?: {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cache_Ttl_NoteInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cache_ExpiryInputs, {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
 }, {}>;
 export type LocalizedString = import("../runtime.js").LocalizedString;
-export type Cache_Ttl_NoteInputs = {};
+export type Cache_ExpiryInputs = {};

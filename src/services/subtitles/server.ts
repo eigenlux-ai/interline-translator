@@ -4,7 +4,6 @@ import { createDiagnosticBuffer, observeSubtitleDiagnostics } from '@/core/subti
 import { isSiteEnabled } from '@/services/config/site-control';
 import { getConfig, watchConfig } from '@/services/config/storage';
 import { resolveSubtitleProvider } from '@/services/config/video-subtitles';
-import { clearSubtitleCache } from './cache';
 import { SubtitleRequestManager } from './manager';
 import { isSubtitleWindow, SUBTITLE_PORT_NAME, type SubtitleClientMessage } from './protocol';
 import { subtitleSenderContext } from './sender';
@@ -123,15 +122,5 @@ export function registerSubtitleServer(): void {
       } else updateTimer ??= setTimeout(flush, 40 - (now - lastWindow));
     });
     port.onDisconnect.addListener(close);
-  });
-  onMessage('clearSubtitleCache', ({ sender }) => {
-    const extensionOrigin = browser.runtime.getURL('');
-    if (
-      sender.id !== browser.runtime.id ||
-      sender.tab?.url?.startsWith('https:') ||
-      !sender.url?.startsWith(extensionOrigin)
-    )
-      throw new Error('Unauthorized cache request');
-    return clearSubtitleCache().then(() => ({ ok: true }));
   });
 }

@@ -12,7 +12,8 @@ export interface TranslationCacheEntity {
   value: string;
   /** Resolved source language, if detected. */
   detectedSource?: string;
-  /** Epoch ms; drives TTL cleanup. */
+  /** Epoch ms the lifetime counts from: the write, or the last use when
+   *  renew-on-hit is on (config.cache). Drives TTL expiry and cleanup. */
   createdAt: number;
   /** Cached-value protocol version (see CACHE_PROTOCOL in cache/db). Entries
    *  written under an older protocol — or before the field existed — read as

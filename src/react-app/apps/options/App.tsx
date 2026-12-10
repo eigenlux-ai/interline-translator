@@ -135,13 +135,15 @@ export default function OptionsApp() {
             </nav>
           </div>
           <main className={cls.content}>
-            {active === 'video-subtitles' && <VideoSubtitleSettings config={config} />}
+            {active === 'video-subtitles' && (
+              <VideoSubtitleSettings config={config} onOpenCache={() => setActive('cache')} />
+            )}
             {active === 'general' && <GeneralSettings config={config} onPatch={patch} />}
             {active === 'styles' && <PromptStyleSettings config={config} onSave={save} />}
             {active === 'glossary' && <GlossarySettings config={config} onSave={save} />}
             {active === 'providers' && <ProviderSettings config={config} onSave={save} />}
             {active === 'sites' && <SiteSettings config={config} onSave={save} />}
-            {active === 'cache' && <CacheSettings />}
+            {active === 'cache' && <CacheSettings config={config} onPatch={patch} />}
             {active === 'about' && <AboutSettings />}
             {active === 'backup' && <BackupSettings config={config} onSave={save} />}
           </main>

@@ -5,12 +5,17 @@
  * key (see ./cache-key) is the primary key, so writes upsert naturally. A 24h
  * alarm sweeps entries older than the TTL (see background entrypoint).
  *
+ * The user's cache policy (config.cache: on/off, lifetime, renew-on-hit) is
+ * pushed in with `setCachePolicy` (./policy) and enforced here, so every
+ * caller of `dexieCache` follows it without knowing about it.
+ *
  * Exposes a small `TranslationCache` interface so the engine can be unit-tested
  * against an in-memory implementation without IndexedDB.
  */
 
 import Dexie, { type Table } from 'dexie';
-import type { CacheStats, TranslateResult, TranslationCacheEntity } from '@/data/models';
+import type { CacheConfig, CacheStats, TranslateResult, TranslationCacheEntity } from '@/data/models';
+import { defaultCacheConfig } from '@/services/config/cache-defaults';
 
 export interface TranslationCache {
   get(key: string): Promise<string | undefined>;
@@ -24,7 +29,25 @@ export interface TranslationCache {
  */
 export const CACHE_PROTOCOL = 2;
 
-export const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Renew-on-hit writes at most once per entry per day. */
+export const CACHE_RENEW_INTERVAL_MS = DAY_MS;
+
+let policy: CacheConfig | Promise<CacheConfig> = defaultCacheConfig();
+
+/** Background-only: the policy every later read and write follows (a pending load is awaited). */
+export function setCachePolicy(next: CacheConfig | Promise<CacheConfig>): void {
+  policy = next;
+}
+
+export function getCachePolicy(): Promise<CacheConfig> {
+  return Promise.resolve(policy);
+}
+
+/** Entries whose `createdAt` is below this are expired under `config`. */
+export function expiryCutoff(config: CacheConfig, now = Date.now()): number {
+  return now - config.ttlDays * DAY_MS;
+}
 
 class OmniDatabase extends Dexie {
   translationCache!: Table<TranslationCacheEntity, string>;
@@ -46,16 +69,27 @@ export async function getCached(key: string): Promise<string | undefined> {
 }
 
 async function getCachedResult(key: string): Promise<Pick<TranslateResult, 'text' | 'detectedSource'> | undefined> {
-  const row = await db().translationCache.get(key);
+  const config = await getCachePolicy();
+  if (!config.enabled) return undefined;
+  const table = db().translationCache;
+  const row = await table.get(key);
+  const now = Date.now();
   // Alarms may be delayed while the browser is closed. Expiry is enforced
   // at read time too; do not delete here, which could race a fresh upsert.
-  return row?.protocol === CACHE_PROTOCOL &&
-    Number.isFinite(row.createdAt) &&
-    row.createdAt > Date.now() - CACHE_TTL_MS &&
-    typeof row.value === 'string' &&
-    row.value.trim()
-    ? { text: row.value, detectedSource: row.detectedSource }
-    : undefined;
+  if (
+    row?.protocol !== CACHE_PROTOCOL ||
+    !Number.isFinite(row.createdAt) ||
+    row.createdAt <= expiryCutoff(config, now) ||
+    typeof row.value !== 'string' ||
+    !row.value.trim()
+  )
+    return undefined;
+  // `update` never creates a row, so a renewal cannot resurrect an entry a
+  // concurrent clear just deleted.
+  if (config.renewOnHit && row.createdAt < now - CACHE_RENEW_INTERVAL_MS) {
+    void table.update(key, { createdAt: now }).catch(() => {});
+  }
+  return { text: row.value, detectedSource: row.detectedSource };
 }
 
 export async function putCached(entry: TranslationCacheEntity): Promise<void> {
@@ -67,10 +101,22 @@ export async function sweepOlderThan(cutoff: number): Promise<number> {
   return db().translationCache.where('createdAt').below(cutoff).delete();
 }
 
+/** How many entries saving `config` would delete (all of them when it turns the cache off). */
+export async function countRemovedBy(config: CacheConfig): Promise<number> {
+  const table = db().translationCache;
+  return config.enabled ? table.where('createdAt').below(expiryCutoff(config)).count() : table.count();
+}
+
+/** Delete every entry expired under the current policy. Returns the count removed. */
+export async function sweepExpired(): Promise<number> {
+  return sweepOlderThan(expiryCutoff(await getCachePolicy()));
+}
+
 /**
  * Bound the cache by ENTRY COUNT as well as age: a heavy reader can write
  * hundreds of thousands of segments inside the TTL window (hundreds of MB of
- * IndexedDB). Deletes the oldest entries beyond `max`. Returns count removed.
+ * IndexedDB). Deletes the entries with the oldest `createdAt` beyond `max`
+ * (least recently used when renew-on-hit is on). Returns count removed.
  */
 export async function capEntryCount(max: number): Promise<number> {
   if (!Number.isSafeInteger(max) || max < 0) throw new RangeError('Invalid cache entry limit');
@@ -99,6 +145,7 @@ export const dexieCache: TranslationCache = {
   get: getCached,
   getResult: getCachedResult,
   async set(key, value, detectedSource) {
+    if (!(await getCachePolicy()).enabled) return;
     await putCached({ key, value, detectedSource, createdAt: Date.now(), protocol: CACHE_PROTOCOL });
   },
 };

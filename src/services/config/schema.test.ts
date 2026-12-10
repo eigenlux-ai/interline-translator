@@ -57,6 +57,20 @@ describe('config schema', () => {
     const parsed = configSchema.parse(legacy);
     expect(parsed.appearance.displayMode).toBe('bilingual');
   });
+
+  it('supplies the cache policy default for configs saved before that field', () => {
+    const legacy = defaultConfig() as unknown as Record<string, unknown>;
+    delete legacy.cache;
+    expect(configSchema.parse(legacy).cache).toEqual({ enabled: true, ttlDays: 30, renewOnHit: true });
+  });
+
+  it('rejects a cache lifetime outside 1–365 whole days', () => {
+    for (const ttlDays of [0, 366, 1.5]) {
+      expect(configSchema.safeParse({ ...defaultConfig(), cache: { ...defaultConfig().cache, ttlDays } }).success).toBe(
+        false
+      );
+    }
+  });
 });
 
 describe('provider baseURL safety', () => {
