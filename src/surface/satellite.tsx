@@ -37,7 +37,6 @@ import { SATELLITE_TAG, SURFACE_ROOT_CLASS } from '@/constants';
 import { useSurface } from './context';
 import { bridgeFocus } from './focus-bridge';
 import { resolveIsolatedEvents } from './isolate-events';
-import { guardSurfaceInteractions } from './trusted-events';
 import { useSurfaceColorScheme } from './use-color-scheme';
 
 export interface SatelliteHandle {
@@ -253,7 +252,6 @@ class SatelliteRegistry {
     if (this.colorScheme) rootElement.setAttribute('data-mantine-color-scheme', this.colorScheme);
     if (this.dir) rootElement.setAttribute('dir', this.dir);
     shadowRoot.append(rootElement);
-    guardSurfaceInteractions(shadowRoot, rootElement);
     this.records.set(id, { id, anchor, position, hostElement, rootElement, node });
     // Capture dynamic styles only while satellites need them.
     if (this.records.size === 1 && this.styleSource) this.refreshSheets(this.styleSource);

@@ -3,7 +3,6 @@ import { FocusTrap, MantineProvider, Menu, Modal, Popover } from '@mantine/core'
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SURFACE_ROOT_CLASS } from '@/constants';
-import { trustedEvent } from '@/test-utils/trusted-event';
 import { SurfaceProvider } from './context';
 import type { SurfaceEnv } from './defs';
 import { bridgeFocus } from './focus-bridge';
@@ -37,9 +36,7 @@ function surfaceShadowRoot(isolate = true) {
 /** Press Tab on whatever holds focus in `shadowRoot`; returns the keydown. */
 function tab(shadowRoot: ShadowRoot, shiftKey = false) {
   const target = shadowRoot.activeElement ?? shadowRoot.firstElementChild!;
-  const event = trustedEvent(
-    new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, composed: true, cancelable: true })
-  );
+  const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, composed: true, cancelable: true });
   target.dispatchEvent(event);
   return event;
 }

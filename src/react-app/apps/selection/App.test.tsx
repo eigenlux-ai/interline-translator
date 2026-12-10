@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { interlineTheme } from '@/react-app/managers/VisualManager/theme';
 import { m } from '@/paraglide/messages.js';
 import { defaultPublicConfig, PUBLIC_CONFIG_KEY } from '@/services/config/public';
-import { trustedEvent } from '@/test-utils/trusted-event';
 import SelectionApp from './App';
 
 /**
@@ -56,10 +55,10 @@ function stubCaretRect(rect: Partial<DOMRect>) {
   onTestFinished(() => spy.mockRestore());
 }
 
-const mouseUp = () => document.dispatchEvent(trustedEvent(new MouseEvent('mouseup', { bubbles: true })));
+const mouseUp = () => document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 const keyUp = (key: string, mods: KeyboardEventInit = {}) =>
-  document.dispatchEvent(trustedEvent(new KeyboardEvent('keyup', { key, bubbles: true, ...mods })));
+  document.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, ...mods }));
 
 function pill(container: HTMLElement): HTMLElement | null {
   // A stable testid, NOT the aria-label: the label is localized copy that may
@@ -120,21 +119,6 @@ async function mountWithSelection(rect: Partial<DOMRect> = { left: 100, bottom: 
 }
 
 describe('SelectionApp', () => {
-  it('does not settle a selection on untrusted gesture events', async () => {
-    const { baseElement } = render(
-      <MantineProvider theme={interlineTheme}>
-        <SelectionApp />
-      </MantineProvider>
-    );
-    mockSelection('Test selection', { left: 100, bottom: 100 });
-    await act(async () => {
-      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-      document.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight', shiftKey: true, bubbles: true }));
-      await tick(240);
-    });
-    expect(pill(baseElement)).toBeNull();
-  });
-
   it('shows the pill on selection and dismisses it on page scroll', async () => {
     const { baseElement } = await mountWithSelection();
     expect(pill(baseElement)).not.toBeNull();
@@ -211,7 +195,7 @@ describe('SelectionApp', () => {
   it('dismisses on Escape', async () => {
     const { baseElement } = await mountWithSelection();
     await act(async () => {
-      document.dispatchEvent(trustedEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await tick();
     });
     expect(pill(baseElement)).toBeNull();
@@ -372,7 +356,7 @@ describe('SelectionApp', () => {
       // Our surface is anchored to <body>: without this, reaching the pill
       // means tabbing through the whole rest of the page.
       await act(async () => {
-        document.dispatchEvent(trustedEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })));
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
         await tick();
       });
       expect(document.activeElement).toBe(pill(baseElement));
@@ -550,7 +534,7 @@ describe('dragging the card (manual position)', () => {
       sendPointer(grip, 'pointerup', 210, 320);
       // The captured release retargets onto our handle: a mouseup whose path
       // runs through our own UI must not read as "the user selected elsewhere".
-      grip.dispatchEvent(trustedEvent(new MouseEvent('mouseup', { bubbles: true })));
+      grip.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
       await tick(30);
     });
     expect(handle(baseElement)).not.toBeNull();

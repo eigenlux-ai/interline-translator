@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { clickElement, connect, page, pressKey, selectTextRange } from './cdp.mjs';
+import { connect, page } from './cdp.mjs';
 import { locales, sampleHtml } from './fixtures.mjs';
 import { promoHtml } from './promo.mjs';
 
@@ -116,7 +116,7 @@ try {
     // Keyboard-equivalent activation; focus reveals a tucked launcher first.
     await article.evaluate(`${shadow}.querySelector('button[aria-pressed]').focus()`);
     await delay(200);
-    await pressKey(article, 'Enter', 13);
+    await article.evaluate(`${shadow}.querySelector('button[aria-pressed]').click()`);
     await until(
       () =>
         article.evaluate(`document.querySelectorAll('[data-omni-translated][data-omni-state="done"]').length === 3`),
@@ -131,21 +131,14 @@ try {
 
     const selection = await open(`${host}/?locale=${locale}&mode=selection`);
     await ready(selection);
-    await selectTextRange(
-      selection,
-      `(() => {
-        const node = document.querySelector('#p0').firstChild;
-        const range = document.createRange();
-        range.setStart(node, 0);
-        range.setEnd(node, node.textContent.indexOf('.') + 1);
-        return range;
-      })()`
+    await selection.evaluate(
+      `(()=>{const node=document.querySelector('#p0').firstChild;const range=document.createRange();range.setStart(node,0);range.setEnd(node,node.textContent.indexOf('.')+1);const s=window.getSelection();s.removeAllRanges();s.addRange(range);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));})()`
     );
     await until(
       () => selection.evaluate(`!!${shadow}.querySelector('[data-testid="omni-selection-pill"]')`),
       'selection pill'
     );
-    await clickElement(selection, `${shadow}.querySelector('[data-testid="omni-selection-pill"]')`);
+    await selection.evaluate(`${shadow}.querySelector('[data-testid="omni-selection-pill"]').click()`);
     await until(
       () => selection.evaluate(`!!${shadow}.querySelector('button[aria-label="朗读"]')`),
       'selection translation',

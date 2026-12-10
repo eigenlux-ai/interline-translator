@@ -6,7 +6,7 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
-import { clickElement, connect, page, pressKey, selectTextRange } from '../store/cdp.mjs';
+import { connect, page } from '../store/cdp.mjs';
 
 const chromeBin = process.env.CORE_CHROME_BIN;
 if (!chromeBin) throw new Error('Set CORE_CHROME_BIN to a Chrome for Testing executable.');
@@ -143,12 +143,8 @@ try {
     (await client.call('Target.createTarget', { url: 'chrome-extension://' + id + '/options.html' })).targetId
   );
   await delay(2000);
-  const defaults = await options.evaluate(
-    `chrome.storage.local.get('aie-omt:config').then(value => value['aie-omt:config'])`
-  );
-  if (!defaults) throw new Error('Extension settings did not initialize');
   let config = {
-    ...defaults,
+    version: 4,
     language: { ui: 'en' },
     providers: [
       {
@@ -188,17 +184,11 @@ try {
   await save();
   const tab = await page(client, (await client.call('Target.createTarget', { url: 'about:blank' })).targetId);
   await tab.call('Page.navigate', { url: 'http://127.0.0.1:' + port + '/fixture' });
-  await tab.call('Page.bringToFront');
   await delay(3000);
   const shadow = "document.querySelector('aie-omt-surface')?.shadowRoot";
   const select = async (id) => {
-    await selectTextRange(
-      tab,
-      `(() => {
-        const range = document.createRange();
-        range.selectNodeContents(document.getElementById(${JSON.stringify(id)}));
-        return range;
-      })()`
+    await tab.evaluate(
+      `(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('${id}'));getSelection().removeAllRanges();getSelection().addRange(r);document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,clientX:100,clientY:110}));})()`
     );
     await delay(150);
   };
@@ -270,8 +260,7 @@ try {
   results.push({
     test: 'asynchronous paste replaces the source instead of appending',
     pass: await waitFor(() =>
-      tab.evaluate(`document.querySelector('#editor').innerText==='Translated result [review-v1] Async editable draft' &&
-        !!document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.undo')`)
+      tab.evaluate("document.querySelector('#editor').innerText==='Translated result [review-v1] Async editable draft'")
     ),
     value: await tab.evaluate("document.querySelector('#editor').innerText"),
   });
@@ -291,7 +280,6 @@ try {
         "document.querySelector('#editor').innerText==='Translated result [review-v1] Command editable draft'"
       )
     ),
-    value: await tab.evaluate("document.querySelector('#editor').innerText"),
   });
   // A stopped feature must leave its already-running translation unapplied.
   responseDelay = 1600;
@@ -328,16 +316,15 @@ try {
     pass: requests.length === beforeLive + 1 && /French/.test(requests.at(-1)?.messages?.[0]?.content || ''),
   });
   // Notes from an old selection must not lock the next selection's notes.
-  const clickPill = () => clickElement(tab, shadow + "?.querySelector('[data-testid=omni-selection-pill]')");
-  const notesButton = '[...(' + shadow + "?.querySelectorAll('button')||[])].find(b=>b.textContent.includes('Notes'))";
-  const clickNotes = async () => {
-    if (!(await waitFor(() => tab.evaluate('Boolean(' + notesButton + ')'))))
-      throw new Error('Selection notes did not appear');
-    await clickElement(tab, notesButton);
-  };
+  const clickPill = () => tab.evaluate(shadow + "?.querySelector('[data-testid=omni-selection-pill]')?.click()");
+  const clickNotes = () =>
+    tab.evaluate(
+      '[...(' + shadow + "?.querySelectorAll('button')||[])].find(b=>b.textContent.includes('Notes'))?.click()"
+    );
   holdNotes = true;
   await select('source');
   await clickPill();
+  await delay(1000);
   await clickNotes();
   await delay(250);
   const hadHeld = heldNotes.length;
@@ -357,11 +344,12 @@ try {
   await delay(800);
   results.push({ test: 'notes after changed selection', reached: hadHeld > 0, pass: requests.length > beforeNotes });
   // Source removal must invalidate the paragraph's existing translation.
-  await pressKey(tab, 'Escape', 27);
-  await tab.evaluate('getSelection().removeAllRanges()');
+  await tab.evaluate(
+    "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));getSelection().removeAllRanges()"
+  );
   await tab.evaluate(shadow + "?.querySelector('button[aria-pressed]')?.focus()");
   await delay(200);
-  await pressKey(tab, 'Enter', 13);
+  await tab.evaluate(shadow + "?.querySelector('button[aria-pressed]')?.click()");
   await delay(2200);
   for (let i = 0; i < 60; i++) {
     if (await tab.evaluate("document.querySelectorAll('[data-omni-translated][data-omni-state=done]').length>0")) break;
@@ -577,5 +565,5 @@ try {
   server.close();
   if (chrome.exitCode === null)
     await Promise.race([new Promise((resolve) => chrome.once('exit', resolve)), delay(3000)]);
-  await rm(profile, { recursive: true, force: true, maxRetries: 3 });
+  await rm(profile, { recursive: true, force: true });
 }

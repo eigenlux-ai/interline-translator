@@ -4,7 +4,6 @@ import { MantineProvider } from '@mantine/core';
 import { render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SATELLITE_TAG, SURFACE_ROOT_CLASS } from '@/constants';
-import { trustedEvent } from '@/test-utils/trusted-event';
 import { SurfaceProvider } from './context';
 import type { SurfaceEnv } from './defs';
 import { createSatellite, SatelliteOutlet } from './satellite';
@@ -383,7 +382,7 @@ it('hands Tab to the document keydown listeners of this context while keeping it
   window.addEventListener('keydown', onWindow);
   try {
     const root = onMount.mock.calls[0]![0];
-    root.dispatchEvent(trustedEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, composed: true })));
+    root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, composed: true }));
     expect(onDocument).toHaveBeenCalledTimes(1);
     expect(onWindow).not.toHaveBeenCalled();
   } finally {
