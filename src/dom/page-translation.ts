@@ -86,6 +86,11 @@ export interface PageTranslatorOptions {
   target: LangCode;
   /** The page's re-translate cutoff, read for every batch (see TranslateRequest.freshSince). */
   freshSince?: () => number | undefined;
+  /**
+   * The site whose rules (glossary, prompt style) apply. Defaults to this
+   * document's hostname; an about:blank/srcdoc frame passes the site it inherits.
+   */
+  domain?: string;
   /** Languages the user already reads — never translate text detected as one. */
   skipLanguages?: readonly LangCode[];
   /** Opt-in visual treatment of the translation (blend/underline/highlight/…). */
@@ -291,7 +296,7 @@ export class PageTranslator {
       // Sample only when this view first needs an overview. Toggling
       // translation must not generate a new paraphrase.
       if ((this.root.textContent ?? '').replace(/\s+/g, ' ').trim().length < 600) return '';
-      const text = ((this.root as HTMLElement).innerText ?? this.root.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const text = sampleText(this.root as HTMLElement);
       if (text.length < 600) return '';
       return getTranslationService().summarizePage(text.slice(0, 8000), this.opts.target);
     });
@@ -1260,7 +1265,7 @@ export class PageTranslator {
         // hits, and short UI chrome is exactly what benefits most from the
         // title's disambiguation. Capped to bound token cost.
         context: {
-          domain: win?.location.hostname || undefined,
+          domain: this.opts.domain || win?.location.hostname || undefined,
           title: this.contextTitle || undefined,
           summary: summary || undefined,
         },
@@ -1621,4 +1626,23 @@ function isUnchanged(translated: string, serialized: string, visible: string): b
   if (t === s) return true;
   const v = norm(visible);
   return v !== s && t === v; // visible-branch only when placeholders were present
+}
+
+const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The rendered text of `root` for the page overview, without what the user is
+ * writing: an editable region (or a designMode document) is a draft, never
+ * page content, and must not reach the summary request.
+ */
+function sampleText(root: HTMLElement): string {
+  if (root.ownerDocument.designMode === 'on' || root.isContentEditable) return '';
+  let text = squash(root.innerText ?? root.textContent ?? '');
+  for (const editor of root.querySelectorAll<HTMLElement>('[contenteditable]')) {
+    const mode = editor.getAttribute('contenteditable');
+    if (mode !== '' && mode !== 'true' && mode !== 'plaintext-only') continue;
+    const draft = squash(editor.innerText ?? editor.textContent ?? '');
+    if (draft) text = squash(text.replace(draft, ' ')); // a nested editor's text is already gone
+  }
+  return text;
 }

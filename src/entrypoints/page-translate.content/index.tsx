@@ -170,6 +170,8 @@ export default defineContentScript({
         translationFont: config.appearance.translationFont,
         paragraphInterleave: config.appearance.paragraphInterleave,
         freshSince: () => freshSince,
+        // Site rules follow the site this frame belongs to (srcdoc/about:blank inherit it).
+        domain: effectiveHostname() || undefined,
         // Failure copy is resolved HERE, at the layer that owns i18n — and per
         // call, because the interface language follows translate.target and can
         // change while a page is translated.

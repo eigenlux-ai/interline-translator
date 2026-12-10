@@ -40,8 +40,13 @@ export interface TranslationCache {
 export const CACHE_PROTOCOL = 2;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Renew-on-hit writes at most once per entry per day. */
-export const CACHE_RENEW_INTERVAL_MS = DAY_MS;
+/**
+ * Renew-on-hit writes at most once per entry per day, and at least twice per
+ * lifetime, so even a one-day entry can be renewed before it expires.
+ */
+function renewInterval(config: CacheConfig): number {
+  return Math.min(DAY_MS, (config.ttlDays * DAY_MS) / 2);
+}
 
 let policy: CacheConfig | Promise<CacheConfig> = defaultCacheConfig();
 
@@ -102,7 +107,7 @@ async function getCachedResult(
     return undefined;
   // `update` never creates a row, so a renewal cannot resurrect an entry a
   // concurrent clear just deleted.
-  if (config.renewOnHit && row.createdAt < now - CACHE_RENEW_INTERVAL_MS) {
+  if (config.renewOnHit && row.createdAt < now - renewInterval(config)) {
     void table.update(key, { createdAt: now }).catch(() => {});
   }
   return { text: row.value, detectedSource: row.detectedSource };

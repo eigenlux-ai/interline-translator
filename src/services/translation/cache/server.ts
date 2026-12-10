@@ -15,7 +15,7 @@ import type { CacheClearScope, CacheStats } from '@/data/models';
 import { cacheConfigSchema } from '@/services/config/schema';
 import { clearSubtitleCache } from '@/services/subtitles/cache';
 import { cacheStats, clearPageCache, countRemovedBy, getCachePolicy, sweepExpired } from './db';
-import { reloadCachePolicy } from './policy';
+import { applyCachePolicyToStore, reloadCachePolicy } from './policy';
 
 const SCOPES: readonly CacheClearScope[] = ['page', 'subtitle', 'all'];
 
@@ -53,13 +53,12 @@ export function registerCacheServer(): void {
     assertTrusted(sender);
     return countRemovedBy(cacheConfigSchema.parse(data));
   });
-  // Called after the settings page saved config.cache: off drops everything
-  // (it would never be read again), a shorter lifetime drops what it expires.
+  // Called after the settings page saved config.cache, so its counts reflect
+  // the applied policy. (The config watcher applies it too; doing it twice is harmless.)
   onMessage('applyCachePolicy', async ({ sender }) => {
     assertTrusted(sender);
     reloadCachePolicy();
-    if (!(await getCachePolicy()).enabled) return clear('all');
-    await sweepExpired();
+    await applyCachePolicyToStore(await getCachePolicy());
     return cacheStats();
   });
 }

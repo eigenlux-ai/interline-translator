@@ -438,6 +438,62 @@ describe('PageTranslator', () => {
     pt.stop();
   });
 
+  it('Whole-page context on: a draft in an editor on the page never reaches the summary', async () => {
+    const draft = 'Confidential draft numbers '.repeat(30);
+    document.body.innerHTML = `<p>${'Harbor logbook notes '.repeat(40)}</p><div contenteditable="true"><p>${draft}</p></div>`;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    pt.start();
+    await waitForDone(1);
+    await waitFor(() => summarizePage.mock.calls.length === 1);
+    const sampled = summarizePage.mock.calls[0][0] as string;
+    expect(sampled).toContain('Harbor logbook notes');
+    expect(sampled).not.toContain('Confidential draft');
+    pt.stop();
+  });
+
+  it('a designMode document (an iframe rich-text editor) is never translated or sampled', async () => {
+    document.body.innerHTML = `<p>${'Private draft for the board '.repeat(40)}</p><p>Second draft line</p>`;
+    document.designMode = 'on';
+    try {
+      expect(document.designMode).toBe('on');
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        pageContext: true,
+      });
+      pt.start();
+      await tick();
+      await tick();
+      expect(translateBatch).not.toHaveBeenCalled();
+      expect(summarizePage).not.toHaveBeenCalled();
+      expect(document.querySelector(`[${DATA_OMNI.translated}]`)).toBeNull();
+      pt.stop();
+    } finally {
+      document.designMode = 'off';
+    }
+  });
+
+  it('applies the inherited site, when given, to the site rules', async () => {
+    document.body.innerHTML = '<p>Hello inherited site</p>';
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      domain: 'parent.example',
+    });
+    pt.start();
+    await waitForDone(1);
+    const meta = translateBatch.mock.calls[0][0] as { context?: { domain?: string } };
+    expect(meta.context?.domain).toBe('parent.example');
+    pt.stop();
+  });
+
   it('Whole-page context off (default): no summary call, no summary in context', async () => {
     document.body.innerHTML = '<p>Hello plain</p>';
     const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });

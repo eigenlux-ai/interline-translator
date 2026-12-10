@@ -143,6 +143,17 @@ describe('cache policy', () => {
     await vi.waitFor(async () => expect(await getCached('k')).toBe('v'));
   });
 
+  it('a one-day entry still gets renewed before it expires', async () => {
+    setCachePolicy({ enabled: true, ttlDays: 1, renewOnHit: true });
+    await putCached({ key: 'k', value: 'v', createdAt: 0, protocol: CACHE_PROTOCOL });
+    at(DAY / 2 - 1);
+    expect(await getCached('k')).toBe('v'); // under half a lifetime: no write
+    at(DAY * 0.75);
+    expect(await getCached('k')).toBe('v'); // renews the lifetime from here
+    at(DAY * 1.5);
+    await vi.waitFor(async () => expect(await getCached('k')).toBe('v'));
+  });
+
   it('counts what a policy would delete without deleting it', async () => {
     await putCached({ key: 'old', value: 'o', createdAt: 0, protocol: CACHE_PROTOCOL });
     await putCached({ key: 'new', value: 'n', createdAt: 10 * DAY, protocol: CACHE_PROTOCOL });
