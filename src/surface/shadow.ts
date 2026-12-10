@@ -20,6 +20,7 @@ import { bridgeFocus } from './focus-bridge';
 import { resolveIsolatedEvents } from './isolate-events';
 import { shadowRootSelector } from './root-selector';
 import { releaseSatellites } from './satellite';
+import { guardSurfaceInteractions } from './trusted-events';
 
 type ShadowRootUiCtx = Parameters<typeof createShadowRootUi>[0];
 
@@ -134,7 +135,9 @@ export async function createShadowSurfaceUi<TMounted>(ctx: ShadowRootUiCtx, opti
   let stylesAttached = false;
   // WXT calls onMount on every mount(); remembered so a repeated mount()
   // without remove() reuses the app instead of starting a second one.
-  let current: { rootElement: HTMLElement; shadowRoot: ShadowRoot; mounted: TMounted } | undefined;
+  let current:
+    | { rootElement: HTMLElement; shadowRoot: ShadowRoot; mounted: TMounted; releaseInteractions: () => void }
+    | undefined;
 
   const ui = await createShadowRootUi<TMounted>(ctx, {
     name: options.name,
@@ -156,6 +159,8 @@ export async function createShadowSurfaceUi<TMounted>(ctx: ShadowRootUiCtx, opti
       const rootElement = document.createElement('div');
       rootElement.classList.add(SURFACE_ROOT_CLASS);
       container.append(rootElement);
+      current?.releaseInteractions();
+      const releaseInteractions = guardSurfaceInteractions(shadowRoot, rootElement);
       // Mantine handles focus on `document`, which neither sees the focused
       // element in here nor the Tab keys isolation stops; see surface/focus-bridge.
       bridgeFocus(shadowRoot, { relayTab: resolveIsolatedEvents(options.isolateEvents).includes('keydown') });
@@ -169,12 +174,13 @@ export async function createShadowSurfaceUi<TMounted>(ctx: ShadowRootUiCtx, opti
         colorSchemeStrategy: options.colorSchemeStrategy ?? 'extension',
       };
 
-      current = { rootElement, shadowRoot, mounted: options.onMount(rootElement, env) };
+      current = { rootElement, shadowRoot, releaseInteractions, mounted: options.onMount(rootElement, env) };
       return current.mounted;
     },
     onRemove: (mounted) => {
       // Only for a mounted UI: remove() can run more than once (see below).
       if (!current) return;
+      current.releaseInteractions();
       // Satellites live outside the shadow host, so WXT's remove() would leave them behind.
       releaseSatellites(current.shadowRoot);
       current = undefined;

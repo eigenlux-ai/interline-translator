@@ -278,14 +278,15 @@ export default function SelectionApp() {
       timer = window.setTimeout(() => settle(point), delay);
     };
     const onMouseUp = (e: MouseEvent) => {
-      if (isOwnUi(e) || pinned) return;
+      if (!e.isTrusted || isOwnUi(e) || pinned) return;
       schedule(0, { x: e.clientX, y: e.clientY });
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (isOwnUi(e) || !isSelectionGesture(e) || pinned) return;
+      if (!e.isTrusted || isOwnUi(e) || !isSelectionGesture(e) || pinned) return;
       schedule(KEY_SETTLE_MS, null);
     };
     const onKey = (e: KeyboardEvent) => {
+      if (!e.isTrusted) return;
       if (e.key === 'Escape') {
         dismiss();
         return;

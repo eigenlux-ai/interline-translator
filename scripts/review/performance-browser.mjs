@@ -6,7 +6,7 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
-import { connect, page } from '../store/cdp.mjs';
+import { connect, page, pressKey } from '../store/cdp.mjs';
 
 const chromeBin = process.env.CORE_CHROME_BIN;
 if (!chromeBin) throw new Error('Set CORE_CHROME_BIN to a Chrome for Testing executable.');
@@ -163,8 +163,12 @@ try {
     (await client.call('Target.createTarget', { url: 'chrome-extension://' + id + '/options.html' })).targetId
   );
   await delay(2000);
+  const defaults = await options.evaluate(
+    `chrome.storage.local.get('aie-omt:config').then(value => value['aie-omt:config'])`
+  );
+  if (!defaults) throw new Error('Extension settings did not initialize');
   let config = {
-    version: 4,
+    ...defaults,
     language: { ui: 'en' },
     providers: [
       {
@@ -236,7 +240,7 @@ try {
   const before = await metrics();
   await tab.evaluate(shadow + "?.querySelector('button[aria-pressed]')?.focus()");
   await delay(150);
-  await tab.evaluate(shadow + "?.querySelector('button[aria-pressed]')?.click()");
+  await pressKey(tab, 'Enter', 13);
   await delay(6000);
   const after = await metrics();
   results.push({

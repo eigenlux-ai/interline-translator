@@ -9,6 +9,7 @@ import { SATELLITE_TAG } from '@/constants';
 import type { VideoSubtitleView } from '@/dom/video-subtitles/runtime';
 import { m } from '@/paraglide/messages';
 import { defaultVideoSubtitles } from '@/services/config/video-subtitles';
+import { trustedEvent } from '@/test-utils/trusted-event';
 import { mountVideoSubtitleRenderer, PlayerSubtitles } from './renderer';
 
 const render = (node: ReactElement) => renderTree(<MantineProvider env="test">{node}</MantineProvider>);
@@ -226,7 +227,7 @@ it('mounts through the host outlet, shares styles/theme, preserves controls acro
   expect(shadow.adoptedStyleSheets.length).toBeGreaterThan(0);
   expect(shadow.textContent).toContain('你好');
   const settings = shadow.querySelector<HTMLButtonElement>(`button[aria-label="${m.video_subtitles_title()}"]`)!;
-  await act(async () => fireEvent.click(settings));
+  await act(async () => fireEvent(settings, trustedEvent(new MouseEvent('click', { bubbles: true, composed: true }))));
   expect(shadow.querySelector('[role="dialog"]')).toBeTruthy();
   await act(async () => renderer.render({ ...fixture(), translation: 'Updated' }));
   expect(shadow.querySelector('[role="dialog"]')).toBeTruthy();
@@ -235,7 +236,7 @@ it('mounts through the host outlet, shares styles/theme, preserves controls acro
   player.addEventListener('keydown', key);
   shadow
     .querySelector('input[role=combobox]')!
-    .dispatchEvent(new KeyboardEvent('keydown', { key: 'k', bubbles: true, composed: true }));
+    .dispatchEvent(trustedEvent(new KeyboardEvent('keydown', { key: 'k', bubbles: true, composed: true })));
   expect(key).not.toHaveBeenCalled();
   await act(async () => shadow.querySelectorAll<HTMLInputElement>('input:not([type="hidden"])')[1].focus());
   expect(uiState.focusControl).toBeGreaterThanOrEqual(0);
