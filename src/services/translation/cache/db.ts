@@ -10,7 +10,7 @@
  */
 
 import Dexie, { type Table } from 'dexie';
-import type { TranslateResult, TranslationCacheEntity } from '@/data/models';
+import type { CacheStats, TranslateResult, TranslationCacheEntity } from '@/data/models';
 
 export interface TranslationCache {
   get(key: string): Promise<string | undefined>;
@@ -106,4 +106,32 @@ export const dexieCache: TranslationCache = {
 /** Delete one namespace without disturbing page translations. */
 export async function clearCacheNamespace(prefix: string): Promise<void> {
   await db().translationCache.where(':id').startsWith(prefix).delete();
+}
+
+/**
+ * Subtitle entries share this table under `subtitle:`-prefixed keys
+ * (services/subtitles/cache); every other key is a page/selection/input
+ * translation. `;` is the code point after `:`, so
+ * [SUBTITLE_START, SUBTITLE_END) is exactly the subtitle key range.
+ */
+const SUBTITLE_START = 'subtitle:';
+const SUBTITLE_END = 'subtitle;';
+
+export async function cacheStats(): Promise<CacheStats> {
+  const database = db();
+  const table = database.translationCache;
+  // One read transaction: a write or sweep landing between the two counts
+  // would skew the derived page count.
+  return database.transaction('r', table, async () => {
+    const [total, subtitle] = await Promise.all([
+      table.count(),
+      table.where(':id').between(SUBTITLE_START, SUBTITLE_END, true, false).count(),
+    ]);
+    return { page: total - subtitle, subtitle };
+  });
+}
+
+/** Delete every non-subtitle entry; the subtitle range is left intact. */
+export async function clearPageCache(): Promise<void> {
+  await db().translationCache.where(':id').below(SUBTITLE_START).or(':id').aboveOrEqual(SUBTITLE_END).delete();
 }

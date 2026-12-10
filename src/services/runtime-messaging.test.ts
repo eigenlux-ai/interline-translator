@@ -7,12 +7,14 @@ import { defaultConfig } from './config/schema';
 import { getConfig, setConfig } from './config/storage';
 import { clearSubtitleCache } from './subtitles/cache';
 import { registerSubtitleServer } from './subtitles/server';
+import { cacheStats, clearPageCache } from './translation/cache/db';
+import { registerCacheServer } from './translation/cache/server';
 import { getTranslationService } from './translation/contract';
 import { executeTranslate } from './translation/execute';
 import { registerTranslationService } from './translation/impl';
 
 vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn() }));
-vi.mock('./translation/cache/db', () => ({ dexieCache: {} }));
+vi.mock('./translation/cache/db', () => ({ dexieCache: {}, cacheStats: vi.fn(), clearPageCache: vi.fn() }));
 vi.mock('./subtitles/cache', () => ({ clearSubtitleCache: vi.fn() }));
 vi.mock('./subtitles/manager', () => ({
   SubtitleRequestManager: class {
@@ -54,10 +56,13 @@ beforeEach(() => {
     return Promise.resolve();
   });
   vi.mocked(clearSubtitleCache).mockResolvedValue(undefined);
+  vi.mocked(clearPageCache).mockResolvedValue(undefined);
+  vi.mocked(cacheStats).mockResolvedValue({ page: 1, subtitle: 2 });
   vi.mocked(executeTranslate).mockResolvedValue({ text: 'Translated fixture', providerId: 'fixture' });
   registerConfigGateway();
   registerTranslationService();
   registerSubtitleServer();
+  registerCacheServer();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -133,4 +138,28 @@ it('relays asynchronous failures and allows subsequent requests to succeed', asy
   ).resolves.toMatchObject({
     text: 'Translated fixture',
   });
+});
+
+it('serves cache counts and scoped clearing to extension pages', async () => {
+  await expect(sendMessage('getCacheStats', undefined)).resolves.toEqual({ page: 1, subtitle: 2 });
+  for (const [scope, page, subtitle] of [
+    ['page', 1, 0],
+    ['subtitle', 0, 1],
+    ['all', 1, 1],
+  ] as const) {
+    vi.mocked(clearPageCache).mockClear();
+    vi.mocked(clearSubtitleCache).mockClear();
+    await expect(sendMessage('clearTranslationCache', scope)).resolves.toEqual({ page: 1, subtitle: 2 });
+    expect(clearPageCache).toHaveBeenCalledTimes(page);
+    expect(clearSubtitleCache).toHaveBeenCalledTimes(subtitle);
+  }
+  await expect(sendMessage('clearTranslationCache', 'everything' as never)).rejects.toThrow('Invalid cache scope');
+});
+
+it('keeps cache maintenance inaccessible to content senders', async () => {
+  sender = { id: fakeBrowser.runtime.id, url: 'https://example.test/editor' };
+  await expect(sendMessage('getCacheStats', undefined)).rejects.toThrow('Unauthorized');
+  await expect(sendMessage('clearTranslationCache', 'all')).rejects.toThrow('Unauthorized');
+  expect(clearPageCache).not.toHaveBeenCalled();
+  expect(clearSubtitleCache).not.toHaveBeenCalled();
 });

@@ -19,3 +19,13 @@ export interface TranslationCacheEntity {
    *  misses, never served. */
   protocol?: number;
 }
+
+/** Entry counts per cache namespace (settings "Cache" page). */
+export interface CacheStats {
+  /** Web-page translations (page, selection, input). */
+  page: number;
+  /** Video subtitle translations. */
+  subtitle: number;
+}
+
+export type CacheClearScope = 'page' | 'subtitle' | 'all';

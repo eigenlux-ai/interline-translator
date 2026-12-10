@@ -3,8 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CACHE_PROTOCOL,
   CACHE_TTL_MS,
+  cacheStats,
   capEntryCount,
   clearCache,
+  clearCacheNamespace,
+  clearPageCache,
   dexieCache,
   getCached,
   putCached,
@@ -75,4 +78,16 @@ it('overlapping capacity sweeps preserve the newest entries', async () => {
   expect(await getCached('4')).toBeUndefined();
   expect(await getCached('5')).toBe('5');
   expect(await getCached('7')).toBe('7');
+});
+
+it('counts and clears page entries without touching the subtitle range', async () => {
+  const put = (key: string) => putCached({ key, value: key, createdAt: 10_000, protocol: CACHE_PROTOCOL });
+  // Keys on both sides of the subtitle range, plus prefix look-alikes.
+  await Promise.all(['0abc', 'ffff', 'subtitle', 'subtitle;x', 'subtitle:1', 'subtitle:2'].map(put));
+  expect(await cacheStats()).toEqual({ page: 4, subtitle: 2 });
+  await clearPageCache();
+  expect(await cacheStats()).toEqual({ page: 0, subtitle: 2 });
+  expect(await getCached('subtitle:1')).toBe('subtitle:1');
+  await clearCacheNamespace('subtitle:');
+  expect(await cacheStats()).toEqual({ page: 0, subtitle: 0 });
 });
