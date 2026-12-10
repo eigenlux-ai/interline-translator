@@ -36,6 +36,14 @@ interface ProtocolMap {
   setTabPageTranslation(state: { enabled: boolean; origin: string }): void;
   /** Content → background: on load, the remembered state for this tab (null if none). */
   getTabPageTranslation(): { enabled: boolean; origin: string } | null;
+  /**
+   * Sub-frame content → background: is the tab's top document translating
+   * right now? The background asks the top frame itself; a cross-origin frame
+   * can't. False when the top has no listener yet.
+   */
+  getFramePageTranslation(): boolean;
+  /** Background → every frame of a tab: the top document's page translation changed; ask again. */
+  pageTranslationChanged(): void;
   /** Content → background: open the options / settings page in a tab. */
   openOptionsPage(): void;
   /** Content → background: open the independent subtitle preferences. */

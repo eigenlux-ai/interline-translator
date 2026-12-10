@@ -422,6 +422,22 @@ describe('PageTranslator', () => {
     pt.stop();
   });
 
+  it('Whole-page context on: a view with nothing to translate never sends its text', async () => {
+    // An editor frame: every block is editable, so no unit is ever translated.
+    document.body.innerHTML = `<div contenteditable="true"><p>${'Private draft text '.repeat(50)}</p></div>`;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    pt.start();
+    await tick();
+    await tick();
+    expect(summarizePage).not.toHaveBeenCalled();
+    pt.stop();
+  });
+
   it('Whole-page context off (default): no summary call, no summary in context', async () => {
     document.body.innerHTML = '<p>Hello plain</p>';
     const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });

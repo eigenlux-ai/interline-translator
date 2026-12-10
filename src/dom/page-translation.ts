@@ -183,6 +183,8 @@ export class PageTranslator {
   private fillRafQueued = false;
   /** Stable overview and per-text choices shared across off/on for this view. */
   private pageContext: PageContext | null = null;
+  /** The current view's overview scope, opened on the first batch that needs it. */
+  private contextScope: string | null = null;
   private contextTitle = '';
 
   /**
@@ -267,17 +269,23 @@ export class PageTranslator {
     });
   }
 
-  /** Reuse the current view's overview without delaying viewport translation. */
+  /**
+   * Scope the current view's overview. The page text is sampled only once a
+   * batch is about to be translated, so a view with nothing visible to
+   * translate (a hidden or off-screen frame, an editor) never sends it.
+   */
   private fetchPageSummary(): void {
     this.contextTitle = this.root.ownerDocument.title.trim().slice(0, 200);
-    if (!this.opts.pageContext) return;
-    const scope = JSON.stringify([
-      this.root.ownerDocument.location?.href,
-      this.contextTitle,
-      this.opts.source,
-      this.opts.target,
-    ]);
-    this.pageContext = getPageContext(this.root, scope, async () => {
+    this.pageContext = null;
+    this.contextScope = this.opts.pageContext
+      ? JSON.stringify([this.root.ownerDocument.location?.href, this.contextTitle, this.opts.source, this.opts.target])
+      : null;
+  }
+
+  /** Reuse the current view's overview without delaying viewport translation. */
+  private viewContext(): PageContext | null {
+    if (this.pageContext || this.contextScope === null) return this.pageContext;
+    this.pageContext = getPageContext(this.root, this.contextScope, async () => {
       // Sample only when this view first needs an overview. Toggling
       // translation must not generate a new paraphrase.
       if ((this.root.textContent ?? '').replace(/\s+/g, ' ').trim().length < 600) return '';
@@ -285,6 +293,7 @@ export class PageTranslator {
       if (text.length < 600) return '';
       return getTranslationService().summarizePage(text.slice(0, 8000), this.opts.target);
     });
+    return this.pageContext;
   }
 
   /**
@@ -1220,8 +1229,9 @@ export class PageTranslator {
     // after the overview arrived. Keep each text's original context and split
     // by that context so every cache key still describes its actual prompt.
     const groups = new Map<string, TranslationUnit[]>();
+    const context = this.viewContext();
     for (const unit of batch) {
-      const summary = this.pageContext?.forText(this.payload(unit).text) ?? '';
+      const summary = context?.forText(this.payload(unit).text) ?? '';
       const group = groups.get(summary);
       if (group) group.push(unit);
       else groups.set(summary, [unit]);

@@ -21,6 +21,7 @@ import { PageTranslator } from '@/dom/page-translation';
 import { syncUiLocaleFrom } from '@/i18n';
 import { getPublicConfig, watchPublicConfig } from '@/services/config/public';
 import { isSiteEnabled, shouldAutoTranslate } from '@/services/config/site-control';
+import { followTopFrame } from './follow-top';
 
 export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
@@ -64,11 +65,14 @@ export default defineContentScript({
     };
     ctx.onInvalidated(watchPublicConfig(applyInputConfig));
     ctx.onInvalidated(() => inputTranslator?.stop());
-    if (window.self !== window.top) {
-      const config = await getPublicConfig();
-      if (!inputSignature) applyInputConfig(config);
-      return;
-    }
+    // Sub-frames never own page translation: they follow the top document's
+    // live state through the background (services/page-session). Content that
+    // lives in a cross-origin iframe is otherwise never translated.
+    const isTop = window.self === window.top;
+    // about:blank/srcdoc frames have no hostname of their own: gate them by the
+    // site that created them, as input translation does.
+    const siteAllowed = (config: Awaited<ReturnType<typeof getPublicConfig>>) =>
+      isSiteEnabled(config.siteControl, effectiveHostname());
     let translator: PageTranslator | null = null;
     // Monotonic intent counter. `start()` reads config asynchronously, so two
     // near-simultaneous triggers (e.g. the ball's Translate this page + a command toggle)
@@ -89,7 +93,8 @@ export default defineContentScript({
       // `never` blocks even MANUAL triggers (the documented site-control
       // contract). Gating here — the single start() chokepoint — covers every
       // path into translation: popup, command, and the floating ball alike.
-      if (!isSiteEnabled(config.siteControl, location.hostname)) return false;
+      if (!siteAllowed(config)) return false;
+      if (!document.body) return false;
       translator = new PageTranslator(document.body, {
         source: config.translate.source,
         target: config.translate.target,
@@ -106,6 +111,7 @@ export default defineContentScript({
         errorText: humanizeError,
       });
       translator.start();
+      if (!isTop) return true;
       emitPageTranslationState(true); // keep the floating ball in sync
       // Remember this tab is translating (origin-scoped) so a full navigation
       // (forum pagination) restores it — see services/page-session.
@@ -117,9 +123,51 @@ export default defineContentScript({
       generation++; // supersede any in-flight start()
       translator?.stop();
       translator = null;
+      if (!isTop) return;
       emitPageTranslationState(false);
       void sendMessage('setTabPageTranslation', { enabled: false, origin: location.origin });
     };
+
+    // MAIN-world attachShadow signal (editor-injector.content/shadow-registry):
+    // a root attached after its host was walked is invisible to the observers —
+    // nudge the translator's debounced rescan. Same-window + same-origin + our
+    // marker only; everything else is page noise.
+    const onShadowSignal = (e: MessageEvent) => {
+      if (e.source !== window || e.origin !== location.origin) return;
+      if ((e.data as { source?: string } | null)?.source !== SHADOW_ATTACH_SIGNAL) return;
+      translator?.notifyShadowAttached();
+    };
+    window.addEventListener('message', onShadowSignal);
+    ctx.onInvalidated(() => window.removeEventListener('message', onShadowSignal));
+
+    if (!isTop) {
+      const refresh = followTopFrame(
+        () => sendMessage('getFramePageTranslation', undefined),
+        (enabled) => {
+          if (invalidated) return;
+          // Re-apply on every change, as the top does: target/style may be new.
+          stop();
+          if (enabled) void start();
+        }
+      );
+      onMessage('pageTranslationChanged', () => void refresh());
+      let allowed = true;
+      ctx.onInvalidated(
+        watchPublicConfig((c) => {
+          const now = siteAllowed(c);
+          if (!now) stop();
+          else if (!allowed) void refresh();
+          else translator?.setDisplayMode(c.appearance.displayMode ?? 'bilingual');
+          allowed = now;
+        })
+      );
+      ctx.onInvalidated(stop);
+      const config = await getPublicConfig();
+      if (invalidated) return;
+      if (!inputSignature) applyInputConfig(config);
+      void refresh();
+      return;
+    }
 
     // In-page floating ball ⇆ owner. Registered synchronously (before any await)
     // so the ball's mount-time state query is never missed. The ball is the only
@@ -151,22 +199,10 @@ export default defineContentScript({
     // gateway's mirror echoes it here.)
     ctx.onInvalidated(
       watchPublicConfig((c) => {
-        if (!isSiteEnabled(c.siteControl, location.hostname)) stop();
+        if (!siteAllowed(c)) stop();
         else translator?.setDisplayMode(c.appearance.displayMode ?? 'bilingual');
       })
     );
-
-    // MAIN-world attachShadow signal (editor-injector.content/shadow-registry):
-    // a root attached after its host was walked is invisible to the observers —
-    // nudge the translator's debounced rescan. Same-window + same-origin + our
-    // marker only; everything else is page noise.
-    const onShadowSignal = (e: MessageEvent) => {
-      if (e.source !== window || e.origin !== location.origin) return;
-      if ((e.data as { source?: string } | null)?.source !== SHADOW_ATTACH_SIGNAL) return;
-      translator?.notifyShadowAttached();
-    };
-    window.addEventListener('message', onShadowSignal);
-    ctx.onInvalidated(() => window.removeEventListener('message', onShadowSignal));
 
     ctx.onInvalidated(() => {
       offSet();
@@ -187,8 +223,11 @@ export default defineContentScript({
     // had translation on for THIS origin, re-apply it. `start()` still gates on
     // isSiteEnabled, so a `never` site won't be restored.
     if (!translator) {
+      // A toggle made while this reply is in flight is newer: keep it.
+      const gen = generation;
       const remembered = await sendMessage('getTabPageTranslation', undefined).catch(() => null);
-      if (!invalidated && remembered?.enabled && remembered.origin === location.origin) void start();
+      if (!invalidated && gen === generation && remembered?.enabled && remembered.origin === location.origin)
+        void start();
     }
   },
 });
