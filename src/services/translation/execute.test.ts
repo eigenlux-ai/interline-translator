@@ -83,6 +83,15 @@ describe('executeTranslate — MT path', () => {
 });
 
 describe('executeTranslate — LLM path', () => {
+  it('rejects an invalid custom endpoint before calling an LLM', async () => {
+    const generate = stubGenerate('translated');
+    const config = makeConfig([{ ...llmProvider, baseURL: 'unfinished address' }], 'oai');
+    await expect(
+      executeTranslate({ text: 'Test draft', source: 'auto', target: 'en' }, config, { generate })
+    ).rejects.toThrow('Invalid provider base URL');
+    expect(generate).not.toHaveBeenCalled();
+  });
+
   it('resolves the model with the provider + key, then trims generateText output', async () => {
     const resolveModel = vi.fn(async () => SENTINEL_MODEL);
     const generate = stubGenerate('  你好世界  ');

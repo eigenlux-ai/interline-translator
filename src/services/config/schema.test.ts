@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG_VERSION, migrate } from './migrations/v001';
-import { configSchema, defaultConfig, FREE_MT_PROVIDER_ID, isSafeBaseURL } from './schema';
+import { isSafeBaseURL } from './provider-endpoint';
+import { configSchema, defaultConfig, FREE_MT_PROVIDER_ID, providerConfigSchema } from './schema';
 
 describe('config schema', () => {
   it('the seeded default config is valid', () => {
@@ -90,20 +91,29 @@ describe('provider baseURL safety', () => {
     }
   });
 
-  it('drops an unsafe endpoint but keeps the engine — and its key', () => {
-    const cfg = defaultConfig();
-    cfg.providers.push({
-      id: 'llm',
-      kind: 'openai-compatible',
-      apiKeys: ['sk-secret'],
-      baseURL: 'http://evil.example.com',
-      model: 'llama3.1',
-      enabled: true,
-    });
-    const p = configSchema.parse(cfg).providers[1];
-    expect(p.baseURL).toBeUndefined(); // never used, so the key never goes out in the clear
-    expect(p.apiKeys).toEqual(['sk-secret']);
-  });
+  it.each(['http://provider.example.test/v1', null])(
+    'keeps an invalid endpoint in a disabled draft (%s)',
+    (baseURL) => {
+      const p = providerConfigSchema.parse({
+        id: 'llm',
+        kind: 'openai-compatible',
+        apiKeys: ['fixture-key'],
+        extraHeaders: { 'X-Project': 'fixture' },
+        baseURL,
+        model: 'llama3.1',
+        enabled: true,
+      });
+      expect(p).toMatchObject({
+        baseURL: baseURL ?? expect.any(String),
+        enabled: false,
+        draft: true,
+        apiKeys: ['fixture-key'],
+        extraHeaders: { 'X-Project': 'fixture' },
+      });
+      expect(p.baseURL).toBeTruthy();
+      expect(providerConfigSchema.parse(p)).toEqual(p);
+    }
+  );
 
   it('keeps a safe endpoint verbatim', () => {
     const cfg = defaultConfig();
