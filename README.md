@@ -53,7 +53,7 @@ Restricted browser pages, such as `chrome://extensions` and `about:addons`, do n
 
 ## YouTube subtitles
 
-Click **CC** in Interline's player controls to translate subtitles for the current playback; the adjacent settings button opens display, target-language and engine controls. **Settings → Video subtitles** also provides appearance, request limits, diagnostics export and subtitle translation-cache clearing. Automatic activation is off by default and separate from page translation.
+Click **CC** in Interline's player controls to translate subtitles for the current playback; the adjacent settings button opens display, target-language and engine controls. **Settings → Video subtitles** also provides appearance, request limits and diagnostics export; subtitle translations are cleared under **Settings → Cache**. Automatic activation is off by default and separate from page translation.
 
 Watch pages, Shorts, embedded players and live/DVR captions are supported when YouTube provides captions. Interline can prefer existing human-created captions in the target language. Otherwise, subtitle text is sent to the selected translation provider; it does not transcribe audio. Caption availability and live updates depend on YouTube. Safari system-fullscreen output is available in experimental Safari builds only.
 

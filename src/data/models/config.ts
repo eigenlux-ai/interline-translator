@@ -170,6 +170,19 @@ export type BilingualStyle = (typeof BILINGUAL_STYLES)[number];
 export const DISPLAY_MODES = ['bilingual', 'translation', 'original'] as const;
 export type DisplayMode = (typeof DISPLAY_MODES)[number];
 
+/**
+ * Persistent translation cache policy (pages, selection, input and subtitles
+ * share it). Enforced in the background by services/translation/cache.
+ */
+export interface CacheConfig {
+  /** Off: translations are neither read from nor written to the cache. */
+  enabled: boolean;
+  /** Lifetime of one entry, in days (CACHE_TTL_DAYS bounds). */
+  ttlDays: number;
+  /** Count the lifetime from the last use instead of from the write. */
+  renewOnHit: boolean;
+}
+
 /** Visual presentation of in-page bilingual output. */
 export interface AppearanceConfig {
   colorScheme: 'auto' | 'light' | 'dark';
@@ -248,4 +261,5 @@ export interface Config {
   siteControl: SiteControlConfig;
   appearance: AppearanceConfig;
   videoSubtitles: VideoSubtitlesConfig;
+  cache: CacheConfig;
 }

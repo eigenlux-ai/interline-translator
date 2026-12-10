@@ -11,7 +11,21 @@
 
 import { defineExtensionMessaging } from '@webext-core/messaging';
 import type { SubtitleDiagnostic } from '@/core/subtitles/diagnostics';
-import type { Config, TranslateRequest, TranslateResult } from '@/data/models';
+import type {
+  CacheClearScope,
+  CacheConfig,
+  CacheStats,
+  Config,
+  TranslateRequest,
+  TranslateResult,
+} from '@/data/models';
+
+/** The top document's page translation, as sub-frames follow it. */
+export interface PageTranslationState {
+  enabled: boolean;
+  /** The page's re-translate cutoff (epoch ms), once one was set. */
+  freshSince?: number;
+}
 
 interface ProtocolMap {
   /** Sender-scoped input translation; the background supplies the admission owner. */
@@ -20,22 +34,42 @@ interface ProtocolMap {
   editConfig(edit: { next: Config; base: Config }): { ok: boolean };
   /** Trusted extension settings only; diagnostic events never contain transcript text. */
   exportSubtitleDiagnostics(): { version: 1; events: (SubtitleDiagnostic & { time: number })[] };
-  clearSubtitleCache(): { ok: boolean };
+  /** Trusted extension settings only: translation cache entry counts. */
+  getCacheStats(): CacheStats;
+  /** Trusted extension settings only: clear one namespace (or all); returns the new counts. */
+  clearTranslationCache(scope: CacheClearScope): CacheStats;
+  /** Trusted extension settings only: entries saving this policy would delete. */
+  previewCachePolicy(policy: CacheConfig): number;
+  /** Trusted extension settings only: bring stored entries in line with the saved policy; returns the new counts. */
+  applyCachePolicy(): CacheStats;
   /** Popup → active-tab content: turn whole-page translation on/off; returns the resulting state (e.g. false on a `never` site). */
   togglePageTranslation(enabled: boolean): boolean;
   /** Context menu / command → active-tab content: flip page translation; returns the new state. */
   flipPageTranslation(): boolean;
   /** Popup → active-tab content: is page translation currently active? */
-  getPageTranslationState(): boolean;
+  getPageTranslationState(): PageTranslationState;
   /**
    * Content → background: remember whether whole-page translation is ON for
    * THIS tab, so a full navigation (a new content script) can restore it. The
    * background keys this by `sender.tab.id` in session storage; `origin` scopes
    * it so the state doesn't bleed across a cross-origin navigation in the tab.
    */
-  setTabPageTranslation(state: { enabled: boolean; origin: string }): void;
+  setTabPageTranslation(state: {
+    enabled: boolean;
+    origin: string;
+    /** Record only, without telling the frames (they did not change: BFCache resync). */
+    quiet?: boolean;
+  }): void;
   /** Content → background: on load, the remembered state for this tab (null if none). */
   getTabPageTranslation(): { enabled: boolean; origin: string } | null;
+  /**
+   * Sub-frame content → background: is the tab's top document translating
+   * right now? The background asks the top frame itself; a cross-origin frame
+   * can't. False when the top has no listener yet.
+   */
+  getFramePageTranslation(): PageTranslationState;
+  /** Background → every frame of a tab: the top document's page translation changed; ask again. */
+  pageTranslationChanged(): void;
   /** Content → background: open the options / settings page in a tab. */
   openOptionsPage(): void;
   /** Content → background: open the independent subtitle preferences. */

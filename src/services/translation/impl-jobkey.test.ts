@@ -27,6 +27,11 @@ describe('jobKey', () => {
     expect(jobKey(config, { ...base, source: 'ja' })).not.toBe(jobKey(config, { ...base, source: 'en' }));
   });
 
+  it('differs by the re-translate CUTOFF — a fresh request must not join a cached one', () => {
+    expect(jobKey(config, { ...base, freshSince: 100 })).not.toBe(jobKey(config, { ...base }));
+    expect(jobKey(config, { ...base, freshSince: 100 })).not.toBe(jobKey(config, { ...base, freshSince: 200 }));
+  });
+
   it('uses the RESOLVED provider — distinct unresolvable ids dedup to the same engine', () => {
     // 'ghost' does not exist → falls back to the default; must equal the explicit default key.
     expect(jobKey(config, { ...base, providerId: 'ghost' })).toBe(jobKey(config, { ...base, providerId: 'oai' }));

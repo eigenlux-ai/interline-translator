@@ -2,7 +2,7 @@
 import { MantineProvider } from '@mantine/core';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { emitPageTranslationState, onSetPageTranslation } from '@/core/page-translation-bridge';
+import { emitPageTranslationState, onFreshTranslation, onSetPageTranslation } from '@/core/page-translation-bridge';
 import { interlineTheme } from '@/react-app/managers/VisualManager/theme';
 import { m } from '@/paraglide/messages.js';
 import FloatingBallApp from './App';
@@ -289,5 +289,41 @@ describe('live-apply — a setting change re-translates only after the write lan
       await act(() => tick());
       expect(requests).toEqual([true]); // now the owner re-translates, on the new config
     });
+  });
+});
+
+describe('panel — re-translate', () => {
+  const retranslateButton = (c: HTMLElement) =>
+    [...c.querySelectorAll('button')].find((b) => b.textContent === m.ball_retranslate()) ?? null;
+  const trustedClick = (el: HTMLElement) => {
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+    // Constructed events are untrusted by spec; mark this one as a real click.
+    Object.defineProperty(e, 'isTrusted', { value: true });
+    el.dispatchEvent(e);
+  };
+
+  it('is offered only while the page is translated, and only a real click asks the owner', async () => {
+    const fresh: number[] = [];
+    const off = onFreshTranslation(() => fresh.push(1));
+    try {
+      const { baseElement } = mountBall();
+      await act(() => tick());
+      reveal(baseElement);
+      act(() => subSeal(baseElement)!.click());
+      await act(() => tick());
+      expect(retranslateButton(baseElement)).toBeNull(); // nothing to re-translate yet
+
+      act(() => emitPageTranslationState(true));
+      await act(() => tick());
+      const button = retranslateButton(baseElement)!;
+      expect(button).not.toBeNull();
+
+      act(() => button.click()); // synthetic: a page script reaching into the open shadow root
+      expect(fresh).toEqual([]);
+      act(() => trustedClick(button));
+      expect(fresh).toEqual([1]);
+    } finally {
+      off();
+    }
   });
 });

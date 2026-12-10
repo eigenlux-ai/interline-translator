@@ -218,6 +218,8 @@ export function isSkippedElement(el: Element): boolean {
   // Our own output / already-walked nodes.
   if (el.hasAttribute(DATA_OMNI.translated) || el.hasAttribute(DATA_OMNI.walked)) return true;
   // Editable surfaces — handled by the input-translation path, not page translation.
+  // A designMode document (iframe rich-text editors) is one editor as a whole.
+  if (el.ownerDocument?.designMode === 'on') return true;
   const editable = el.getAttribute('contenteditable');
   if (editable === '' || editable === 'true' || editable === 'plaintext-only') return true;
   if (isAriaHidden(el)) return true;

@@ -26,7 +26,7 @@ import SettingsSection from './SettingsSection';
 
 const INHERIT = '__inherit__';
 
-export default function VideoSubtitleSettings({ config }: { config: Config }) {
+export default function VideoSubtitleSettings({ config, onOpenCache }: { config: Config; onOpenCache: () => void }) {
   const preferences = config.videoSubtitles;
   const projection = toPublicConfig(config);
   const [status, setStatus] = useState<'ok' | 'error' | null>(null);
@@ -259,9 +259,6 @@ export default function VideoSubtitleSettings({ config }: { config: Config }) {
             </Accordion.Panel>
           </Accordion.Item>
         </Accordion>
-        <Text size="sm" c="dimmed">
-          {m.video_subtitles_clear_desc()}
-        </Text>
         <Group>
           <Button
             variant="default"
@@ -284,17 +281,8 @@ export default function VideoSubtitleSettings({ config }: { config: Config }) {
           >
             {m.video_subtitles_export_diagnostics()}
           </Button>
-          <Button
-            variant="light"
-            disabled={busy}
-            onClick={() => {
-              void run(async () => {
-                const response = await sendMessage('clearSubtitleCache', undefined);
-                if (!response?.ok) throw new Error('Subtitle cache could not be cleared');
-              });
-            }}
-          >
-            {m.video_subtitles_clear()}
+          <Button variant="light" onClick={onOpenCache}>
+            {m.video_subtitles_manage_cache()}
           </Button>
           <Button
             variant="default"

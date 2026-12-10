@@ -40,6 +40,14 @@ export interface TranslateRequest {
   /** Force a mode; otherwise the engine decides (LLM primary, MT fallback). */
   mode?: TranslateMode;
   context?: TranslateContext;
+  /**
+   * Re-translate cutoff (epoch ms): cached translations written before it are
+   * ignored, and the fresh result overwrites them. Set by the page's
+   * "Re-translate" (page + input) or the selection card's per-request one.
+   * The background accepts only a past, positive, finite value (see
+   * services/translation/fresh).
+   */
+  freshSince?: number;
 }
 
 export interface TranslateResult {

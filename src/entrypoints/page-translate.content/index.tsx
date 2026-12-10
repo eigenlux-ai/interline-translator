@@ -7,9 +7,10 @@
  */
 
 import { defineContentScript } from '#imports';
-import { onMessage, sendMessage } from '@/core/messaging';
+import { onMessage, sendMessage, type PageTranslationState } from '@/core/messaging';
 import {
   emitPageTranslationState,
+  onFreshTranslation,
   onPageTranslationStateQuery,
   onSetPageTranslation,
 } from '@/core/page-translation-bridge';
@@ -19,8 +20,9 @@ import { effectiveHostname, InputTranslator } from '@/dom/input';
 import { closeInjectorPort } from '@/dom/input/port-handshake';
 import { PageTranslator } from '@/dom/page-translation';
 import { syncUiLocaleFrom } from '@/i18n';
-import { getPublicConfig, watchPublicConfig } from '@/services/config/public';
+import { getPublicConfig, watchPublicConfig, type PublicConfig } from '@/services/config/public';
 import { isInputTranslationAllowed, isSiteEnabled, shouldAutoTranslate } from '@/services/config/site-control';
+import { followTopFrame } from './follow-top';
 
 async function embeddedInputHosts(): Promise<string[]> {
   const hostname = effectiveHostname();
@@ -48,13 +50,32 @@ export default defineContentScript({
       invalidated = true;
       closeInjectorPort();
     });
-    // Keep input policy and gesture settings live in every frame.
-    const topFrame = window.self === window.top;
-    let inputHosts = topFrame ? [effectiveHostname()].filter(Boolean) : [];
-    let latestInputConfig: Awaited<ReturnType<typeof getPublicConfig>> | undefined;
+    // Sub-frames never own page translation: they follow the top document's
+    // live state through the background (services/page-session). Content that
+    // lives in a cross-origin iframe is otherwise never translated.
+    const isTop = window.self === window.top;
+
+    // Re-translate cutoff (epoch ms) for this frame's page AND input
+    // translation: cached translations written before it are skipped. The top
+    // frame sets it from the floating ball's Re-translate; a sub-frame copies
+    // the top's. It lives only in this content script's memory, so a reload or
+    // closing the page (or an extension reload re-injecting the script) drops
+    // it; stopping translation, SPA navigation and BFCache keep it.
+    let freshSince: number | undefined;
+    // A sub-frame's input translation waits until the first top-frame state is
+    // APPLIED (fallback included), so its first request already carries the
+    // inherited cutoff. The top frame owns the value and never waits.
+    let markReady = () => {};
+    const ready = isTop ? Promise.resolve() : new Promise<void>((resolve) => (markReady = resolve));
+    const inputFreshSince = () => ready.then(() => freshSince);
+
+    // Keep input policy and gesture settings live in every frame. A sub-frame
+    // learns its embedding site first; until then its input translation is off.
+    let inputHosts = isTop ? [effectiveHostname()].filter(Boolean) : [];
+    let latestInputConfig: PublicConfig | undefined;
     let inputTranslator: InputTranslator | null = null;
     let inputSignature = '';
-    const applyInputConfig = (config: Awaited<ReturnType<typeof getPublicConfig>>) => {
+    const applyInputConfig = (config: PublicConfig) => {
       if (invalidated) return;
       latestInputConfig = config;
       syncUiLocaleFrom(config);
@@ -73,40 +94,87 @@ export default defineContentScript({
             source: config.translate.source,
             defaultTarget: config.inputTranslation.target,
             count: config.inputTranslation.triggerCount,
+            freshSince: inputFreshSince,
           })
         : null;
       inputTranslator?.start();
     };
     ctx.onInvalidated(watchPublicConfig(applyInputConfig));
     ctx.onInvalidated(() => inputTranslator?.stop());
-    if (!topFrame) {
-      const [hosts, config] = await Promise.all([embeddedInputHosts(), getPublicConfig()]);
-      inputHosts = hosts;
-      applyInputConfig(latestInputConfig ?? config);
-      return;
-    }
+    // about:blank/srcdoc frames have no hostname of their own: gate them by the
+    // site that created them, and skip them when it is unknown, as input
+    // translation does.
+    const siteAllowed = (config: PublicConfig) => {
+      const hostname = effectiveHostname();
+      return !!hostname && isSiteEnabled(config.siteControl, hostname);
+    };
     let translator: PageTranslator | null = null;
-    // Monotonic intent counter. `start()` reads config asynchronously, so two
+    // Monotonic intent counter. Starting reads config asynchronously, so two
     // near-simultaneous triggers (e.g. the ball's Translate this page + a command toggle)
-    // could both pass the `if (translator)` guard before either assigns, each
-    // `new PageTranslator()`, and the later write would ORPHAN the earlier
-    // instance (a live, unstoppable MutationObserver). Every start/stop bumps
-    // the generation; a start that finds its generation superseded after the
-    // await bails — so only the latest intent ever materialises a translator.
+    // could both get past the await, each `new PageTranslator()`, and the later write
+    // would ORPHAN the earlier instance (a live, unstoppable MutationObserver).
+    // Every apply/stop bumps the generation; an apply that finds its generation
+    // superseded after the await does nothing at all — so only the latest
+    // intent ever materialises a translator or publishes a state.
     let generation = 0;
+    // Top frame: a cutoff was set that sub-frames have not been told about yet.
+    // Any publish tells them (the background re-broadcasts it to every frame).
+    let unnotified = false;
 
-    /** Begin whole-page translation. Returns whether it is now active. */
-    const start = async (): Promise<boolean> => {
+    /**
+     * Top frame only: a state TRANSITION — the ball's mirror plus the tab's
+     * session record, whose write the background re-broadcasts to every frame.
+     * Assumes the message is delivered; a failed send is not retried.
+     */
+    const publish = (enabled: boolean) => {
+      if (!isTop) return;
+      unnotified = false;
+      emitPageTranslationState(enabled); // keep the floating ball in sync
+      // Remember this tab is translating (origin-scoped) so a full navigation
+      // (forum pagination) restores it — see services/page-session.
+      void sendMessage('setTabPageTranslation', { enabled, origin: location.origin });
+    };
+
+    const teardown = () => {
+      const running = translator;
+      translator = null;
+      running?.stop();
+    };
+
+    /**
+     * Prepare, then swap: read config while any running translator keeps
+     * working (so state queries, the ball and flip never see a transient "off"),
+     * then — only if this is still the latest intent — replace it synchronously
+     * and publish once. Returns whether translation is now active.
+     */
+    const apply = async (): Promise<boolean> => {
       if (invalidated) return false;
-      if (translator) return true;
       const gen = ++generation;
-      const config = await getPublicConfig();
+      let config: PublicConfig;
+      try {
+        config = await getPublicConfig();
+      } catch (error) {
+        // Superseded/invalidated first, before touching any state: a stale
+        // failure must not publish (or consume) a newer intent's cutoff.
+        if (invalidated || gen !== generation) return !invalidated && translator !== null;
+        console.warn('[page-translation] config unavailable; keeping the current state', error);
+        // The running translator stays. Only a cutoff the sub-frames have not
+        // heard of yet is worth a publish of the unchanged state.
+        if (unnotified) publish(translator !== null);
+        return translator !== null;
+      }
       if (invalidated || gen !== generation) return !invalidated && translator !== null; // superseded mid-await
       // `never` blocks even MANUAL triggers (the documented site-control
-      // contract). Gating here — the single start() chokepoint — covers every
+      // contract). Gating here — the single apply() chokepoint — covers every
       // path into translation: popup, command, and the floating ball alike.
-      if (!isSiteEnabled(config.siteControl, location.hostname)) return false;
-      translator = new PageTranslator(document.body, {
+      if (!siteAllowed(config) || !document.body) {
+        const wasActive = translator !== null;
+        teardown();
+        if (wasActive || unnotified) publish(false);
+        return false;
+      }
+      teardown();
+      const next = new PageTranslator(document.body, {
         source: config.translate.source,
         target: config.translate.target,
         displayMode: config.appearance.displayMode,
@@ -116,61 +184,55 @@ export default defineContentScript({
         bilingualStyle: config.appearance.bilingualStyle,
         translationFont: config.appearance.translationFont,
         paragraphInterleave: config.appearance.paragraphInterleave,
+        freshSince: () => freshSince,
+        // Site rules follow the site this frame belongs to (srcdoc/about:blank inherit it).
+        domain: effectiveHostname() || undefined,
         // Failure copy is resolved HERE, at the layer that owns i18n — and per
         // call, because the interface language follows translate.target and can
         // change while a page is translated.
         errorText: humanizeError,
       });
-      translator.start();
-      emitPageTranslationState(true); // keep the floating ball in sync
-      // Remember this tab is translating (origin-scoped) so a full navigation
-      // (forum pagination) restores it — see services/page-session.
-      void sendMessage('setTabPageTranslation', { enabled: true, origin: location.origin });
+      try {
+        next.start();
+      } catch (error) {
+        // start() installs styles, then observers: undo whatever got in.
+        console.warn('[page-translation] start failed', error);
+        try {
+          next.stop();
+        } catch {
+          // already broken; nothing more to undo
+        }
+        publish(false);
+        return false;
+      }
+      translator = next;
+      publish(true);
       return true;
     };
 
-    const stop = () => {
-      generation++; // supersede any in-flight start()
-      translator?.stop();
-      translator = null;
-      emitPageTranslationState(false);
-      void sendMessage('setTabPageTranslation', { enabled: false, origin: location.origin });
+    /** Begin whole-page translation; a no-op when already active. Returns whether it is now active. */
+    const start = async (): Promise<boolean> => {
+      if (invalidated) return false;
+      if (translator) return true;
+      return apply();
     };
 
-    // In-page floating ball ⇆ owner. Registered synchronously (before any await)
-    // so the ball's mount-time state query is never missed. The ball is the only
-    // other content script that talks to us; popup/command still use messaging.
-    // The unsubscribe fns are torn down on context invalidation so a re-injected
-    // owner (extension update / dev HMR without a page reload) can't leave a
-    // stale handler on the shared bus responding alongside the fresh one.
-    const offSet = onSetPageTranslation((enabled) => {
-      // `true` always RE-applies (stop→start) so the ball's Translate this page re-translates
-      // with the latest target/style the panel just persisted.
-      stop();
-      if (enabled) void start();
-    });
-    const offQuery = onPageTranslationStateQuery(() => emitPageTranslationState(translator !== null));
-    // Injection order between the ball's script and this owner follows
-    // entrypoint NAMES (WXT sorts content_scripts alphabetically) — a ball
-    // that ran first may already have fired its mount-time QUERY into a bus
-    // with no listener. One broadcast right after registering converges that
-    // early bird; when we run first it's a harmless no-listener dispatch.
-    emitPageTranslationState(translator !== null);
+    const stop = () => {
+      generation++; // supersede any in-flight apply()
+      teardown();
+      publish(false);
+    };
 
-    onMessage('togglePageTranslation', ({ data }) => (data ? start() : (stop(), false)));
-    onMessage('flipPageTranslation', () => (translator ? (stop(), false) : start()));
-    onMessage('getPageTranslationState', () => translator !== null);
-
-    // The three-state view (bilingual/translation-only/original-only) switches LIVE on an active
-    // translation — one attribute write via setDisplayMode, never a
-    // re-translate. (The ball/options edit appearance.displayMode; the
-    // gateway's mirror echoes it here.)
-    ctx.onInvalidated(
-      watchPublicConfig((c) => {
-        if (!isSiteEnabled(c.siteControl, location.hostname)) stop();
-        else translator?.setDisplayMode(c.appearance.displayMode ?? 'bilingual');
-      })
-    );
+    /**
+     * Context invalidated (extension update/reload, or a re-injected owner):
+     * clean up locally, publish nothing. The user did not turn translation
+     * off, so the tab's session record must survive for the next document,
+     * and a re-injected owner's own record must not be overwritten.
+     */
+    const shutdown = () => {
+      generation++;
+      teardown();
+    };
 
     // MAIN-world attachShadow signal (editor-injector.content/shadow-registry):
     // a root attached after its host was walked is invisible to the observers —
@@ -184,16 +246,122 @@ export default defineContentScript({
     window.addEventListener('message', onShadowSignal);
     ctx.onInvalidated(() => window.removeEventListener('message', onShadowSignal));
 
+    if (!isTop) {
+      // Everything here is registered before the first await, so neither a
+      // slow nor a failed config read can leave the frame unsynced or deaf to
+      // site policy.
+      const refresh = followTopFrame<PageTranslationState>(
+        () => sendMessage('getFramePageTranslation', undefined),
+        (state) => {
+          // Only a concrete cutoff replaces ours: a failed question's fallback
+          // must not wipe it (it only ever changes on a new click in the top).
+          if (state.freshSince !== undefined) freshSince = state.freshSince;
+          markReady(); // before the invalidation check, or input could wait forever
+          if (invalidated) return;
+          // Re-apply on every change, as the top does: target/style may be new.
+          if (state.enabled) void apply();
+          else stop();
+        },
+        { enabled: false }
+      );
+      onMessage('pageTranslationChanged', () => void refresh());
+      ctx.onInvalidated(shutdown);
+      // A frame whose site becomes allowed again asks the top once more.
+      // `undefined` until the first config is known; a change observed here
+      // is newer than the bootstrap read below, which then must not overwrite it.
+      let allowed: boolean | undefined;
+      ctx.onInvalidated(
+        watchPublicConfig((c) => {
+          const now = siteAllowed(c);
+          if (!now) stop();
+          // Not yet known to be allowed (blocked, or still booting: the first
+          // apply may have read a stale "blocked") → ask the top again.
+          else if (allowed !== true) void refresh();
+          else translator?.setDisplayMode(c.appearance.displayMode ?? 'bilingual');
+          allowed = now;
+        })
+      );
+      void refresh();
+      const [hosts, config] = await Promise.all([embeddedInputHosts(), getPublicConfig()]);
+      if (invalidated) return;
+      inputHosts = hosts;
+      applyInputConfig(latestInputConfig ?? config);
+      allowed ??= siteAllowed(config);
+      return;
+    }
+
+    // In-page floating ball ⇆ owner. Registered synchronously (before any await)
+    // so the ball's mount-time state query is never missed. The ball is the only
+    // other content script that talks to us; popup/command still use messaging.
+    // The unsubscribe fns are torn down on context invalidation so a re-injected
+    // owner (extension update / dev HMR without a page reload) can't leave a
+    // stale handler on the shared bus responding alongside the fresh one.
+    const offSet = onSetPageTranslation((enabled) => {
+      // `true` always RE-applies (prepare, then swap) so the ball's Translate this page
+      // re-translates with the latest target/style the panel just persisted.
+      if (enabled) void apply();
+      else stop();
+    });
+    const offFresh = onFreshTranslation(() => {
+      if (invalidated) return;
+      freshSince = Date.now();
+      unnotified = true;
+      void apply();
+    });
+    const offQuery = onPageTranslationStateQuery(() => emitPageTranslationState(translator !== null));
+    // Injection order between the ball's script and this owner follows
+    // entrypoint NAMES (WXT sorts content_scripts alphabetically) — a ball
+    // that ran first may already have fired its mount-time QUERY into a bus
+    // with no listener. One broadcast right after registering converges that
+    // early bird; when we run first it's a harmless no-listener dispatch.
+    emitPageTranslationState(translator !== null);
+
+    onMessage('togglePageTranslation', ({ data }) => (data ? start() : (stop(), false)));
+    onMessage('flipPageTranslation', () => (translator ? (stop(), false) : start()));
+    onMessage(
+      'getPageTranslationState',
+      (): PageTranslationState => ({
+        enabled: translator !== null,
+        ...(freshSince !== undefined ? { freshSince } : {}),
+      })
+    );
+
+    // The three-state view (bilingual/translation-only/original-only) switches LIVE on an active
+    // translation — one attribute write via setDisplayMode, never a
+    // re-translate. (The ball/options edit appearance.displayMode; the
+    // gateway's mirror echoes it here.)
+    ctx.onInvalidated(
+      watchPublicConfig((c) => {
+        if (!siteAllowed(c)) stop();
+        else translator?.setDisplayMode(c.appearance.displayMode ?? 'bilingual');
+      })
+    );
+
+    // Back from the BFCache: the page kept its state, but the tab's session
+    // record may have moved on (another page of the site turned translation
+    // off or on meanwhile). Resync the record only: the frames did not change.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || invalidated) return;
+      void sendMessage('setTabPageTranslation', { enabled: translator !== null, origin: location.origin, quiet: true });
+    };
+    window.addEventListener('pageshow', onPageShow);
+
     ctx.onInvalidated(() => {
       offSet();
+      offFresh();
       offQuery();
-      stop();
+      window.removeEventListener('pageshow', onPageShow);
+      shutdown();
     });
 
+    // Any toggle (ball, popup, command, site policy) made while the initial
+    // config loads is a newer intent than auto-start / session restore.
+    const initGeneration = generation;
     const config = await getPublicConfig();
     if (invalidated) return;
 
     if (!inputSignature) applyInputConfig(config);
+    if (generation !== initGeneration) return;
 
     // Whole-page translation auto-starts only on sites the user marked "always".
     if (shouldAutoTranslate(config.siteControl, location.hostname)) void start();
@@ -203,8 +371,11 @@ export default defineContentScript({
     // had translation on for THIS origin, re-apply it. `start()` still gates on
     // isSiteEnabled, so a `never` site won't be restored.
     if (!translator) {
+      // A toggle made while this reply is in flight is newer: keep it.
+      const gen = generation;
       const remembered = await sendMessage('getTabPageTranslation', undefined).catch(() => null);
-      if (!invalidated && remembered?.enabled && remembered.origin === location.origin) void start();
+      if (!invalidated && gen === generation && remembered?.enabled && remembered.origin === location.origin)
+        void start();
     }
   },
 });

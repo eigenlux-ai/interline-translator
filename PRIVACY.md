@@ -1,6 +1,6 @@
 # Interline privacy policy / 行间隐私说明
 
-**Last updated / 更新日期：2026-11-16**
+**Last updated / 更新日期：2026-12-10**
 
 [English](#english) · [简体中文](#简体中文)
 
@@ -34,8 +34,8 @@ Interline uses this data to provide the translation features described above. Th
 
 - **Settings and credentials:** provider settings, API keys, language preferences, prompts, glossaries and site rules are stored in the extension's local browser storage (`chrome.storage.local`). Visual preferences are stored locally as well. Interline does not use browser sync storage for these settings.
 - **Authentication:** keys and configured authentication headers are sent to the selected service when needed to authenticate requests. The authentication format depends on the provider. Keys are not confined to local storage during an authenticated service call.
-- **Translation cache:** translated results and cache metadata are stored locally in IndexedDB. Cache keys are hashes of request inputs; API keys are excluded from the key calculation. The background maintenance task is scheduled daily to delete entries older than 30 days and trim the cache to 150,000 entries. Cleanup occurs when that task runs, not necessarily at the exact expiration time.
-- **Subtitle caches:** raw caption tracks and live timelines are retained in bounded page memory. Subtitle translations are cached locally; the subtitle settings page can clear them separately from page translations.
+- **Translation cache:** translated results and cache metadata are stored locally in IndexedDB. Cache keys are hashes of request inputs; API keys are excluded from the key calculation. Each entry expires a set number of days after it was written: 30 by default, adjustable from 1 to 365 under **Settings → Cache**. With renew-on-hit, which is on by default, using an entry restarts its lifetime, so translations you keep reading can be stored longer than that number of days. Turning the cache off deletes every stored entry and stops reading and writing it; shortening the lifetime deletes the entries it expires. The background maintenance task is scheduled daily to delete expired entries and trim the cache to 150,000 entries; expired entries are never served, even before that task runs. **Re-translate** in the in-page panel or selection card skips cached results and replaces them with fresh ones.
+- **Subtitle caches:** raw caption tracks and live timelines are retained in bounded page memory. Subtitle translations are cached locally under the same cache settings; **Settings → Cache** can clear them separately from page translations.
 - **Subtitle diagnostics:** a bounded in-memory buffer records event categories, anonymous context numbers, timings and retry/cache counters. The background keeps at most 512 recent events; its history is lost when the background process restarts. The subtitle settings page can export these records locally as JSON. They contain no subtitle text, page titles, URLs, cookies or API keys and are not uploaded.
 - **Exports:** exporting settings creates a JSON file containing prompts, glossaries and site rules. API keys and all custom headers are excluded by default; a separate confirmed export includes them in plain text. Other settings, such as endpoint URLs, prompts and glossaries, may still contain private information. Interline does not upload this file. Anyone you share it with may be able to read those values. Importing it stores the configuration on the receiving browser.
 
@@ -58,7 +58,7 @@ The extension does not request the separate `tabs` or `scripting` permissions. I
 
 ### Your controls
 
-You can change or remove provider credentials, change site rules, turn off optional whole-page context, disable input translation or disable the extension. Restoring default settings resets configuration; it does **not** clear the separate IndexedDB translation cache or delete exported files. Browser developer tools can clear the extension's local storage and IndexedDB. Exported files must be managed separately. Requests already sent to a provider are subject to that provider's retention and deletion procedures.
+You can change or remove provider credentials, change site rules, turn off optional whole-page context, disable input translation or disable the extension. **Settings → Cache** shows how many translations are stored, clears page or subtitle translations or both, and can turn the cache off. Restoring default settings resets configuration, including the cache lifetime; it does **not** otherwise clear the IndexedDB translation cache, and it does not delete exported files. Browser developer tools can also clear the extension's local storage and IndexedDB. Exported files must be managed separately. Requests already sent to a provider are subject to that provider's retention and deletion procedures.
 
 ### Source code and contact
 
@@ -100,10 +100,10 @@ Interline（行间）是一款开源的浏览器双语阅读与翻译扩展。�
 
 - **设置与凭据：** 服务商配置、API Key、语言偏好、提示词、术语表和站点规则保存在扩展的本地浏览器存储（`chrome.storage.local`），外观偏好也保存在本地。行间不使用浏览器同步存储来保存这些设置。
 - **调用认证：** 发起需要认证的请求时，会将所需密钥和配置的认证请求头发送至所选服务。认证格式因服务商而异，不能理解为密钥在调用时也绝不离开设备。
-- **译文缓存：** 译文结果与缓存元数据保存在本地 IndexedDB。缓存索引由请求输入计算哈希，不将 API Key 纳入计算。后台维护任务按每天一次安排，清理超过 30 天的条目，并将条目数限制到 150,000；实际清理发生在任务执行时，并非到期瞬间。
+- **译文缓存：** 译文结果与缓存元数据保存在本地 IndexedDB。缓存索引由请求输入计算哈希，不将 API Key 纳入计算。每条缓存从写入起按设定天数过期：默认 30 天，可在**设置 → 缓存**中调整为 1 至 365 天。命中续期默认开启，开启时每次使用都会重新计算有效期，因此经常阅读的译文可能保存超过设定天数。关闭缓存会删除全部已有条目，此后不再读写缓存；缩短有效期会删除因此过期的条目。后台维护任务按每天一次安排，删除过期条目并将条目数限制到 150,000；过期条目即使尚未清理也不会再被使用。页面面板或划词卡片中的**重新翻译**会跳过已缓存的译文，并用新译文替换。
 - **导出文件：** 配置导出会生成包含提示词、术语表和站点规则的 JSON 文件。默认不包含 API Key 和所有自定义请求头；单独选择并确认包含凭据的导出后，文件才会包含明文密钥和请求头。端点 URL、提示词、术语表等其他设置仍可能含有私密信息。行间不会上传该文件；收到文件的人可能读到这些内容。导入操作会把配置保存到接收方浏览器。
 
-原始字幕轨及直播时间轴保存在有容量限制的页面内存中。字幕译文在本地缓存，可在字幕设置页单独清除，不影响网页译文。
+原始字幕轨及直播时间轴保存在有容量限制的页面内存中。字幕译文在本地缓存，遵循同一套缓存设置，可在**设置 → 缓存**中单独清除，不影响网页译文。
 
 字幕诊断仅在内存中保存事件类别、匿名上下文编号、耗时及重试／缓存计数。后台最多保留最近 512 条，后台进程重启后历史清空。可在字幕设置页导出本地 JSON 文件；其中不含字幕正文、页面标题、URL、Cookie 或 API key，也不会自动上传。
 
@@ -126,7 +126,7 @@ Interline（行间）是一款开源的浏览器双语阅读与翻译扩展。�
 
 ### 你可以如何控制
 
-你可以修改或移除服务商凭据、调整站点规则、关闭可选的通读全文、关闭输入框翻译，或禁用扩展。恢复默认设置仅重置配置，**不会**清空独立的 IndexedDB 译文缓存，也不会删除已导出的文件。可通过浏览器开发者工具清理扩展的本地存储与 IndexedDB，导出文件需另行管理。已经发送给服务商的数据，适用该服务商的保存与删除流程。
+你可以修改或移除服务商凭据、调整站点规则、关闭可选的通读全文、关闭输入框翻译，或禁用扩展。**设置 → 缓存**可查看已缓存的译文数量，分别或一并清除网页与字幕译文，也可关闭缓存。恢复默认设置会重置配置（包括缓存有效期），除此之外**不会**清空 IndexedDB 译文缓存，也不会删除已导出的文件。也可通过浏览器开发者工具清理扩展的本地存储与 IndexedDB，导出文件需另行管理。已经发送给服务商的数据，适用该服务商的保存与删除流程。
 
 ### 开源与联系
 

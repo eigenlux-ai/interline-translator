@@ -1,16 +1,16 @@
 /**
 * | output |
 * | --- |
-* | "Only subtitle translations are cleared. Web-page translations stay available." |
+* | "Cache cleared" |
 *
-* @param {Video_Subtitles_Clear_DescInputs} inputs
+* @param {Cache_ClearedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
 * @returns {LocalizedString}
 */
-export const video_subtitles_clear_desc: ((inputs?: Video_Subtitles_Clear_DescInputs, options?: {
+export const cache_cleared: ((inputs?: Cache_ClearedInputs, options?: {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Video_Subtitles_Clear_DescInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Cache_ClearedInputs, {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
 }, {}>;
 export type LocalizedString = import("../runtime.js").LocalizedString;
-export type Video_Subtitles_Clear_DescInputs = {};
+export type Cache_ClearedInputs = {};

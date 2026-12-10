@@ -422,6 +422,78 @@ describe('PageTranslator', () => {
     pt.stop();
   });
 
+  it('Whole-page context on: a view with nothing to translate never sends its text', async () => {
+    // An editor frame: every block is editable, so no unit is ever translated.
+    document.body.innerHTML = `<div contenteditable="true"><p>${'Private draft text '.repeat(50)}</p></div>`;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    pt.start();
+    await tick();
+    await tick();
+    expect(summarizePage).not.toHaveBeenCalled();
+    pt.stop();
+  });
+
+  it('Whole-page context on: a draft in an editor on the page never reaches the summary', async () => {
+    const draft = 'Confidential draft numbers '.repeat(30);
+    document.body.innerHTML = `<p>${'Harbor logbook notes '.repeat(40)}</p><div contenteditable="true"><p>${draft}</p></div>`;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    pt.start();
+    await waitForDone(1);
+    await waitFor(() => summarizePage.mock.calls.length === 1);
+    const sampled = summarizePage.mock.calls[0][0] as string;
+    expect(sampled).toContain('Harbor logbook notes');
+    expect(sampled).not.toContain('Confidential draft');
+    pt.stop();
+  });
+
+  it('a designMode document (an iframe rich-text editor) is never translated or sampled', async () => {
+    document.body.innerHTML = `<p>${'Private draft for the board '.repeat(40)}</p><p>Second draft line</p>`;
+    document.designMode = 'on';
+    try {
+      expect(document.designMode).toBe('on');
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        pageContext: true,
+      });
+      pt.start();
+      await tick();
+      await tick();
+      expect(translateBatch).not.toHaveBeenCalled();
+      expect(summarizePage).not.toHaveBeenCalled();
+      expect(document.querySelector(`[${DATA_OMNI.translated}]`)).toBeNull();
+      pt.stop();
+    } finally {
+      document.designMode = 'off';
+    }
+  });
+
+  it('applies the inherited site, when given, to the site rules', async () => {
+    document.body.innerHTML = '<p>Hello inherited site</p>';
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      domain: 'parent.example',
+    });
+    pt.start();
+    await waitForDone(1);
+    const meta = translateBatch.mock.calls[0][0] as { context?: { domain?: string } };
+    expect(meta.context?.domain).toBe('parent.example');
+    pt.stop();
+  });
+
   it('Whole-page context off (default): no summary call, no summary in context', async () => {
     document.body.innerHTML = '<p>Hello plain</p>';
     const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
@@ -2600,5 +2672,39 @@ describe('detached pruning + shadow-boundary orphan sweep', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('PageTranslator re-translate cutoff', () => {
+  it('stamps every batch with the cutoff the getter returns at send time', async () => {
+    globalThis.IntersectionObserver = ControlledIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = '<p>First paragraph</p><p>Second paragraph</p>';
+    const [first, second] = Array.from(document.querySelectorAll('p'));
+    let cutoff: number | undefined = 111;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      freshSince: () => cutoff,
+    });
+    pt.start();
+    await waitFor(() => ControlledIO.instance.observed.has(first) && ControlledIO.instance.observed.has(second));
+    ControlledIO.instance.emit([first], true);
+    await waitForDone(1);
+    cutoff = 222; // a later batch reads the getter again
+    ControlledIO.instance.emit([second], true);
+    await waitForDone(2);
+    const sent = translateBatch.mock.calls.map(([request]) => (request as { freshSince?: number }).freshSince);
+    expect(sent).toEqual([111, 222]);
+    pt.stop();
+  });
+
+  it('sends no cutoff field without one', async () => {
+    document.body.innerHTML = '<p>Plain paragraph</p>';
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    await waitForDone(1);
+    expect(translateBatch.mock.calls[0][0]).not.toHaveProperty('freshSince');
+    pt.stop();
   });
 });

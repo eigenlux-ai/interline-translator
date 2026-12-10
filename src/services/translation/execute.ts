@@ -18,6 +18,7 @@ import { shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { computeCacheKey, singleTranslationKey } from './cache/cache-key';
 import type { TranslationCache } from './cache/db';
+import { notBeforeOf } from './fresh';
 import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider } from './preflight';
 import type { BuiltPrompt } from './prompts';
 import { createLlmModel } from './provider/llm';
@@ -84,10 +85,11 @@ export async function executeTranslate(
   if (deps.cache && cacheKey) {
     // Cache read is best-effort: storage issues degrade to cache-miss rather than failure.
     // An empty hit is also treated as a miss — empty strings are never served as valid translations.
+    const read = { notBefore: notBeforeOf(req.freshSince) };
     const hit = await (
       deps.cache.getResult
-        ? deps.cache.getResult(cacheKey)
-        : deps.cache.get(cacheKey).then((text) => (text === undefined ? undefined : { text }))
+        ? deps.cache.getResult(cacheKey, read)
+        : deps.cache.get(cacheKey, read).then((text) => (text === undefined ? undefined : { text }))
     ).catch(() => undefined);
     signal?.throwIfAborted();
     if (hit?.text) return { ...hit, providerId: provider.id, fromCache: true };

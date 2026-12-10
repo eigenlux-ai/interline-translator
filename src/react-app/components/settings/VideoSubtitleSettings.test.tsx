@@ -25,7 +25,7 @@ describe('video subtitle settings', () => {
   it('writes only the edited appearance field and resets only subtitle preferences', async () => {
     const view = render(
       <MantineProvider>
-        <VideoSubtitleSettings config={defaultConfig()} />
+        <VideoSubtitleSettings config={defaultConfig()} onOpenCache={() => {}} />
       </MantineProvider>
     );
     await act(async () => {
@@ -37,22 +37,15 @@ describe('video subtitle settings', () => {
     });
     expect(gateway.resetVideoSubtitles).toHaveBeenCalledOnce();
   });
-  it('reports cache clearing only after the targeted backend operation succeeds', async () => {
-    const request = vi.mocked(sendMessage).mockResolvedValue({ ok: false });
+  it('opens the cache page instead of clearing in place', async () => {
+    const onOpenCache = vi.fn();
     const view = render(
       <MantineProvider>
-        <VideoSubtitleSettings config={defaultConfig()} />
+        <VideoSubtitleSettings config={defaultConfig()} onOpenCache={onOpenCache} />
       </MantineProvider>
     );
-    await act(async () => {
-      fireEvent.click(view.getByRole('button', { name: m.video_subtitles_clear() }));
-    });
-    expect(request).toHaveBeenCalledWith('clearSubtitleCache', undefined);
-    expect(view.getByRole('status').textContent).toBe(m.video_subtitles_operation_failed());
-    request.mockResolvedValueOnce({ ok: true });
-    await act(async () => {
-      fireEvent.click(view.getByRole('button', { name: m.video_subtitles_clear() }));
-    });
-    expect(view.getByRole('status').textContent).toBe(m.video_subtitles_saved());
+    fireEvent.click(view.getByRole('button', { name: m.video_subtitles_manage_cache() }));
+    expect(onOpenCache).toHaveBeenCalledOnce();
+    expect(sendMessage).not.toHaveBeenCalled();
   });
 });

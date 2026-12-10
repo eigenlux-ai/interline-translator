@@ -4,6 +4,8 @@ import { InputTranslator } from './index';
 
 const { translate } = vi.hoisted(() => ({ translate: vi.fn() }));
 vi.mock('@/services/stream/client', () => ({ translateInput: translate }));
+// A short budget, so the timeout case runs on real timers (AbortSignal.timeout ignores fake ones).
+vi.mock('@/services/stream', () => ({ INPUT_TRANSLATION_TIMEOUT_MS: 50 }));
 
 const { injectViaMainWorld, richSnapshot } = vi.hoisted(() => ({
   injectViaMainWorld: vi.fn(async () => 'applied' as const),
@@ -349,4 +351,69 @@ it('stop propagates cancellation and prevents a late result from modifying the d
   release('translated draft');
   await tick();
   expect(input.value).toBe('original draft');
+});
+
+describe('InputTranslator re-translate cutoff', () => {
+  const field = () => {
+    const input = document.createElement('input');
+    input.value = 'hello';
+    document.body.appendChild(input);
+    input.focus();
+    return input;
+  };
+  const trigger = (el: Element) => {
+    pressSpace(el);
+    pressSpace(el);
+    pressSpace(el);
+  };
+
+  it('sends the cutoff it waited for', async () => {
+    const input = field();
+    let release!: (v: number) => void;
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+    t.start();
+    trigger(input);
+    await tick();
+    expect(translate).not.toHaveBeenCalled(); // still waiting for the frame's state
+    release(1234);
+    await tick();
+    expect(translate.mock.calls[0][0]).toMatchObject({ text: 'hello', freshSince: 1234 });
+    t.stop();
+  });
+
+  it('omits the field when there is no cutoff', async () => {
+    const input = field();
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: async () => undefined });
+    t.start();
+    trigger(input);
+    await tick();
+    expect(translate.mock.calls[0][0]).not.toHaveProperty('freshSince');
+    t.stop();
+  });
+
+  it('a stop during the wait sends nothing, even when the cutoff arrives later', async () => {
+    const input = field();
+    let release!: (v: number) => void;
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+    t.start();
+    trigger(input);
+    await tick();
+    t.stop();
+    release(1);
+    await tick();
+    expect(translate).not.toHaveBeenCalled();
+  });
+
+  it('the wait counts toward the timeout, and a late cutoff after it sends nothing', async () => {
+    const input = field();
+    let release!: (v: number) => void;
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+    t.start();
+    trigger(input);
+    await tick(80); // past the 50ms budget
+    release(1);
+    await tick();
+    expect(translate).not.toHaveBeenCalled();
+    t.stop();
+  });
 });

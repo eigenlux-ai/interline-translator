@@ -84,6 +84,13 @@ const PRUNE_DEBOUNCE_MS = 1_000;
 export interface PageTranslatorOptions {
   source: SourceLang;
   target: LangCode;
+  /** The page's re-translate cutoff, read for every batch (see TranslateRequest.freshSince). */
+  freshSince?: () => number | undefined;
+  /**
+   * The site whose rules (glossary, prompt style) apply. Defaults to this
+   * document's hostname; an about:blank/srcdoc frame passes the site it inherits.
+   */
+  domain?: string;
   /** Languages the user already reads — never translate text detected as one. */
   skipLanguages?: readonly LangCode[];
   /** Opt-in visual treatment of the translation (blend/underline/highlight/…). */
@@ -183,6 +190,8 @@ export class PageTranslator {
   private fillRafQueued = false;
   /** Stable overview and per-text choices shared across off/on for this view. */
   private pageContext: PageContext | null = null;
+  /** The current view's overview scope, opened on the first batch that needs it. */
+  private contextScope: string | null = null;
   private contextTitle = '';
 
   /**
@@ -267,24 +276,31 @@ export class PageTranslator {
     });
   }
 
-  /** Reuse the current view's overview without delaying viewport translation. */
+  /**
+   * Scope the current view's overview. The page text is sampled only once a
+   * batch is about to be translated, so a view with nothing visible to
+   * translate (a hidden or off-screen frame, an editor) never sends it.
+   */
   private fetchPageSummary(): void {
     this.contextTitle = this.root.ownerDocument.title.trim().slice(0, 200);
-    if (!this.opts.pageContext) return;
-    const scope = JSON.stringify([
-      this.root.ownerDocument.location?.href,
-      this.contextTitle,
-      this.opts.source,
-      this.opts.target,
-    ]);
-    this.pageContext = getPageContext(this.root, scope, async () => {
+    this.pageContext = null;
+    this.contextScope = this.opts.pageContext
+      ? JSON.stringify([this.root.ownerDocument.location?.href, this.contextTitle, this.opts.source, this.opts.target])
+      : null;
+  }
+
+  /** Reuse the current view's overview without delaying viewport translation. */
+  private viewContext(): PageContext | null {
+    if (this.pageContext || this.contextScope === null) return this.pageContext;
+    this.pageContext = getPageContext(this.root, this.contextScope, async () => {
       // Sample only when this view first needs an overview. Toggling
       // translation must not generate a new paraphrase.
       if ((this.root.textContent ?? '').replace(/\s+/g, ' ').trim().length < 600) return '';
-      const text = ((this.root as HTMLElement).innerText ?? this.root.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const text = sampleText(this.root as HTMLElement);
       if (text.length < 600) return '';
       return getTranslationService().summarizePage(text.slice(0, 8000), this.opts.target);
     });
+    return this.pageContext;
   }
 
   /**
@@ -1220,8 +1236,9 @@ export class PageTranslator {
     // after the overview arrived. Keep each text's original context and split
     // by that context so every cache key still describes its actual prompt.
     const groups = new Map<string, TranslationUnit[]>();
+    const context = this.viewContext();
     for (const unit of batch) {
-      const summary = this.pageContext?.forText(this.payload(unit).text) ?? '';
+      const summary = context?.forText(this.payload(unit).text) ?? '';
       const group = groups.get(summary);
       if (group) group.push(unit);
       else groups.set(summary, [unit]);
@@ -1235,10 +1252,12 @@ export class PageTranslator {
   private async translateBatchWithContext(batch: TranslationUnit[], epoch: number, summary: string): Promise<void> {
     const win = this.root.ownerDocument.defaultView;
     const filled = new Set<string>(); // unit ids that received a final segDone
+    const freshSince = this.opts.freshSince?.();
     const handle = streamBatchTranslate(
       {
         source: this.opts.source,
         target: this.opts.target,
+        ...(freshSince !== undefined ? { freshSince } : {}),
         // Host feeds per-site PromptStyle/glossary rules; title anchors the
         // model's domain sense ("Star" on a GitHub page vs a review site).
         // Title enters the system prompt, so cache keys become PAGE-scoped —
@@ -1246,7 +1265,7 @@ export class PageTranslator {
         // hits, and short UI chrome is exactly what benefits most from the
         // title's disambiguation. Capped to bound token cost.
         context: {
-          domain: win?.location.hostname || undefined,
+          domain: this.opts.domain || win?.location.hostname || undefined,
           title: this.contextTitle || undefined,
           summary: summary || undefined,
         },
@@ -1607,4 +1626,23 @@ function isUnchanged(translated: string, serialized: string, visible: string): b
   if (t === s) return true;
   const v = norm(visible);
   return v !== s && t === v; // visible-branch only when placeholders were present
+}
+
+const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The rendered text of `root` for the page overview, without what the user is
+ * writing: an editable region (or a designMode document) is a draft, never
+ * page content, and must not reach the summary request.
+ */
+function sampleText(root: HTMLElement): string {
+  if (root.ownerDocument.designMode === 'on' || root.isContentEditable) return '';
+  let text = squash(root.innerText ?? root.textContent ?? '');
+  for (const editor of root.querySelectorAll<HTMLElement>('[contenteditable]')) {
+    const mode = editor.getAttribute('contenteditable');
+    if (mode !== '' && mode !== 'true' && mode !== 'plaintext-only') continue;
+    const draft = squash(editor.innerText ?? editor.textContent ?? '');
+    if (draft) text = squash(text.replace(draft, ' ')); // a nested editor's text is already gone
+  }
+  return text;
 }

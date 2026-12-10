@@ -14,6 +14,7 @@
 
 import type { LangCode, SourceLang } from '@/data/models';
 import { watchDocumentRoot } from '@/dom/document-root';
+import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
 import { translateInput } from '@/services/stream/client';
 import { classifyEditable, getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
 import { InputHint } from './indicator';
@@ -56,6 +57,11 @@ export function effectiveHostname(win: Window = window): string {
 export interface InputTranslatorOptions extends SpaceTriggerOptions {
   source?: SourceLang;
   defaultTarget: LangCode;
+  /**
+   * The page's re-translate cutoff, read per request. Async because a
+   * sub-frame first waits for the top frame's state (page-translate.content).
+   */
+  freshSince?: () => Promise<number | undefined>;
 }
 
 export class InputTranslator {
@@ -193,6 +199,12 @@ export class InputTranslator {
       if (!text.trim()) return;
 
       this.hint.spinner(el);
+      // A sub-frame first learns the page's re-translate cutoff from the top
+      // frame. The wait shares the request's time budget and ends on cancel
+      // (stop / invalidation), so a late answer never sends a request for a
+      // gesture that already failed or was cancelled.
+      const budget = AbortSignal.any([signal, AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS)]);
+      const freshSince = await untilAborted(this.opts.freshSince?.(), budget);
       const translated = await translateInput(
         {
           text,
@@ -200,8 +212,9 @@ export class InputTranslator {
           target: target ?? this.opts.defaultTarget,
           // The background supplies the frame domain for per-site PromptStyle rules.
           context: { title: document.title.trim().slice(0, 200) || undefined },
+          ...(freshSince !== undefined ? { freshSince } : {}),
         },
-        signal
+        budget
       );
       if (signal.aborted) return;
       // Empty output guard: engines legitimately return '' (think-only LLM
@@ -263,4 +276,23 @@ export class InputTranslator {
 
 function now(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
+/** Settles with `p`, or rejects as soon as `signal` aborts. */
+function untilAborted<T>(p: Promise<T> | T, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new Error('[input] translation cancelled'));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Error('[input] translation cancelled'));
+    signal.addEventListener('abort', onAbort, { once: true });
+    Promise.resolve(p).then(
+      (v) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(v);
+      },
+      (e) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(e);
+      }
+    );
+  });
 }

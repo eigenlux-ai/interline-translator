@@ -27,7 +27,15 @@ import {
   useMantineTheme,
 } from '@mantine/core';
 import { useSurfaceColorScheme } from '@/surface/use-color-scheme';
-import { CheckIcon, CloseIcon, CopyIcon, PinIcon, SparklesIcon, VolumeIcon } from '@/react-app/components/icons';
+import {
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  PinIcon,
+  RefreshIcon,
+  SparklesIcon,
+  VolumeIcon,
+} from '@/react-app/components/icons';
 import { usePointerDrag, type DragPoint } from '@/react-app/hooks/usePointerDrag';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
 import { DATA_OMNI, Z_INDEX } from '@/constants';
@@ -351,47 +359,59 @@ export default function SelectionApp() {
     }
   }, []);
 
-  const translate = useCallback(async () => {
-    if (!sel || !siteEnabled) return;
-    invalidate();
-    const id = reqId.current;
-    const controller = new AbortController();
-    pending.current = controller;
-    setOpen(true);
-    setLoading(true);
-    setResult('');
-    setFailed(false);
-    setNotesLoading(false);
-    setNotesOpen(false);
-    setNotes('');
-    setNotesFailed(false);
-    let got = '';
-    try {
-      for await (const delta of streamTranslate(
-        {
-          text: sel.text,
-          source: 'auto',
-          target: '',
-          context: {
-            domain: location.hostname || undefined,
-            title: document.title.trim().slice(0, 200) || undefined,
-            neighbors: sel.neighbors.length ? sel.neighbors : undefined,
+  /**
+   * Whether the card's latest translation was a re-translate. A failed one
+   * must be RETRIED as one: its old cached translation is still there, and an
+   * ordinary retry would hand back exactly what the user just rejected.
+   */
+  const lastFresh = useRef(false);
+  /** `fresh`: re-translate, skipping any cached translation of this selection (one request only). */
+  const translate = useCallback(
+    async (fresh = false) => {
+      if (!sel || !siteEnabled) return;
+      lastFresh.current = fresh;
+      invalidate();
+      const id = reqId.current;
+      const controller = new AbortController();
+      pending.current = controller;
+      setOpen(true);
+      setLoading(true);
+      setResult('');
+      setFailed(false);
+      setNotesLoading(false);
+      setNotesOpen(false);
+      setNotes('');
+      setNotesFailed(false);
+      let got = '';
+      try {
+        for await (const delta of streamTranslate(
+          {
+            text: sel.text,
+            source: 'auto',
+            target: '',
+            context: {
+              domain: location.hostname || undefined,
+              title: document.title.trim().slice(0, 200) || undefined,
+              neighbors: sel.neighbors.length ? sel.neighbors : undefined,
+            },
+            ...(fresh ? { freshSince: Date.now() } : {}),
           },
-        },
-        undefined,
-        controller.signal
-      )) {
-        if (id !== reqId.current) return;
-        got += delta;
-        setResult(got);
+          undefined,
+          controller.signal
+        )) {
+          if (id !== reqId.current) return;
+          got += delta;
+          setResult(got);
+        }
+        if (id === reqId.current && !got) setFailed(true);
+      } catch {
+        if (id === reqId.current) setFailed(true);
+      } finally {
+        if (id === reqId.current) setLoading(false);
       }
-      if (id === reqId.current && !got) setFailed(true);
-    } catch {
-      if (id === reqId.current) setFailed(true);
-    } finally {
-      if (id === reqId.current) setLoading(false);
-    }
-  }, [sel, siteEnabled, invalidate]);
+    },
+    [sel, siteEnabled, invalidate]
+  );
 
   const speak = (txt: string) => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && txt) {
@@ -432,7 +452,7 @@ export default function SelectionApp() {
       {!open && (
         <UnstyledButton
           ref={pillRef}
-          onClick={translate}
+          onClick={() => void translate()}
           aria-label={m.sel_translate_aria()}
           data-testid="omni-selection-pill"
           style={{
@@ -559,6 +579,27 @@ export default function SelectionApp() {
                       </Tooltip>
                     </>
                   )}
+                  {/* Stays mounted (inert) while its own request runs, so a
+                      keyboard user keeps focus on it. */}
+                  {((result && !loading && !failed) || (loading && lastFresh.current)) && (
+                    <Tooltip label={m.sel_retranslate()} withArrow>
+                      <ActionIcon
+                        size="sm"
+                        variant="subtle"
+                        color="gray"
+                        aria-disabled={loading || undefined}
+                        data-disabled={loading || undefined}
+                        onClick={(e) => {
+                          // Re-translating spends quota: only a real click may ask.
+                          if (loading || !e.nativeEvent.isTrusted) return;
+                          void translate(true);
+                        }}
+                        aria-label={m.sel_retranslate()}
+                      >
+                        <RefreshIcon width={16} height={16} />
+                      </ActionIcon>
+                    </Tooltip>
+                  )}
 
                   <Tooltip label={pinned ? m.sel_unpin() : m.sel_pin()} withArrow>
                     <ActionIcon
@@ -597,7 +638,12 @@ export default function SelectionApp() {
                       {m.common_translate_failed()}
                     </Text>
                     <UnstyledButton
-                      onClick={translate}
+                      onClick={(e) => {
+                        const fresh = lastFresh.current;
+                        // Retrying a re-translate spends quota again: a real click only.
+                        if (fresh && !e.nativeEvent.isTrusted) return;
+                        void translate(fresh);
+                      }}
                       style={{ fontSize: 13, fontWeight: 500, color: 'var(--mantine-color-cinnabar-6)' }}
                     >
                       {m.common_retry()}

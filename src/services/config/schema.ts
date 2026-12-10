@@ -11,6 +11,7 @@
 import { z } from 'zod';
 import { BILINGUAL_STYLES, DISPLAY_MODES, type Config } from '@/data/models';
 import { UI_LANGS } from '@/data/models/lang';
+import { CACHE_TTL_DAYS, defaultCacheConfig } from './cache-defaults';
 import { defaultInputTranslation, getBrowserTranslationTarget } from './language-defaults';
 import { CONFIG_VERSION } from './migrations/v001';
 import { isSafeBaseURL } from './provider-endpoint';
@@ -125,8 +126,18 @@ export const videoSubtitlesPatchSchema = videoSubtitlesSchema
   })
   .strict();
 
+export const cacheConfigSchema = z
+  .object({
+    enabled: z.boolean(),
+    ttlDays: z.number().int().min(CACHE_TTL_DAYS.min).max(CACHE_TTL_DAYS.max),
+    renewOnHit: z.boolean(),
+  })
+  .strict();
+
 export const configSchema = z.object({
   version: z.number().int().nonnegative(),
+  // `.default(...)` so configs saved before this field validate (no migration).
+  cache: cacheConfigSchema.default(defaultCacheConfig),
   videoSubtitles: videoSubtitlesSchema.default(defaultVideoSubtitles),
   language: z.object({ ui: z.enum(['auto', ...UI_LANGS]) }),
   providers: z.array(providerConfigSchema),
@@ -207,6 +218,7 @@ export function defaultConfig(target = getBrowserTranslationTarget()): Config {
   return {
     version: CONFIG_VERSION,
     videoSubtitles: defaultVideoSubtitles(),
+    cache: defaultCacheConfig(),
     language: { ui: 'auto' },
     providers: [
       {

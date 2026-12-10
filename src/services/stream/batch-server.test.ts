@@ -326,3 +326,44 @@ describe('handleBatchStart — cache/prompt consistency', () => {
     expect([...cacheStore.values()]).toEqual(['甲']);
   });
 });
+
+describe('handleBatchStart — re-translate cutoff', () => {
+  const cutoff = Date.now() - 60_000; // a past click: valid
+
+  it('the LLM per-item cache read gets the cutoff as notBefore', async () => {
+    cacheStore.set('ignored', 'x');
+    scriptStream((salt) => [`[[${salt}#1]]一`]);
+    const { port } = makePort();
+    await handleBatchStart(port, { ...startMsg(['one']), freshSince: cutoff }, new Map());
+    expect(dexieCache.get).toHaveBeenCalledWith(expect.any(String), { notBefore: cutoff });
+  });
+
+  it('an invalid cutoff (future) reads the cache ordinarily', async () => {
+    scriptStream((salt) => [`[[${salt}#1]]一`]);
+    const { port } = makePort();
+    await handleBatchStart(port, { ...startMsg(['one']), freshSince: Date.now() + 60_000 }, new Map());
+    expect(dexieCache.get).toHaveBeenCalledWith(expect.any(String), { notBefore: undefined });
+  });
+
+  it('the dropped-segment fallback forwards the cutoff to executeTranslate', async () => {
+    scriptStream((salt) => [`[[${salt}#1]][[${salt}#2]]二`]); // #1 emitted nothing
+    executeTranslateMock.mockResolvedValue({ text: '一', providerId: 'oai' });
+    const { port } = makePort();
+    await handleBatchStart(port, { ...startMsg(['one', 'two']), freshSince: cutoff }, new Map());
+    expect(executeTranslateMock.mock.calls[0][0]).toMatchObject({ text: 'one', freshSince: cutoff });
+  });
+
+  it('the MT branch forwards the cutoff to executeTranslate', async () => {
+    const mt: ProviderConfig = { id: 'google-free', kind: 'google-mt', apiKeys: [], model: '', enabled: true };
+    getConfigMock.mockResolvedValue(
+      makeTestConfig({
+        providers: [mt],
+        translate: { defaultProviderId: 'google-free', source: 'auto', target: 'zh-CN', skipLanguages: [] },
+      })
+    );
+    executeTranslateMock.mockResolvedValue({ text: '一', providerId: 'google-free' });
+    const { port } = makePort();
+    await handleBatchStart(port, { ...startMsg(['one']), freshSince: cutoff }, new Map());
+    expect(executeTranslateMock.mock.calls[0][0]).toMatchObject({ text: 'one', mode: 'mt', freshSince: cutoff });
+  });
+});

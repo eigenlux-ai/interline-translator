@@ -2,12 +2,12 @@
  * @module services/translation/cache/cleanup
  *
  * Periodic cache TTL sweep. `chrome.alarms` is the RIGHT tool here (unlike SW
- * keep-alive): a daily, coarse maintenance tick. Entries older than the TTL are
- * deleted. BACKGROUND-ONLY. Call `registerCacheCleanup()` from the entrypoint.
+ * keep-alive): a daily, coarse maintenance tick. Entries expired under the
+ * user's cache policy (config.cache) are deleted. BACKGROUND-ONLY. Call `registerCacheCleanup()` from the entrypoint.
  */
 
 import { PROJECT_PREFIX } from '@/constants';
-import { CACHE_TTL_MS, capEntryCount, sweepOlderThan } from './db';
+import { capEntryCount, sweepExpired } from './db';
 
 const SWEEP_ALARM = `${PROJECT_PREFIX}-cache-sweep`;
 const SWEEP_PERIOD_MINUTES = 24 * 60; // daily
@@ -29,7 +29,7 @@ export function registerCacheCleanup(): void {
     .catch((e) => console.warn('[cache] alarm setup failed', e));
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name !== SWEEP_ALARM) return;
-    void sweepOlderThan(Date.now() - CACHE_TTL_MS)
+    void sweepExpired()
       .then(() => capEntryCount(CACHE_MAX_ENTRIES))
       .catch((e) => console.warn('[cache] sweep failed', e));
   });

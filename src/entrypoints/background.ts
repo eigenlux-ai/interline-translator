@@ -10,6 +10,8 @@ import { registerPageSession } from '@/services/page-session';
 import { registerStreamServer } from '@/services/stream/server';
 import { registerSubtitleServer } from '@/services/subtitles/server';
 import { registerCacheCleanup } from '@/services/translation/cache/cleanup';
+import { registerCachePolicy } from '@/services/translation/cache/policy';
+import { registerCacheServer } from '@/services/translation/cache/server';
 
 export default defineBackground(() => {
   // Real background services (translation engine, …). This is the ONLY place
@@ -27,8 +29,12 @@ export default defineBackground(() => {
   // Keep the SW awake during in-flight requests/streams (Port ping, not alarms).
   registerKeepAlive();
 
+  // The user's cache policy (on/off, lifetime, renewal), before anything reads the cache.
+  registerCachePolicy();
   // Daily cache TTL sweep (alarms is correct for coarse maintenance ticks).
   registerCacheCleanup();
+  // Settings "Cache" page: entry counts and scoped clearing (extension pages only).
+  registerCacheServer();
 
   // Right-click menu + keyboard command (Alt+T) to toggle page translation.
   registerMenusAndCommands();

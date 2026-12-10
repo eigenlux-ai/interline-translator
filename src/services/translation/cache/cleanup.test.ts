@@ -2,12 +2,11 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { PROJECT_PREFIX } from '@/constants';
 import { registerCacheCleanup } from './cleanup';
-import { CACHE_TTL_MS, capEntryCount, sweepOlderThan } from './db';
+import { capEntryCount, sweepExpired } from './db';
 
 vi.mock('./db', () => ({
-  CACHE_TTL_MS: 30 * 24 * 60 * 60 * 1000,
   capEntryCount: vi.fn(async () => 0),
-  sweepOlderThan: vi.fn(async () => 0),
+  sweepExpired: vi.fn(async () => 0),
 }));
 
 const alarmName = `${PROJECT_PREFIX}-cache-sweep`;
@@ -47,12 +46,10 @@ it('does not postpone an existing cleanup on worker restart', async () => {
 it('only sweeps for its own alarm, then enforces capacity', async () => {
   registerCacheCleanup();
   onAlarm({ name: 'unrelated' });
-  expect(sweepOlderThan).not.toHaveBeenCalled();
-  const now = vi.spyOn(Date, 'now').mockReturnValue(CACHE_TTL_MS + 1234);
+  expect(sweepExpired).not.toHaveBeenCalled();
   onAlarm({ name: alarmName });
   await vi.waitFor(() => expect(capEntryCount).toHaveBeenCalledWith(150_000));
-  expect(sweepOlderThan).toHaveBeenCalledWith(1234);
-  now.mockRestore();
+  expect(sweepExpired).toHaveBeenCalledOnce();
 });
 
 it('handles alarm creation failure without an unhandled rejection', async () => {

@@ -35,6 +35,7 @@ import { storage } from '#imports';
 import { sendMessage } from '@/core/messaging';
 import {
   onPageTranslationState,
+  requestFreshTranslation,
   requestPageTranslationState,
   requestSetPageTranslation,
 } from '@/core/page-translation-bridge';
@@ -766,8 +767,9 @@ export default function FloatingBallApp() {
                   />
                 </Box>
 
-                {/* Bottom Action button */}
-                <Box pt={4}>
+                {/* Bottom Action buttons — stacked, full width: localized labels
+                    (de "Original wiederherstellen") don't fit side by side. */}
+                <Stack pt={4} gap={6}>
                   <Button
                     fullWidth
                     radius="md"
@@ -783,7 +785,24 @@ export default function FloatingBallApp() {
                   >
                     {active ? m.ball_action_restore() : m.ball_action_translate()}
                   </Button>
-                </Box>
+                  {active && (
+                    <Button
+                      fullWidth
+                      radius="md"
+                      variant="default"
+                      size="sm"
+                      onClick={(e) => {
+                        // Re-translating spends quota: only a real click may ask
+                        // (the surface's open shadow root is reachable from the page).
+                        if (!e.nativeEvent.isTrusted) return;
+                        requestFreshTranslation();
+                      }}
+                      style={{ fontWeight: 600, boxShadow: 'none' }}
+                    >
+                      {m.ball_retranslate()}
+                    </Button>
+                  )}
+                </Stack>
               </Stack>
 
               {/* Footer */}

@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Config, ProviderConfig, TranslateRequest } from '@/data/models';
+import { dexieCache } from '@/services/translation/cache/db';
 import { makeTestConfig } from '@/test-utils/config';
 import { handleStart } from './server';
 
@@ -197,5 +198,28 @@ describe('handleStart — MT branch', () => {
     expect(executeTranslateMock).toHaveBeenCalledTimes(1);
     expect(c.posted.filter((m) => m.type === 'chunk')).toEqual([{ type: 'chunk', requestId: 'a', delta: '机翻' }]);
     expect(streamTextMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('handleStart — re-translate cutoff', () => {
+  it('the selection LLM cache read gets the cutoff as notBefore', async () => {
+    const cutoff = Date.now() - 60_000;
+    scriptStream(['新译']);
+    const c = makeClient();
+    await c.start('a', { ...req('hello'), freshSince: cutoff });
+    expect(dexieCache.get).toHaveBeenCalledWith(expect.any(String), { notBefore: cutoff });
+  });
+
+  it('the MT branch hands the cutoff to executeTranslate', async () => {
+    getConfigMock.mockResolvedValue({
+      ...makeConfig(),
+      providers: [{ id: 'google-free', kind: 'google-mt', apiKeys: [], model: '', enabled: true }],
+      translate: { defaultProviderId: 'google-free', source: 'auto', target: 'zh-CN', skipLanguages: [] },
+    });
+    executeTranslateMock.mockResolvedValue({ text: '机翻', providerId: 'google-free' });
+    const cutoff = Date.now() - 60_000;
+    const c = makeClient();
+    await c.start('a', { ...req('hello'), freshSince: cutoff });
+    expect(executeTranslateMock.mock.calls[0][0]).toMatchObject({ freshSince: cutoff });
   });
 });
