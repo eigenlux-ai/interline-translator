@@ -206,6 +206,17 @@ export default defineContentScript({
       publish(false);
     };
 
+    /**
+     * Context invalidated (extension update/reload, or a re-injected owner):
+     * clean up locally, publish nothing. The user did not turn translation
+     * off, so the tab's session record must survive for the next document,
+     * and a re-injected owner's own record must not be overwritten.
+     */
+    const shutdown = () => {
+      generation++;
+      teardown();
+    };
+
     // MAIN-world attachShadow signal (editor-injector.content/shadow-registry):
     // a root attached after its host was walked is invisible to the observers —
     // nudge the translator's debounced rescan. Same-window + same-origin + our
@@ -237,7 +248,7 @@ export default defineContentScript({
         { enabled: false }
       );
       onMessage('pageTranslationChanged', () => void refresh());
-      ctx.onInvalidated(stop);
+      ctx.onInvalidated(shutdown);
       // A frame whose site becomes allowed again asks the top once more.
       // `undefined` until the first config is known; a change observed here
       // is newer than the bootstrap read below, which then must not overwrite it.
@@ -308,11 +319,21 @@ export default defineContentScript({
       })
     );
 
+    // Back from the BFCache: the page kept its state, but the tab's session
+    // record may have moved on (another page of the site turned translation
+    // off or on meanwhile). Resync the record only: the frames did not change.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || invalidated) return;
+      void sendMessage('setTabPageTranslation', { enabled: translator !== null, origin: location.origin, quiet: true });
+    };
+    window.addEventListener('pageshow', onPageShow);
+
     ctx.onInvalidated(() => {
       offSet();
       offFresh();
       offQuery();
-      stop();
+      window.removeEventListener('pageshow', onPageShow);
+      shutdown();
     });
 
     // Any toggle (ball, popup, command, site policy) made while the initial

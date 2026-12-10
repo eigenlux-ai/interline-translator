@@ -39,9 +39,10 @@ export function registerPageSession(): void {
     // Only the top document owns the tab's state (frameId 0; absent where a
     // browser doesn't report it).
     if (tabId == null || (sender.frameId ?? 0) !== 0) return;
+    const { enabled, origin, quiet } = data;
     // The top frame has no listener for this; a tab without sub-frames rejects.
-    void sendMessage('pageTranslationChanged', undefined, tabId).catch(() => {});
-    await browser.storage.session.set({ [key(tabId)]: data satisfies TabPageState });
+    if (!quiet) void sendMessage('pageTranslationChanged', undefined, tabId).catch(() => {});
+    await browser.storage.session.set({ [key(tabId)]: { enabled, origin } satisfies TabPageState });
   });
 
   onMessage('getTabPageTranslation', async ({ sender }) => {

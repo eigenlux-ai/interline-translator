@@ -29,6 +29,12 @@ it('tells every frame of the tab when the top document changes', async () => {
   expect(await handlers.getTabPageTranslation({ data: undefined, sender: top })).toEqual({ enabled: true, origin });
 });
 
+it('a quiet write updates the record without telling the frames', async () => {
+  await handlers.setTabPageTranslation({ data: { enabled: false, origin, quiet: true }, sender: top });
+  expect(sendMessage).not.toHaveBeenCalled();
+  expect(await handlers.getTabPageTranslation({ data: undefined, sender: top })).toEqual({ enabled: false, origin });
+});
+
 it('ignores state writes from sub-frames', async () => {
   await handlers.setTabPageTranslation({ data: { enabled: true, origin: 'https://forms.example' }, sender: frame });
   expect(sendMessage).not.toHaveBeenCalled();

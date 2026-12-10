@@ -326,6 +326,69 @@ describe('top frame: re-translate', () => {
   });
 });
 
+/** Run the context-invalidation callbacks, as WXT does on an extension update/reload. */
+function invalidate() {
+  const run = cleanups;
+  cleanups = [];
+  run.forEach((cb) => cb());
+}
+function pageShow(persisted: boolean) {
+  const e = new Event('pageshow');
+  Object.defineProperty(e, 'persisted', { value: persisted });
+  window.dispatchEvent(e);
+}
+
+describe('top frame: session record', () => {
+  it('an invalidated context stops locally but leaves the session record alone', async () => {
+    await bootActive();
+    invalidate();
+    await flush();
+    expect(live()).toHaveLength(0);
+    expect(published()).toEqual([]); // the user did not turn translation off
+    expect(emitted).toEqual([]);
+  });
+
+  it('an apply still waiting for config when the context dies does nothing', async () => {
+    await boot();
+    const read = deferred<unknown>();
+    state.reads.push(read.promise);
+    requestSetPageTranslation(true);
+    await flush();
+    invalidate();
+    read.resolve(state.config);
+    await flush();
+    expect(state.pages).toHaveLength(0);
+    expect(published()).toEqual([]);
+  });
+
+  it('back from the BFCache, resyncs the record quietly with the live state', async () => {
+    await bootActive();
+    pageShow(true);
+    await flush();
+    expect(published()).toEqual([{ enabled: true, origin: location.origin, quiet: true }]);
+    expect(emitted).toEqual([]); // nothing changed on the page itself
+    expect(live()).toHaveLength(1);
+
+    requestSetPageTranslation(false);
+    await flush();
+    state.sent = [];
+    pageShow(true);
+    await flush();
+    expect(published()).toEqual([{ enabled: false, origin: location.origin, quiet: true }]);
+  });
+
+  it('an ordinary load, or a dead context, resyncs nothing', async () => {
+    await bootActive();
+    pageShow(false);
+    await flush();
+    expect(published()).toEqual([]);
+    invalidate();
+    pageShow(true);
+    await flush();
+    expect(published()).toEqual([]);
+  });
+});
+
 describe('top frame: initialisation', () => {
   it('a stop during the initial config read keeps an "always" site from auto-starting', async () => {
     state.config.siteControl.defaultMode = 'always';

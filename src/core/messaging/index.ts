@@ -54,7 +54,12 @@ interface ProtocolMap {
    * background keys this by `sender.tab.id` in session storage; `origin` scopes
    * it so the state doesn't bleed across a cross-origin navigation in the tab.
    */
-  setTabPageTranslation(state: { enabled: boolean; origin: string }): void;
+  setTabPageTranslation(state: {
+    enabled: boolean;
+    origin: string;
+    /** Record only, without telling the frames (they did not change: BFCache resync). */
+    quiet?: boolean;
+  }): void;
   /** Content → background: on load, the remembered state for this tab (null if none). */
   getTabPageTranslation(): { enabled: boolean; origin: string } | null;
   /**
