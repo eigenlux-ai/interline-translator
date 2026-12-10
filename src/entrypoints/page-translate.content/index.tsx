@@ -21,8 +21,20 @@ import { closeInjectorPort } from '@/dom/input/port-handshake';
 import { PageTranslator } from '@/dom/page-translation';
 import { syncUiLocaleFrom } from '@/i18n';
 import { getPublicConfig, watchPublicConfig, type PublicConfig } from '@/services/config/public';
-import { isSiteEnabled, shouldAutoTranslate } from '@/services/config/site-control';
+import { isInputTranslationAllowed, isSiteEnabled, shouldAutoTranslate } from '@/services/config/site-control';
 import { followTopFrame } from './follow-top';
+
+async function embeddedInputHosts(): Promise<string[]> {
+  const hostname = effectiveHostname();
+  try {
+    const topHost = window.top?.location.hostname;
+    if (hostname && topHost) return [topHost, hostname];
+  } catch {
+    // The background can read the top URL even when the frame cannot.
+  }
+  const context = await sendMessage('getInputContext', undefined).catch(() => null);
+  return context?.hosts ?? [];
+}
 
 export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
@@ -57,14 +69,17 @@ export default defineContentScript({
     const ready = isTop ? Promise.resolve() : new Promise<void>((resolve) => (markReady = resolve));
     const inputFreshSince = () => ready.then(() => freshSince);
 
-    // Keep input policy and gesture settings live in every frame.
+    // Keep input policy and gesture settings live in every frame. A sub-frame
+    // learns its embedding site first; until then its input translation is off.
+    let inputHosts = isTop ? [effectiveHostname()].filter(Boolean) : [];
+    let latestInputConfig: PublicConfig | undefined;
     let inputTranslator: InputTranslator | null = null;
     let inputSignature = '';
     const applyInputConfig = (config: PublicConfig) => {
       if (invalidated) return;
+      latestInputConfig = config;
       syncUiLocaleFrom(config);
-      const hostname = effectiveHostname();
-      const enabled = config.inputTranslation.enabled && !!hostname && isSiteEnabled(config.siteControl, hostname);
+      const enabled = isInputTranslationAllowed(config, inputHosts);
       const signature = JSON.stringify([
         enabled,
         config.translate.source,
@@ -267,9 +282,16 @@ export default defineContentScript({
         })
       );
       void refresh();
+      // Two independent reads: a failed config read must not discard the
+      // hosts (the config watcher would then never turn input translation on).
+      void embeddedInputHosts().then((hosts) => {
+        if (invalidated) return;
+        inputHosts = hosts;
+        if (latestInputConfig) applyInputConfig(latestInputConfig);
+      });
       const config = await getPublicConfig();
       if (invalidated) return;
-      if (!inputSignature) applyInputConfig(config);
+      applyInputConfig(latestInputConfig ?? config);
       allowed ??= siteAllowed(config);
       return;
     }

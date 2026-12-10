@@ -47,6 +47,8 @@ export interface ExecuteDeps {
   cache?: TranslationCache;
   /** Caller's cancellation, propagated to both LLM and free MT requests. */
   signal?: AbortSignal;
+  /** Recheck caller policy after queueing, before contacting a provider. */
+  beforeRequest?: () => Promise<void>;
   admission?: Omit<AdmissionMeta, 'providerId'>;
 }
 
@@ -55,6 +57,8 @@ export async function executeTranslate(
   config: Config,
   deps: ExecuteDeps = {}
 ): Promise<TranslateResult> {
+  const signal = deps.signal ?? deps.admission?.signal;
+  signal?.throwIfAborted();
   const text = req.text.trim();
   if (!text) return { text: '', providerId: req.providerId ?? 'noop' };
 
@@ -87,31 +91,34 @@ export async function executeTranslate(
         ? deps.cache.getResult(cacheKey, read)
         : deps.cache.get(cacheKey, read).then((text) => (text === undefined ? undefined : { text }))
     ).catch(() => undefined);
+    signal?.throwIfAborted();
     if (hit?.text) return { ...hit, providerId: provider.id, fromCache: true };
   }
 
   // Translate.
   const result = await sharedAdmission.run(
-    { providerId: provider.id, signal: deps.signal, ...deps.admission },
+    { providerId: provider.id, ...deps.admission, signal },
     async (): Promise<TranslateResult> => {
       let result: TranslateResult;
       if (useMt) {
         const mt = deps.mtFetch ?? googleFreeTranslate;
-        const out = deps.signal
-          ? await mt(text, source, target, undefined, deps.signal)
-          : await mt(text, source, target);
+        await deps.beforeRequest?.();
+        signal?.throwIfAborted();
+        const out = signal ? await mt(text, source, target, undefined, signal) : await mt(text, source, target);
         result = { text: out.text, detectedSource: out.detectedSource, providerId: provider.id };
       } else {
         const apiKey = requireApiKey(provider);
         const resolveModel = deps.resolveModel ?? createLlmModel;
         const generate = deps.generate ?? generateText;
         const model = await resolveModel(provider, apiKey);
+        await deps.beforeRequest?.();
+        signal?.throwIfAborted();
         const timeout = AbortSignal.timeout(EXECUTE_TIMEOUT_MS);
         const gen = await generate({
           model,
           system: built.system,
           prompt: built.prompt,
-          abortSignal: deps.signal ? AbortSignal.any([deps.signal, timeout]) : timeout,
+          abortSignal: signal ? AbortSignal.any([signal, timeout]) : timeout,
           maxRetries: 0,
           ...llmCallOptions(provider),
         });
@@ -128,6 +135,7 @@ export async function executeTranslate(
   );
 
   // Store (best-effort; a cache write must never fail the translation).
+  signal?.throwIfAborted();
   if (deps.cache && cacheKey && result.text) {
     await deps.cache.set(cacheKey, result.text, result.detectedSource).catch(() => {});
   }

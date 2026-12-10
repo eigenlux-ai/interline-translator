@@ -14,6 +14,7 @@ import { UI_LANGS } from '@/data/models/lang';
 import { CACHE_TTL_DAYS, defaultCacheConfig } from './cache-defaults';
 import { defaultInputTranslation, getBrowserTranslationTarget } from './language-defaults';
 import { CONFIG_VERSION } from './migrations/v001';
+import { isSafeBaseURL } from './provider-endpoint';
 import { defaultVideoSubtitles, SUBTITLE_REQUEST_LIMITS } from './video-subtitles';
 
 const providerKind = z.enum([
@@ -26,44 +27,14 @@ const providerKind = z.enum([
   'google-mt',
 ]);
 
-/**
- * Is this base URL safe to send an API key and page text to? Every request to
- * a custom endpoint carries both, so a plain-http REMOTE host publishes them
- * on the wire. Require https — except for the loopback/`.local` hosts a
- * self-hosted engine actually runs on (the seeded openai-compatible base is
- * `http://localhost:11434/v1`, which has to keep working).
- */
-export function isSafeBaseURL(raw: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return false; // not a URL at all — no engine could reach it anyway
-  }
-  if (url.protocol === 'https:') return true;
-  if (url.protocol !== 'http:') return false;
-  // `new URL` keeps the brackets on an IPv6 host, hence the literal '[::1]';
-  // 127.0.0.0/8 is loopback in full, not just .0.1.
-  const host = url.hostname.toLowerCase();
-  return (
-    host === 'localhost' ||
-    host === '[::1]' ||
-    (/^127\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})$/.test(host) &&
-      host.split('.').every((octet) => Number(octet) <= 255)) ||
-    host.endsWith('.local')
-  );
-}
-
-/** Exported so a corrupted `providers` array can be salvaged one entry at a time. */
-export const providerConfigSchema = z.object({
+const providerFields = z.object({
   id: z.string().min(1),
   kind: providerKind,
   label: z.string().optional(),
   apiKeys: z.array(z.string()),
-  // Degrades to undefined instead of rejecting: an unsafe endpoint must never
-  // be USED, but failing here would cost the user the whole provider entry —
-  // API keys included — the next time the config is read and rewritten.
-  baseURL: z.string().refine(isSafeBaseURL).optional().catch(undefined),
+  // Keep invalid addresses and credentials in a disabled draft for repair.
+  // A corrupt non-string address must remain distinct from the empty default.
+  baseURL: z.string().optional().catch('Invalid endpoint value'),
   model: z.string(),
   extraHeaders: z.record(z.string(), z.string()).optional(),
   enabled: z.boolean(),
@@ -86,6 +57,11 @@ export const providerConfigSchema = z.object({
     .optional()
     .catch(undefined),
 });
+
+/** Exported so a corrupted `providers` array can be salvaged one entry at a time. */
+export const providerConfigSchema = providerFields.transform((provider) =>
+  provider.baseURL && !isSafeBaseURL(provider.baseURL) ? { ...provider, enabled: false, draft: true } : provider
+);
 
 const siteMode = z.enum(['auto', 'always', 'never']);
 

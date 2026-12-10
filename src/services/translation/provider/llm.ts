@@ -12,16 +12,18 @@
 
 import type { LanguageModel } from 'ai';
 import type { LlmProviderKind, ProviderConfig } from '@/data/models';
+import { resolveProviderBaseURL } from '@/services/config/provider-endpoint';
 
 /** Build a LanguageModel for a configured LLM provider + a chosen API key. */
 export async function createLlmModel(provider: ProviderConfig, apiKey: string): Promise<LanguageModel> {
   const kind = provider.kind as LlmProviderKind;
+  const baseURL = resolveProviderBaseURL(provider.baseURL);
   // Extra headers (corporate proxy / gateway auth) merged into every request.
   const headers = provider.extraHeaders;
   switch (kind) {
     case 'openai': {
       const { createOpenAI } = await import('@ai-sdk/openai');
-      return createOpenAI({ apiKey, baseURL: provider.baseURL, headers })(provider.model);
+      return createOpenAI({ apiKey, baseURL, headers })(provider.model);
     }
     // anthropic-compatible shares the case: same wire format, just a custom
     // baseURL (Kimi / GLM / local proxy) — there is no separate ai-sdk package.
@@ -35,21 +37,25 @@ export async function createLlmModel(provider: ProviderConfig, apiKey: string): 
       // Compatible vendors ignore the header; a gateway fronting the real API
       // still needs it. extraHeaders spreads last so a gateway can override it.
       const anthropicHeaders = { 'anthropic-dangerous-direct-browser-access': 'true', ...headers };
-      return createAnthropic({ apiKey, baseURL: provider.baseURL, headers: anthropicHeaders })(provider.model);
+      return createAnthropic({ apiKey, baseURL, headers: anthropicHeaders })(provider.model);
     }
     case 'google': {
       const { createGoogleGenerativeAI } = await import('@ai-sdk/google');
-      return createGoogleGenerativeAI({ apiKey, baseURL: provider.baseURL, headers })(provider.model);
+      return createGoogleGenerativeAI({ apiKey, baseURL, headers })(provider.model);
     }
     case 'openrouter': {
       const { createOpenRouter } = await import('@openrouter/ai-sdk-provider');
-      return createOpenRouter({ apiKey, baseURL: provider.baseURL, headers })(provider.model);
+      return createOpenRouter({ apiKey, baseURL, headers })(provider.model);
     }
     case 'openai-compatible': {
       const { createOpenAICompatible } = await import('@ai-sdk/openai-compatible');
       // baseURL is required for compatible endpoints (Ollama/custom).
-      const baseURL = provider.baseURL ?? 'http://localhost:11434/v1';
-      return createOpenAICompatible({ name: provider.label ?? provider.id, apiKey, baseURL, headers })(provider.model);
+      return createOpenAICompatible({
+        name: provider.label ?? provider.id,
+        apiKey,
+        baseURL: baseURL ?? 'http://localhost:11434/v1',
+        headers,
+      })(provider.model);
     }
     default: {
       // Exhaustiveness guard: a new LlmProviderKind must be handled here.

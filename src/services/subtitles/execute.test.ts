@@ -33,6 +33,35 @@ beforeEach(() => {
   mocks.mt.mockReset();
 });
 describe('subtitle actual execution', () => {
+  it.each(['openai', 'google-mt'])('omits a cue cancelled before provider admission (%s)', async (kind) => {
+    const value = input(kind);
+    const cue = new AbortController();
+    value.items[0].signal = cue.signal;
+    let ready = false;
+    value.admission.canStart = () => ready;
+    mocks.mt.mockResolvedValue({ text: '世界' });
+    mocks.stream.mockImplementation((options) => {
+      expect(options.system).not.toContain('explicit first');
+      expect(options.system).toContain('explicit second');
+      const salt = options.prompt.match(/\[\[([a-f0-9]+)#1\]\]/)[1];
+      return {
+        finishReason: Promise.resolve('stop'),
+        textStream: (async function* () {
+          yield `[[${salt}#1]]世界`;
+        })(),
+      };
+    });
+    const result = executeSubtitleBatch(value);
+    expect(sharedAdmission.pendingCount).toBeGreaterThan(0);
+    cue.abort();
+    ready = true;
+    sharedAdmission.notify();
+    await expect(result).resolves.toEqual(new Map([['two', '世界']]));
+    if (kind === 'google-mt') {
+      expect(mocks.mt).toHaveBeenCalledExactlyOnceWith('World', 'en', 'zh-CN', undefined, expect.any(AbortSignal));
+    } else expect(mocks.stream).toHaveBeenCalledOnce();
+  });
+
   it('uses the existing marker parser, keeps explicit per-cue context, and returns only completed outputs', async () => {
     mocks.stream.mockImplementation((options) => {
       const salt = options.prompt.match(/\[\[([a-f0-9]+)#1\]\]/)[1];

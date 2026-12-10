@@ -1,6 +1,6 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { streamAnnotate, streamTranslate } from './client';
+import { streamAnnotate, streamTranslate, translateInput } from './client';
 
 const { stop } = vi.hoisted(() => ({ stop: vi.fn() }));
 vi.mock('@/services/keep-alive', () => ({ connectKeepAlive: () => ({ stop }) }));
@@ -61,4 +61,24 @@ it('aborts while suspended at a yielded token without waiting for another next c
   controller.abort();
   expect(port.disconnect).toHaveBeenCalledOnce();
   await expect(stream.next()).resolves.toMatchObject({ done: true });
+});
+
+it('ends the editor request on deadline and sends a cancellation to the background', async () => {
+  const timeout = new AbortController();
+  const clock = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
+  try {
+    const request = { text: 'Test draft', source: 'auto', target: 'en' } as const;
+    const out = translateInput(request, new AbortController().signal);
+    const assertion = expect(out).rejects.toMatchObject({ name: 'TimeoutError' });
+    const { requestId, deadline } = port.postMessage.mock.calls[0][0];
+    expect(port.postMessage).toHaveBeenCalledWith({ type: 'inputStart', requestId, deadline, request });
+    expect(deadline).toBeGreaterThan(Date.now());
+    timeout.abort(new DOMException('Deadline passed', 'TimeoutError'));
+    await assertion;
+    expect(port.postMessage).toHaveBeenLastCalledWith({ type: 'cancel', requestId });
+    expect(port.disconnect).toHaveBeenCalledOnce();
+    expect(stop).toHaveBeenCalledOnce();
+  } finally {
+    clock.mockRestore();
+  }
 });

@@ -120,4 +120,44 @@ describe('RequestQueue', () => {
     await Promise.all([p0, p1, p2]);
     expect(order).toEqual(['block', 'high', 'low']);
   });
+
+  it('removes a cancelled waiting job while keeping another caller of the same job eligible', async () => {
+    const q = new RequestQueue({ maxConcurrent: 1 });
+    const controller = new AbortController();
+    let release!: () => void;
+    const blocking = q.enqueue('block', () => new Promise<void>((resolve) => (release = resolve)));
+    const abandoned = vi.fn(async () => 'abandoned');
+    const cancelled = q.enqueue('same', abandoned, 0, controller.signal);
+    const assertion = expect(cancelled).rejects.toMatchObject({ name: 'AbortError' });
+    const remaining = q.enqueue('same', async () => 'kept', 0, new AbortController().signal);
+    controller.abort();
+    await assertion;
+    expect(q.size).toBe(2);
+    release();
+    await blocking;
+    await expect(remaining).resolves.toBe('kept');
+    expect(abandoned).not.toHaveBeenCalled();
+  });
+
+  it('cancels a pending retry before it starts a new attempt', async () => {
+    vi.useFakeTimers();
+    try {
+      const q = new RequestQueue({ baseBackoffMs: 100 });
+      const controller = new AbortController();
+      const run = vi.fn(async () => {
+        throw new Error('Temporary failure');
+      });
+      const result = q.enqueue('retry', run, 0, controller.signal);
+      const assertion = expect(result).rejects.toMatchObject({ name: 'AbortError' });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(vi.getTimerCount()).toBe(1);
+      controller.abort();
+      await assertion;
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.runAllTimersAsync();
+      expect(run).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

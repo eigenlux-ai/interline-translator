@@ -13,6 +13,13 @@ const lastHeaders = () => (mockFetch.mock.calls.at(-1)![1] as { headers: Record<
 beforeEach(() => mockFetch.mockReset());
 
 describe('ModelsService.list', () => {
+  it.each(['openai', 'google'] as const)('rejects an invalid address before fetching models for %s', async (kind) => {
+    await expect(
+      svc.list({ kind, baseURL: 'unfinished address', apiKey: 'fixture', extraHeaders: { 'X-Project': 'fixture' } })
+    ).rejects.toThrow('Invalid provider base URL');
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
   it('openai: GET /v1/models with Bearer auth, ids sorted & deduped', async () => {
     mockFetch.mockResolvedValue({ data: [{ id: 'gpt-b' }, { id: 'gpt-a' }, { id: 'gpt-a' }] });
     const ids = await svc.list({ kind: 'openai', apiKey: 'sk-1' });

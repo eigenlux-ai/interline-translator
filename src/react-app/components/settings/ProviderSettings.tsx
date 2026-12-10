@@ -50,7 +50,7 @@ import {
   type ProviderConfig,
 } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
-import { isSafeBaseURL } from '@/services/config/schema';
+import { isSafeBaseURL } from '@/services/config/provider-endpoint';
 import { getTranslationService } from '@/services/translation/contract';
 import { inferModelCapabilities } from '@/services/translation/model-capabilities';
 import { CheckIcon, ChevronIcon, PlusIcon } from '../icons';
@@ -216,20 +216,7 @@ function ProviderCard({
     setSeenHeaders(externalHeaders);
     if (externalHeaders !== headersToText(parseHeaders(headerText))) setHeaderText(externalHeaders);
   }
-  // Same treatment for Base URL, for the same reason: the schema keeps only a
-  // SAFE endpoint (https, or http on a local host) and drops anything else, so
-  // without a text mirror the box would erase itself on the first half-typed
-  // "http" the moment the write chain settled.
-  const [baseURLText, setBaseURLText] = useState(() => p.baseURL ?? '');
-  const [seenBaseURL, setSeenBaseURL] = useState(() => p.baseURL ?? '');
-  const externalBaseURL = p.baseURL ?? '';
-  if (externalBaseURL !== seenBaseURL) {
-    setSeenBaseURL(externalBaseURL);
-    if (externalBaseURL !== (isSafeBaseURL(baseURLText) ? baseURLText : '')) setBaseURLText(externalBaseURL);
-  }
-  // A rejected endpoint is not saved, so validating would silently prove the
-  // vendor default instead — say why, and hold the button.
-  const baseURLError = baseURLText !== '' && !isSafeBaseURL(baseURLText);
+  const baseURLError = !!p.baseURL && !isSafeBaseURL(p.baseURL);
   /** Latest props for async validate() to re-check against (its `p` goes stale). */
   const latestConn = useRef(p);
   const mounted = useRef(false);
@@ -257,11 +244,12 @@ function ProviderCard({
   );
 
   async function fetchModels() {
+    if (baseURLError) return;
     setLoading(true);
     try {
       const list = await getModelsService().list({
         kind: p.kind as LlmProviderKind,
-        baseURL: p.baseURL || undefined,
+        baseURL: p.baseURL,
         apiKey: p.apiKeys[0],
         extraHeaders: p.extraHeaders,
       });
@@ -283,6 +271,7 @@ function ProviderCard({
   }
 
   async function validate() {
+    if (baseURLError) return;
     const snapshot = connFingerprint(p);
     setValidating(true);
     const start = performance.now();
@@ -464,13 +453,9 @@ function ProviderCard({
               // The placeholder is a third-party EXAMPLE for these kinds — say
               // so, and say where a blank field actually goes.
               description={THIRD_PARTY_KINDS.has(p.kind) ? m.provider_base_url_third_party_desc() : undefined}
-              value={baseURLText}
+              value={p.baseURL ?? ''}
               error={baseURLError ? m.provider_base_url_insecure() : undefined}
-              onChange={(e) => {
-                const text = e.currentTarget.value;
-                setBaseURLText(text);
-                editConn({ baseURL: isSafeBaseURL(text) ? text : undefined });
-              }}
+              onChange={(e) => editConn({ baseURL: e.currentTarget.value || undefined })}
             />
             <PasswordInput
               label={m.provider_api_key()}
@@ -505,6 +490,7 @@ function ProviderCard({
                     size="compact-xs"
                     variant="subtle"
                     loading={loading}
+                    disabled={baseURLError}
                     data-disabled={fetchNeedsKey || undefined}
                     onClick={(e) => {
                       if (fetchNeedsKey) {

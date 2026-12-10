@@ -30,6 +30,7 @@ interface Task {
   readyAt: number;
   state: 'queued' | 'offered' | 'running';
   abort?: AbortController;
+  cueAbort?: AbortController;
   startedAt?: number;
 }
 interface Session {
@@ -194,6 +195,7 @@ export class SubtitleRequestManager {
     task?.consumers.delete(`${id}:${subscriptionId}`);
     if (task && !task.consumers.size) {
       this.tasks.delete(key);
+      task.cueAbort?.abort();
       // A batch is aborted only after ALL of its tasks lose their consumers.
       if (task.abort && ![...this.tasks.values()].some((t) => t.abort === task.abort && t.consumers.size))
         task.abort.abort();
@@ -288,6 +290,7 @@ export class SubtitleRequestManager {
       for (const item of batch) {
         item.state = 'offered';
         item.abort = abort;
+        item.cueAbort = new AbortController();
       }
       void this.run(batch, abort, offer).finally(() => {
         this.offers.delete(offer);
@@ -368,6 +371,7 @@ export class SubtitleRequestManager {
           key: t.key,
           text: t.cue.text.trim().replace(/\r\n/g, '\n'),
           context: t.cue.context ?? '',
+          signal: t.cueAbort?.signal,
         })),
       });
       abort.signal.throwIfAborted();
@@ -408,6 +412,7 @@ export class SubtitleRequestManager {
       task.attempts++;
       task.state = 'queued';
       task.abort = undefined;
+      task.cueAbort = undefined;
       task.readyAt = Date.now() + retryDelay(SUBTITLE_LIMITS.retryBaseMs * 2 ** (task.attempts - 1), 30_000);
       diagnostic({ event: 'retry-scheduled', attempt: task.attempts, delayMs: task.readyAt - Date.now() });
       return;

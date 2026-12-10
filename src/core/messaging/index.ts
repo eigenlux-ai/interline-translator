@@ -76,6 +76,8 @@ interface ProtocolMap {
   openVideoSubtitleSettings(): void;
   /** Browser-validated frame and embedding-site policy scope. */
   getSubtitleContext(): { hosts: string[] } | null;
+  /** Browser-validated site rules for an embedded editor. */
+  getInputContext(): { hosts: string[] } | null;
 }
 
 // The existing transport uses sendResponse + return true, including for Promise

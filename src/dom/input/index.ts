@@ -14,8 +14,8 @@
 
 import type { LangCode, SourceLang } from '@/data/models';
 import { watchDocumentRoot } from '@/dom/document-root';
-import { withKeepAlive } from '@/services/keep-alive';
-import { getTranslationService } from '@/services/translation/contract';
+import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
+import { translateInput } from '@/services/stream/client';
 import { classifyEditable, getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
 import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
@@ -199,47 +199,29 @@ export class InputTranslator {
       if (!text.trim()) return;
 
       this.hint.spinner(el);
-      // Timeout INSIDE the keep-alive: `busy` serializes gestures, so a
-      // never-settling translate would otherwise mute input translation on
-      // this page forever — and the keep-alive must be RELEASED when that
-      // timeout fires (wrapped the other way round, the very hang the timeout
-      // exists for would leave the 20s ping pinning the SW until page close).
-      // The cutoff wait sits inside the timeout too. The timeout only rejects
-      // the outer promise, so `timedOut` (and the abort signal) is re-checked
-      // after the wait: a late answer must never send a paid request for a
+      // A sub-frame first learns the page's re-translate cutoff from the top
+      // frame. The wait shares the request's time budget and ends on cancel
+      // (stop / invalidation), so a late answer never sends a request for a
       // gesture that already failed or was cancelled.
-      let timedOut = false;
-      const out = await withKeepAlive(() =>
-        withTimeout(
-          (async () => {
-            // The wait itself ends on cancel (stop / invalidation), so the
-            // keep-alive is released at once rather than at the timeout.
-            const freshSince = await untilAborted(this.opts.freshSince?.(), signal);
-            if (signal.aborted || timedOut) throw new Error('[input] translation cancelled');
-            return getTranslationService().translate({
-              text,
-              source: this.opts.source ?? 'auto',
-              target: target ?? this.opts.defaultTarget,
-              // Per-site PromptStyle rules apply to input translation too —
-              // styling what you WRITE on a site is a legitimate use; the title
-              // hints at the venue's register (issue tracker vs forum).
-              context: {
-                domain: effectiveHostname() || undefined,
-                title: document.title.trim().slice(0, 200) || undefined,
-              },
-              ...(freshSince !== undefined ? { freshSince } : {}),
-            });
-          })(),
-          TRANSLATE_TIMEOUT_MS,
-          () => (timedOut = true)
-        )
+      const budget = AbortSignal.any([signal, AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS)]);
+      const freshSince = await untilAborted(this.opts.freshSince?.(), budget);
+      const translated = await translateInput(
+        {
+          text,
+          source: this.opts.source ?? 'auto',
+          target: target ?? this.opts.defaultTarget,
+          // The background supplies the frame domain for per-site PromptStyle rules.
+          context: { title: document.title.trim().slice(0, 200) || undefined },
+          ...(freshSince !== undefined ? { freshSince } : {}),
+        },
+        budget
       );
       if (signal.aborted) return;
       // Empty output guard: engines legitimately return '' (think-only LLM
       // output, untranslatable scraps). Writing '' isn't a no-op — the replace
       // chains CLEAR the field first and only then fail verification, wiping
       // the draft with no undo affordance. Nothing to show → keep the draft.
-      if (!out.text.trim()) {
+      if (!translated.trim()) {
         this.hint.fail(el);
         return;
       }
@@ -259,7 +241,7 @@ export class InputTranslator {
         this.hint.hide();
         return;
       }
-      const applied = await replaceEditableText(el, kind, out.text, { expectedBefore: baseline, signal });
+      const applied = await replaceEditableText(el, kind, translated, { expectedBefore: baseline, signal });
       if (signal.aborted) return;
       if (applied) {
         this.lastEdit = { el, kind, original: baseline, ...(model?.rich ? { rich: model.rich } : {}) };
@@ -309,28 +291,6 @@ function untilAborted<T>(p: Promise<T> | T, signal: AbortSignal): Promise<T> {
       },
       (e) => {
         signal.removeEventListener('abort', onAbort);
-        reject(e);
-      }
-    );
-  });
-}
-
-/** Generous ceiling — slow LLMs are fine, a hung promise is not. */
-const TRANSLATE_TIMEOUT_MS = 30_000;
-
-function withTimeout<T>(p: Promise<T>, ms: number, onTimeout?: () => void): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      onTimeout?.();
-      reject(new Error('[input] translation timed out'));
-    }, ms);
-    p.then(
-      (v) => {
-        clearTimeout(timer);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(timer);
         reject(e);
       }
     );

@@ -12,6 +12,7 @@
 
 import { createProxyService, registerService, type ProxyServiceKey } from '@webext-core/proxy-service';
 import type { LlmProviderKind } from '@/data/models';
+import { resolveProviderBaseURL } from '@/services/config/provider-endpoint';
 import { fetchJson } from '@/services/request';
 
 export interface ListModelsInput {
@@ -39,7 +40,8 @@ const sortUnique = (ids: string[]) => Array.from(new Set(ids.filter(Boolean))).s
 
 export class ModelsService {
   async list(input: ListModelsInput): Promise<string[]> {
-    const { kind, baseURL, apiKey, extraHeaders } = input;
+    const { kind, apiKey, extraHeaders } = input;
+    const baseURL = resolveProviderBaseURL(input.baseURL);
     const key = apiKey?.trim() ?? '';
 
     if (kind === 'google') {
