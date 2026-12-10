@@ -365,5 +365,7 @@
   "cache_confirm_off": "يؤدي إيقاف التخزين المؤقت إلى حذف جميع الترجمات المخزنة.",
   "cache_confirm_shorten": "تؤدي المدة الأقصر إلى حذف العناصر التي تتجاوز الحد الجديد.",
   "cache_confirm_count": "العناصر التي ستُحذف: {count}",
-  "cache_confirm_action": "حفظ وحذف"
+  "cache_confirm_action": "حفظ وحذف",
+  "ball_retranslate": "إعادة الترجمة",
+  "sel_retranslate": "إعادة الترجمة"
 }

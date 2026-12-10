@@ -84,6 +84,8 @@ const PRUNE_DEBOUNCE_MS = 1_000;
 export interface PageTranslatorOptions {
   source: SourceLang;
   target: LangCode;
+  /** The page's re-translate cutoff, read for every batch (see TranslateRequest.freshSince). */
+  freshSince?: () => number | undefined;
   /** Languages the user already reads — never translate text detected as one. */
   skipLanguages?: readonly LangCode[];
   /** Opt-in visual treatment of the translation (blend/underline/highlight/…). */
@@ -1245,10 +1247,12 @@ export class PageTranslator {
   private async translateBatchWithContext(batch: TranslationUnit[], epoch: number, summary: string): Promise<void> {
     const win = this.root.ownerDocument.defaultView;
     const filled = new Set<string>(); // unit ids that received a final segDone
+    const freshSince = this.opts.freshSince?.();
     const handle = streamBatchTranslate(
       {
         source: this.opts.source,
         target: this.opts.target,
+        ...(freshSince !== undefined ? { freshSince } : {}),
         // Host feeds per-site PromptStyle/glossary rules; title anchors the
         // model's domain sense ("Star" on a GitHub page vs a review site).
         // Title enters the system prompt, so cache keys become PAGE-scoped —

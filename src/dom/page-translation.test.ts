@@ -2618,3 +2618,37 @@ describe('detached pruning + shadow-boundary orphan sweep', () => {
     }
   });
 });
+
+describe('PageTranslator re-translate cutoff', () => {
+  it('stamps every batch with the cutoff the getter returns at send time', async () => {
+    globalThis.IntersectionObserver = ControlledIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = '<p>First paragraph</p><p>Second paragraph</p>';
+    const [first, second] = Array.from(document.querySelectorAll('p'));
+    let cutoff: number | undefined = 111;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      freshSince: () => cutoff,
+    });
+    pt.start();
+    await waitFor(() => ControlledIO.instance.observed.has(first) && ControlledIO.instance.observed.has(second));
+    ControlledIO.instance.emit([first], true);
+    await waitForDone(1);
+    cutoff = 222; // a later batch reads the getter again
+    ControlledIO.instance.emit([second], true);
+    await waitForDone(2);
+    const sent = translateBatch.mock.calls.map(([request]) => (request as { freshSince?: number }).freshSince);
+    expect(sent).toEqual([111, 222]);
+    pt.stop();
+  });
+
+  it('sends no cutoff field without one', async () => {
+    document.body.innerHTML = '<p>Plain paragraph</p>';
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    await waitForDone(1);
+    expect(translateBatch.mock.calls[0][0]).not.toHaveProperty('freshSince');
+    pt.stop();
+  });
+});

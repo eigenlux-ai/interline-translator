@@ -365,5 +365,7 @@
   "cache_confirm_off": "キャッシュをオフにすると、保存済みの翻訳がすべて削除されます。",
   "cache_confirm_shorten": "保持期間を短くすると、新しい期間を超えたキャッシュが削除されます。",
   "cache_confirm_count": "削除される件数：{count} 件",
-  "cache_confirm_action": "保存して削除"
+  "cache_confirm_action": "保存して削除",
+  "ball_retranslate": "再翻訳",
+  "sel_retranslate": "再翻訳"
 }

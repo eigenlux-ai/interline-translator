@@ -365,5 +365,7 @@
   "cache_confirm_off": "Disattivando la cache verranno eliminate tutte le traduzioni salvate.",
   "cache_confirm_shorten": "Una durata più breve elimina le voci oltre il nuovo limite.",
   "cache_confirm_count": "Voci da eliminare: {count}",
-  "cache_confirm_action": "Salva ed elimina"
+  "cache_confirm_action": "Salva ed elimina",
+  "ball_retranslate": "Ritraduci",
+  "sel_retranslate": "Ritraduci"
 }

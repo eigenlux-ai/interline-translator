@@ -246,3 +246,26 @@ it('preserves detected source language on a metadata cache hit', async () => {
   expect(mtFetch).not.toHaveBeenCalled();
   expect(cache.get).not.toHaveBeenCalled();
 });
+
+it('reads the cache with the request cutoff as notBefore', async () => {
+  const cutoff = Date.now() - 60_000;
+  const cache = {
+    get: vi.fn(async () => undefined),
+    getResult: vi.fn(async () => ({ text: 'fresh', detectedSource: 'en' })),
+    set: vi.fn(async () => {}),
+  };
+  await executeTranslate(
+    { text: 'hello', source: 'auto', target: 'zh-CN', freshSince: cutoff },
+    makeConfig([mtProvider], 'google-free'),
+    { mtFetch: vi.fn(), cache }
+  );
+  expect(cache.getResult).toHaveBeenCalledWith(expect.any(String), { notBefore: cutoff });
+
+  const plain = { get: vi.fn(async () => 'hit'), set: vi.fn(async () => {}) };
+  await executeTranslate(
+    { text: 'hello', source: 'auto', target: 'zh-CN', freshSince: cutoff },
+    makeConfig([mtProvider], 'google-free'),
+    { mtFetch: vi.fn(), cache: plain }
+  );
+  expect(plain.get).toHaveBeenCalledWith(expect.any(String), { notBefore: cutoff });
+});

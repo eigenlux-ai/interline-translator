@@ -20,6 +20,7 @@ import { sharedAdmission } from '@/services/translation/admission';
 import { singleTranslationKey } from '@/services/translation/cache/cache-key';
 import { dexieCache } from '@/services/translation/cache/db';
 import { executeTranslate } from '@/services/translation/execute';
+import { notBeforeOf } from '@/services/translation/fresh';
 import {
   llmCallOptions,
   requireApiKey,
@@ -185,7 +186,7 @@ export async function handleStart(
 
       const apiKey = requireApiKey(provider);
       const { key, built } = await singleTranslationKey(text, provider, source, target, config, request.context);
-      const hit = await dexieCache.get(key).catch(() => undefined); // broken IndexedDB → miss
+      const hit = await dexieCache.get(key, { notBefore: notBeforeOf(request.freshSince) }).catch(() => undefined); // broken IndexedDB → miss
       if (hit) {
         post({ type: 'chunk', requestId, delta: hit });
         post({ type: 'done', requestId });

@@ -6,7 +6,19 @@ const { translate } = vi.hoisted(() => ({ translate: vi.fn() }));
 vi.mock('@/services/translation/contract', () => ({
   getTranslationService: () => ({ translate, detectLang: vi.fn(), validateProvider: vi.fn() }),
 }));
-vi.mock('@/services/keep-alive', () => ({ withKeepAlive: (fn: () => unknown) => fn() }));
+// Counts open keep-alive scopes, so a test can tell when one is released.
+const { keepAlive } = vi.hoisted(() => ({ keepAlive: { open: 0 } }));
+vi.mock('@/services/keep-alive', () => ({
+  withKeepAlive: (fn: () => Promise<unknown>) => {
+    keepAlive.open++;
+    const p = fn();
+    p.then(
+      () => keepAlive.open--,
+      () => keepAlive.open--
+    );
+    return p;
+  },
+}));
 
 const { injectViaMainWorld, richSnapshot } = vi.hoisted(() => ({
   injectViaMainWorld: vi.fn(async () => 'applied' as const),
@@ -351,4 +363,87 @@ it('stop prevents an in-flight translation from modifying the draft', async () =
   release({ text: 'translated draft', providerId: 'mock' });
   await tick();
   expect(input.value).toBe('original draft');
+});
+
+describe('InputTranslator re-translate cutoff', () => {
+  const field = () => {
+    const input = document.createElement('input');
+    input.value = 'hello';
+    document.body.appendChild(input);
+    input.focus();
+    return input;
+  };
+  const trigger = (el: Element) => {
+    pressSpace(el);
+    pressSpace(el);
+    pressSpace(el);
+  };
+
+  it('sends the cutoff it waited for', async () => {
+    const input = field();
+    let release!: (v: number) => void;
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+    t.start();
+    trigger(input);
+    await tick();
+    expect(translate).not.toHaveBeenCalled(); // still waiting for the frame's state
+    release(1234);
+    await tick();
+    expect(translate.mock.calls[0][0]).toMatchObject({ text: 'hello', freshSince: 1234 });
+    t.stop();
+  });
+
+  it('omits the field when there is no cutoff', async () => {
+    const input = field();
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: async () => undefined });
+    t.start();
+    trigger(input);
+    await tick();
+    expect(translate.mock.calls[0][0]).not.toHaveProperty('freshSince');
+    t.stop();
+  });
+
+  it('a stop during the wait sends nothing, even when the cutoff arrives later', async () => {
+    const input = field();
+    let release!: (v: number) => void;
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+    t.start();
+    trigger(input);
+    await tick();
+    t.stop();
+    release(1);
+    await tick();
+    expect(translate).not.toHaveBeenCalled();
+  });
+
+  it('a stop during the wait releases the keep-alive at once, not at the timeout', async () => {
+    const input = field();
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise(() => {}) });
+    t.start();
+    trigger(input);
+    await tick();
+    expect(keepAlive.open).toBe(1); // waiting for a top frame that never answers
+    t.stop();
+    await tick();
+    expect(keepAlive.open).toBe(0);
+    expect(translate).not.toHaveBeenCalled();
+  });
+
+  it('the wait counts toward the timeout, and a late cutoff after it sends nothing', async () => {
+    vi.useFakeTimers();
+    try {
+      const input = field();
+      let release!: (v: number) => void;
+      const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+      t.start();
+      trigger(input);
+      await vi.advanceTimersByTimeAsync(30_000);
+      release(1);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(translate).not.toHaveBeenCalled();
+      t.stop();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

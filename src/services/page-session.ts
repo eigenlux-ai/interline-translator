@@ -54,8 +54,8 @@ export function registerPageSession(): void {
 
   onMessage('getFramePageTranslation', async ({ sender }) => {
     const tabId = sender.tab?.id;
-    if (tabId == null) return false;
-    return sendMessage('getPageTranslationState', undefined, { tabId, frameId: 0 }).catch(() => false);
+    if (tabId == null) return { enabled: false };
+    return sendMessage('getPageTranslationState', undefined, { tabId, frameId: 0 }).catch(() => ({ enabled: false }));
   });
 
   // Reclaim the entry when the tab closes (session storage would otherwise hold

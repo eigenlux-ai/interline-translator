@@ -365,5 +365,7 @@
   "cache_confirm_off": "关闭缓存会删除全部已缓存的译文。",
   "cache_confirm_shorten": "缩短缓存时长会删除超出新时长的缓存。",
   "cache_confirm_count": "将删除：{count} 条",
-  "cache_confirm_action": "保存并删除"
+  "cache_confirm_action": "保存并删除",
+  "ball_retranslate": "重新翻译",
+  "sel_retranslate": "重新翻译"
 }

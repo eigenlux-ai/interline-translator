@@ -38,12 +38,20 @@ it('ignores state writes from sub-frames', async () => {
 it("answers a sub-frame with the top frame's live state, not the remembered one", async () => {
   // Remembered as on (a restore intent), but the top declined to restore it.
   await handlers.setTabPageTranslation({ data: { enabled: true, origin }, sender: top });
-  vi.mocked(sendMessage).mockResolvedValueOnce(false as never);
-  expect(await handlers.getFramePageTranslation({ data: undefined, sender: frame })).toBe(false);
+  vi.mocked(sendMessage).mockResolvedValueOnce({ enabled: false, freshSince: 42 } as never);
+  expect(await handlers.getFramePageTranslation({ data: undefined, sender: frame })).toEqual({
+    enabled: false,
+    freshSince: 42,
+  });
   expect(sendMessage).toHaveBeenLastCalledWith('getPageTranslationState', undefined, { tabId: 7, frameId: 0 });
 });
 
 it('keeps sub-frames idle while the top frame cannot answer', async () => {
   vi.mocked(sendMessage).mockRejectedValueOnce(new Error('Receiving end does not exist.'));
-  expect(await handlers.getFramePageTranslation({ data: undefined, sender: frame })).toBe(false);
+  expect(await handlers.getFramePageTranslation({ data: undefined, sender: frame })).toEqual({ enabled: false });
+});
+
+it('answers a sender without a tab as off', async () => {
+  expect(await handlers.getFramePageTranslation({ data: undefined, sender: {} })).toEqual({ enabled: false });
+  expect(sendMessage).not.toHaveBeenCalled();
 });

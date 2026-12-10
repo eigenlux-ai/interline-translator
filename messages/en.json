@@ -365,5 +365,7 @@
   "cache_confirm_off": "Turning the cache off deletes all cached translations.",
   "cache_confirm_shorten": "A shorter duration deletes entries older than the new limit.",
   "cache_confirm_count": "Entries to delete: {count}",
-  "cache_confirm_action": "Save and delete"
+  "cache_confirm_action": "Save and delete",
+  "ball_retranslate": "Re-translate",
+  "sel_retranslate": "Re-translate"
 }

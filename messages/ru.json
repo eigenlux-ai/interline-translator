@@ -365,5 +365,7 @@
   "cache_confirm_off": "Отключение кэша удалит все сохранённые переводы.",
   "cache_confirm_shorten": "Более короткий срок удалит записи старше нового предела.",
   "cache_confirm_count": "Будет удалено записей: {count}",
-  "cache_confirm_action": "Сохранить и удалить"
+  "cache_confirm_action": "Сохранить и удалить",
+  "ball_retranslate": "Перевести заново",
+  "sel_retranslate": "Перевести заново"
 }

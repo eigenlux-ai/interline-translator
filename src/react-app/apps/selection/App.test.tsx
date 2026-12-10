@@ -759,3 +759,156 @@ it('offers annotations only after the complete translation arrives', async () =>
     'First incomplete clause, followed by the rest of the translation.'
   );
 });
+
+it('re-translates the selection once, skipping its cached translation, only on a real click', async () => {
+  const { streamTranslate } = await import('@/services/stream/client');
+  const spy = vi.mocked(streamTranslate);
+  spy.mockClear();
+  const { baseElement } = await mountWithSelection();
+  await act(async () => {
+    pill(baseElement)!.click();
+    await tick(40);
+  });
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(spy.mock.calls[0][0]).not.toHaveProperty('freshSince'); // the first translation reads the cache
+
+  const button = baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!;
+  expect(button).not.toBeNull();
+  await act(async () => {
+    button.click(); // synthetic: ignored
+    await tick();
+  });
+  expect(spy).toHaveBeenCalledTimes(1);
+
+  const now = vi.spyOn(Date, 'now').mockReturnValue(4_242);
+  await act(async () => {
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'isTrusted', { value: true });
+    button.dispatchEvent(e);
+    await tick(40);
+  });
+  now.mockRestore();
+  expect(spy).toHaveBeenCalledTimes(2);
+  expect(spy.mock.calls[1][0]).toMatchObject({ text: 'hello world selection', freshSince: 4_242 });
+
+  // One-shot: the next ordinary translation reads the cache again.
+  mockSelection('another selection', { left: 100, bottom: 100 });
+  await act(async () => {
+    mouseUp();
+    await tick();
+  });
+  await act(async () => {
+    pill(baseElement)!.click();
+    await tick(40);
+  });
+  expect(spy).toHaveBeenCalledTimes(3);
+  expect(spy.mock.calls[2][0]).toMatchObject({ text: 'another selection' });
+  expect(spy.mock.calls[2][0]).not.toHaveProperty('freshSince');
+});
+
+it('keeps keyboard focus on the re-translate button while it runs', async () => {
+  const { streamTranslate } = await import('@/services/stream/client');
+  const spy = vi.mocked(streamTranslate);
+  spy.mockClear();
+  const { baseElement } = await mountWithSelection();
+  await act(async () => {
+    pill(baseElement)!.click();
+    await tick(40);
+  });
+  let release = () => {};
+  spy.mockImplementationOnce(async function* () {
+    await new Promise<void>((r) => (release = r));
+    yield 'fresh text';
+  });
+  const button = baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!;
+  const focused = () => (button.getRootNode() as Document | ShadowRoot).activeElement;
+  button.focus();
+  await act(async () => {
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'isTrusted', { value: true });
+    button.dispatchEvent(e);
+    await tick();
+  });
+  // Running: the same button stays mounted, focused and inert.
+  expect(button.isConnected).toBe(true);
+  expect(focused()).toBe(button);
+  expect(button.getAttribute('aria-disabled')).toBe('true');
+  await act(async () => {
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'isTrusted', { value: true });
+    button.dispatchEvent(e); // a second activation while busy is ignored
+    await tick();
+  });
+  expect(spy).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    release();
+    await tick(40);
+  });
+  expect(button.isConnected).toBe(true);
+  expect(focused()).toBe(button);
+  expect(button.hasAttribute('aria-disabled')).toBe(false);
+});
+
+it('retrying a failed re-translate re-translates again instead of reading back the rejected cache', async () => {
+  const { streamTranslate } = await import('@/services/stream/client');
+  const spy = vi.mocked(streamTranslate);
+  spy.mockClear();
+  const trusted = (el: HTMLElement) => {
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'isTrusted', { value: true });
+    el.dispatchEvent(e);
+  };
+  const { baseElement } = await mountWithSelection();
+  await act(async () => {
+    pill(baseElement)!.click(); // ordinary translation: served from the (old) cache
+    await tick(40);
+  });
+  spy.mockImplementationOnce(async function* () {
+    yield* []; // a stream that fails before its first delta
+    throw new Error('upstream 500');
+  });
+  const now = vi.spyOn(Date, 'now').mockReturnValue(5_000);
+  await act(async () => {
+    trusted(baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!);
+    await tick(40);
+  });
+  now.mockReturnValue(6_000);
+  const retry = () => [...baseElement.querySelectorAll('button')].find((b) => b.textContent === m.common_retry())!;
+  await waitFor(() => expect(retry()).toBeDefined());
+
+  await act(async () => {
+    retry().click(); // synthetic: a fresh retry spends quota, so it is ignored
+    await tick();
+  });
+  expect(spy).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    trusted(retry());
+    await tick(40);
+  });
+  now.mockRestore();
+  expect(spy).toHaveBeenCalledTimes(3);
+  expect(spy.mock.calls[1][0]).toMatchObject({ freshSince: 5_000 });
+  expect(spy.mock.calls[2][0]).toMatchObject({ freshSince: 6_000 }); // a valid cutoff: still a re-translate
+});
+
+it('retrying an ordinary failed translation stays ordinary', async () => {
+  const { streamTranslate } = await import('@/services/stream/client');
+  const spy = vi.mocked(streamTranslate);
+  spy.mockClear();
+  spy.mockImplementationOnce(async function* () {
+    yield* []; // a stream that fails before its first delta
+    throw new Error('upstream 500');
+  });
+  const { baseElement } = await mountWithSelection();
+  await act(async () => {
+    pill(baseElement)!.click();
+    await tick(40);
+  });
+  const retry = [...baseElement.querySelectorAll('button')].find((b) => b.textContent === m.common_retry())!;
+  await act(async () => {
+    retry.click(); // an ordinary retry needs no trusted gate (unchanged behaviour)
+    await tick(40);
+  });
+  expect(spy).toHaveBeenCalledTimes(2);
+  expect(spy.mock.calls[1][0]).not.toHaveProperty('freshSince');
+});

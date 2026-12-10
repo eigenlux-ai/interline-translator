@@ -191,3 +191,13 @@ it('previews and applies the saved cache policy for extension pages only', async
   await expect(sendMessage('previewCachePolicy', policy)).rejects.toThrow('Unauthorized');
   await expect(sendMessage('applyCachePolicy', undefined)).rejects.toThrow('Unauthorized');
 });
+
+it('keeps only a valid re-translate cutoff on input translation requests', async () => {
+  const past = Date.now() - 60_000;
+  await getTranslationService().translate({ text: 'Hi', source: 'auto', target: 'en', freshSince: past });
+  expect(vi.mocked(executeTranslate).mock.calls.at(-1)?.[0]).toMatchObject({ freshSince: past });
+  for (const invalid of [Date.now() + 60_000, -1, Number.NaN]) {
+    await getTranslationService().translate({ text: 'Hi', source: 'auto', target: 'en', freshSince: invalid });
+    expect(vi.mocked(executeTranslate).mock.calls.at(-1)?.[0]).not.toHaveProperty('freshSince');
+  }
+});

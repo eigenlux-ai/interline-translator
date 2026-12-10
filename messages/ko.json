@@ -365,5 +365,7 @@
   "cache_confirm_off": "캐시를 끄면 저장된 번역이 모두 삭제됩니다.",
   "cache_confirm_shorten": "보관 기간을 줄이면 새 기간을 넘은 캐시가 삭제됩니다.",
   "cache_confirm_count": "삭제할 항목: {count}개",
-  "cache_confirm_action": "저장 후 삭제"
+  "cache_confirm_action": "저장 후 삭제",
+  "ball_retranslate": "다시 번역",
+  "sel_retranslate": "다시 번역"
 }

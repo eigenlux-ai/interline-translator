@@ -365,5 +365,7 @@
   "cache_confirm_off": "Desativar o cache elimina todas as traduções em cache.",
   "cache_confirm_shorten": "Uma duração mais curta elimina as entradas que ultrapassam o novo limite.",
   "cache_confirm_count": "Entradas a eliminar: {count}",
-  "cache_confirm_action": "Guardar e eliminar"
+  "cache_confirm_action": "Guardar e eliminar",
+  "ball_retranslate": "Traduzir novamente",
+  "sel_retranslate": "Traduzir novamente"
 }

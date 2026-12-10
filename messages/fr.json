@@ -365,5 +365,7 @@
   "cache_confirm_off": "Désactiver le cache supprime toutes les traductions en cache.",
   "cache_confirm_shorten": "Une durée plus courte supprime les entrées qui dépassent la nouvelle limite.",
   "cache_confirm_count": "Entrées à supprimer : {count}",
-  "cache_confirm_action": "Enregistrer et supprimer"
+  "cache_confirm_action": "Enregistrer et supprimer",
+  "ball_retranslate": "Retraduire",
+  "sel_retranslate": "Retraduire"
 }

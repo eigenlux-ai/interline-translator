@@ -162,3 +162,50 @@ describe('cache policy', () => {
     expect(await getCached('k')).toBeUndefined();
   });
 });
+
+describe('re-translate cutoff (notBefore)', () => {
+  const at = (ms: number) => vi.mocked(Date.now).mockReturnValue(ms);
+
+  it('misses entries written before the cutoff and hits those at or after it', async () => {
+    at(1_000);
+    await dexieCache.set('old', 'o');
+    at(2_000);
+    await dexieCache.set('edge', 'e');
+    at(3_000);
+    await dexieCache.set('new', 'n');
+    expect(await dexieCache.get('old', { notBefore: 2_000 })).toBeUndefined();
+    expect(await dexieCache.get('edge', { notBefore: 2_000 })).toBe('e'); // inclusive
+    expect(await dexieCache.getResult!('new', { notBefore: 2_000 })).toEqual({ text: 'n', detectedSource: undefined });
+    expect(await dexieCache.get('old')).toBe('o'); // no cutoff: an ordinary hit
+  });
+
+  it('treats a legacy row without writtenAt as old only when a cutoff is given', async () => {
+    await putCached({ key: 'legacy', value: 'l', createdAt: 9_000, protocol: CACHE_PROTOCOL });
+    expect(await getCached('legacy')).toBe('l');
+    expect(await getCached('legacy', { notBefore: 1 })).toBeUndefined();
+  });
+
+  it('renewal moves createdAt but never writtenAt, so an old entry stays old', async () => {
+    setCachePolicy({ enabled: true, ttlDays: 7, renewOnHit: true });
+    at(0);
+    await dexieCache.set('k', 'v');
+    at(2 * DAY); // a use from another page renews it
+    expect(await getCached('k')).toBe('v');
+    await vi.waitFor(async () => {
+      at(8 * DAY); // alive only because of the renewal...
+      expect(await getCached('k')).toBe('v');
+    });
+    // ...yet a cutoff after the write still rejects it.
+    expect(await getCached('k', { notBefore: DAY })).toBeUndefined();
+  });
+
+  it('does not renew an entry it rejects for the cutoff', async () => {
+    setCachePolicy({ enabled: true, ttlDays: 7, renewOnHit: true });
+    at(0);
+    await dexieCache.set('k', 'v');
+    at(6 * DAY);
+    expect(await getCached('k', { notBefore: DAY })).toBeUndefined();
+    at(7 * DAY + 1);
+    expect(await getCached('k')).toBeUndefined(); // expired on its original schedule
+  });
+});

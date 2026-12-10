@@ -25,6 +25,7 @@ const BUS_KEY = `__${PROJECT_PREFIX}-pt-bridge`;
 const SET = 'set'; // ball → owner: turn translation on/off (detail: boolean)
 const QUERY = 'query'; // ball → owner: please (re)broadcast the current state
 const STATE = 'state'; // owner → ball: the current state (detail: boolean)
+const FRESH = 'fresh'; // ball → owner: re-translate, skipping translations cached before now
 
 function bus(): EventTarget {
   const w = window as unknown as Record<string, EventTarget | undefined>;
@@ -65,4 +66,19 @@ export function onPageTranslationState(cb: (active: boolean) => void): () => voi
   const handler = (e: Event) => cb((e as CustomEvent<boolean>).detail);
   bus().addEventListener(STATE, handler);
   return () => bus().removeEventListener(STATE, handler);
+}
+
+/**
+ * Ball → owner: re-translate the page, ignoring translations cached before
+ * now. The owner takes the timestamp itself (see page-translate.content).
+ */
+export function requestFreshTranslation(): void {
+  bus().dispatchEvent(new Event(FRESH));
+}
+
+/** Owner: handle re-translate requests from the ball. Returns an unsubscribe fn. */
+export function onFreshTranslation(cb: () => void): () => void {
+  const handler = () => cb();
+  bus().addEventListener(FRESH, handler);
+  return () => bus().removeEventListener(FRESH, handler);
 }

@@ -31,6 +31,7 @@ import { stableProviderFingerprint, stableStringify } from './cache/cache-key';
 import { dexieCache } from './cache/db';
 import { TRANSLATION_SERVICE_KEY, type ProviderValidation, type TranslationService } from './contract';
 import { executeTranslate } from './execute';
+import { notBeforeOf } from './fresh';
 import { llmCallOptions, requireApiKey, resolveProvider } from './preflight';
 import { buildSummaryPrompt } from './prompts';
 import { createLlmModel } from './provider/llm';
@@ -65,11 +66,19 @@ export function jobKey(config: Config, req: TranslateRequest): string {
     config.prompt,
     config.glossary,
     req.text,
+    // A re-translate must not join an ordinary request's in-flight job (it
+    // would get the cached answer it asked to skip), nor one with another cutoff.
+    req.freshSince ?? null,
   ]);
 }
 
 class TranslationServiceImpl implements TranslationService {
-  async translate(req: TranslateRequest, admission?: Omit<AdmissionMeta, 'providerId'>): Promise<TranslateResult> {
+  async translate(input: TranslateRequest, admission?: Omit<AdmissionMeta, 'providerId'>): Promise<TranslateResult> {
+    // The cutoff comes from a content script: keep only a valid one, so an
+    // invalid value neither splits the job key nor reaches the cache.
+    const { freshSince, ...rest } = input;
+    const cutoff = notBeforeOf(freshSince);
+    const req: TranslateRequest = cutoff === undefined ? rest : { ...rest, freshSince: cutoff };
     const config = await getConfig();
     return queue.enqueue(`${admission?.owner ?? 'proxy'}:${jobKey(config, req)}`, () =>
       executeTranslate(req, config, { cache: dexieCache, admission })

@@ -365,5 +365,7 @@
   "cache_confirm_off": "Wenn Sie den Cache ausschalten, werden alle zwischengespeicherten Übersetzungen gelöscht.",
   "cache_confirm_shorten": "Eine kürzere Dauer löscht Einträge, die älter als die neue Grenze sind.",
   "cache_confirm_count": "Zu löschende Einträge: {count}",
-  "cache_confirm_action": "Speichern und löschen"
+  "cache_confirm_action": "Speichern und löschen",
+  "ball_retranslate": "Neu übersetzen",
+  "sel_retranslate": "Neu übersetzen"
 }

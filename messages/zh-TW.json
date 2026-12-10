@@ -365,5 +365,7 @@
   "cache_confirm_off": "關閉快取會刪除全部已快取的譯文。",
   "cache_confirm_shorten": "縮短快取時長會刪除超出新時長的快取。",
   "cache_confirm_count": "將刪除：{count} 筆",
-  "cache_confirm_action": "儲存並刪除"
+  "cache_confirm_action": "儲存並刪除",
+  "ball_retranslate": "重新翻譯",
+  "sel_retranslate": "重新翻譯"
 }

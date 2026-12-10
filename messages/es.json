@@ -365,5 +365,7 @@
   "cache_confirm_off": "Al desactivar la caché se borran todas las traducciones guardadas.",
   "cache_confirm_shorten": "Una duración más corta borra las entradas que superan el nuevo límite.",
   "cache_confirm_count": "Entradas que se borrarán: {count}",
-  "cache_confirm_action": "Guardar y borrar"
+  "cache_confirm_action": "Guardar y borrar",
+  "ball_retranslate": "Volver a traducir",
+  "sel_retranslate": "Volver a traducir"
 }

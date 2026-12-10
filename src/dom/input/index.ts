@@ -57,6 +57,11 @@ export function effectiveHostname(win: Window = window): string {
 export interface InputTranslatorOptions extends SpaceTriggerOptions {
   source?: SourceLang;
   defaultTarget: LangCode;
+  /**
+   * The page's re-translate cutoff, read per request. Async because a
+   * sub-frame first waits for the top frame's state (page-translate.content).
+   */
+  freshSince?: () => Promise<number | undefined>;
 }
 
 export class InputTranslator {
@@ -199,21 +204,34 @@ export class InputTranslator {
       // this page forever — and the keep-alive must be RELEASED when that
       // timeout fires (wrapped the other way round, the very hang the timeout
       // exists for would leave the 20s ping pinning the SW until page close).
+      // The cutoff wait sits inside the timeout too. The timeout only rejects
+      // the outer promise, so `timedOut` (and the abort signal) is re-checked
+      // after the wait: a late answer must never send a paid request for a
+      // gesture that already failed or was cancelled.
+      let timedOut = false;
       const out = await withKeepAlive(() =>
         withTimeout(
-          getTranslationService().translate({
-            text,
-            source: this.opts.source ?? 'auto',
-            target: target ?? this.opts.defaultTarget,
-            // Per-site PromptStyle rules apply to input translation too —
-            // styling what you WRITE on a site is a legitimate use; the title
-            // hints at the venue's register (issue tracker vs forum).
-            context: {
-              domain: effectiveHostname() || undefined,
-              title: document.title.trim().slice(0, 200) || undefined,
-            },
-          }),
-          TRANSLATE_TIMEOUT_MS
+          (async () => {
+            // The wait itself ends on cancel (stop / invalidation), so the
+            // keep-alive is released at once rather than at the timeout.
+            const freshSince = await untilAborted(this.opts.freshSince?.(), signal);
+            if (signal.aborted || timedOut) throw new Error('[input] translation cancelled');
+            return getTranslationService().translate({
+              text,
+              source: this.opts.source ?? 'auto',
+              target: target ?? this.opts.defaultTarget,
+              // Per-site PromptStyle rules apply to input translation too —
+              // styling what you WRITE on a site is a legitimate use; the title
+              // hints at the venue's register (issue tracker vs forum).
+              context: {
+                domain: effectiveHostname() || undefined,
+                title: document.title.trim().slice(0, 200) || undefined,
+              },
+              ...(freshSince !== undefined ? { freshSince } : {}),
+            });
+          })(),
+          TRANSLATE_TIMEOUT_MS,
+          () => (timedOut = true)
         )
       );
       if (signal.aborted) return;
@@ -278,12 +296,34 @@ function now(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
+/** Settles with `p`, or rejects as soon as `signal` aborts. */
+function untilAborted<T>(p: Promise<T> | T, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new Error('[input] translation cancelled'));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Error('[input] translation cancelled'));
+    signal.addEventListener('abort', onAbort, { once: true });
+    Promise.resolve(p).then(
+      (v) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(v);
+      },
+      (e) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(e);
+      }
+    );
+  });
+}
+
 /** Generous ceiling — slow LLMs are fine, a hung promise is not. */
 const TRANSLATE_TIMEOUT_MS = 30_000;
 
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+function withTimeout<T>(p: Promise<T>, ms: number, onTimeout?: () => void): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('[input] translation timed out')), ms);
+    const timer = setTimeout(() => {
+      onTimeout?.();
+      reject(new Error('[input] translation timed out'));
+    }, ms);
     p.then(
       (v) => {
         clearTimeout(timer);

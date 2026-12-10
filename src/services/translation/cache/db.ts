@@ -17,9 +17,19 @@ import Dexie, { type Table } from 'dexie';
 import type { CacheConfig, CacheStats, TranslateResult, TranslationCacheEntity } from '@/data/models';
 import { defaultCacheConfig } from '@/services/config/cache-defaults';
 
+/** Per-read options. */
+export interface CacheReadOptions {
+  /** Re-translate cutoff (epoch ms): entries written before it, or with no
+   *  recorded write time, read as misses. Absent = every live entry hits. */
+  notBefore?: number;
+}
+
 export interface TranslationCache {
-  get(key: string): Promise<string | undefined>;
-  getResult?(key: string): Promise<Pick<TranslateResult, 'text' | 'detectedSource'> | undefined>;
+  get(key: string, opts?: CacheReadOptions): Promise<string | undefined>;
+  getResult?(
+    key: string,
+    opts?: CacheReadOptions
+  ): Promise<Pick<TranslateResult, 'text' | 'detectedSource'> | undefined>;
   set(key: string, value: string, detectedSource?: string): Promise<void>;
 }
 
@@ -64,11 +74,14 @@ function db(): OmniDatabase {
   return (_db ??= new OmniDatabase());
 }
 
-export async function getCached(key: string): Promise<string | undefined> {
-  return (await getCachedResult(key))?.text;
+export async function getCached(key: string, opts?: CacheReadOptions): Promise<string | undefined> {
+  return (await getCachedResult(key, opts))?.text;
 }
 
-async function getCachedResult(key: string): Promise<Pick<TranslateResult, 'text' | 'detectedSource'> | undefined> {
+async function getCachedResult(
+  key: string,
+  opts?: CacheReadOptions
+): Promise<Pick<TranslateResult, 'text' | 'detectedSource'> | undefined> {
   const config = await getCachePolicy();
   if (!config.enabled) return undefined;
   const table = db().translationCache;
@@ -83,6 +96,9 @@ async function getCachedResult(key: string): Promise<Pick<TranslateResult, 'text
     typeof row.value !== 'string' ||
     !row.value.trim()
   )
+    return undefined;
+  // Before the cutoff (or of unknown age): a miss, and not renewed either.
+  if (opts?.notBefore !== undefined && !(row.writtenAt !== undefined && row.writtenAt >= opts.notBefore))
     return undefined;
   // `update` never creates a row, so a renewal cannot resurrect an entry a
   // concurrent clear just deleted.
@@ -146,7 +162,8 @@ export const dexieCache: TranslationCache = {
   getResult: getCachedResult,
   async set(key, value, detectedSource) {
     if (!(await getCachePolicy()).enabled) return;
-    await putCached({ key, value, detectedSource, createdAt: Date.now(), protocol: CACHE_PROTOCOL });
+    const now = Date.now();
+    await putCached({ key, value, detectedSource, createdAt: now, writtenAt: now, protocol: CACHE_PROTOCOL });
   },
 };
 

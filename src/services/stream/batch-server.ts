@@ -30,6 +30,7 @@ import { buildBatchPrompt, createBatchParser, decodeNewlineTokens } from '@/serv
 import { singleTranslationKey } from '@/services/translation/cache/cache-key';
 import { dexieCache } from '@/services/translation/cache/db';
 import { executeTranslate } from '@/services/translation/execute';
+import { notBeforeOf } from '@/services/translation/fresh';
 import { resolveGlossary, withGlossary } from '@/services/translation/glossary';
 import { llmCallOptions, requireApiKey, resolveCallEnv } from '@/services/translation/preflight';
 import { expertDivergesBatchCache, resolvePromptStyle } from '@/services/translation/prompts';
@@ -98,7 +99,15 @@ export async function handleBatchStart(
           if (!text) return post({ type: 'segDone', requestId, index: i + 1, text: '' });
           try {
             const out = await executeTranslate(
-              { text, source, target, providerId: msg.providerId, mode: 'mt', context: msg.context },
+              {
+                text,
+                source,
+                target,
+                providerId: msg.providerId,
+                mode: 'mt',
+                context: msg.context,
+                freshSince: msg.freshSince,
+              },
               config,
               {
                 cache: dexieCache,
@@ -132,6 +141,7 @@ export async function handleBatchStart(
       // batch path neither reads nor writes the shared cache. The individual
       // FALLBACK still caches: it runs the real single pipeline.
       const shareCache = !expertDivergesBatchCache(config.prompt);
+      const notBefore = notBeforeOf(msg.freshSince);
 
       // LLM: per-item cache lookup; hits emitted immediately, misses deduped by
       // text (duplicates share one marker, one completion, one cache write).
@@ -147,7 +157,7 @@ export async function handleBatchStart(
           if (!shareCache) return;
           item.key = (await singleTranslationKey(text, provider, source, target, config, msg.context)).key;
           // An empty string in cache is treated as a miss — never serve empty content.
-          const hit = await dexieCache.get(item.key).catch(() => undefined); // broken IndexedDB → miss
+          const hit = await dexieCache.get(item.key, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
           if (hit) {
             for (const orig of item.origs) {
               post({ type: 'seg', requestId, index: orig + 1, delta: hit });
@@ -292,7 +302,14 @@ export async function handleBatchStart(
         if (ac.signal.aborted) return;
         try {
           const out = await executeTranslate(
-            { text: u.text, source, target, providerId: msg.providerId, context: msg.context },
+            {
+              text: u.text,
+              source,
+              target,
+              providerId: msg.providerId,
+              context: msg.context,
+              freshSince: msg.freshSince,
+            },
             config,
             {
               cache: dexieCache,
