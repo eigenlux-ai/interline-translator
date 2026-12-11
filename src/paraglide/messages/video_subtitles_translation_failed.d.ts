@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Subtitle translation failed" |
+* | "Subtitle translation failed. Retry from subtitle settings." |
 *
 * @param {Video_Subtitles_Translation_FailedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

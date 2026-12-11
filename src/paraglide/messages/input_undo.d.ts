@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "↩ Restore original" |
+* | "Restore original" |
 *
 * @param {Input_UndoInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

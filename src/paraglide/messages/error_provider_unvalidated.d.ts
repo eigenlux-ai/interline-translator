@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "The current engine has not been validated and cannot be used. Validate it in Settings." |
+* | "The current engine has not been validated and cannot be used. Validate it in settings." |
 *
 * @param {Error_Provider_UnvalidatedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

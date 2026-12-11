@@ -254,6 +254,43 @@ describe('InputTranslator', () => {
     t.stop();
   });
 
+  it.each(['Enter', ' '])('tabs from the draft to Undo and accepts native %j activation', async (key) => {
+    const input = document.createElement('input');
+    input.value = 'hello';
+    const editor = document.createElement('div');
+    document.body.append(editor);
+    // A closed editor retargets document-level key events to its host. Content
+    // scripts can still access the focused draft through the privileged API.
+    const root = editor.attachShadow({ mode: 'closed' });
+    Object.defineProperty(editor, 'openOrClosedShadowRoot', { value: root });
+    root.append(input);
+    input.focus();
+    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+    t.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(input, { composed: true });
+      await tick();
+      expect(root.activeElement).toBe(input);
+      expect(input.value).toBe('你好');
+
+      pressSpace(input, { key: 'Tab', composed: true });
+      const shadow = document.querySelector('aie-omt-input-hint')!.shadowRoot!;
+      const undo = shadow.querySelector('button')!;
+      expect(shadow.activeElement).toBe(undo);
+      const activation = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true });
+      Object.defineProperty(activation, 'isTrusted', { value: true });
+      expect(undo.dispatchEvent(activation)).toBe(true);
+      expect(undo.isConnected).toBe(true);
+      // happy-dom doesn't synthesize a keyboard click. Dispatch the button's native default action.
+      undo.click();
+      expect(input.value).toBe('hello');
+      expect(root.activeElement).toBe(input);
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+    } finally {
+      t.stop();
+    }
+  });
+
   it('a mouse click elsewhere ends the undo window (clicking SEND instead of Enter)', async () => {
     const input = document.createElement('input');
     input.value = '你好';

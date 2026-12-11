@@ -21,9 +21,10 @@ describe('generated preset stylesheet', () => {
   });
 
   it('dim, highlight, and blur match their shipped values', () => {
-    expect(css).toContain('[data-omni-style="dim"] { opacity: 0.6; }');
+    const content = ':not([data-omni-state="pending"], [data-omni-state="error"])';
+    expect(css).toContain(`${content}[data-omni-style="dim"] { opacity: 0.6; }`);
     expect(css).toContain('background-color: color-mix(in srgb, var(--aie-omt-accent) 16%, transparent);');
-    expect(css).toContain('[data-omni-style="blur"] { filter: blur(4px);');
+    expect(css).toContain(`${content}[data-omni-style="blur"] { filter: blur(4px);`);
     // blur reveals on hover, exactly like the swatch
     expect(css).toContain('[data-omni-style="blur"]:hover { filter: none; opacity: 1; }');
   });

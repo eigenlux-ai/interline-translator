@@ -1,5 +1,5 @@
 import { Component, useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ActionIcon, Button, CloseButton, Group, Paper, Select, Stack, Switch, Text } from '@mantine/core';
+import { ActionIcon, Button, CloseButton, Group, Select, Stack, Switch, Text } from '@mantine/core';
 import { createSatellite } from '@/surface/satellite';
 import { isYoutubeEmbed, isYoutubeShorts } from '@/core/subtitles/youtube-url';
 import { GearIcon } from '@/react-app/components/icons';
@@ -47,7 +47,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
   const [boundary, setBoundary] = useState<HTMLDivElement | null>(null);
   const restoredFocus = useRef(actions.uiState?.focusControl);
   const [dropdownHeight, setDropdownHeight] = useState(200);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<'save' | 'resume' | null>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const focusOnOpen = useRef(false);
@@ -97,7 +97,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
     allowDeselect: false,
     maxDropdownHeight: dropdownHeight,
     size: 'xs' as const,
-    classNames: { label: classes.label, description: classes.description },
+    classNames: { label: classes.label, description: classes.description, input: classes.input },
     // Keep menus inside the player's satellite, including in fullscreen.
     comboboxProps: {
       withinPortal: false,
@@ -114,13 +114,14 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
     },
   };
   const save = (patch: Parameters<Actions['patch']>[0]) => {
-    setError(false);
-    void actions.patch(patch).catch(() => setError(true));
+    setError(null);
+    void actions.patch(patch).catch(() => setError('save'));
   };
   // While a translation is pending or failed the current original stays useful.
   const original = (appearance.displayMode !== 'translation' || !view.translation) && view.original;
   const translated = appearance.displayMode !== 'original' && view.translation;
   const lines = appearance.translationPosition === 'above' ? [translated, original] : [original, translated];
+  const showCaptionStatus = view.enabled && view.status !== 'ready' && view.status !== 'dom';
   const retryable = ['fetch-failed', 'rate-limited', 'translation-failed', 'unavailable'].includes(view.status);
   const canRetranslate =
     view.enabled &&
@@ -143,6 +144,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
     <div ref={setBoundary} className={classes.root} dir={RTL_UI_LANGS[getUiLocale()] ? 'rtl' : 'ltr'}>
       <div className={classes.tools} onKeyDown={(event) => event.stopPropagation()}>
         <ActionIcon
+          className="aie-omt-video-focus"
           variant={view.enabled ? 'filled' : 'default'}
           size={34}
           radius="md"
@@ -157,6 +159,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
           </Text>
         </ActionIcon>
         <ActionIcon
+          className="aie-omt-video-focus"
           variant={open ? 'light' : 'default'}
           size={34}
           radius="md"
@@ -177,7 +180,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
       </div>
       {!open && (
         <div className={classes.assistance} hidden={!assistance} onKeyDown={(event) => event.stopPropagation()}>
-          <Text size="sm" role="status">
+          <Text fz={13} role="status">
             {assistanceText}
           </Text>
           {assistance && (
@@ -200,8 +203,8 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                   <Button
                     size="xs"
                     onClick={() => {
-                      setError(false);
-                      void actions.resume?.().catch(() => setError(true));
+                      setError(null);
+                      void actions.resume?.().catch(() => setError('resume'));
                     }}
                   >
                     {m.video_subtitles_resume()}
@@ -235,9 +238,9 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                   </Button>
                 )}
               </Group>
-              {error && (
-                <Text size="xs" c="red" role="alert">
-                  {m.video_subtitles_operation_failed()}
+              {error === 'resume' && (
+                <Text size="xs" c="danger" role="alert">
+                  {m.video_subtitles_resume_failed()}
                 </Text>
               )}
             </>
@@ -245,9 +248,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
         </div>
       )}
       {open && (
-        <Paper
-          withBorder
-          shadow="lg"
+        <div
           ref={panel}
           id="subtitle-settings"
           className={classes.panel}
@@ -277,7 +278,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
               <Text fw={600} fz={18}>
                 {m.video_subtitles_title()}
               </Text>
-              <CloseButton size="sm" aria-label={m.common_close()} title={m.common_close()} onClick={close} />
+              <CloseButton size="md" aria-label={m.common_close()} title={m.common_close()} onClick={close} />
             </Group>
             <Stack gap={16} className={classes.fields}>
               <Select
@@ -314,7 +315,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                 ref={providerControl}
                 label={m.settings_default_provider()}
                 description={m.video_subtitles_effective({
-                  value: effectiveProvider?.label ?? m.video_subtitles_unavailable(),
+                  value: effectiveProvider?.label ?? m.video_subtitles_engine_unavailable_short(),
                 })}
                 inputWrapperOrder={['label', 'input', 'description', 'error']}
                 value={providerSelection.mode === 'inherit' ? '' : providerSelection.providerId}
@@ -322,7 +323,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                   { value: '', label: m.video_subtitles_inherit() },
                   ...view.settings.providers.map((provider) => ({ value: provider.id, label: provider.label })),
                   ...(providerMissing && providerSelection.mode === 'fixed'
-                    ? [{ value: providerSelection.providerId, label: m.video_subtitles_unavailable() }]
+                    ? [{ value: providerSelection.providerId, label: m.video_subtitles_engine_unavailable_short() }]
                     : []),
                 ]}
                 onChange={(value) =>
@@ -334,7 +335,8 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                 }
               />
               <Switch
-                size="xs"
+                size="sm"
+                classNames={{ label: classes.switchLabel }}
                 label={m.video_subtitles_prefer_human()}
                 checked={view.settings.config.translation.preferHumanCaptions}
                 onChange={(event) => save({ translation: { preferHumanCaptions: event.currentTarget.checked } })}
@@ -350,13 +352,13 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                 </Text>
               </Group>
               {statusText(view) && (
-                <Text size="xs" c="dimmed" role="status">
+                <Text size="xs" c="dimmed" role={showCaptionStatus ? undefined : 'status'}>
                   {statusText(view)}
                 </Text>
               )}
-              {error && (
-                <Text size="xs" c="red" role="alert">
-                  {m.video_subtitles_operation_failed()}
+              {error === 'save' && (
+                <Text size="xs" c="danger" role="alert">
+                  {m.video_subtitles_save_failed()}
                 </Text>
               )}
               <Group justify="flex-end" gap="xs" wrap="wrap">
@@ -379,19 +381,13 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                     {m.common_retry()}
                   </Button>
                 )}
-                <Button
-                  size="xs"
-                  variant="subtle"
-                  leftSection={<GearIcon width={14} height={14} />}
-                  onClick={actions.more}
-                  styles={{ label: { whiteSpace: 'normal' } }}
-                >
+                <Button size="xs" variant="subtle" onClick={actions.more} styles={{ label: { whiteSpace: 'normal' } }}>
                   {m.video_subtitles_more()}
                 </Button>
               </Group>
             </Stack>
           </Stack>
-        </Paper>
+        </div>
       )}
       {view.enabled && (
         <div
@@ -411,7 +407,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                 </div>
               )
           )}
-          {view.status !== 'ready' && view.status !== 'dom' && (
+          {showCaptionStatus && (
             <div
               className={[classes.line, classes.status].join(' ')}
               role="status"

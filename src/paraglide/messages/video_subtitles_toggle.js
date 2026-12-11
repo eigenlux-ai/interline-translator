@@ -6,57 +6,57 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Video_Subtitles_ToggleInputs */
 
 const zh_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`本次播放翻译字幕`)
+	return /** @type {LocalizedString} */ (`CC：本次播放翻译字幕`)
 };
 
 const zh_tw2_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`本次播放翻譯字幕`)
+	return /** @type {LocalizedString} */ (`CC：本次播放翻譯字幕`)
 };
 
 const en_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Translate subtitles for this playback`)
+	return /** @type {LocalizedString} */ (`CC: Translate subtitles for this playback`)
 };
 
 const ja_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`今回の再生で字幕を翻訳`)
+	return /** @type {LocalizedString} */ (`CC：今回の再生で字幕を翻訳`)
 };
 
 const ko_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`이번 재생에서 자막 번역`)
+	return /** @type {LocalizedString} */ (`CC: 이번 재생에서 자막 번역`)
 };
 
 const fr_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Traduire les sous-titres pour cette lecture`)
+	return /** @type {LocalizedString} */ (`CC : Traduire les sous-titres pour cette lecture`)
 };
 
 const de_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Untertitel für diese Wiedergabe übersetzen`)
+	return /** @type {LocalizedString} */ (`CC: Untertitel für diese Wiedergabe übersetzen`)
 };
 
 const es_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Traducir subtítulos en esta reproducción`)
+	return /** @type {LocalizedString} */ (`CC: Traducir subtítulos en esta reproducción`)
 };
 
 const ru_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Переводить субтитры при этом просмотре`)
+	return /** @type {LocalizedString} */ (`CC: Переводить субтитры при этом просмотре`)
 };
 
 const pt_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Traduzir legendas nesta reprodução`)
+	return /** @type {LocalizedString} */ (`CC: Traduzir legendas nesta reprodução`)
 };
 
 const it_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Traduci sottotitoli per questa riproduzione`)
+	return /** @type {LocalizedString} */ (`CC: Traduci sottotitoli per questa riproduzione`)
 };
 
 const ar_video_subtitles_toggle = /** @type {(inputs: Video_Subtitles_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`ترجمة الفيديو لهذا التشغيل`)
+	return /** @type {LocalizedString} */ (`CC: ترجمة الفيديو لهذا التشغيل`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Translate subtitles for this playback" |
+* | "CC: Translate subtitles for this playback" |
 *
 * @param {Video_Subtitles_ToggleInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

@@ -80,7 +80,7 @@ describe('player subtitle controls', () => {
     expect(progress.getAttribute('value')).toBe('2');
     expect(progress.getAttribute('max')).toBe('5');
     await act(async () => fireEvent.click(view.getByRole('button', { name: m.video_subtitles_resume() })));
-    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_operation_failed());
+    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_resume_failed());
     expect(view.getByRole('button', { name: m.video_subtitles_resume() })).toBeTruthy();
   });
   it('saves the human-caption preference without changing the selected language or provider', async () => {
@@ -175,7 +175,7 @@ describe('player subtitle controls', () => {
           selector: 'input[role="combobox"]',
         }) as HTMLInputElement
       ).value
-    ).toBe(m.video_subtitles_unavailable());
+    ).toBe(m.video_subtitles_engine_unavailable_short());
     expect(view.getByRole('button', { name: m.common_retry() })).toBeTruthy();
   });
   it.each([
@@ -189,6 +189,19 @@ describe('player subtitle controls', () => {
     const view = render(<PlayerSubtitles view={data} actions={actions()} />);
     expect(view.getAllByText(text()).length).toBeGreaterThan(0);
   });
+  it.each([
+    [true, 'translation-failed', m.video_subtitles_translation_failed],
+    [true, 'dom', m.video_subtitles_dom],
+    [false, 'unavailable', m.video_subtitles_unavailable],
+  ] as const)(
+    'announces the current status once with the panel open (enabled=%s, status=%s)',
+    (enabled, status, message) => {
+      const data = { ...fixture(), enabled, status };
+      const view = render(<PlayerSubtitles view={data} actions={actions()} />);
+      fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }));
+      expect(view.getAllByRole('status').map((el) => el.textContent)).toEqual([message()]);
+    }
+  );
   it('shows an actionable error when a preference write fails', async () => {
     const commands = actions();
     commands.patch.mockRejectedValueOnce(new Error('disconnected'));
@@ -198,7 +211,7 @@ describe('player subtitle controls', () => {
     await act(async () => {
       fireEvent.click(view.getByRole('option', { name: m.display_original() }));
     });
-    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_operation_failed());
+    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_save_failed());
   });
 });
 
