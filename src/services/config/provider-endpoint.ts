@@ -40,3 +40,45 @@ export function resolveProviderBaseURL(value: string | undefined): string | unde
   if (typeof value !== 'string' || !isValidBaseURL(value)) throw new Error('Invalid provider base URL');
   return value.trim();
 }
+
+/**
+ * Split a validated base URL into the path base that SDKs append endpoint
+ * paths to, and its query parameters, which must ride on every request
+ * instead (`?tenant=` on `…/v1` belongs after `/v1/chat/completions`, not
+ * inside the path). Drops the fragment. `reserved` names a parameter the
+ * caller supplies itself (Gemini's `key`): it is removed from the query.
+ */
+export function splitBaseURL(raw: string, reserved: string[] = []): { base: string; query: URLSearchParams } {
+  const url = new URL(raw.trim());
+  const query = new URLSearchParams(url.search);
+  for (const name of reserved) query.delete(name);
+  url.search = '';
+  url.hash = '';
+  return { base: url.toString().replace(/\/+$/, ''), query };
+}
+
+/** Add `query` to a request URL; parameters the request already carries win. */
+export function appendQuery(requestURL: string, query: URLSearchParams): string {
+  if (![...query.keys()].length) return requestURL;
+  const url = new URL(requestURL);
+  // Names the request sets itself win (Gemini's `alt=sse`); every value of the
+  // others is kept, repeated parameters included (`?scope=a&scope=b`).
+  const own = new Set(url.searchParams.keys());
+  for (const [name, value] of query) if (!own.has(name)) url.searchParams.append(name, value);
+  return url.toString();
+}
+
+/** Drop the query string (it may carry credentials) — for exports without secrets. */
+export function withoutQuery(raw: string): string {
+  try {
+    const url = new URL(raw);
+    if (!url.search) return raw;
+    url.search = '';
+    return url.toString();
+  } catch {
+    // A draft may hold an address that does not parse yet; its query can
+    // still carry a credential.
+    const cut = raw.indexOf('?');
+    return cut < 0 ? raw : raw.slice(0, cut);
+  }
+}

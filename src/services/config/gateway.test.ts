@@ -1,5 +1,5 @@
 import { storage } from '#imports';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Config, ProviderConfig } from '@/data/models';
 import { registerConfigGateway } from './gateway';
 import { CONFIG_VERSION } from './migrations/v001';
@@ -149,5 +149,32 @@ describe('toPublicConfig — annotate gate follows the RUNTIME provider selectio
     expect(sub.status).toBe('unavailable');
     expect(sub.id).toBeUndefined();
     expect(sub.reason).toBeUndefined();
+  });
+});
+
+describe('config gateway — one write for config and projection', () => {
+  it('a refused write leaves both the config and its projection as they were', async () => {
+    registerConfigGateway();
+    await setConfig(withLlmProvider());
+    await tick();
+    const before = await getPublicConfig();
+    const set = vi.spyOn(browser.storage.local, 'set').mockRejectedValueOnce(new Error('QUOTA_BYTES quota exceeded'));
+    await expect(getConfigService().patch({ siteControl: { defaultMode: 'always', rules: [] } })).rejects.toThrow();
+    set.mockRestore();
+    expect((await getConfig()).siteControl.defaultMode).not.toBe('always');
+    expect((await getPublicConfig()).siteControl).toEqual(before.siteControl);
+  });
+
+  it('a successful patch stores both in a single storage call', async () => {
+    registerConfigGateway();
+    await setConfig(withLlmProvider());
+    await tick();
+    const set = vi.spyOn(browser.storage.local, 'set');
+    await getConfigService().patch({ siteControl: { defaultMode: 'always', rules: [] } });
+    const call = set.mock.calls.find(([items]) => Object.keys(items).some((k) => k.endsWith(':config')));
+    expect(Object.keys(call![0]).sort()).toEqual(
+      [PUBLIC_CONFIG_KEY, 'local:aie-omt:config'].map((k) => k.replace(/^local:/, '')).sort()
+    );
+    set.mockRestore();
   });
 });

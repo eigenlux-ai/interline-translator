@@ -9,6 +9,7 @@
  */
 
 import {
+  effectiveApiKey,
   providerRunNeedsKey,
   type Config,
   type LangCode,
@@ -55,7 +56,7 @@ export class ProviderUnusableError extends Error {
   readonly isRetryable = false;
   constructor(
     readonly reason: ProviderUnusableReason,
-    readonly providerLabel: string
+    readonly providerId: string
   ) {
     super(
       `[translation] ${PROVIDER_UNUSABLE_MARKERS[reason]}: ${
@@ -75,7 +76,7 @@ export function resolveProvider(config: Config, providerId?: string): ProviderCo
   const selection = selectProvider(config, providerId ?? config.translate.defaultProviderId, 'fallback');
   if (selection.provider) return selection.provider;
   if (selection.chosen) {
-    throw new ProviderUnusableError(selection.reason, selection.chosen.label ?? selection.chosen.id);
+    throw new ProviderUnusableError(selection.reason, selection.chosen.id);
   }
   throw new Error('[translation] no provider configured — add an API key or enable the free MT fallback.');
 }
@@ -98,7 +99,7 @@ export function resolveCallEnv(config: Config, meta: CallMeta): CallEnv {
  * passed Validate keyless never throws here at translate time.
  */
 export function requireApiKey(provider: ProviderConfig): string {
-  const apiKey = provider.apiKeys[0];
+  const apiKey = effectiveApiKey(provider);
   if (!apiKey) {
     if (!providerRunNeedsKey(provider.kind)) return '';
     throw new Error(`[translation] provider "${provider.id}" has no API key configured.`);

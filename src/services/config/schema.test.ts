@@ -212,3 +212,102 @@ describe('migration idempotence on version-less re-import', () => {
     expect(out.glossary).toHaveLength(1); // v4's own guard
   });
 });
+
+describe('provider ids', () => {
+  it('keeps the first of a duplicated id and re-gates each later copy under a fresh id', () => {
+    const cfg = defaultConfig();
+    const dup = { id: 'gw', kind: 'openai-compatible' as const, apiKeys: ['k'], model: 'm' };
+    cfg.providers.push(
+      { ...dup, baseURL: 'https://a.example/v1', enabled: true },
+      { ...dup, baseURL: 'https://b.example/v1', enabled: true },
+      { ...dup, id: 'gw-2', baseURL: 'https://c.example/v1', enabled: true }
+    );
+    const ids = configSchema.parse(cfg).providers.map((p) => p.id);
+    expect(ids).toEqual(['google-free', 'gw', 'gw-3', 'gw-2']);
+    const moved = configSchema.parse(cfg).providers.find((p) => p.id === 'gw-3')!;
+    expect(moved).toMatchObject({
+      baseURL: 'https://b.example/v1',
+      draft: true,
+      enabled: false,
+      enableOnValidate: true,
+    });
+    expect(configSchema.parse(cfg).providers.find((p) => p.id === 'gw')!.draft).toBeUndefined();
+  });
+});
+
+describe('provider ids and headers — references and spelling', () => {
+  it('a renamed copy never takes an id the default or pinned subtitle engine refers to', () => {
+    const cfg = defaultConfig();
+    const dup = { id: 'foo', kind: 'openai' as const, apiKeys: ['k'], model: 'm', enabled: true };
+    cfg.providers.push(dup, { ...dup });
+    cfg.translate.defaultProviderId = 'foo-2';
+    cfg.videoSubtitles.translation.provider = { mode: 'fixed', providerId: 'foo-3' };
+    expect(configSchema.parse(cfg).providers.map((p) => p.id)).toEqual(['google-free', 'foo', 'foo-4']);
+  });
+
+  it('a duplicated free engine keeps its switch: it has no validation gate', () => {
+    const cfg = defaultConfig();
+    cfg.providers.push({ ...cfg.providers[0] });
+    const copy = configSchema.parse(cfg).providers[1];
+    expect(copy).toMatchObject({ id: 'google-free-2', enabled: true });
+    expect(copy.draft).toBeUndefined();
+  });
+
+  it('stores one value per header name, case-insensitively, the later line winning', () => {
+    const cfg = defaultConfig();
+    cfg.providers.push({
+      id: 'g',
+      kind: 'google',
+      apiKeys: [],
+      model: 'm',
+      enabled: true,
+      extraHeaders: { 'X-Goog-Api-Key': 'A', 'x-goog-api-key': 'constant' },
+    });
+    expect(configSchema.parse(cfg).providers[1].extraHeaders).toEqual({ 'x-goog-api-key': 'constant' });
+  });
+});
+
+describe('stored engines from before header normalization', () => {
+  const engine = (extraHeaders: Record<string, string>) => {
+    const cfg = defaultConfig();
+    cfg.providers.push({ id: 'g', kind: 'google', apiKeys: ['k'], model: 'm', enabled: true, extraHeaders });
+    return configSchema.parse(cfg).providers[1];
+  };
+  it('goes back to the validation gate when two spellings of a header disagreed', () => {
+    expect(engine({ 'X-Goog-Api-Key': 'A', 'x-goog-api-key': 'B' })).toMatchObject({
+      draft: true,
+      enabled: false,
+      enableOnValidate: true,
+    });
+  });
+  it('stays validated when the spellings carried the same value', () => {
+    const p = engine({ 'X-Route': 'A', 'x-route': 'A' });
+    expect(p.draft).toBeUndefined();
+    expect(p.extraHeaders).toEqual({ 'x-route': 'A' });
+  });
+  it('keeps a renamed duplicate id within 200 characters', () => {
+    const cfg = defaultConfig();
+    const long = 'x'.repeat(200);
+    cfg.providers.push(
+      { id: long, kind: 'openai', apiKeys: ['k'], model: 'm', enabled: true },
+      { id: long, kind: 'openai', apiKeys: ['k'], model: 'm', enabled: true }
+    );
+    const ids = configSchema.parse(cfg).providers.map((p) => p.id);
+    expect(ids[2]).toHaveLength(200);
+    expect(ids[2]).not.toBe(long);
+  });
+});
+
+it('a validated engine sent back to the gate by its address keeps its switch for later', () => {
+  const cfg = defaultConfig();
+  cfg.providers.push({
+    id: 'off',
+    kind: 'openai-compatible',
+    apiKeys: [],
+    model: 'm',
+    enabled: false,
+    baseURL: 'gateway.local/v1',
+    extraHeaders: { 'X-Route': 'A', 'x-route': 'B' },
+  });
+  expect(configSchema.parse(cfg).providers[1]).toMatchObject({ draft: true, enabled: false, enableOnValidate: false });
+});

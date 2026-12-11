@@ -114,14 +114,20 @@ export function streamTranslate(
 }
 
 /** Use the port's cancellation lifecycle while keeping editor translations atomic. */
-export async function translateInput(request: TranslateRequest, signal: AbortSignal): Promise<string> {
-  const start: InputStreamStart = {
-    type: 'inputStart',
-    requestId: randomId(),
-    request,
-    deadline: Date.now() + INPUT_TRANSLATION_TIMEOUT_MS,
-  };
-  const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS)]);
+/**
+ * `deadline` is the absolute end of the gesture's budget, fixed when the
+ * gesture started (before any wait in the content script). The background
+ * gets the same instant, so it never starts a provider call the content side
+ * has already given up on.
+ */
+export async function translateInput(
+  request: TranslateRequest,
+  signal: AbortSignal,
+  deadline: number = Date.now() + INPUT_TRANSLATION_TIMEOUT_MS
+): Promise<string> {
+  const start: InputStreamStart = { type: 'inputStart', requestId: randomId(), request, deadline };
+  const remaining = Math.max(0, deadline - Date.now());
+  const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(remaining)]);
   let text = '';
   for await (const chunk of streamOverPort({ ...start }, requestSignal)) text += chunk;
   requestSignal.throwIfAborted();

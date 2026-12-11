@@ -8,21 +8,20 @@
  */
 
 import { sendMessage } from '@/core/messaging';
-import { PROVIDER_UNUSABLE_MARKERS, type ProviderUnusableReason } from '@/services/config/video-subtitles';
+import { ProviderUnusableError } from './preflight';
 
-/** The unusable-engine reason an error carries, matched on its message marker. */
-export function providerUnusableReason(error: unknown): ProviderUnusableReason | undefined {
-  const message = error instanceof Error ? error.message : String(error);
-  for (const reason of Object.keys(PROVIDER_UNUSABLE_MARKERS) as ProviderUnusableReason[]) {
-    if (message.includes(PROVIDER_UNUSABLE_MARKERS[reason])) return reason;
-  }
-  return undefined;
-}
-
-/** Best effort: a tab without the surface (non-http page) simply shows nothing. */
+/**
+ * Best effort: a tab without the surface (non-http page) simply shows nothing.
+ * Only the background's own unusable-engine error qualifies — an upstream
+ * error whose text happens to contain a marker never sends the user to
+ * settings. Both entry points hold the original error before serializing.
+ */
 export function noticeProviderUnusable(error: unknown, sender: { tab?: { id?: number } } | undefined): void {
-  const reason = providerUnusableReason(error);
   const tabId = sender?.tab?.id;
-  if (!reason || tabId === undefined) return;
-  sendMessage('showProviderNotice', { reason }, { tabId, frameId: 0 }).catch(() => {});
+  if (!(error instanceof ProviderUnusableError) || tabId === undefined) return;
+  sendMessage(
+    'showProviderNotice',
+    { reason: error.reason, providerId: error.providerId },
+    { tabId, frameId: 0 }
+  ).catch(() => {});
 }

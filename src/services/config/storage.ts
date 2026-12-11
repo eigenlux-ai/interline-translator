@@ -14,8 +14,15 @@ import { sendMessage } from '@/core/messaging';
 import { PROJECT_PREFIX } from '@/constants';
 import type { Config, ProviderConfig } from '@/data/models';
 import { migrate } from './migrations/v001';
-import { PUBLIC_CONFIG_KEY } from './public';
-import { configSchema, defaultConfig, providerConfigSchema } from './schema';
+import { PUBLIC_CONFIG_KEY, type PublicConfig } from './public';
+import {
+  configSchema,
+  configShapeSchema,
+  dedupeProviderIds,
+  defaultConfig,
+  providerConfigSchema,
+  referencedProviderIds,
+} from './schema';
 
 const CONFIG_KEY = `local:${PROJECT_PREFIX}:config` as const;
 
@@ -37,10 +44,10 @@ function initialConfig(): Promise<Config> {
     // full config. That snapshot distinguishes an upgrade from a fresh install.
     const legacy = defaultConfig('zh-CN');
     for (const key of ['translate', 'inputTranslation', 'siteControl', 'appearance', 'videoSubtitles'] as const) {
-      const parsed = configSchema.shape[key].safeParse(previous[key]);
+      const parsed = configShapeSchema.shape[key].safeParse(previous[key]);
       if (parsed.success) Object.assign(legacy, { [key]: parsed.data });
     }
-    const language = configSchema.shape.language.safeParse({ ui: previous.uiLanguage });
+    const language = configShapeSchema.shape.language.safeParse({ ui: previous.uiLanguage });
     if (language.success) legacy.language = language.data;
     return legacy;
   })().catch((error) => {
@@ -100,13 +107,15 @@ export async function getConfig(): Promise<Config> {
   // that section salvages element-wise instead.
   console.warn('[config] stored config failed validation — salvaging valid sections', parsed.error);
   const base = defaultConfig() as unknown as Record<string, unknown>;
-  for (const [key, sub] of Object.entries(configSchema.shape)) {
+  for (const [key, sub] of Object.entries(configShapeSchema.shape)) {
     if (!migrated || !(key in migrated)) continue;
     const section = sub.safeParse(migrated[key]);
     if (section.success) base[key] = section.data;
     else if (key === 'providers') base.providers = salvageProviders(migrated[key]) ?? base.providers;
   }
-  return base as unknown as Config;
+  const salvaged = base as unknown as Config;
+  salvaged.providers = dedupeProviderIds(salvaged.providers, referencedProviderIds(salvaged));
+  return salvaged;
 }
 
 /** Persist a full config (validated first; throws on invalid input). */
@@ -118,6 +127,24 @@ export async function setConfig(next: Config, base?: Config): Promise<void> {
   }
   const parsed = configSchema.parse(next);
   await configStorage.setValue(parsed);
+  pendingSeed = undefined;
+}
+
+/**
+ * Persist a full config and its public projection in ONE storage write, so
+ * a save can never land half-way: no saved config with a stale projection
+ * for content scripts, and no "save failed" for a config that is stored.
+ */
+export async function setConfigWithProjection(
+  next: Config,
+  project: (config: Config) => Promise<PublicConfig>
+): Promise<void> {
+  const parsed = configSchema.parse(next);
+  const projection = await project(parsed);
+  await storage.setItems([
+    { key: CONFIG_KEY, value: parsed },
+    { key: PUBLIC_CONFIG_KEY, value: projection },
+  ]);
   pendingSeed = undefined;
 }
 

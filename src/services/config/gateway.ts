@@ -29,7 +29,7 @@ import {
   type PublicConfigPatch,
 } from './public';
 import { configSchema, videoSubtitlesPatchSchema } from './schema';
-import { getConfig, initializeConfig, setConfig, watchConfig } from './storage';
+import { getConfig, initializeConfig, setConfigWithProjection, watchConfig } from './storage';
 import { subtitleTranslationRevision } from './subtitle-revision';
 import { defaultVideoSubtitles, mergeVideoSubtitles } from './video-subtitles';
 
@@ -37,43 +37,37 @@ import { defaultVideoSubtitles, mergeVideoSubtitles } from './video-subtitles';
 const PATCHABLE = ['translate', 'inputTranslation', 'siteControl', 'appearance'] as const;
 const INITIALIZATION_ALARM = `${PROJECT_PREFIX}:config-initialize`;
 
-async function mirror(config: Config): Promise<void> {
-  await storage.setItem<PublicConfig>(
-    PUBLIC_CONFIG_KEY,
-    toPublicConfig(config, await subtitleTranslationRevision(config))
-  );
+async function project(config: Config): Promise<PublicConfig> {
+  return toPublicConfig(config, await subtitleTranslationRevision(config));
 }
+
+async function mirror(config: Config): Promise<void> {
+  await storage.setItem<PublicConfig>(PUBLIC_CONFIG_KEY, await project(config));
+}
+
+/** Save a config together with its projection: both land, or neither does. */
+const commit = (config: Config) => setConfigWithProjection(config, project);
 
 export function registerConfigGateway(): void {
   // Serialize the read-modify-write: two patches racing (two tabs' floating
   // balls) would otherwise interleave getConfig/setConfig and one would
   // silently roll the other back.
   let patchChain: Promise<void> = Promise.resolve();
-  let revision = 0;
-  let mirrorChain: Promise<void> = Promise.resolve();
-  const enqueueMirror = (config: Config) => {
-    const run = mirrorChain.then(() => mirror(config));
-    mirrorChain = run.catch(() => {});
-    return run;
-  };
-  const refreshMirror = async () => {
-    const readRevision = revision;
-    const config = await getConfig();
-    // A newer watch event owns the projection, even if this read returns late.
-    if (revision !== readRevision) return mirrorChain;
-    return enqueueMirror(config);
-  };
-  const reportMirrorError = () => console.warn('[config] public projection could not be saved');
-  watchConfig((config) => {
-    revision++;
-    void enqueueMirror(config).catch(reportMirrorError);
-  });
-
   const enqueueWrite = (task: () => Promise<void>) => {
     const run = patchChain.then(task);
     patchChain = run.catch(() => {});
     return run;
   };
+  // Re-project from the config as it is NOW. Runs in the write queue, after
+  // any commit already queued, so a late resync can never put an older
+  // projection over one a commit just stored. (Commits write both keys at
+  // once; this covers changes made outside the gateway and initialization.)
+  const syncProjection = async () => mirror(await getConfig());
+  const reportMirrorError = () => console.warn('[config] public projection could not be saved');
+  watchConfig(() => {
+    void enqueueWrite(syncProjection).catch(reportMirrorError);
+  });
+
   // Trusted options saves use the SAME queue as player field patches. A base
   // snapshot makes an unrelated edit preserve fields changed in the meantime.
   onMessage('editConfig', ({ data: message, sender }) => {
@@ -85,8 +79,7 @@ export function registerConfigGateway(): void {
       const next = configSchema.parse(message.next);
       const base = configSchema.parse(message.base);
       const current = await getConfig();
-      await setConfig(configSchema.parse(mergeConfigEdits(current, next, base)));
-      await refreshMirror();
+      await commit(configSchema.parse(mergeConfigEdits(current, next, base)));
     }).then(
       () => ({ ok: true }),
       () => ({ ok: false })
@@ -98,14 +91,12 @@ export function registerConfigGateway(): void {
       return enqueueWrite(async () => {
         const safe = videoSubtitlesPatchSchema.parse(patch);
         const current = await getConfig();
-        await setConfig({ ...current, videoSubtitles: mergeVideoSubtitles(current.videoSubtitles, safe) });
-        await refreshMirror();
+        await commit({ ...current, videoSubtitles: mergeVideoSubtitles(current.videoSubtitles, safe) });
       });
     },
     resetVideoSubtitles(): Promise<void> {
       return enqueueWrite(async () => {
-        await setConfig({ ...(await getConfig()), videoSubtitles: defaultVideoSubtitles() });
-        await refreshMirror();
+        await commit({ ...(await getConfig()), videoSubtitles: defaultVideoSubtitles() });
       });
     },
     patch(patch: PublicConfigPatch): Promise<void> {
@@ -116,11 +107,10 @@ export function registerConfigGateway(): void {
         }
         if (Object.keys(allowed).length === 0) return;
         const cur = await getConfig();
-        await setConfig({ ...cur, ...allowed }); // zod-validated inside
-        // Mirror BEFORE resolving (the watch below also mirrors, idempotently):
-        // callers sequence "patch → re-apply translation", and the re-apply
-        // reads the projection — it must already hold this patch.
-        await refreshMirror();
+        // Config and projection in one write, BEFORE resolving: callers
+        // sequence "patch → re-apply translation", and the re-apply reads the
+        // projection — it must already hold this patch.
+        await commit({ ...cur, ...allowed });
       });
       patchChain = run.catch(() => {}); // a failed patch must not jam the chain
       return run;
@@ -135,7 +125,7 @@ export function registerConfigGateway(): void {
   const initialize = () =>
     enqueueWrite(async () => {
       await initializeConfig();
-      await refreshMirror();
+      await syncProjection();
       await browser.alarms.clear(INITIALIZATION_ALARM);
     }).catch(async () => {
       console.warn('[config] configuration startup did not complete; scheduling a retry in one minute');

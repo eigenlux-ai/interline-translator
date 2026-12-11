@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Config, ProviderConfig } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import { defaultConfig } from '@/services/config/schema';
-import ProviderSettings, { providerInUse } from './ProviderSettings';
+import ProviderSettings, { providerInUse, withFirstKey } from './ProviderSettings';
 
 // happy-dom does not implement the FontFaceSet used by Mantine Autosize.
 Object.defineProperty(document, 'fonts', { configurable: true, value: new EventTarget() });
@@ -226,6 +226,56 @@ describe('a validated engine edits in a form', () => {
     expect(card().getByLabelText(m.provider_base_url_unencrypted())).toBeTruthy();
     fireEvent.change(card().getByLabelText(m.provider_base_url()), { target: { value: 'http://localhost:11434/v1' } });
     expect(card().queryByLabelText(m.provider_base_url_unencrypted())).toBeNull();
+  });
+});
+
+describe('Gemini key in a header', () => {
+  it('lets the model list run without the API key field', () => {
+    const { card } = setup(
+      llm({ kind: 'google', apiKeys: [], extraHeaders: { 'x-goog-api-key': 'header-key' }, baseURL: undefined })
+    );
+    expect(card().getByText(m.provider_fetch_models()).closest('button')!.getAttribute('data-disabled')).toBeNull();
+  });
+});
+
+describe('headers', () => {
+  it('the last line of a name wins, whatever its spelling', () => {
+    const { card, onSave } = setup(llm({ draft: true, enabled: false, extraHeaders: undefined }));
+    fireEvent.change(card().getByLabelText(m.provider_headers()), {
+      target: { value: 'X-Route: A\nx-route: B\nX-Route: C' },
+    });
+    expect(saved(onSave).extraHeaders).toEqual({ 'X-Route': 'C' });
+  });
+
+  it('clearing every header starts a new cache generation', () => {
+    const { card, onSave } = setup(llm({ draft: true, enabled: false }));
+    fireEvent.change(card().getByLabelText(m.provider_headers()), { target: { value: '' } });
+    expect(saved(onSave).extraHeaders).toBeUndefined();
+    expect(saved(onSave).cacheGeneration).toEqual(expect.any(String));
+  });
+});
+
+describe('extra API keys', () => {
+  it('editing or clearing the first key keeps the others', () => {
+    expect(withFirstKey(['a', 'b'], 'z')).toEqual(['z', 'b']);
+    expect(withFirstKey(['a', 'b'], '')).toEqual(['', 'b']);
+    expect(withFirstKey(['a'], '')).toEqual([]);
+    expect(withFirstKey([], 'z')).toEqual(['z']);
+  });
+});
+
+describe('a check that never ran', () => {
+  it('records nothing on a draft and says the queue was busy', async () => {
+    const { card, onSave } = setup(llm({ draft: true, enabled: false }));
+    validateProvider.mockResolvedValueOnce({ ok: false, errorCode: 'busy', error: 'busy' });
+    await act(async () => {
+      fireEvent.click(card().getByText(m.provider_validate()));
+    });
+    expect(onSave).not.toHaveBeenCalled();
+    const { notifications } = await import('@mantine/notifications');
+    expect(notifications.show).toHaveBeenLastCalledWith(
+      expect.objectContaining({ message: m.provider_validate_busy() })
+    );
   });
 });
 

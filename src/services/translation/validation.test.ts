@@ -106,3 +106,39 @@ it('an empty reply fails validation', async () => {
   });
   expect(result).toMatchObject({ ok: false, errorCode: 'empty-reply' });
 });
+
+it('a full translation queue is "busy", not a failed check', async () => {
+  generate.mockReset();
+  const { sharedAdmission } = await import('./admission');
+  const run = vi
+    .spyOn(sharedAdmission, 'run')
+    .mockRejectedValueOnce(new Error('Translation admission capacity exceeded'));
+  registerTranslationService();
+  const result = await captured.service!.validateProvider({
+    id: 'queued',
+    kind: 'openai',
+    enabled: true,
+    apiKeys: ['test'],
+    model: 'model',
+  });
+  run.mockRestore();
+  expect(result).toMatchObject({ ok: false, errorCode: 'busy' });
+  expect(generate).not.toHaveBeenCalled();
+});
+
+it('a Gemini key kept only in the x-goog-api-key header counts as the key', async () => {
+  generate.mockReset();
+  generate.mockResolvedValue({ text: 'ok', finishReason: 'stop' });
+  resolveModel.mockClear();
+  registerTranslationService();
+  const result = await captured.service!.validateProvider({
+    id: 'gem',
+    kind: 'google',
+    enabled: true,
+    apiKeys: [],
+    model: 'gemini',
+    extraHeaders: { 'X-Goog-Api-Key': 'header-key' },
+  });
+  expect(result.ok).toBe(true);
+  expect(resolveModel).toHaveBeenCalledWith(expect.anything(), 'header-key');
+});

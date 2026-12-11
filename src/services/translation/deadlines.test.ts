@@ -63,7 +63,10 @@ const cases = [
     timeout: 15_000,
     call: (service: TranslationService) => service.validateProvider(provider),
     upstream: generate,
-    check: (out: Outcome) => expect(out.value).toMatchObject({ ok: false, error: expect.stringContaining('15') }),
+    check: (out: Outcome) =>
+      expect(out.value).toMatchObject({ ok: false, errorCode: 'timeout', error: expect.stringContaining('15') }),
+    // Expired while still queued: nothing reached the engine, so no verdict.
+    checkNotRun: (out: Outcome) => expect(out.value).toMatchObject({ ok: false, errorCode: 'busy' }),
     upstreamSignal: () => generate.mock.calls[0][0].abortSignal as AbortSignal,
   },
   {
@@ -106,7 +109,8 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-describe.each(cases)('$name total deadline', ({ timeout, call, upstream, check, upstreamSignal }) => {
+describe.each(cases)('$name total deadline', ({ timeout, call, upstream, check, upstreamSignal, ...rest }) => {
+  const checkNotRun = 'checkNotRun' in rest ? (rest.checkNotRun as (out: Outcome) => void) : check;
   it('removes an expired admission waiter and never starts it after capacity returns', async () => {
     const release = occupyEverySlot();
     const result = call(captured.service!).then(
@@ -119,7 +123,7 @@ describe.each(cases)('$name total deadline', ({ timeout, call, upstream, check, 
     expect(sharedAdmission.pendingCount).toBe(1);
     expect(upstream).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    check(await result);
+    checkNotRun(await result);
     expect(sharedAdmission.pendingCount).toBe(0);
     await release();
     expect(upstream).not.toHaveBeenCalled();

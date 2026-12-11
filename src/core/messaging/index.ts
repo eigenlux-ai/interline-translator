@@ -80,7 +80,7 @@ interface ProtocolMap {
   /** Browser-validated site rules for an embedded editor. */
   getInputContext(): { hosts: string[] } | null;
   /** Background → top frame: the chosen engine cannot run; show why. */
-  showProviderNotice(notice: { reason: ProviderUnusableReason }): void;
+  showProviderNotice(notice: { reason: ProviderUnusableReason; providerId: string }): void;
 }
 
 // The existing transport uses sendResponse + return true, including for Promise

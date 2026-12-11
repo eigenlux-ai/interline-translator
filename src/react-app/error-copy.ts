@@ -26,6 +26,8 @@ export function providerValidationError(result: ProviderValidation): string {
       return m.provider_validate_content_filter();
     case 'empty-reply':
       return m.provider_validate_empty_reply();
+    case 'busy':
+      return m.provider_validate_busy();
     default:
       return result.error || m.provider_unknown_error();
   }

@@ -12,18 +12,36 @@
 
 import type { LanguageModel } from 'ai';
 import type { LlmProviderKind, ProviderConfig } from '@/data/models';
-import { resolveProviderBaseURL } from '@/services/config/provider-endpoint';
+import { appendQuery, resolveProviderBaseURL, splitBaseURL } from '@/services/config/provider-endpoint';
+
+/**
+ * The SDKs join endpoint paths onto `baseURL` as strings, so a query string
+ * in the configured address would end up inside the path. Hand them the bare
+ * path, and a fetch that puts the parameters back on every request. Gemini's
+ * `key` is reserved: its credential travels in the header the SDK sets.
+ */
+export function endpointOf(raw: string | undefined, reserved: string[]): { baseURL?: string; fetch?: typeof fetch } {
+  const resolved = resolveProviderBaseURL(raw);
+  if (!resolved) return {};
+  const { base, query } = splitBaseURL(resolved, reserved);
+  if (![...query.keys()].length) return { baseURL: base };
+  const withQuery: typeof fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    return fetch(appendQuery(url, query), init);
+  };
+  return { baseURL: base, fetch: withQuery };
+}
 
 /** Build a LanguageModel for a configured LLM provider + a chosen API key. */
 export async function createLlmModel(provider: ProviderConfig, apiKey: string): Promise<LanguageModel> {
   const kind = provider.kind as LlmProviderKind;
-  const baseURL = resolveProviderBaseURL(provider.baseURL);
+  const { baseURL, fetch } = endpointOf(provider.baseURL, kind === 'google' ? ['key'] : []);
   // Extra headers (corporate proxy / gateway auth) merged into every request.
   const headers = provider.extraHeaders;
   switch (kind) {
     case 'openai': {
       const { createOpenAI } = await import('@ai-sdk/openai');
-      return createOpenAI({ apiKey, baseURL, headers })(provider.model);
+      return createOpenAI({ apiKey, baseURL, headers, fetch })(provider.model);
     }
     // anthropic-compatible shares the case: same wire format, just a custom
     // baseURL (Kimi / GLM / local proxy) — there is no separate ai-sdk package.
@@ -37,15 +55,21 @@ export async function createLlmModel(provider: ProviderConfig, apiKey: string): 
       // Compatible vendors ignore the header; a gateway fronting the real API
       // still needs it. extraHeaders spreads last so a gateway can override it.
       const anthropicHeaders = { 'anthropic-dangerous-direct-browser-access': 'true', ...headers };
-      return createAnthropic({ apiKey, baseURL, headers: anthropicHeaders })(provider.model);
+      return createAnthropic({ apiKey, baseURL, headers: anthropicHeaders, fetch })(provider.model);
     }
     case 'google': {
       const { createGoogleGenerativeAI } = await import('@ai-sdk/google');
-      return createGoogleGenerativeAI({ apiKey, baseURL, headers })(provider.model);
+      // `apiKey` is already the effective credential (a custom x-goog-api-key
+      // header wins over the field). Drop that header so the SDK sends exactly
+      // this value, never an empty or second spelling overriding it.
+      const googleHeaders = Object.fromEntries(
+        Object.entries(headers ?? {}).filter(([n]) => n.toLowerCase() !== 'x-goog-api-key')
+      );
+      return createGoogleGenerativeAI({ apiKey, baseURL, headers: googleHeaders, fetch })(provider.model);
     }
     case 'openrouter': {
       const { createOpenRouter } = await import('@openrouter/ai-sdk-provider');
-      return createOpenRouter({ apiKey, baseURL, headers })(provider.model);
+      return createOpenRouter({ apiKey, baseURL, headers, fetch })(provider.model);
     }
     case 'openai-compatible': {
       const { createOpenAICompatible } = await import('@ai-sdk/openai-compatible');
@@ -55,6 +79,7 @@ export async function createLlmModel(provider: ProviderConfig, apiKey: string): 
         apiKey,
         baseURL: baseURL ?? 'http://localhost:11434/v1',
         headers,
+        fetch,
       })(provider.model);
     }
     default: {

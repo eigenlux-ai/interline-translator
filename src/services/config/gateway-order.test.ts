@@ -38,10 +38,12 @@ it('does not mirror a stale startup read after a newer settings event', async ()
   await new Promise((r) => setTimeout(r, 0));
   const old = defaultConfig();
   const next = { ...old, siteControl: { ...old.siteControl, defaultMode: 'never' as const } };
+  // Storage now holds `next`; a resync reads the config when it runs.
+  state.read.mockResolvedValue(next);
   state.watch!(next);
   await new Promise((r) => setTimeout(r, 0));
   finish(old);
-  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 10));
   expect((state.set.mock.calls.at(-1)?.[1] as { siteControl: { defaultMode: string } })?.siteControl.defaultMode).toBe(
     'never'
   );

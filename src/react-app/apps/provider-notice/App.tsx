@@ -15,14 +15,17 @@ import { watchPublicConfig } from '@/services/config/public';
 export default function ProviderNoticeApp() {
   useEffect(() => {
     // Page translation keeps sending batches as the reader scrolls; once per
-    // reason per page load is enough. A config change may fix (or change) the
+    // engine and reason per page load is enough. A config change may fix (or change) the
     // cause, so it re-arms the notice.
     const shown = new Set<string>();
     const stopMessages = onMessage('showProviderNotice', ({ data }) => {
-      if (shown.has(data.reason)) return;
-      shown.add(data.reason);
+      // One notice per engine and reason: two different engines failing on
+      // one page each get theirs.
+      const key = `${data.providerId}:${data.reason}`;
+      if (shown.has(key)) return;
+      shown.add(key);
       notifications.show({
-        id: `provider-${data.reason}`,
+        id: `provider-${key}`,
         color: 'danger',
         autoClose: 8000,
         message: (

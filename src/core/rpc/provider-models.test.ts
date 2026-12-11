@@ -73,3 +73,54 @@ describe('ModelsService.list', () => {
     expect(lastHeaders()['X-Org']).toBe('acme');
   });
 });
+
+describe('ModelsService.list — addresses and credentials', () => {
+  it('keeps the query string after the /models path', async () => {
+    mockFetch.mockResolvedValue({ data: [] });
+    await svc.list({ kind: 'openai-compatible', baseURL: 'https://gw.example/v1?tenant=abc', apiKey: 'k' });
+    expect(lastUrl()).toBe('https://gw.example/v1/models?tenant=abc');
+  });
+
+  it('lets a custom Authorization replace the Bearer default, as requests do', async () => {
+    mockFetch.mockResolvedValue({ data: [] });
+    await svc.list({ kind: 'openai', apiKey: 'field-key', extraHeaders: { authorization: 'Token gateway' } });
+    expect(lastHeaders()).toEqual({ authorization: 'Token gateway' });
+  });
+
+  it('Gemini: one credential, the custom x-goog-api-key over the field; a key in the address is ignored', async () => {
+    mockFetch.mockResolvedValue({ models: [] });
+    await svc.list({
+      kind: 'google',
+      baseURL: 'https://g.example/v1beta?key=stale&tenant=abc',
+      apiKey: 'field-key',
+      extraHeaders: { 'X-Goog-Api-Key': 'header-key' },
+    });
+    const url = new URL(lastUrl());
+    expect(url.pathname).toBe('/v1beta/models');
+    expect(url.searchParams.getAll('key')).toEqual(['header-key']);
+    expect(url.searchParams.get('tenant')).toBe('abc');
+  });
+
+  it('lists the bare official Anthropic host under /v1, like the SDK', async () => {
+    mockFetch.mockResolvedValue({ data: [] });
+    await svc.list({ kind: 'anthropic', baseURL: 'https://api.anthropic.com/?tenant=abc', apiKey: 'k' });
+    expect(lastUrl()).toBe('https://api.anthropic.com/v1/models?tenant=abc');
+  });
+});
+
+describe('ModelsService.list — Anthropic root, exactly like the SDK', () => {
+  it('leaves another port or scheme on the official host as configured', async () => {
+    mockFetch.mockResolvedValue({ data: [] });
+    await svc.list({ kind: 'anthropic', baseURL: 'https://api.anthropic.com:8443/?tenant=t', apiKey: 'k' });
+    expect(lastUrl()).toBe('https://api.anthropic.com:8443/models?tenant=t');
+  });
+});
+
+describe('ModelsService.list — Gemini credential', () => {
+  it('an empty x-goog-api-key line never overrides the key field', async () => {
+    mockFetch.mockResolvedValue({ models: [] });
+    await svc.list({ kind: 'google', apiKey: 'field-key', extraHeaders: { 'x-goog-api-key': '' } });
+    expect(new URL(lastUrl()).searchParams.get('key')).toBe('field-key');
+    expect(Object.keys(lastHeaders()).map((h) => h.toLowerCase())).not.toContain('x-goog-api-key');
+  });
+});
