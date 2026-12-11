@@ -6,57 +6,57 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Expert_ResetInputs */
 
 const zh_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`恢复默认`)
+	return /** @type {LocalizedString} */ (`清空专家模板`)
 };
 
 const zh_tw2_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`還原預設值`)
+	return /** @type {LocalizedString} */ (`清空專家範本`)
 };
 
 const en_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Restore defaults`)
+	return /** @type {LocalizedString} */ (`Clear expert templates`)
 };
 
 const ja_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`既定に戻す`)
+	return /** @type {LocalizedString} */ (`エキスパートテンプレートを消去`)
 };
 
 const ko_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`기본값 복원`)
+	return /** @type {LocalizedString} */ (`전문가 템플릿 지우기`)
 };
 
 const fr_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Rétablir les valeurs par défaut`)
+	return /** @type {LocalizedString} */ (`Effacer les modèles experts`)
 };
 
 const de_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Standard wiederherstellen`)
+	return /** @type {LocalizedString} */ (`Expertenvorlagen leeren`)
 };
 
 const es_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Restaurar valores predeterminados`)
+	return /** @type {LocalizedString} */ (`Borrar las plantillas avanzadas`)
 };
 
 const ru_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Вернуть по умолчанию`)
+	return /** @type {LocalizedString} */ (`Очистить экспертные шаблоны`)
 };
 
 const pt_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Restaurar padrões`)
+	return /** @type {LocalizedString} */ (`Limpar os modelos avançados`)
 };
 
 const it_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Ripristina predefiniti`)
+	return /** @type {LocalizedString} */ (`Cancella i modelli avanzati`)
 };
 
 const ar_expert_reset = /** @type {(inputs: Expert_ResetInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`استعادة الافتراضي`)
+	return /** @type {LocalizedString} */ (`مسح قوالب الخبراء`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Restore defaults" |
+* | "Clear expert templates" |
 *
 * @param {Expert_ResetInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

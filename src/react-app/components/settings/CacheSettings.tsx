@@ -17,6 +17,7 @@ import type { CacheClearScope, CacheConfig, CacheStats, Config } from '@/data/mo
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { CACHE_TTL_DAYS, CACHE_TTL_PRESETS } from '@/services/config/cache-defaults';
+import ConfirmAction from './ConfirmAction';
 import SettingsSection from './SettingsSection';
 
 const CUSTOM = 'custom';
@@ -37,6 +38,11 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
   const [stats, setStats] = useState<CacheStats | null>(null);
   const [busy, setBusy] = useState<CacheClearScope | 'save' | null>(null);
   const [status, setStatus] = useState<'cleared' | 'saved' | 'error' | null>(null);
+  const [error, setError] = useState('');
+  const reportError = (e: unknown) => {
+    setError(e instanceof Error ? e.message : String(e));
+    setStatus('error');
+  };
   /** Unsaved policy edits; null = the form shows the saved policy. */
   const [draft, setDraft] = useState<Draft | null>(null);
   // "Custom" is a UI choice: a typed value that equals a preset keeps its input open.
@@ -45,7 +51,7 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
   const [pending, setPending] = useState<{ next: CacheConfig; count: number } | null>(null);
 
   useEffect(() => {
-    sendMessage('getCacheStats', undefined).then(setStats, () => setStatus('error'));
+    sendMessage('getCacheStats', undefined).then(setStats, reportError);
   }, []);
 
   const form: Draft = draft ?? saved;
@@ -74,8 +80,8 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
       setStats(await sendMessage('applyCachePolicy', undefined));
       discard();
       setStatus('saved');
-    } catch {
-      setStatus('error');
+    } catch (e) {
+      reportError(e);
     } finally {
       setBusy(null);
     }
@@ -88,8 +94,8 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
     try {
       setStats(await sendMessage('clearTranslationCache', scope));
       setStatus('cleared');
-    } catch {
-      setStatus('error');
+    } catch (e) {
+      reportError(e);
     } finally {
       setBusy(null);
     }
@@ -109,8 +115,8 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
           checked={form.enabled}
           onChange={(event) => edit({ enabled: event.currentTarget.checked })}
         />
-        <Stack gap={6}>
-          <Text fw={600} size="sm" c={form.enabled ? undefined : 'dimmed'}>
+        <Stack gap={8}>
+          <Text fw={500} size="sm" c={form.enabled ? undefined : 'dimmed'}>
             {m.cache_duration()}
           </Text>
           <SegmentedControl
@@ -146,8 +152,8 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
             />
           )}
         </Stack>
-        <Stack gap={6}>
-          <Text fw={600} size="sm" c={form.enabled ? undefined : 'dimmed'}>
+        <Stack gap={8}>
+          <Text fw={500} size="sm" c={form.enabled ? undefined : 'dimmed'}>
             {m.cache_expiry()}
           </Text>
           <SegmentedControl
@@ -162,7 +168,7 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
             style={{ alignSelf: 'flex-start' }}
           />
         </Stack>
-        <Text size="sm" c="dimmed" data-testid="cache-policy-note">
+        <Text size="xs" c="dimmed" lh={1.5} data-testid="cache-policy-note">
           {note}
         </Text>
         {dirty && (
@@ -192,10 +198,10 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
             <Group justify="space-between" align="center" wrap="wrap" gap="sm">
               <Stack gap={2} style={{ flex: '1 1 240px', minWidth: 0 }}>
                 <Text fw={600}>{title}</Text>
-                <Text size="sm" c="dimmed">
+                <Text size="xs" c="dimmed" lh={1.5}>
                   {desc}
                 </Text>
-                <Text size="sm" c="dimmed" data-testid={`cache-count-${scope}`}>
+                <Text size="xs" c="dimmed" lh={1.5} data-testid={`cache-count-${scope}`}>
                   {count === undefined ? '…' : m.cache_entries({ count: count.toLocaleString(getLocale()) })}
                 </Text>
               </Stack>
@@ -213,20 +219,20 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
       </Stack>
 
       <Group justify="flex-end">
-        <Button
-          variant="subtle"
-          color="danger"
-          loading={busy === 'all'}
+        <ConfirmAction
+          label={m.cache_clear_all()}
+          message={
+            m.cache_clear_all_confirm() +
+            (total === undefined ? '' : ' ' + m.cache_confirm_count({ count: total.toLocaleString(getLocale()) }))
+          }
           disabled={busy !== null || total === 0}
-          onClick={() => void clear('all')}
-        >
-          {m.cache_clear_all()}
-        </Button>
+          onConfirm={() => clear('all')}
+        />
       </Group>
 
       {status && (
-        <Text role="status" size="sm" c={status === 'error' ? 'red' : 'dimmed'}>
-          {status === 'error' ? m.cache_failed() : status === 'saved' ? m.cache_saved() : m.cache_cleared()}
+        <Text role="status" size="sm" c={status === 'error' ? 'danger' : 'dimmed'}>
+          {status === 'error' ? m.cache_failed({ error }) : status === 'saved' ? m.cache_saved() : m.cache_cleared()}
         </Text>
       )}
 

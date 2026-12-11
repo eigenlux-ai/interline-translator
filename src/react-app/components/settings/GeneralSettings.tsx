@@ -5,8 +5,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Anchor, Badge, Group, MultiSelect, Paper, SegmentedControl, Select, Stack, Switch, Text } from '@mantine/core';
-import { CheckCircleIcon } from '@/react-app/components/icons';
+import { Button, Group, MultiSelect, Paper, SegmentedControl, Select, Stack, Switch, Text, Title } from '@mantine/core';
+import { AlertCircleIcon, CheckCircleIcon } from '@/react-app/components/icons';
 import { useVisual } from '@/react-app/managers/VisualManager/context';
 import type { VisualColorScheme } from '@/react-app/managers/VisualManager/defs';
 import { sourceOptions, type Config, type DisplayMode } from '@/data/models';
@@ -47,6 +47,7 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
     }
   };
 
+  const DetectorIcon = detector === 'available' ? CheckCircleIcon : AlertCircleIcon;
   const sources = sourceOptions(m.settings_source_auto());
 
   // Usable engines, plus the current default when it is not: an unusable
@@ -77,11 +78,7 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
           {/* Card 1: Translation and target language */}
           <Paper className={cls.section} radius={0}>
             <Stack gap="md">
-              <Group gap={8} align="center">
-                <Text size="sm" fw={600}>
-                  {m.settings_source_label()} / {m.settings_target_label()}
-                </Text>
-              </Group>
+              <Title order={3}>{m.settings_translation_title()}</Title>
 
               <Group grow preventGrowOverflow={false} wrap="wrap">
                 <Select
@@ -123,33 +120,35 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
 
               <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <div>
-                  <Text size="sm" fw={500}>
+                  <Text component="label" htmlFor="page-context" size="sm" fw={500}>
                     {m.settings_page_context_label()}
                   </Text>
-                  <Text size="xs" c="dimmed" maw={460}>
+                  <Text id="page-context-description" size="xs" c="dimmed" maw={460}>
                     {m.settings_page_context_desc()}
                   </Text>
                 </div>
                 <Switch
                   checked={config.translate.pageContext ?? false}
                   onChange={(e) => setTranslate({ pageContext: e.currentTarget.checked })}
-                  aria-label={m.settings_page_context_label()}
+                  id="page-context"
+                  aria-describedby="page-context-description"
                 />
               </Group>
 
               <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <div>
-                  <Text size="sm" fw={500}>
+                  <Text component="label" htmlFor="rich-text" size="sm" fw={500}>
                     {m.settings_rich_text_label()}
                   </Text>
-                  <Text size="xs" c="dimmed" maw={460}>
+                  <Text id="rich-text-description" size="xs" c="dimmed" maw={460}>
                     {m.settings_rich_text_desc()}
                   </Text>
                 </div>
                 <Switch
                   checked={config.translate.richText ?? true}
                   onChange={(e) => setTranslate({ richText: e.currentTarget.checked })}
-                  aria-label={m.settings_rich_text_label()}
+                  id="rich-text"
+                  aria-describedby="rich-text-description"
                 />
               </Group>
 
@@ -171,10 +170,10 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
             <Stack gap="sm">
               <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <div>
-                  <Text size="sm" fw={600}>
-                    {m.settings_input_title()}
-                  </Text>
-                  <Text size="xs" c="dimmed">
+                  <Title order={3}>
+                    <label htmlFor="input-translation">{m.settings_input_title()}</label>
+                  </Title>
+                  <Text id="input-translation-description" size="xs" c="dimmed">
                     {m.settings_input_desc({ count: input.triggerCount })}
                     {m.settings_input_hint_1()}
                     <Text span ff="monospace">
@@ -190,7 +189,8 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
                 <Switch
                   checked={input.enabled}
                   onChange={(e) => setInput({ enabled: e.currentTarget.checked })}
-                  aria-label={m.settings_input_enable_aria()}
+                  id="input-translation"
+                  aria-describedby="input-translation-description"
                 />
               </Group>
               {input.enabled && (
@@ -204,11 +204,12 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
                     allowDeselect={false}
                     w={160}
                   />
-                  <Stack gap={4}>
+                  <Stack gap={8}>
                     <Text size="sm" fw={500}>
                       {m.settings_input_trigger()}
                     </Text>
                     <SegmentedControl
+                      aria-label={m.settings_input_trigger()}
                       size="xs"
                       data={['2', '3', '4', '5']}
                       value={String(input.triggerCount)}
@@ -224,24 +225,35 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
           <Paper className={`${cls.section} ${cls.detector}`} radius={0}>
             <Group justify="space-between" align="center" wrap="nowrap">
               <Stack gap={2}>
-                <Text size="sm" fw={600}>
-                  {m.settings_detector_prefix().replace(/[:：\s]+$/, '')}
-                </Text>
-                <Group gap="xs" align="center">
-                  <Badge
-                    size="sm"
-                    variant="light"
-                    color={detector === 'available' ? 'teal' : detector === 'checking' ? 'gray' : 'cinnabar'}
-                    leftSection={detector === 'available' ? <CheckCircleIcon width={12} height={12} /> : undefined}
-                  >
+                <Title order={3}>{m.settings_detector_prefix().replace(/[:：\s]+$/, '')}</Title>
+                <Group gap={8} wrap="nowrap" align="flex-start" role="status">
+                  <DetectorIcon
+                    width={14}
+                    height={14}
+                    aria-hidden="true"
+                    style={{
+                      flexShrink: 0,
+                      color:
+                        detector === 'available'
+                          ? 'var(--mantine-color-teal-light-color)'
+                          : 'var(--mantine-color-dimmed)',
+                    }}
+                  />
+                  <Text size="xs" c="dimmed" lh={1.5}>
                     {DETECTOR_COPY[detector]()}
-                  </Badge>
+                  </Text>
                 </Group>
               </Stack>
               {(detector === 'downloadable' || detector === 'downloading') && (
-                <Anchor component="button" type="button" size="xs" onClick={downloadModel} fw={600}>
-                  {detector === 'downloading' ? '…' : m.settings_detector_download()}
-                </Anchor>
+                <Button
+                  size="compact-sm"
+                  variant="subtle"
+                  loading={detector === 'downloading'}
+                  aria-busy={detector === 'downloading'}
+                  onClick={downloadModel}
+                >
+                  {m.settings_detector_download()}
+                </Button>
               )}
             </Group>
           </Paper>
@@ -281,6 +293,7 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
                   {m.display_label()}
                 </Text>
                 <SegmentedControl
+                  aria-label={m.display_label()}
                   data={[
                     { value: 'bilingual', label: m.display_bilingual() },
                     { value: 'translation', label: m.display_translation() },
@@ -293,15 +306,16 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
 
               <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <div>
-                  <Text size="sm" fw={500}>
+                  <Text component="label" htmlFor="interleave" size="sm" fw={500}>
                     {m.interleave_label()}
                   </Text>
-                  <Text size="xs" c="dimmed">
+                  <Text id="interleave-description" size="xs" c="dimmed">
                     {m.interleave_desc()}
                   </Text>
                 </div>
                 <Switch
-                  aria-label={m.interleave_label()}
+                  id="interleave"
+                  aria-describedby="interleave-description"
                   checked={config.appearance.paragraphInterleave ?? true}
                   onChange={(e) => setAppearance({ paragraphInterleave: e.currentTarget.checked })}
                 />
@@ -312,6 +326,7 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
                   {m.settings_appearance_title()}
                 </Text>
                 <SegmentedControl
+                  aria-label={m.settings_appearance_title()}
                   data={[
                     { value: 'light', label: m.settings_appearance_light() },
                     { value: 'dark', label: m.settings_appearance_dark() },

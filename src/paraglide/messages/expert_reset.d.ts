@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Restore defaults" |
+* | "Clear expert templates" |
 *
 * @param {Expert_ResetInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

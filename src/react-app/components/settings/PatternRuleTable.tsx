@@ -22,7 +22,7 @@ export interface PatternRuleTableProps<T extends { pattern: string }> {
   /** Per-row value editor (SegmentedControl, Select, …). */
   renderControl: (rule: T, replace: (next: T) => void) => ReactNode;
   addLabel: string;
-  removeAria: string;
+  removeAria: (inputs: { pattern: string }) => string;
   /** Optional extra control rendered between the pattern input and the add button. */
   addExtra?: ReactNode;
   /** Width of the per-row control column. */
@@ -88,11 +88,11 @@ export default function PatternRuleTable<T extends { pattern: string }>({
                     <ActionIcon
                       variant="subtle"
                       color="danger"
-                      size="sm"
+                      size="md"
                       onClick={() => onChange(rules.filter((x) => x.pattern !== r.pattern))}
-                      aria-label={removeAria}
+                      aria-label={removeAria({ pattern: r.pattern })}
                     >
-                      <TrashIcon width={13} height={13} />
+                      <TrashIcon width={14} height={14} />
                     </ActionIcon>
                   </Table.Td>
                 </Table.Tr>

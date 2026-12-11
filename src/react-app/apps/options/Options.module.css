@@ -2,6 +2,8 @@
 .page {
   min-height: 100dvh;
   background: var(--mantine-color-body);
+  --options-motion: 150ms ease;
+  --mantine-line-height-xs: 1.5;
   --options-rule: color-mix(in srgb, var(--mantine-color-text) 12%, transparent);
   --options-surface: var(--mantine-color-default);
 }
@@ -73,8 +75,8 @@
   cursor: pointer;
   position: relative;
   transition:
-    background-color 160ms ease,
-    color 160ms ease;
+    background-color var(--options-motion),
+    color var(--options-motion);
 }
 .navItem:hover {
   background: var(--mantine-color-default-hover);
@@ -103,7 +105,7 @@
 }
 .navItem:focus-visible {
   outline: 2px solid var(--interline-focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .navItem:active {
   background: var(--mantine-color-default-hover);
@@ -145,6 +147,19 @@
   letter-spacing: -0.025em;
   line-height: 1.25;
 }
+.content h3 {
+  font: 600 var(--mantine-font-size-md) / 1.4 var(--mantine-font-family);
+}
+.content :global(.mantine-Paper-root),
+.content :global(.mantine-Card-root) {
+  --paper-border-color: var(--options-rule);
+}
+.content :global(.mantine-Accordion-item) {
+  --item-border-color: var(--options-rule);
+}
+.content :global(.mantine-Table-table) {
+  --table-border-color: var(--options-rule);
+}
 .content :global(.mantine-Divider-root) {
   --divider-color: var(--options-rule);
   margin-block: 24px;
@@ -152,8 +167,12 @@
 .content :global(.mantine-InputWrapper-label) {
   font-weight: 500;
 }
+.content :global(.mantine-InputWrapper-error),
 .content :global(.mantine-InputWrapper-description) {
-  margin-bottom: 6px;
+  font-size: var(--mantine-font-size-xs);
+}
+.content :global(.mantine-InputWrapper-description) {
+  margin-block-end: 8px;
   line-height: 1.5;
 }
 .footer {
@@ -203,6 +222,18 @@
     align-self: stretch;
     width: 100%;
   }
+  .navFrame[data-more]::after {
+    content: '';
+    position: absolute;
+    inset-block: 0 8px;
+    inset-inline-end: 0;
+    width: 32px;
+    pointer-events: none;
+    background: linear-gradient(to left, var(--mantine-color-body), transparent);
+  }
+  :global([dir='rtl']) .navFrame[data-more]::after {
+    background: linear-gradient(to right, var(--mantine-color-body), transparent);
+  }
   .nav {
     flex-direction: row;
     overflow-x: auto;
@@ -241,6 +272,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .page *,
+  .page *::before,
   .page *::after {
     transition: none !important;
     animation: none !important;

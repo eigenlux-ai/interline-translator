@@ -71,6 +71,7 @@ describe('engines in use', () => {
     const { card, onSave } = setup(llm(), (c) => (c.translate.defaultProviderId = 'oai'));
     const toggle = card().getByRole('switch');
     expect(toggle).toHaveProperty('disabled', true);
+    expect(card().getByRole('group', { name: m.provider_enable_aria({ name: 'My OpenAI' }) }).tabIndex).toBe(0);
     fireEvent.click(toggle);
     expect(card().getByRole('button', { name: m.provider_remove() })).toHaveProperty('disabled', true);
     expect(onSave).not.toHaveBeenCalled();
@@ -80,6 +81,7 @@ describe('engines in use', () => {
     const { card, onSave } = setup(llm({ enabled: false }), (c) => (c.translate.defaultProviderId = 'oai'));
     const toggle = card().getByRole('switch');
     expect(toggle).toHaveProperty('disabled', false);
+    expect(card().queryByRole('group', { name: m.provider_enable_aria({ name: 'My OpenAI' }) })).toBeNull();
     fireEvent.click(toggle);
     expect(saved(onSave).enabled).toBe(true);
   });
@@ -220,10 +222,13 @@ describe('a validated engine edits in a form', () => {
     );
   });
 
-  it('marks an unencrypted remote address, but not loopback', () => {
+  it('marks an unencrypted remote address, but not loopback', async () => {
     const { card } = setup(llm({ kind: 'openai-compatible' }));
     fireEvent.change(card().getByLabelText(m.provider_base_url()), { target: { value: 'http://192.168.1.5/v1' } });
-    expect(card().getByLabelText(m.provider_base_url_unencrypted())).toBeTruthy();
+    const warning = await card().findByRole('img', { name: m.provider_base_url_unencrypted() });
+    expect(warning.tabIndex).toBe(0);
+    await act(async () => warning.focus());
+    expect(document.activeElement).toBe(warning);
     fireEvent.change(card().getByLabelText(m.provider_base_url()), { target: { value: 'http://localhost:11434/v1' } });
     expect(card().queryByLabelText(m.provider_base_url_unencrypted())).toBeNull();
   });
