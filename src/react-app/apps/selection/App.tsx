@@ -25,7 +25,9 @@ import {
   UnstyledButton,
   useMantineContext,
   useMantineTheme,
+  VisuallyHidden,
 } from '@mantine/core';
+import { useReducedMotion } from '@mantine/hooks';
 import { useSurfaceColorScheme } from '@/surface/use-color-scheme';
 import {
   CheckIcon,
@@ -36,10 +38,12 @@ import {
   SparklesIcon,
   VolumeIcon,
 } from '@/react-app/components/icons';
+import { humanizeError } from '@/react-app/error-copy';
 import { usePointerDrag, type DragPoint } from '@/react-app/hooks/usePointerDrag';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
 import { DATA_OMNI, Z_INDEX } from '@/constants';
 import { selectionNeighbors } from '@/dom/selection-context';
+import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
 import { syncUiLocaleFrom } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { isSiteEnabled } from '@/services/config/site-control';
@@ -153,8 +157,28 @@ function selectionSourceText(sel: Selection): string {
   return text.trim();
 }
 
+/** Capture before the pill unmounts: moving focus into the shadow can collapse a backwards page selection. */
+function capturePageSelection() {
+  const selection = window.getSelection();
+  if (!selection?.anchorNode || !selection.focusNode) return null;
+  const { anchorNode, focusNode, anchorOffset, focusOffset } = selection;
+  return () => {
+    if (
+      anchorNode.isConnected &&
+      focusNode.isConnected &&
+      (selection.anchorNode !== anchorNode ||
+        selection.focusNode !== focusNode ||
+        selection.anchorOffset !== anchorOffset ||
+        selection.focusOffset !== focusOffset)
+    ) {
+      selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+    }
+  };
+}
+
 export default function SelectionApp() {
   const theme = useMantineTheme();
+  const reducedMotion = useReducedMotion(undefined, { getInitialValueInEffect: false });
   const scheme = useSurfaceColorScheme(useMantineContext().colorScheme);
   const [sel, setSel] = useState<SelectionInfo | null>(null);
   const [open, setOpen] = useState(false);
@@ -165,12 +189,12 @@ export default function SelectionApp() {
   const [manualPos, setManualPos] = useState<DragPoint | null>(null);
   const [result, setResult] = useState('');
   const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [notes, setNotes] = useState('');
   const [notesLoading, setNotesLoading] = useState(false);
-  const [notesFailed, setNotesFailed] = useState(false);
+  const [notesError, setNotesError] = useState('');
   const [config] = usePublicConfig();
   const siteEnabled = !!config && isSiteEnabled(config.siteControl, location.hostname);
   // annotation — the reader's-companion notes under the translation. LLM-only: with
@@ -179,9 +203,11 @@ export default function SelectionApp() {
   // The card speaks the language its user reads; synced before any m.*() below.
   syncUiLocaleFrom(config);
   const reqId = useRef(0);
+  const copiedTimer = useRef<number | undefined>(undefined);
   const pending = useRef<AbortController | null>(null);
   const invalidate = useCallback(() => {
     reqId.current++;
+    window.clearTimeout(copiedTimer.current);
     pending.current?.abort();
     pending.current = null;
   }, []);
@@ -189,6 +215,15 @@ export default function SelectionApp() {
   const pillRef = useRef<HTMLButtonElement>(null);
   /** The showing pill was summoned by the keyboard, and no Tab has claimed it yet. */
   const pillAwaitsTab = useRef(false);
+  const focusCardOnMount = useRef<{ restoreSelection: ReturnType<typeof capturePageSelection> } | null>(null);
+  const focusCardEntry = useCallback((button: HTMLButtonElement | null) => {
+    if (button && focusCardOnMount.current) {
+      const { restoreSelection } = focusCardOnMount.current;
+      focusCardOnMount.current = null;
+      button.focus({ preventScroll: true });
+      restoreSelection?.();
+    }
+  }, []);
 
   // ── Positioning: the container is fixed at the selection anchor, or at the
   //    spot the user dragged it to (manualPos). Either way it is clamped into
@@ -245,6 +280,7 @@ export default function SelectionApp() {
 
   const dismiss = useCallback(() => {
     invalidate();
+    focusCardOnMount.current = null;
     setSel(null);
     setOpen(false);
     setPinned(false);
@@ -273,6 +309,7 @@ export default function SelectionApp() {
       const ay = caret ? caret.bottom : point?.y || rect.bottom;
       invalidate();
       pillAwaitsTab.current = point === null;
+      focusCardOnMount.current = null;
       // A NEW selection re-anchors from scratch — a dragged spot belongs to the
       // showing it was dragged in (pinned never reaches here, so a pinned card
       // keeps its dragged position across selections).
@@ -304,7 +341,9 @@ export default function SelectionApp() {
       if (active && active !== 'BODY' && active !== 'HTML') return;
       pillAwaitsTab.current = false;
       e.preventDefault();
+      const restoreSelection = capturePageSelection();
       pillRef.current.focus({ preventScroll: true });
+      restoreSelection?.();
     };
     const onScroll = (e: Event) => {
       // A drag in flight is NOT a page walk-away: a scroll landing mid-gesture
@@ -337,7 +376,7 @@ export default function SelectionApp() {
     pending.current = controller;
     const id = reqId.current;
     setNotesLoading(true);
-    setNotesFailed(false);
+    setNotesError('');
     setNotes('');
     let got = '';
     try {
@@ -350,9 +389,9 @@ export default function SelectionApp() {
         got += delta;
         setNotes(got);
       }
-      if (id === reqId.current && !got.trim()) setNotesFailed(true);
-    } catch {
-      if (id === reqId.current) setNotesFailed(true);
+      if (id === reqId.current && !got.trim()) setNotesError(m.sel_notes_failed());
+    } catch (err) {
+      if (id === reqId.current) setNotesError(humanizeError(err instanceof Error ? err.message : String(err)));
     } finally {
       if (id === reqId.current) setNotesLoading(false);
     }
@@ -376,11 +415,12 @@ export default function SelectionApp() {
       setOpen(true);
       setLoading(true);
       setResult('');
-      setFailed(false);
+      setError('');
+      setCopied(false);
       setNotesLoading(false);
       setNotesOpen(false);
       setNotes('');
-      setNotesFailed(false);
+      setNotesError('');
       let got = '';
       try {
         for await (const delta of streamTranslate(
@@ -402,15 +442,29 @@ export default function SelectionApp() {
           got += delta;
           setResult(got);
         }
-        if (id === reqId.current && !got) setFailed(true);
-      } catch {
-        if (id === reqId.current) setFailed(true);
+        if (id === reqId.current && !got.trim()) setError(m.common_translate_failed());
+      } catch (err) {
+        if (id === reqId.current) setError(humanizeError(err instanceof Error ? err.message : String(err)));
       } finally {
         if (id === reqId.current) setLoading(false);
       }
     },
     [sel, siteEnabled, invalidate]
   );
+
+  const copyResult = async () => {
+    const id = reqId.current;
+    if (!navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(result);
+    } catch {
+      return;
+    }
+    if (id !== reqId.current) return;
+    window.clearTimeout(copiedTimer.current);
+    setCopied(true);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 1200);
+  };
 
   const speak = (txt: string) => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && txt) {
@@ -423,11 +477,8 @@ export default function SelectionApp() {
   if (!sel || !siteEnabled) return null;
   const other = theme.other as {
     fontKai?: string;
-    paperRaised: { light: string; dark: string };
-    hair: { light: string; dark: string };
     gloss: { light: string; dark: string };
     inkSoft: { light: string; dark: string };
-    inkFaint: { light: string; dark: string };
   };
   const fontKai = other.fontKai;
 
@@ -448,28 +499,22 @@ export default function SelectionApp() {
         zIndex: Z_INDEX.popover,
       }}
     >
+      <VisuallyHidden role="status" aria-atomic="true">
+        {open && !loading ? error || (result && m.sel_translation_complete()) : ''}
+      </VisuallyHidden>
       {!open && (
         <UnstyledButton
           ref={pillRef}
-          onClick={() => void translate()}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            focusCardOnMount.current = e.detail === 0 ? { restoreSelection: capturePageSelection() } : null;
+            void translate();
+          }}
+          title={m.sel_translate_aria()}
           aria-label={m.sel_translate_aria()}
           data-testid="omni-selection-pill"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 28,
-            height: 28,
-            borderRadius: 6,
-            background: 'var(--mantine-color-cinnabar-6)',
-            color: '#FFFDF8',
-            fontFamily: fontKai,
-            fontSize: 15,
-            fontWeight: 600,
-            boxShadow: '0 1px 3px rgba(33,28,21,0.18)',
-            cursor: 'pointer',
-            transition: 'background-color 140ms ease',
-          }}
+          className={overlays.pill}
+          style={{ fontFamily: fontKai }}
         >
           译
         </UnstyledButton>
@@ -477,10 +522,19 @@ export default function SelectionApp() {
 
       {/* Selection card */}
       {sel && (
-        <Transition mounted={open} transition="fade-up" duration={180} timingFunction="cubic-bezier(0.22, 1, 0.36, 1)">
+        <Transition
+          mounted={open}
+          transition="fade-up"
+          duration={reducedMotion ? 0 : 180}
+          exitDuration={0}
+          timingFunction="cubic-bezier(0.22, 1, 0.36, 1)"
+        >
           {(enter) => (
             <Paper
-              radius="md"
+              role="region"
+              aria-label={m.sel_translate_aria()}
+              className={overlays.card}
+              radius="lg"
               style={{
                 ...enter,
                 width: 340,
@@ -488,10 +542,7 @@ export default function SelectionApp() {
                 maxHeight: cardMaxH,
                 display: 'flex',
                 flexDirection: 'column',
-                background: scheme === 'dark' ? 'rgba(30,26,20,0.88)' : 'rgba(255,253,248,0.90)',
-                backdropFilter: 'blur(20px) saturate(180%)',
-                WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-                border: `1px solid ${other.hair[scheme]}`,
+                border: '1px solid var(--interline-hair)',
                 boxShadow: theme.shadows.lg,
                 overflow: 'hidden',
               }}
@@ -501,7 +552,8 @@ export default function SelectionApp() {
               <Group
                 justify="space-between"
                 align="center"
-                px={12}
+                ps={16}
+                pe={10}
                 py={8}
                 wrap="nowrap"
                 data-testid="omni-selection-drag-handle"
@@ -517,7 +569,7 @@ export default function SelectionApp() {
                 onPointerCancel={drag.onPointerCancel}
                 onLostPointerCapture={drag.onLostPointerCapture}
                 style={{
-                  borderBottom: `1px solid ${other.hair[scheme]}`,
+                  borderBottom: '1px solid var(--interline-hair)',
                   cursor: drag.dragging ? 'grabbing' : 'grab',
                   userSelect: 'none', // the Body keeps its text selectable
                   touchAction: 'none', // touch drags must not scroll the host page
@@ -530,7 +582,7 @@ export default function SelectionApp() {
                       width: 20,
                       height: 20,
                       borderRadius: 4,
-                      background: 'var(--mantine-color-cinnabar-6)',
+                      background: 'var(--mantine-color-cinnabar-filled)',
                       color: '#FFFDF8',
                       fontFamily: fontKai,
                       fontSize: 12,
@@ -542,13 +594,13 @@ export default function SelectionApp() {
                   >
                     译
                   </Box>
-                  <Badge size="xs" variant="subtle" color="gray">
+                  <Badge size="md" fz={12} tt="none" c="dimmed" variant="subtle" color="gray">
                     {m.display_translation()}
                   </Badge>
                 </Group>
 
                 <Group gap={4} align="center">
-                  {result && !loading && !failed && (
+                  {result && !loading && !error && (
                     <>
                       <Tooltip label={m.sel_speak()} withArrow>
                         <ActionIcon
@@ -566,12 +618,8 @@ export default function SelectionApp() {
                           size="sm"
                           variant="subtle"
                           color={copied ? 'cinnabar' : 'gray'}
-                          onClick={() => {
-                            void navigator.clipboard?.writeText(result);
-                            setCopied(true);
-                            setTimeout(() => setCopied(false), 1200);
-                          }}
-                          aria-label={m.sel_copy()}
+                          onClick={() => void copyResult()}
+                          aria-label={copied ? m.gloss_copied() : m.sel_copy()}
                         >
                           {copied ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
                         </ActionIcon>
@@ -580,7 +628,7 @@ export default function SelectionApp() {
                   )}
                   {/* Stays mounted (inert) while its own request runs, so a
                       keyboard user keeps focus on it. */}
-                  {((result && !loading && !failed) || (loading && lastFresh.current)) && (
+                  {((result && !loading && !error) || (loading && lastFresh.current)) && (
                     <Tooltip label={m.sel_retranslate()} withArrow>
                       <ActionIcon
                         size="sm"
@@ -613,7 +661,14 @@ export default function SelectionApp() {
                   </Tooltip>
 
                   <Tooltip label={m.common_close()} withArrow>
-                    <ActionIcon size="sm" variant="subtle" color="gray" onClick={dismiss} aria-label={m.common_close()}>
+                    <ActionIcon
+                      ref={focusCardEntry}
+                      size="sm"
+                      variant="subtle"
+                      color="gray"
+                      onClick={dismiss}
+                      aria-label={m.common_close()}
+                    >
                       <CloseIcon width={16} height={16} />
                     </ActionIcon>
                   </Tooltip>
@@ -627,14 +682,14 @@ export default function SelectionApp() {
                     <Skeleton height={14} radius="sm" mb={8} width="90%" />
                     <Skeleton height={14} radius="sm" mb={8} width="75%" />
                     <Skeleton height={14} radius="sm" width="50%" />
-                    <Text mt={8} style={{ fontFamily: fontKai, fontSize: 12, color: other.inkFaint[scheme] }}>
+                    <Text mt={8} style={{ fontFamily: fontKai, fontSize: 12, color: other.inkSoft[scheme] }}>
                       {m.common_translating()}
                     </Text>
                   </Box>
-                ) : failed ? (
+                ) : error ? (
                   <Group gap="sm" wrap="nowrap">
-                    <Text size="sm" c="var(--mantine-color-danger-6)">
-                      {m.common_translate_failed()}
+                    <Text size="sm" c="var(--glass-error)">
+                      {error}
                     </Text>
                     <UnstyledButton
                       onClick={(e) => {
@@ -643,7 +698,8 @@ export default function SelectionApp() {
                         if (fresh && !e.nativeEvent.isTrusted) return;
                         void translate(fresh);
                       }}
-                      style={{ fontSize: 13, fontWeight: 500, color: 'var(--mantine-color-cinnabar-6)' }}
+                      className={overlays.link}
+                      fz={14}
                     >
                       {m.common_retry()}
                     </UnstyledButton>
@@ -664,7 +720,7 @@ export default function SelectionApp() {
                     </Text>
 
                     {canAnnotate && result && !loading && (
-                      <Box mt={12} pt={8} style={{ borderTop: `1px solid ${other.hair[scheme]}` }}>
+                      <Box mt={12} pt={8} style={{ borderTop: '1px solid var(--interline-hair)' }}>
                         <UnstyledButton
                           onClick={() => {
                             const next = !notesOpen;
@@ -672,15 +728,8 @@ export default function SelectionApp() {
                             if (next && !notes && !notesLoading) void annotate(sel.text, result);
                           }}
                           aria-expanded={notesOpen}
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 600,
-                            color: 'var(--mantine-color-cinnabar-7)',
-                            fontFamily: fontKai,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
+                          className={overlays.link}
+                          style={{ fontFamily: fontKai, fontWeight: 600 }}
                         >
                           <SparklesIcon width={12} height={12} />
                           {`${m.sel_notes()} ${notesOpen ? '▾' : '▸'}`}
@@ -693,7 +742,7 @@ export default function SelectionApp() {
                             style={{
                               borderRadius: 6,
                               backgroundColor: 'color-mix(in srgb, var(--mantine-color-cinnabar-6) 4%, transparent)',
-                              border: `1px solid ${other.hair[scheme]}`,
+                              border: '1px solid var(--interline-hair)',
                             }}
                           >
                             {notesLoading && !notes ? (
@@ -702,19 +751,19 @@ export default function SelectionApp() {
                                 <Skeleton height={12} radius="sm" width="60%" />
                                 <Text
                                   mt={4}
-                                  style={{ fontFamily: fontKai, fontSize: 11, color: other.inkFaint[scheme] }}
+                                  style={{ fontFamily: fontKai, fontSize: 12, color: other.inkSoft[scheme] }}
                                 >
                                   {m.sel_notes_loading()}
                                 </Text>
                               </Box>
-                            ) : notesFailed ? (
+                            ) : notesError ? (
                               <Group gap="sm" wrap="nowrap">
-                                <Text size="xs" c="var(--mantine-color-danger-6)">
-                                  {m.sel_notes_failed()}
+                                <Text size="xs" c="var(--glass-error)">
+                                  {notesError}
                                 </Text>
                                 <UnstyledButton
                                   onClick={() => void annotate(sel.text, result)}
-                                  style={{ fontSize: 12, fontWeight: 500, color: 'var(--mantine-color-cinnabar-6)' }}
+                                  className={overlays.link}
                                 >
                                   {m.common_retry()}
                                 </UnstyledButton>
@@ -723,7 +772,7 @@ export default function SelectionApp() {
                               <Text
                                 style={{
                                   fontFamily: fontKai,
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   lineHeight: 1.7,
                                   color: other.inkSoft[scheme],
                                   whiteSpace: 'pre-wrap',

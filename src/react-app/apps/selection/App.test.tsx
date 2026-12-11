@@ -131,6 +131,42 @@ describe('SelectionApp', () => {
     expect(pill(baseElement)).toBeNull();
   });
 
+  it('keeps host focus when a pointer opens the card', async () => {
+    const { baseElement, container } = await mountWithSelection();
+    const outside = document.createElement('button');
+    container.appendChild(outside);
+    outside.focus();
+    const trigger = pill(baseElement)!;
+    expect(trigger.title).toBe(m.sel_translate_aria());
+    expect(fireEvent.mouseDown(trigger)).toBe(false);
+    fireEvent.click(trigger, { detail: 1 });
+    await waitFor(() => expect(handle(baseElement)).not.toBeNull());
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('names the copy action as copied only after a successful write', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    onTestFinished(() => write.mockRestore());
+    const { baseElement } = await mountWithSelection();
+    await openCard(baseElement);
+    const copy = baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_copy()}"]`)!;
+    write.mockRejectedValueOnce(new Error('denied'));
+    await act(async () => copy.click());
+    expect(copy.getAttribute('aria-label')).toBe(m.sel_copy());
+    let finish!: () => void;
+    write.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    fireEvent.click(copy);
+    expect(copy.getAttribute('aria-label')).toBe(m.sel_copy());
+    await act(async () => finish());
+    expect(copy.getAttribute('aria-label')).toBe(m.gloss_copied());
+    expect(write).toHaveBeenLastCalledWith('译文');
+  });
+
   it('does NOT dismiss on scrolls originating inside its own UI (card overflow)', async () => {
     const { baseElement } = await mountWithSelection();
     const own = pill(baseElement)!.closest('[data-omni-selection-ui]')!;
@@ -235,6 +271,23 @@ describe('SelectionApp', () => {
 
     const { streamAnnotate } = await import('@/services/stream/client');
     expect(vi.mocked(streamAnnotate)).toHaveBeenCalledOnce();
+  });
+
+  it('explains annotation errors and lets a retry recover without re-translating', async () => {
+    await storage.setItem(PUBLIC_CONFIG_KEY, { ...defaultPublicConfig(), defaultProviderKind: 'openai' });
+    const transport = await import('@/services/stream/client');
+    vi.mocked(transport.streamAnnotate).mockImplementationOnce(async function* () {
+      yield* [];
+      throw new Error('network error');
+    });
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    const notes = view.getByRole('button', { name: new RegExp(m.sel_notes()) });
+    fireEvent.click(notes);
+    expect(await view.findByText(m.error_network())).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: m.common_retry() }));
+    expect(await view.findByText(/惯用语/)).toBeTruthy();
+    expect(view.queryByText(m.error_network())).toBeNull();
   });
 
   it('a clean stream that yields NOTHING renders Retry, not an empty card', async () => {
@@ -365,6 +418,9 @@ describe('SelectionApp', () => {
         pill(baseElement)!.click();
         await tick(40);
       });
+      const close = baseElement.querySelector(`button[aria-label="${m.common_close()}"]`);
+      expect(close).not.toBeNull();
+      expect(document.activeElement).toBe(close);
       // Every affordance in the open card is a real <button type="button"> —
       // that (not a click handler on a div) is what makes Enter/Space work and
       // keeps them in the tab order. happy-dom does not synthesize the
@@ -376,6 +432,40 @@ describe('SelectionApp', () => {
         expect(b.getAttribute('tabindex')).toBeNull(); // never removed from the tab order
       }
       expect(baseElement.textContent).toContain('译文');
+    });
+
+    it('restores a backwards page selection if focusing the pill or card collapses it', async () => {
+      const { baseElement } = await mountForKeyboard();
+      const original = window.getSelection()!;
+      const text = original.focusNode!;
+      const selection = {
+        ...original,
+        anchorNode: text,
+        anchorOffset: 9,
+        focusNode: text,
+        focusOffset: 2,
+        setBaseAndExtent: vi.fn((_anchor: Node, start: number, _focus: Node, end: number) => {
+          selection.anchorOffset = start;
+          selection.focusOffset = end;
+        }),
+      };
+      vi.stubGlobal('getSelection', () => selection);
+      const collapse = () => {
+        selection.anchorOffset = selection.focusOffset;
+      };
+      baseElement.addEventListener('focusin', collapse);
+      onTestFinished(() => baseElement.removeEventListener('focusin', collapse));
+      await act(async () => {
+        keyUp('ArrowRight', { shiftKey: true });
+        await tick(240);
+      });
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(document.activeElement).toBe(pill(baseElement));
+      expect(selection.setBaseAndExtent).toHaveBeenCalledWith(text, 9, text, 2);
+      fireEvent.click(pill(baseElement)!, { detail: 0 });
+      await waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe(m.common_close()));
+      expect(selection.anchorOffset).toBe(9);
+      expect(selection.focusOffset).toBe(2);
     });
 
     it('Escape dismisses while focus is inside the surface (the shadow eats document keys)', async () => {
@@ -738,8 +828,11 @@ it('offers annotations only after the complete translation arrives', async () =>
   });
   onTestFinished(() => release());
   const { baseElement } = await mountWithSelection();
+  const status = baseElement.querySelector('[role="status"]')!;
+  expect(status.textContent).toBe('');
   await openCard(baseElement);
   expect(baseElement.textContent).toContain('First incomplete clause');
+  expect(status.textContent).toBe('');
   const findNotes = () =>
     [...baseElement.querySelectorAll('button')].find((button) => button.textContent?.includes(m.sel_notes()));
   expect(findNotes()).toBeUndefined();
@@ -749,6 +842,9 @@ it('offers annotations only after the complete translation arrives', async () =>
     await tick();
   });
   expect(findNotes()).toBeTruthy();
+  expect(baseElement.querySelectorAll('[role="status"]')).toHaveLength(1);
+  expect(status.isConnected).toBe(true);
+  expect(status.textContent).toBe(m.sel_translation_complete());
   vi.mocked(transport.streamAnnotate).mockClear();
   await act(async () => {
     findNotes()!.click();
@@ -897,13 +993,14 @@ it('retrying an ordinary failed translation stays ordinary', async () => {
   spy.mockClear();
   spy.mockImplementationOnce(async function* () {
     yield* []; // a stream that fails before its first delta
-    throw new Error('upstream 500');
+    throw new Error('401 Unauthorized');
   });
   const { baseElement } = await mountWithSelection();
   await act(async () => {
     pill(baseElement)!.click();
     await tick(40);
   });
+  expect(baseElement.querySelector('[role="status"]')?.textContent).toBe(m.error_no_key());
   const retry = [...baseElement.querySelectorAll('button')].find((b) => b.textContent === m.common_retry())!;
   await act(async () => {
     retry.click(); // an ordinary retry needs no trusted gate (unchanged behaviour)
