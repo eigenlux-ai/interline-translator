@@ -17,7 +17,7 @@
 import { registerService } from '@webext-core/proxy-service';
 import type { Browser } from '#imports';
 import { generateText } from 'ai';
-import { onMessage } from '@/core/messaging';
+import { onMessage, sendMessage } from '@/core/messaging';
 import {
   effectiveApiKey,
   providerRunNeedsKey,
@@ -114,14 +114,32 @@ function assertTranslationRequest(req: TranslateRequest): void {
   }
 }
 
+/**
+ * Our own content script in the tab's top frame names the site it belongs to.
+ * A stalled top frame (a modal dialog) must not hold the request past `signal`.
+ */
+function topSiteAsker(signal: AbortSignal) {
+  return (tabId: number) =>
+    new Promise<string | null>((resolve, reject) => {
+      const abort = () => reject(signal.reason);
+      signal.throwIfAborted();
+      signal.addEventListener('abort', abort, { once: true });
+      sendMessage('getTopSite', undefined, { tabId, frameId: 0 })
+        .then(resolve, reject)
+        .finally(() => signal.removeEventListener('abort', abort));
+    });
+}
+
 export async function translateInputForSender(
   req: TranslateRequest,
   sender: Browser.runtime.MessageSender | undefined,
   signal: AbortSignal = AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS)
 ): Promise<TranslateResult> {
   assertTranslationRequest(req);
-  const scope = inputSenderContext(sender, browser.runtime.id);
+  const scope = await inputSenderContext(sender, browser.runtime.id, topSiteAsker(signal));
   if (!scope) throw new Error('Input translation site could not be verified');
+  // Asking the top frame takes a round trip: the request may be gone by now.
+  signal.throwIfAborted();
   return translateQueued(
     { ...req, context: { ...req.context, domain: scope.hostname } },
     { owner: scope.owner, kind: 'interactive', signal },
@@ -248,8 +266,12 @@ function replyError(error: unknown): Error {
 /** Call exactly once from the background entrypoint. */
 export function registerTranslationService() {
   const service = new TranslationServiceImpl();
-  onMessage('getInputContext', ({ sender }) => {
-    const input = inputSenderContext(sender, browser.runtime.id);
+  onMessage('getInputContext', async ({ sender }) => {
+    const input = await inputSenderContext(
+      sender,
+      browser.runtime.id,
+      topSiteAsker(AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS))
+    );
     return input ? { hosts: input.hosts } : null;
   });
   onMessage('translate', ({ data: req, sender }) => {

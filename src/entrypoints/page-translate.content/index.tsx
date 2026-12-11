@@ -24,6 +24,8 @@ import { getPublicConfig, watchPublicConfig, type PublicConfig } from '@/service
 import { isInputTranslationAllowed, isSiteEnabled, shouldAutoTranslate } from '@/services/config/site-control';
 import { followTopFrame } from './follow-top';
 
+const INPUT_CONTEXT_RETRIES_MS = [500, 2000];
+
 async function embeddedInputHosts(): Promise<string[]> {
   const hostname = effectiveHostname();
   try {
@@ -32,8 +34,14 @@ async function embeddedInputHosts(): Promise<string[]> {
   } catch {
     // The background can read the top URL even when the frame cannot.
   }
-  const context = await sendMessage('getInputContext', undefined).catch(() => null);
-  return context?.hosts ?? [];
+  // An about:blank popup's own script may not be up yet when its frames ask
+  // the background about it: ask again a little later.
+  for (const delay of [0, ...INPUT_CONTEXT_RETRIES_MS]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    const context = await sendMessage('getInputContext', undefined).catch(() => null);
+    if (context) return context.hosts;
+  }
+  return [];
 }
 
 export default defineContentScript({
@@ -322,6 +330,8 @@ export default defineContentScript({
     // early bird; when we run first it's a harmless no-listener dispatch.
     emitPageTranslationState(translator !== null);
 
+    // Frames inside an about:blank popup cannot see its site; the background asks here.
+    onMessage('getTopSite', () => effectiveHostname() || null);
     onMessage('togglePageTranslation', ({ data }) => (data ? start() : (stop(), false)));
     onMessage('flipPageTranslation', () => (translator ? (stop(), false) : start()));
     onMessage(

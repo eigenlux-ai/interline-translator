@@ -79,6 +79,11 @@ interface ProtocolMap {
   getSubtitleContext(): { hosts: string[] } | null;
   /** Browser-validated site rules for an embedded editor. */
   getInputContext(): { hosts: string[] } | null;
+  /**
+   * Background → top frame: the site this document belongs to (an about:blank
+   * popup inherits its opener's), or null when it cannot tell.
+   */
+  getTopSite(): string | null;
   /** Background → top frame: the chosen engine cannot run; show why. */
   showProviderNotice(notice: { reason: ProviderUnusableReason; providerId: string }): void;
 }
