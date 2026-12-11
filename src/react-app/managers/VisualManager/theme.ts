@@ -31,9 +31,7 @@ import { cinnabarDark, cinnabarLight, dangerDark, dangerLight } from './color-ra
 /* ── danger: a cool deep red for error + destructive actions. The brand cinnabar
  *   is a warm orange-red; danger sits on the cool side so the two never collide.
  *   Error states always pair icon + copy, never colour alone.
- *   In global.css we map `--mantine-color-error` → `--mantine-color-danger-6`
- *   (auto-follows scheme through virtualColor). dangerLight/dangerDark come
- *   precomputed from ./color-ramps like the cinnabar ramps. ── */
+ *   interlineCssVariables selects the readable text shade for each scheme. ── */
 
 /* Warm earth and amber roles around glacier daylight and obsidian night; cinnabar remains the primary action. */
 const sand: MantineColorsTuple = [
@@ -62,6 +60,7 @@ const charcoal: MantineColorsTuple = [
 ];
 
 export const interlineTheme = createTheme({
+  respectReducedMotion: true,
   primaryColor: 'cinnabar',
   primaryShade: 6, // same index both schemes; the colour difference comes from virtualColor's two ramps
   colors: {
@@ -144,6 +143,10 @@ export const interlineCssVariables: CSSVariablesResolver = (theme) => ({
     '--mantine-color-body': theme.other.paper.light,
     '--mantine-color-text': '#2C241F',
     '--mantine-color-dimmed': '#62584E',
+    '--mantine-color-error': dangerLight[6],
+    '--mantine-color-danger-text': dangerLight[6],
+    '--interline-hair': theme.other.hair.light,
+    '--interline-hair-strong': theme.other.hairStrong.light,
     '--mantine-color-placeholder': '#766B60',
     '--mantine-color-default': theme.other.paperRaised.light,
     '--mantine-color-default-color': '#2C241F',
@@ -169,6 +172,10 @@ export const interlineCssVariables: CSSVariablesResolver = (theme) => ({
     '--mantine-color-body': theme.other.paper.dark,
     '--mantine-color-text': '#F5EBDD',
     '--mantine-color-dimmed': '#C8B69E',
+    '--mantine-color-error': dangerDark[3],
+    '--mantine-color-danger-text': dangerDark[3],
+    '--interline-hair': theme.other.hair.dark,
+    '--interline-hair-strong': theme.other.hairStrong.dark,
     '--mantine-color-placeholder': '#B39C7E',
     '--mantine-color-default': theme.other.paperRaised.dark,
     '--mantine-color-default-color': '#F5EBDD',

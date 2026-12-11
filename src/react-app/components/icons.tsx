@@ -7,13 +7,15 @@
 
 import type { SVGProps } from 'react';
 
-const base = (props: SVGProps<SVGSVGElement>) => ({
-  width: 16,
-  height: 16,
+const pixels = (size: number | string) => Number(typeof size === 'string' ? size.replace(/px$/, '') : size);
+
+const base = ({ width = 16, height = 16, strokeWidth, ...props }: SVGProps<SVGSVGElement>) => ({
+  width,
+  height,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.75,
+  strokeWidth: strokeWidth ?? (pixels(width) <= 14 || pixels(height) <= 14 ? 2 : 1.75),
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   ...props,
@@ -212,6 +214,26 @@ export function AlertCircleIcon(props: SVGProps<SVGSVGElement>) {
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="8" x2="12" y2="12" />
       <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+  );
+}
+
+/** Information. */
+export function InfoCircleIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 11v5m0-9h.01" />
+    </svg>
+  );
+}
+
+/** Closed captions. */
+export function CaptionsIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <rect x="2" y="4" width="20" height="16" rx="3" />
+      <path d="M10 10a2.5 2.5 0 1 0 0 4m8-4a2.5 2.5 0 1 0 0 4" />
     </svg>
   );
 }
