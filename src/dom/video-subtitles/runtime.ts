@@ -76,6 +76,7 @@ export interface VideoSubtitleRuntimePorts {
       toggle(): void;
       fail(): void;
       retry(): void;
+      retranslate?(): void;
       buffer?(): void;
       resume?(): Promise<void>;
       dismissAssistance?(): void;
@@ -149,6 +150,11 @@ export function createSubtitleRuntime(
   let frameSignature = '';
   let domSourceAvailable = false;
   let cleanups: (() => void)[] = [];
+  // Re-translate cutoff (epoch ms), as the page's `freshSince`: cached
+  // translations written before it are skipped. It lives only in this
+  // runtime's memory: a video change inside the tab and stop/start keep it; a
+  // reload drops it.
+  let freshSince: number | undefined;
   const identities = new Map<string, SubtitleIdentity>();
   const failures = new Set<string>();
   const desired = new Set<string>();
@@ -557,6 +563,7 @@ export function createSubtitleRuntime(
           ).slice(0, 40),
           title: metadata?.title.slice(0, 500),
           subscriptions: bounded,
+          ...(freshSince !== undefined ? { freshSince } : {}),
         });
       } catch {
         closeClient();
@@ -665,6 +672,55 @@ export function createSubtitleRuntime(
     } else adapter?.retry();
     update();
   };
+  /**
+   * Re-translate from here on: set the cutoff, drop every translation this
+   * session holds, and resubscribe at once. The source track stays, so the
+   * window again covers only the current and upcoming cues; earlier cues
+   * re-translate if the viewer seeks back to them.
+   */
+  const retranslate = () => {
+    if (!enabled || disposed || !settings.providerId || settings.config.appearance.displayMode === 'original') return;
+    freshSince = Date.now();
+    generation += 1;
+    diagnostic({ event: 'session-reset', generation });
+    // Late results of the old run carry the old sessionVersion and are refused.
+    state.invalidate();
+    lag.reset();
+    identities.clear();
+    failures.clear();
+    desired.clear();
+    liveDomTranslations.clear();
+    domTranslation = '';
+    domPrefixTranslation = '';
+    signature = '';
+    reconnectAt = 0;
+    reconnectAttempts = 0;
+    // A buffer in progress keeps its frozen target and pause; it just
+    // completes again with fresh results.
+    if (buffering) {
+      buffering.completed = 0;
+      buffering.progressAt = Date.now();
+    }
+    closeClient();
+    // DOM captions: a line still settling was stamped with the old generation,
+    // and the host will not report the same text again. Submit it afresh. A
+    // settled line (`domStable`) resubscribes at once under the new generation;
+    // a growing live sentence keeps its settled prefix.
+    if (!state.track || metadata?.live) {
+      // A live sentence that already settled while its prefix was in flight
+      // waits in `deferredDom`: it is the line to re-translate now.
+      if (deferredDom) {
+        domStable = deferredDom.text;
+        domVersion = String(deferredDom.contentVersion);
+        deferredDom = null;
+      }
+      if (original && original !== domStable) {
+        stabilizer.reset();
+        stabilizer.update(original, generation);
+      }
+    }
+    update();
+  };
   const buffer = () => {
     const media = adapter?.media?.();
     const playback = adapter?.playback.snapshot();
@@ -738,6 +794,7 @@ export function createSubtitleRuntime(
         },
         fail,
         retry,
+        retranslate,
         buffer,
         resume,
         dismissAssistance: () => {

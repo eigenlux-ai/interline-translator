@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "المقاطع المترجمة: {completed} من {total}",
   "video_subtitles_buffer_action": "إيقاف مؤقت وتحضير",
   "video_subtitles_resume": "متابعة التشغيل",
+  "video_subtitles_retranslate": "إعادة ترجمة الفيديو",
   "video_subtitles_change_engine": "تغيير المحرك",
   "video_subtitles_dismiss_slow": "ليس الآن",
   "options_nav_cache": "التخزين المؤقت",

@@ -261,3 +261,45 @@ it('mounts through the host outlet, shares styles/theme, preserves controls acro
   expect(player.querySelector(SATELLITE_TAG)).toBeNull();
   expect(renderer.isConnected?.()).toBe(false);
 });
+
+describe('re-translate subtitles', () => {
+  const open = (commands: ReturnType<typeof actions> & { retranslate?: () => void }, data = fixture()) => {
+    const view = render(<PlayerSubtitles view={data} actions={commands} />);
+    fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }), { detail: 1 });
+    return view;
+  };
+  const trustedClick = (el: HTMLElement) => {
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+    // Constructed events are untrusted by spec; mark this one as a real click.
+    Object.defineProperty(e, 'isTrusted', { value: true });
+    act(() => void el.dispatchEvent(e));
+  };
+
+  it('only a real click asks for a re-translate', () => {
+    const commands = { ...actions(), retranslate: vi.fn() };
+    const view = open(commands);
+    const button = view.getByRole('button', { name: m.video_subtitles_retranslate() });
+    fireEvent.click(button);
+    expect(commands.retranslate).not.toHaveBeenCalled();
+    trustedClick(button);
+    expect(commands.retranslate).toHaveBeenCalledOnce();
+  });
+
+  it('is offered only while translation can run', () => {
+    const original = fixture();
+    original.settings.config.appearance.displayMode = 'original';
+    expect(
+      open({ ...actions(), retranslate: vi.fn() }, original).queryByRole('button', {
+        name: m.video_subtitles_retranslate(),
+      })
+    ).toBeNull();
+    cleanup();
+    const noEngine = fixture();
+    noEngine.settings.providerId = undefined;
+    expect(
+      open({ ...actions(), retranslate: vi.fn() }, noEngine).queryByRole('button', {
+        name: m.video_subtitles_retranslate(),
+      })
+    ).toBeNull();
+  });
+});

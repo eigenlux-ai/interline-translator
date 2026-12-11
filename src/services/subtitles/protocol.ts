@@ -32,6 +32,10 @@ export interface SubtitleWindow {
   sourceLanguage: string;
   title?: string;
   subscriptions: SubtitleSubscription[];
+  /** Re-translate cutoff (epoch ms), as `TranslateRequest.freshSince`. Range
+   *  checks belong to the background (`notBeforeOf`): an out-of-range value
+   *  only reads as an ordinary request, it never rejects the window. */
+  freshSince?: number;
 }
 export type SubtitleClientMessage =
   | { version: 1; type: 'window'; window: SubtitleWindow }
@@ -60,6 +64,8 @@ export function isSubtitleWindow(value: unknown): value is SubtitleWindow {
     !boundedString(w.trackVersion, 200) ||
     !boundedString(w.sourceLanguage, 40) ||
     (w.title !== undefined && (typeof w.title !== 'string' || w.title.length > 500)) ||
+    // Extension messaging serializes NaN/Infinity as null: a missing cutoff.
+    (w.freshSince !== undefined && w.freshSince !== null && typeof w.freshSince !== 'number') ||
     !Array.isArray(w.subscriptions) ||
     w.subscriptions.length > SUBTITLE_LIMITS.maxSubscriptions
   )

@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "已翻译 {completed} / {total} 条字幕",
   "video_subtitles_buffer_action": "暂停并缓冲",
   "video_subtitles_resume": "继续播放",
+  "video_subtitles_retranslate": "重新翻译字幕",
   "video_subtitles_change_engine": "更换引擎",
   "video_subtitles_dismiss_slow": "暂不处理",
   "options_nav_cache": "缓存",

@@ -122,6 +122,11 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
   const translated = appearance.displayMode !== 'original' && view.translation;
   const lines = appearance.translationPosition === 'above' ? [translated, original] : [original, translated];
   const retryable = ['fetch-failed', 'rate-limited', 'translation-failed', 'unavailable'].includes(view.status);
+  const canRetranslate =
+    view.enabled &&
+    !!view.settings.providerId &&
+    view.settings.config.appearance.displayMode !== 'original' &&
+    !!actions.retranslate;
   const assistance = view.enabled ? view.assistance : undefined;
   const assistanceText = !assistance
     ? ''
@@ -355,6 +360,20 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                 </Text>
               )}
               <Group justify="flex-end" gap="xs" wrap="wrap">
+                {canRetranslate && (
+                  <Button
+                    size="xs"
+                    variant="light"
+                    onClick={(event) => {
+                      // Re-translating spends quota: only a real click may ask
+                      // (the surface's open shadow root is reachable from the page).
+                      if (!event.nativeEvent.isTrusted) return;
+                      actions.retranslate?.();
+                    }}
+                  >
+                    {m.video_subtitles_retranslate()}
+                  </Button>
+                )}
                 {retryable && (
                   <Button size="xs" variant="light" onClick={actions.retry}>
                     {m.common_retry()}
