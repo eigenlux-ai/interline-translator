@@ -267,8 +267,8 @@ async function replaceContentEditable(el: HTMLElement, value: string, signal?: A
  * `expectedBefore` (trigger-space-stripped snapshot from the same read that
  * sourced the translation) guards the native write and the main-world atomic
  * update. DOM fallback writes also recheck text and focus across their awaits.
- * `signal` invalidates pending fallback work when the feature stops. Undo omits
- * the baseline check, but still preserves edits made during an async fallback.
+ * `signal` invalidates pending fallback work when the feature stops. Undo uses the committed
+ * translation as its baseline.
  *
  * `rich` is undo's snapshot of the document as the EDITOR serialized it, so a
  * restore puts the bold/links/lists back instead of the flattened text. Only
@@ -282,11 +282,13 @@ export async function replaceEditableText(
   el: Element,
   kind: EditableKind,
   value: string,
-  opts: { expectedBefore?: string; rich?: RichSnapshot; signal?: AbortSignal } = {}
+  opts: { expectedBefore?: string; expectedDomBefore?: string; rich?: RichSnapshot; signal?: AbortSignal } = {}
 ): Promise<boolean> {
   if (opts.signal?.aborted) return false;
+  const current = readEditableText(el);
+  // Undo may have a different DOM representation from the model (virtualized editors).
+  if (opts.expectedDomBefore !== undefined && current !== opts.expectedDomBefore) return false;
   if (isMainWorldEditor(el)) {
-    const snapshot = readEditableText(el);
     const outcome = await injectViaMainWorld(el, value, {
       ...(opts.expectedBefore !== undefined ? { expectedBefore: opts.expectedBefore } : {}),
       ...(opts.rich ? { rich: opts.rich } : {}),
@@ -297,11 +299,15 @@ export async function replaceEditableText(
     // (Monaco/CM5) — writing IT would change nothing visible while reporting
     // success, so fail honestly. Contenteditable bodies still get the chain.
     if (kind !== 'contenteditable') return false;
-    if (opts.signal?.aborted || readEditableText(el) !== snapshot) return false;
+    if (opts.signal?.aborted || readEditableText(el) !== current) return false;
     return replaceContentEditable(el as HTMLElement, value, opts.signal);
   }
 
-  if (opts.expectedBefore !== undefined && stripTriggerSpaces(readEditableText(el)) !== opts.expectedBefore)
+  if (
+    opts.expectedBefore !== undefined &&
+    current !== opts.expectedBefore &&
+    stripTriggerSpaces(current) !== opts.expectedBefore
+  )
     return false;
   if (kind === 'input' || kind === 'textarea') {
     const field = el as HTMLInputElement | HTMLTextAreaElement;

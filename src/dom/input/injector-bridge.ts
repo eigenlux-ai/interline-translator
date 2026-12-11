@@ -130,7 +130,7 @@ export async function readViaMainWorld(el: Element, timeoutMs = 600): Promise<Ed
  * injector re-reads at the last moment and reports 'raced' — without writing —
  * if the user kept typing. 'miss' → the caller may degrade to the DOM chain.
  * `rich` restores a snapshot from an earlier read instead of writing `text`
- * (undo); the two options never come together — a translation is plain text.
+ * (undo), with the committed translation as its expected value.
  */
 export async function injectViaMainWorld(
   el: Element,

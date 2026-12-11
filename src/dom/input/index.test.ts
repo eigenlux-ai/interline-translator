@@ -26,7 +26,7 @@ function pressSpace(el: Element, init: KeyboardEventInit = {}, { trusted = true 
   // Constructed events are untrusted by spec; the controller (rightly) ignores
   // those — mark the simulated user keystrokes as trusted.
   if (trusted) Object.defineProperty(e, 'isTrusted', { value: true });
-  el.dispatchEvent(e);
+  return el.dispatchEvent(e);
 }
 
 beforeEach(() => {
@@ -277,9 +277,18 @@ describe('InputTranslator', () => {
       const shadow = document.querySelector('aie-omt-input-hint')!.shadowRoot!;
       const undo = shadow.querySelector('button')!;
       expect(shadow.activeElement).toBe(undo);
-      const activation = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true });
-      Object.defineProperty(activation, 'isTrusted', { value: true });
-      expect(undo.dispatchEvent(activation)).toBe(true);
+      for (const type of ['keydown', 'keyup']) {
+        const pageShortcut = vi.fn((event: Event) => event.preventDefault());
+        document.addEventListener(type, pageShortcut);
+        try {
+          const activation = new KeyboardEvent(type, { key, bubbles: true, cancelable: true, composed: true });
+          Object.defineProperty(activation, 'isTrusted', { value: true });
+          expect(undo.dispatchEvent(activation)).toBe(true);
+          expect(pageShortcut).not.toHaveBeenCalled();
+        } finally {
+          document.removeEventListener(type, pageShortcut);
+        }
+      }
       expect(undo.isConnected).toBe(true);
       // happy-dom doesn't synthesize a keyboard click. Dispatch the button's native default action.
       undo.click();
@@ -290,6 +299,60 @@ describe('InputTranslator', () => {
       t.stop();
     }
   });
+
+  it.each(['timeout', 'scroll', 'Escape'])('releases Ctrl+Z to the draft after %s ends Undo', async (end) => {
+    vi.useFakeTimers();
+    const input = document.createElement('input');
+    input.value = 'original';
+    document.body.append(input);
+    input.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await vi.advanceTimersByTimeAsync(1);
+      const host = document.querySelector('aie-omt-input-hint')!;
+      expect(input.value).toBe('你好');
+      if (end === 'timeout') await vi.advanceTimersByTimeAsync(4500);
+      if (end === 'scroll') document.dispatchEvent(new Event('scroll'));
+      if (end === 'Escape') {
+        pressSpace(input, { key: 'Tab' });
+        const undo = host.shadowRoot!.querySelector('button')!;
+        expect(host.shadowRoot!.activeElement).toBe(undo);
+        expect(pressSpace(undo, { key: 'Escape', composed: true })).toBe(false);
+        expect(document.activeElement).toBe(input);
+      }
+      expect(host.isConnected).toBe(false);
+      input.value = 'filled by editor';
+      expect(pressSpace(input, { key: 'z', ctrlKey: true })).toBe(true);
+      expect(input.value).toBe('filled by editor');
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['filled by editor', '你好 '])(
+    'keeps an editor change to %j before the user activates Undo',
+    async (changed) => {
+      const input = document.createElement('textarea');
+      input.value = 'original';
+      document.body.append(input);
+      input.focus();
+      const translator = new InputTranslator({ defaultTarget: 'en' });
+      translator.start();
+      try {
+        for (let i = 0; i < 3; i++) pressSpace(input);
+        await tick();
+        expect(input.value).toBe('你好');
+        input.value = changed;
+        document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+        expect(input.value).toBe(changed);
+      } finally {
+        translator.stop();
+      }
+    }
+  );
 
   it('a mouse click elsewhere ends the undo window (clicking SEND instead of Enter)', async () => {
     const input = document.createElement('input');
@@ -360,7 +423,10 @@ describe('InputTranslator', () => {
 
     // …and the restore carries the snapshot, so <strong> comes back. Restoring
     // `original` alone would put the draft back as one flat line of text.
-    expect(injectViaMainWorld).toHaveBeenNthCalledWith(2, editable, 'hello world', { rich: richSnapshot });
+    expect(injectViaMainWorld).toHaveBeenNthCalledWith(2, editable, 'hello world', {
+      expectedBefore: '你好世界',
+      rich: richSnapshot,
+    });
     t.stop();
   });
 });

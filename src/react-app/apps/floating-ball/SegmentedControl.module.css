@@ -1,15 +1,20 @@
-/* Three equal segments: use layout coordinates instead of FloatingIndicator's
+/* Use layout coordinates for both segmented controls instead of FloatingIndicator's
    getBoundingClientRect measurements, which include the panel's genie transform. */
 .root {
-  --ball-display-index: 0;
+  --ball-segment-index: 0;
+  --ball-segments: 3;
 }
 
-.root:has(input[value='translation']:checked) {
-  --ball-display-index: 1;
+.root:has(input[value='inherit']) {
+  --ball-segments: 2;
+}
+
+.root:has(input[value='translation']:checked, input[value='inherit']:checked) {
+  --ball-segment-index: 1;
 }
 
 .root:has(input[value='original']:checked) {
-  --ball-display-index: 2;
+  --ball-segment-index: 2;
 }
 
 .control {
@@ -22,13 +27,13 @@
   inset-inline-start: 4px;
   inset-inline-end: auto;
   /* Override only the geometry Mantine writes imperatively during measurement. */
-  width: calc((100% - 8px) / 3) !important;
+  width: calc((100% - 8px) / var(--ball-segments)) !important;
   height: calc(100% - 8px) !important;
-  transform: translateX(calc(var(--ball-display-index) * 100%)) !important;
+  transform: translateX(calc(var(--ball-segment-index) * 100%)) !important;
 }
 
 :global([dir='rtl']) .indicator {
-  transform: translateX(calc(var(--ball-display-index) * -100%)) !important;
+  transform: translateX(calc(var(--ball-segment-index) * -100%)) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 import { Component, useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ActionIcon, Button, CloseButton, Group, Select, Stack, Switch, Text } from '@mantine/core';
+import { ActionIcon, Button, CloseButton, Group, Select, Stack, Switch, Text, VisuallyHidden } from '@mantine/core';
 import { createSatellite } from '@/surface/satellite';
 import { isYoutubeEmbed, isYoutubeShorts } from '@/core/subtitles/youtube-url';
 import { GearIcon } from '@/react-app/components/icons';
@@ -122,6 +122,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
   const translated = appearance.displayMode !== 'original' && view.translation;
   const lines = appearance.translationPosition === 'above' ? [translated, original] : [original, translated];
   const showCaptionStatus = view.enabled && view.status !== 'ready' && view.status !== 'dom';
+  const status = showCaptionStatus || open ? statusText(view) : '';
   const retryable = ['fetch-failed', 'rate-limited', 'translation-failed', 'unavailable'].includes(view.status);
   const canRetranslate =
     view.enabled &&
@@ -142,6 +143,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
           : m.video_subtitles_buffering();
   return (
     <div ref={setBoundary} className={classes.root} dir={RTL_UI_LANGS[getUiLocale()] ? 'rtl' : 'ltr'}>
+      <VisuallyHidden role="status">{status}</VisuallyHidden>
       <div className={classes.tools} onKeyDown={(event) => event.stopPropagation()}>
         <ActionIcon
           className="aie-omt-video-focus"
@@ -351,9 +353,9 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                   {view.sourceLanguage || '—'}
                 </Text>
               </Group>
-              {statusText(view) && (
-                <Text size="xs" c="dimmed" role={showCaptionStatus ? undefined : 'status'}>
-                  {statusText(view)}
+              {status && (
+                <Text size="xs" c="dimmed">
+                  {status}
                 </Text>
               )}
               {error === 'save' && (
@@ -408,12 +410,8 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
               )
           )}
           {showCaptionStatus && (
-            <div
-              className={[classes.line, classes.status].join(' ')}
-              role="status"
-              style={{ background: 'rgba(0,0,0,.7)' }}
-            >
-              {statusText(view)}
+            <div className={[classes.line, classes.status].join(' ')} style={{ background: 'rgba(0,0,0,.7)' }}>
+              {status}
             </div>
           )}
         </div>

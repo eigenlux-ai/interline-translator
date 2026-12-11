@@ -13,9 +13,14 @@
  */
 
 import { randomId } from '@/core/uid';
-import type { AnnotateStart, InputStreamStart, StreamServerMessage, TranslateRequest } from '@/data/models';
+import type { AnnotateStart, InputStreamStart, TranslateRequest } from '@/data/models';
 import { connectKeepAlive } from '@/services/keep-alive';
-import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME } from './index';
+import {
+  INPUT_TRANSLATION_TIMEOUT_MS,
+  SelectionProviderError,
+  STREAM_PORT_NAME,
+  type StreamServerMessage,
+} from './index';
 
 /** Open the port, post `start`, and yield chunk deltas until done/error. */
 async function* streamOverPort(
@@ -30,7 +35,7 @@ async function* streamOverPort(
   const keepAlive = connectKeepAlive();
   const queue: string[] = [];
   let done = false;
-  let error: string | null = null;
+  let error: Error | null = null;
   let wake: (() => void) | null = null;
   const signal = () => {
     wake?.();
@@ -43,7 +48,7 @@ async function* streamOverPort(
     if (msg.type === 'chunk') queue.push(msg.delta);
     else if (msg.type === 'done') done = true;
     else if (msg.type === 'error') {
-      error = msg.message;
+      error = msg.providerNotice ? new SelectionProviderError(msg.message, msg.providerNotice) : new Error(msg.message);
       done = true;
     }
     signal();
@@ -52,7 +57,7 @@ async function* streamOverPort(
     void browser.runtime.lastError; // read = checked (bfcache closes ports with it set)
     // Background gone mid-stream: surface it — ending quietly would present a
     // truncated result as complete.
-    if (!done) error = 'translation stream disconnected before it finished';
+    if (!done) error = new Error('translation stream disconnected before it finished');
     done = true;
     signal();
   });
@@ -97,7 +102,7 @@ async function* streamOverPort(
         wake = resolve;
       });
     }
-    if (error) throw new Error(error);
+    if (error) throw error;
   } finally {
     abortSignal?.removeEventListener('abort', abort);
     close();

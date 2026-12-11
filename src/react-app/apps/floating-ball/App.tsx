@@ -51,8 +51,6 @@ import { m } from '@/paraglide/messages.js';
 import { getBrowserTranslationTarget, translationLanguageOptions } from '@/services/config/language-defaults';
 import { getConfigService, type PublicConfig, type PublicConfigPatch } from '@/services/config/public';
 import { isSiteEnabled, resolveSiteMode, setSiteMode } from '@/services/config/site-control';
-import displayModeClasses from './DisplayMode.module.css';
-import fontChoiceClasses from './FontChoice.module.css';
 import {
   BALL,
   clamp,
@@ -64,6 +62,7 @@ import {
   type BallPlacement,
   type HoldReason,
 } from './geometry';
+import segmentClasses from './SegmentedControl.module.css';
 import { useTuck } from './use-tuck';
 
 const PANEL_W = 328;
@@ -74,7 +73,6 @@ const PANEL_PALETTE = {
   ring: 'var(--interline-hair)',
   ink: 'var(--mantine-color-text)',
   inkDim: 'var(--mantine-color-dimmed)',
-  inkFaint: 'var(--mantine-color-dimmed)',
   shadow: 'var(--mantine-shadow-lg)',
 };
 
@@ -633,18 +631,10 @@ export default function FloatingBallApp() {
               </Group>
               <Stack gap={0} px={16} pb={16}>
                 {/* Card 1: Reading view */}
-                <Box
-                  py={12}
-                  style={{
-                    borderBottom: `1px solid ${g.ring}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                  }}
-                >
+                <Stack py={12} gap={8} style={{ borderBottom: `1px solid ${g.ring}` }}>
                   {/* Target language */}
-                  <Box style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <Text size="sm" fw={500} style={{ color: g.inkDim }}>
+                  <Group gap={8} justify="space-between" wrap="nowrap">
+                    <Text size="sm" fw={500} c="dimmed">
                       {m.ball_target()}
                     </Text>
                     <Select
@@ -664,19 +654,19 @@ export default function FloatingBallApp() {
                       comboboxProps={{ withinPortal: true }}
                       styles={{
                         input: { color: g.ink, fontWeight: 500, fontSize: 14 },
-                        section: { color: g.inkFaint, width: 18, justifyContent: 'flex-end' },
+                        section: { color: g.inkDim, width: 18, justifyContent: 'flex-end' },
                       }}
                     />
-                  </Box>
+                  </Group>
 
                   {/* Three-state view (bilingual/translation-only/original-only) */}
-                  <Box style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <Text size="sm" fw={500} style={{ color: g.inkDim }}>
+                  <Stack gap={8}>
+                    <Text size="sm" fw={500} c="dimmed">
                       {m.display_label()}
                     </Text>
                     <SegmentedControl
                       aria-label={m.display_label()}
-                      classNames={displayModeClasses}
+                      classNames={segmentClasses}
                       size="xs"
                       fullWidth
                       data={[
@@ -689,20 +679,12 @@ export default function FloatingBallApp() {
                         patchConfig((c) => ({ appearance: { ...c.appearance, displayMode: v as DisplayMode } }))
                       }
                     />
-                  </Box>
+                  </Stack>
 
                   {/* Paragraph interleaving */}
                   {(config.appearance.displayMode ?? 'bilingual') === 'bilingual' && (
-                    <Box
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        paddingTop: 4,
-                      }}
-                    >
-                      <Text component="label" htmlFor={interleaveId} size="sm" style={{ color: g.inkDim }}>
+                    <Group gap={8} pt={4} justify="space-between" wrap="nowrap">
+                      <Text component="label" htmlFor={interleaveId} size="sm" c="dimmed">
                         {m.interleave_label()}
                       </Text>
                       <Switch
@@ -715,21 +697,13 @@ export default function FloatingBallApp() {
                           patchAndReapply((c) => ({ appearance: { ...c.appearance, paragraphInterleave: on } }));
                         }}
                       />
-                    </Box>
+                    </Group>
                   )}
-                </Box>
+                </Stack>
 
                 {/* Card 2: Translation style */}
-                <Box
-                  py={12}
-                  style={{
-                    borderBottom: `1px solid ${g.ring}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                  }}
-                >
-                  <Text size="sm" fw={500} style={{ color: g.inkDim }}>
+                <Stack py={12} gap={8} style={{ borderBottom: `1px solid ${g.ring}` }}>
+                  <Text size="sm" fw={500} c="dimmed">
                     {m.ball_style()}
                   </Text>
                   <StylePreview
@@ -739,21 +713,21 @@ export default function FloatingBallApp() {
                     compact
                     palette={{
                       gloss: g.ink,
-                      inkFaint: g.inkFaint,
+                      inkFaint: g.inkDim,
                       hair: g.ring,
-                      paper: 'var(--mantine-color-default)',
+                      paper: 'var(--panel-swatch-paper)',
                       accent: 'var(--interline-accent-ink)',
                     }}
                   />
                   {/* Translation font: inherit from page is the "use the site's own look" escape
                       hatch for sites whose visual identity the kai stack breaks. */}
-                  <Box style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
-                    <Text size="sm" style={{ color: g.inkDim }}>
+                  <Stack gap={8} pt={4}>
+                    <Text size="sm" c="dimmed">
                       {m.settings_font_title()}
                     </Text>
                     <SegmentedControl
                       aria-label={m.settings_font_title()}
-                      classNames={fontChoiceClasses}
+                      classNames={segmentClasses}
                       size="xs"
                       fullWidth
                       data={[
@@ -767,21 +741,13 @@ export default function FloatingBallApp() {
                         }))
                       }
                     />
-                  </Box>
-                </Box>
+                  </Stack>
+                </Stack>
 
                 {/* Card 3: Site rules */}
-                <Box
-                  py={12}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                  }}
-                >
-                  <Box style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <Text component="label" htmlFor={alwaysSiteId} size="sm" fw={500} style={{ color: g.inkDim }}>
+                <Group py={12} gap={8} justify="space-between" wrap="nowrap">
+                  <Stack gap={2}>
+                    <Text component="label" htmlFor={alwaysSiteId} size="sm" fw={500} c="dimmed">
                       {m.ball_always_site()}
                     </Text>
                     <Text
@@ -798,7 +764,7 @@ export default function FloatingBallApp() {
                     >
                       {location.hostname}
                     </Text>
-                  </Box>
+                  </Stack>
                   <Switch
                     id={alwaysSiteId}
                     size="sm"
@@ -814,7 +780,7 @@ export default function FloatingBallApp() {
                       }))
                     }
                   />
-                </Box>
+                </Group>
 
                 {/* Bottom Action buttons — stacked, full width: localized labels
                     (de "Original wiederherstellen") don't fit side by side. */}
@@ -855,22 +821,15 @@ export default function FloatingBallApp() {
               </Stack>
 
               {/* Footer */}
-              <Box
-                style={{
-                  padding: '12px 16px',
-                  borderTop: `1px solid ${g.ring}`,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
+              <Group
+                py={12}
+                px={16}
+                gap={0}
+                justify="space-between"
+                wrap="nowrap"
+                style={{ borderTop: `1px solid ${g.ring}` }}
               >
-                <Text
-                  style={{
-                    fontFamily: theme.fontFamilyMonospace,
-                    fontSize: 12,
-                    color: g.inkDim,
-                  }}
-                >
+                <Text ff="monospace" fz={12} c="dimmed">
                   {providerLabel}
                 </Text>
                 <UnstyledButton
@@ -881,7 +840,7 @@ export default function FloatingBallApp() {
                   <GearIcon width={14} height={14} />
                   {m.popup_settings()}
                 </UnstyledButton>
-              </Box>
+              </Group>
             </Paper>
           )}
         </Transition>
