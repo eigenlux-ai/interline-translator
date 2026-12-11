@@ -21,6 +21,7 @@ import { m } from '@/paraglide/messages.js';
 import { translationLanguageOptions } from '@/services/config/language-defaults';
 import { getConfigService, toPublicConfig } from '@/services/config/public';
 import { defaultVideoSubtitles, SUBTITLE_REQUEST_LIMITS } from '@/services/config/video-subtitles';
+import { AlertCircleIcon } from '../icons';
 import PreferenceNumberInput from './PreferenceNumberInput';
 import SettingsSection from './SettingsSection';
 
@@ -29,22 +30,29 @@ const INHERIT = '__inherit__';
 export default function VideoSubtitleSettings({ config, onOpenCache }: { config: Config; onOpenCache: () => void }) {
   const preferences = config.videoSubtitles;
   const projection = toPublicConfig(config);
-  const [status, setStatus] = useState<'ok' | 'error' | null>(null);
+  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const run = async (operation: () => Promise<unknown>) => {
+  const run = async (operation: () => Promise<unknown>, action: string, success = m.video_subtitles_saved()) => {
     setStatus(null);
     setBusy(true);
     try {
       await operation();
-      setStatus('ok');
-    } catch {
-      setStatus('error');
+      setStatus({ ok: true, message: success });
+    } catch (e) {
+      setStatus({
+        ok: false,
+        message: m.video_subtitles_action_failed({ action, error: e instanceof Error ? e.message : String(e) }),
+      });
     } finally {
       setBusy(false);
     }
   };
   const patch = (fields: VideoSubtitlesPatch) => {
-    void run(() => getConfigService().patchVideoSubtitles(fields));
+    void run(
+      () => getConfigService().patchVideoSubtitles(fields),
+      m.video_subtitles_save_settings(),
+      m.video_subtitles_preferences_saved()
+    );
   };
   const target = preferences.translation.target;
   const provider = preferences.translation.provider;
@@ -54,7 +62,7 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
   const languageName = languages.find((l) => l.value === effectiveTarget)?.label ?? effectiveTarget;
   const available = projection.availableProviders.map((p) => ({ value: p.id, label: p.label }));
   if (provider.mode === 'fixed' && !available.some((p) => p.value === provider.providerId)) {
-    available.push({ value: provider.providerId, label: m.video_subtitles_unavailable() });
+    available.push({ value: provider.providerId, label: m.provider_state_unavailable() });
   }
   const requestLabels: Record<keyof typeof SUBTITLE_REQUEST_LIMITS, () => string> = {
     maxConcurrent: m.video_subtitles_concurrent,
@@ -83,7 +91,7 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
           checked={preferences.enabled}
           onChange={(e) => patch({ enabled: e.currentTarget.checked })}
         />
-        <Paper withBorder p="md">
+        <Paper radius={12} withBorder p="md">
           <Stack gap="sm">
             <Switch
               label="YouTube"
@@ -95,7 +103,7 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
               checked={preferences.platforms.youtube?.autoEnable ?? false}
               onChange={(e) => patch({ platforms: { youtube: { autoEnable: e.currentTarget.checked } } })}
             />
-            <Text size="sm" c="dimmed">
+            <Text size="xs" c="dimmed" lh={1.5}>
               {m.video_subtitles_source()}
             </Text>
           </Stack>
@@ -116,7 +124,7 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
           <Select
             label={m.settings_default_provider()}
             description={m.video_subtitles_effective({
-              value: projection.effectiveSubtitleProvider.label || m.video_subtitles_unavailable(),
+              value: projection.effectiveSubtitleProvider.label || m.provider_state_unavailable(),
             })}
             data={[{ value: INHERIT, label: m.video_subtitles_inherit() }, ...available]}
             value={provider.mode === 'inherit' ? INHERIT : provider.providerId}
@@ -135,9 +143,11 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
           onChange={(event) => patch({ translation: { preferHumanCaptions: event.currentTarget.checked } })}
         />
         {projection.effectiveSubtitleProvider.status === 'unavailable' && (
-          <Alert color="yellow">{m.video_subtitles_unavailable()}</Alert>
+          <Alert color="sand" icon={<AlertCircleIcon />}>
+            {m.video_subtitles_unavailable()}
+          </Alert>
         )}
-        <Text fw={600} size="sm">
+        <Text fw={500} size="sm">
           {m.display_label()}
         </Text>
         <SegmentedControl
@@ -228,12 +238,12 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
             </div>
           </div>
         </Box>
-        <Accordion variant="separated">
+        <Accordion radius={12} variant="separated">
           <Accordion.Item value="requests">
             <Accordion.Control>{m.video_subtitles_requests()}</Accordion.Control>
             <Accordion.Panel>
               <Stack gap="sm">
-                <Text size="sm" c="dimmed">
+                <Text size="xs" c="dimmed" lh={1.5}>
                   {m.video_subtitles_requests_desc()}
                 </Text>
                 {(Object.keys(SUBTITLE_REQUEST_LIMITS) as Array<keyof typeof SUBTITLE_REQUEST_LIMITS>).map((key) => (
@@ -251,7 +261,12 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
                 <Button
                   variant="light"
                   disabled={busy}
-                  onClick={() => patch({ requests: defaultVideoSubtitles().requests })}
+                  onClick={() =>
+                    void run(
+                      () => getConfigService().patchVideoSubtitles({ requests: defaultVideoSubtitles().requests }),
+                      m.video_subtitles_reset_requests()
+                    )
+                  }
                 >
                   {m.video_subtitles_reset_requests()}
                 </Button>
@@ -267,7 +282,7 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
               void run(async () => {
                 const response = await sendMessage('exportSubtitleDiagnostics', undefined);
                 if (response?.version !== 1 || !Array.isArray(response.events))
-                  throw new Error('Diagnostics unavailable');
+                  throw new Error(m.video_subtitles_diagnostics_unavailable());
                 const url = URL.createObjectURL(
                   new Blob([JSON.stringify(response, null, 2)], { type: 'application/json' })
                 );
@@ -276,7 +291,7 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
                 anchor.download = 'interline-subtitle-diagnostics.json';
                 anchor.click();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-              });
+              }, m.video_subtitles_export_diagnostics());
             }}
           >
             {m.video_subtitles_export_diagnostics()}
@@ -288,15 +303,15 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
             variant="default"
             disabled={busy}
             onClick={() => {
-              void run(() => getConfigService().resetVideoSubtitles());
+              void run(() => getConfigService().resetVideoSubtitles(), m.video_subtitles_reset());
             }}
           >
             {m.video_subtitles_reset()}
           </Button>
         </Group>
         {status && (
-          <Text role="status" size="sm" c={status === 'error' ? 'red' : 'dimmed'}>
-            {status === 'error' ? m.video_subtitles_operation_failed() : m.video_subtitles_saved()}
+          <Text role="status" size="sm" c={status.ok ? 'dimmed' : 'danger'}>
+            {status.message}
           </Text>
         )}
       </Stack>

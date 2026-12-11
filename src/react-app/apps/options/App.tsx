@@ -6,10 +6,12 @@ import {
   ArchiveIcon,
   BookIcon,
   BrushIcon,
+  CaptionsIcon,
   DatabaseIcon,
   EngineIcon,
   GearIcon,
   GlobeIcon,
+  InfoCircleIcon,
 } from '@/react-app/components/icons';
 import AboutSettings from '@/react-app/components/settings/AboutSettings';
 import BackupSettings from '@/react-app/components/settings/BackupSettings';
@@ -40,14 +42,14 @@ type SectionId =
 // interface language) — a plain string here would freeze the compile-time locale.
 const NAV: Array<{ id: SectionId; label: () => string; hint: () => string; Icon: typeof GearIcon }> = [
   { id: 'general', label: m.options_nav_general, hint: m.options_nav_general_hint, Icon: GearIcon },
-  { id: 'video-subtitles', label: m.video_subtitles_title, hint: m.video_subtitles_hint, Icon: GlobeIcon },
+  { id: 'video-subtitles', label: m.video_subtitles_title, hint: m.video_subtitles_hint, Icon: CaptionsIcon },
   { id: 'styles', label: m.options_nav_styles, hint: m.options_nav_styles_hint, Icon: BrushIcon },
   { id: 'glossary', label: m.options_nav_glossary, hint: m.options_nav_glossary_hint, Icon: BookIcon },
   { id: 'providers', label: m.options_nav_providers, hint: m.options_nav_providers_hint, Icon: EngineIcon },
   { id: 'sites', label: m.options_nav_sites, hint: m.options_nav_sites_hint, Icon: GlobeIcon },
   { id: 'cache', label: m.options_nav_cache, hint: m.options_nav_cache_hint, Icon: DatabaseIcon },
   { id: 'backup', label: m.options_nav_backup, hint: m.options_nav_backup_hint, Icon: ArchiveIcon },
-  { id: 'about', label: m.options_nav_about, hint: m.options_nav_about_hint, Icon: BookIcon },
+  { id: 'about', label: m.options_nav_about, hint: m.options_nav_about_hint, Icon: InfoCircleIcon },
 ];
 
 export default function OptionsApp() {

@@ -3,66 +3,66 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
 
-/** @typedef {{}} Styles_Rule_Remove_AriaInputs */
+/** @typedef {{ pattern: NonNullable<unknown> }} Styles_Rule_Remove_AriaInputs */
 
-const zh_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`删除该规则`)
+const zh_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`移除 ${i?.pattern} 的规则`)
 };
 
-const zh_tw2_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`刪除該規則`)
+const zh_tw2_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`移除 ${i?.pattern} 的規則`)
 };
 
-const en_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Remove this rule`)
+const en_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Remove rule for ${i?.pattern}`)
 };
 
-const ja_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`このルールを削除`)
+const ja_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.pattern} のルールを削除`)
 };
 
-const ko_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`이 규칙 삭제`)
+const ko_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.pattern} 규칙 제거`)
 };
 
-const fr_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Supprimer cette règle`)
+const fr_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Retirer la règle pour ${i?.pattern}`)
 };
 
-const de_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Diese Regel entfernen`)
+const de_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Regel für ${i?.pattern} entfernen`)
 };
 
-const es_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Eliminar esta regla`)
+const es_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Quitar la regla de ${i?.pattern}`)
 };
 
-const ru_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Удалить это правило`)
+const ru_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Убрать правило для ${i?.pattern}`)
 };
 
-const pt_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Remover esta regra`)
+const pt_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Remover a regra para ${i?.pattern}`)
 };
 
-const it_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Rimuovi questa regola`)
+const it_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Rimuovi la regola per ${i?.pattern}`)
 };
 
-const ar_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`إزالة هذه القاعدة`)
+const ar_styles_rule_remove_aria = /** @type {(inputs: Styles_Rule_Remove_AriaInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`إزالة قاعدة ${i?.pattern}`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Remove this rule" |
+* | "Remove rule for {pattern}" |
 *
 * @param {Styles_Rule_Remove_AriaInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
 * @returns {LocalizedString}
 */
-export const styles_rule_remove_aria = /** @type {((inputs?: Styles_Rule_Remove_AriaInputs, options?: { locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Styles_Rule_Remove_AriaInputs, { locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+export const styles_rule_remove_aria = /** @type {((inputs: Styles_Rule_Remove_AriaInputs, options?: { locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Styles_Rule_Remove_AriaInputs, { locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }, {}>} */ ((inputs, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "zh") return zh_styles_rule_remove_aria(inputs)
 	if (locale === "zh-TW") return zh_tw2_styles_rule_remove_aria(inputs)

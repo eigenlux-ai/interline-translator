@@ -16,7 +16,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Badge, Button, Group, Paper, Popover, Stack, Text } from '@mantine/core';
 import { randomId } from '@/core/uid';
-import { ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
+import { AlertCircleIcon, ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
 import { effectiveApiKey, providerRunNeedsKey, type Config } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import { migrate } from '@/services/config/migrations/v001';
@@ -24,6 +24,7 @@ import { withoutQuery } from '@/services/config/provider-endpoint';
 import { configSchema, defaultConfig } from '@/services/config/schema';
 import { getTranslationService } from '@/services/translation/contract';
 import { draftValidationPatch, providerConnFingerprint } from './ProviderSettings';
+import cls from './SettingsControls.module.css';
 import SettingsSection from './SettingsSection';
 
 export interface BackupSettingsProps {
@@ -145,6 +146,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
   const exportConfig = () => download(exportableConfig(config));
   /** The confirmed escape hatch: keys in plaintext, after the user opts in. */
   const exportConfigWithKeys = () => {
+    if (!confirmingExportKeys) return;
     setConfirmingExportKeys(false);
     download(exportableConfig(config, true));
   };
@@ -277,6 +279,8 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                 confirmation that says so in plain words, same Popover-confirm
                 pattern as Restore defaults below. */}
             <Popover
+              trapFocus
+              returnFocus
               opened={confirmingExportKeys}
               onChange={setConfirmingExportKeys}
               withArrow
@@ -284,7 +288,14 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
               shadow="md"
             >
               <Popover.Target>
-                <Button variant="subtle" size="xs" onClick={() => setConfirmingExportKeys(true)}>
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={(event) => {
+                    event.currentTarget.focus();
+                    setConfirmingExportKeys(true);
+                  }}
+                >
                   {m.backup_export_keys()}
                 </Button>
               </Popover.Target>
@@ -292,7 +303,12 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                 <Stack gap="xs">
                   <Text size="sm">{m.backup_export_keys_confirm_text()}</Text>
                   <Group gap="xs" justify="flex-end">
-                    <Button size="compact-sm" variant="default" onClick={() => setConfirmingExportKeys(false)}>
+                    <Button
+                      data-autofocus
+                      size="compact-sm"
+                      variant="default"
+                      onClick={() => setConfirmingExportKeys(false)}
+                    >
                       {m.common_cancel()}
                     </Button>
                     <Button size="compact-sm" color="danger" onClick={exportConfigWithKeys}>
@@ -307,9 +323,25 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
             </Button>
           </Group>
 
-          <Popover opened={confirmingReset} onChange={setConfirmingReset} withArrow position="bottom-end" shadow="md">
+          <Popover
+            trapFocus
+            returnFocus
+            opened={confirmingReset}
+            onChange={setConfirmingReset}
+            withArrow
+            position="bottom-end"
+            shadow="md"
+          >
             <Popover.Target>
-              <Button variant="subtle" color="danger" size="xs" onClick={() => setConfirmingReset(true)}>
+              <Button
+                variant="subtle"
+                color="danger"
+                size="sm"
+                onClick={(event) => {
+                  event.currentTarget.focus();
+                  setConfirmingReset(true);
+                }}
+              >
                 {m.backup_reset()}
               </Button>
             </Popover.Target>
@@ -317,7 +349,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
               <Stack gap="xs">
                 <Text size="sm">{m.backup_reset_confirm_text()}</Text>
                 <Group gap="xs" justify="flex-end">
-                  <Button size="compact-sm" variant="default" onClick={() => setConfirmingReset(false)}>
+                  <Button data-autofocus size="compact-sm" variant="default" onClick={() => setConfirmingReset(false)}>
                     {m.common_cancel()}
                   </Button>
                   <Button size="compact-sm" color="danger" loading={saving} onClick={reset}>
@@ -333,7 +365,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
         <Paper
           component="button"
           type="button"
-          p={24}
+          p={{ base: 16, sm: 24 }}
           radius={12}
           withBorder
           onDragOver={(e) => {
@@ -348,19 +380,8 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
             if (file) void inspectConfig(file);
           }}
           onClick={() => fileRef.current?.click()}
-          style={{
-            borderStyle: 'dashed',
-            borderColor: dragging ? 'var(--mantine-color-cinnabar-6)' : 'var(--mantine-color-default-border)',
-            backgroundColor: dragging
-              ? 'color-mix(in srgb, var(--mantine-color-cinnabar-6) 6%, var(--mantine-color-default))'
-              : 'var(--mantine-color-default)',
-            transition: 'border-color 160ms ease, background-color 160ms ease',
-            textAlign: 'center',
-            width: '100%',
-            cursor: 'pointer',
-            color: 'inherit',
-            font: 'inherit',
-          }}
+          className={cls.dropzone}
+          data-dragging={dragging || undefined}
         >
           <Stack gap={8} align="center">
             <ArchiveIcon width={24} height={24} style={{ color: 'var(--mantine-color-dimmed)' }} />
@@ -389,7 +410,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
         {parsedPreview && (
           <Paper
             p="md"
-            radius="md"
+            radius={12}
             withBorder
             style={{ backgroundColor: 'var(--mantine-color-default)', boxShadow: 'none' }}
           >
@@ -406,13 +427,13 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                 </Button>
               </Group>
               <Group gap="md">
-                <Badge size="sm" variant="light" color="cinnabar">
+                <Badge fz="xs" size="sm" variant="light" color="sand">
                   {m.backup_count_providers({ count: String(parsedPreview.providers) })}
                 </Badge>
-                <Badge size="sm" variant="light" color="sand">
+                <Badge fz="xs" size="sm" variant="light" color="sand">
                   {m.backup_count_glossaries({ count: String(parsedPreview.glossary) })}
                 </Badge>
-                <Badge size="sm" variant="light" color="sand">
+                <Badge fz="xs" size="sm" variant="light" color="sand">
                   {m.backup_count_rules({ count: String(parsedPreview.rules) })}
                 </Badge>
               </Group>
@@ -421,7 +442,11 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
         )}
 
         {status && (
-          <Alert color={status.ok ? 'cinnabar' : 'danger'} variant="light">
+          <Alert
+            icon={status.ok ? <CheckCircleIcon /> : <AlertCircleIcon />}
+            color={status.ok ? 'cinnabar' : 'danger'}
+            variant="light"
+          >
             {status.msg}
           </Alert>
         )}

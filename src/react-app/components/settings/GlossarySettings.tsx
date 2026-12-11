@@ -25,7 +25,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { randomId } from '@/core/uid';
-import { PlusIcon, SearchIcon, TrashIcon } from '@/react-app/components/icons';
+import { AlertCircleIcon, CheckCircleIcon, PlusIcon, SearchIcon, TrashIcon } from '@/react-app/components/icons';
 import type { Config, GlossaryEntry, GlossarySet } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import {
@@ -34,6 +34,7 @@ import {
   serializeGlossarySet,
   type GlossaryImportError,
 } from '@/services/translation/glossary-io';
+import ConfirmAction from './ConfirmAction';
 import SettingsSection from './SettingsSection';
 
 const importError: Record<GlossaryImportError, () => string> = {
@@ -96,7 +97,7 @@ function download(text: string, filename: string) {
 
 export interface GlossarySettingsProps {
   config: Config;
-  onSave: (next: Config) => void;
+  onSave: (next: Config) => void | Promise<void>;
 }
 
 export default function GlossarySettings({ config, onSave }: GlossarySettingsProps) {
@@ -112,7 +113,7 @@ export default function GlossarySettings({ config, onSave }: GlossarySettingsPro
       const fallbackName = file.name.replace(/\.[^.]+$/, '') || m.glossary_section_title();
       const parsed = parseGlossaryImport(await file.text(), fallbackName);
       const id = randomId();
-      save([
+      await save([
         ...config.glossary,
         {
           id,
@@ -208,7 +209,11 @@ export default function GlossarySettings({ config, onSave }: GlossarySettingsPro
       </Group>
 
       {status && (
-        <Alert color={status.ok ? 'cinnabar' : 'danger'} variant="light">
+        <Alert
+          icon={status.ok ? <CheckCircleIcon /> : <AlertCircleIcon />}
+          color={status.ok ? 'cinnabar' : 'danger'}
+          variant="light"
+        >
           {status.msg}
         </Alert>
       )}
@@ -241,35 +246,37 @@ export default function GlossarySettings({ config, onSave }: GlossarySettingsPro
           </Stack>
         </Paper>
       ) : (
-        <Accordion value={openSet} onChange={setOpenSet} variant="separated">
+        <Accordion value={openSet} onChange={setOpenSet} radius={12} variant="separated">
           {config.glossary.map((set) => (
             <Accordion.Item
               key={set.id}
               value={set.id}
               style={{ backgroundColor: 'var(--mantine-color-default)', boxShadow: 'none' }}
             >
-              <Accordion.Control>
-                <Group gap="sm" wrap="nowrap">
-                  <Text size="sm" fw={500} style={{ flex: 1 }}>
-                    {set.name}
-                  </Text>
-                  {set.pattern && (
-                    <Text size="xs" ff="monospace" c="dimmed">
-                      {set.pattern}
+              <Group wrap="nowrap" gap={0}>
+                <Accordion.Control style={{ flex: 1, minWidth: 0 }}>
+                  <Group component="span" gap="sm" wrap="nowrap">
+                    <Text span size="sm" fw={500} style={{ flex: 1 }}>
+                      {set.name}
                     </Text>
-                  )}
-                  <Text size="xs" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {set.entries.length}
-                  </Text>
-                  <Switch
-                    size="sm"
-                    checked={set.enabled}
-                    onChange={(e) => patchSet(set.id, { enabled: e.currentTarget.checked })}
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={m.glossary_set_enabled_aria()}
-                  />
-                </Group>
-              </Accordion.Control>
+                    {set.pattern && (
+                      <Text span size="xs" ff="monospace" c="dimmed">
+                        {set.pattern}
+                      </Text>
+                    )}
+                    <Text span size="xs" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {set.entries.length}
+                    </Text>
+                  </Group>
+                </Accordion.Control>
+                <Switch
+                  me="md"
+                  size="sm"
+                  checked={set.enabled}
+                  onChange={(e) => patchSet(set.id, { enabled: e.currentTarget.checked })}
+                  aria-label={m.glossary_set_enabled_aria({ name: set.name })}
+                />
+              </Group>
               <Accordion.Panel>
                 <SetPanel
                   set={set}
@@ -292,7 +299,7 @@ function SetPanel({
 }: {
   set: GlossarySet;
   onPatch: (patch: Partial<GlossarySet>) => void;
-  onDelete: () => void;
+  onDelete: () => void | Promise<void>;
 }) {
   const [source, setSource] = useState('');
   const [target, setTarget] = useState('');
@@ -346,9 +353,11 @@ function SetPanel({
         <Button variant="subtle" onClick={() => download(serializeGlossarySet(set), glossaryExportFilename(set))}>
           {m.glossary_export()}
         </Button>
-        <Button variant="subtle" color="danger" onClick={onDelete}>
-          {m.glossary_set_delete()}
-        </Button>
+        <ConfirmAction
+          label={m.glossary_set_delete()}
+          message={m.glossary_set_delete_confirm({ name: set.name, count: set.entries.length })}
+          onConfirm={onDelete}
+        />
       </Group>
 
       <Group gap="xs" align="flex-end" wrap="wrap">
@@ -384,10 +393,11 @@ function SetPanel({
         </Button>
       </Group>
 
-      {set.entries.length > 5 && (
+      {(set.entries.length > 5 || search.length > 0) && (
         <TextInput
           size="xs"
-          label={m.glossary_search()}
+          type="search"
+          label={m.glossary_search_label()}
           placeholder={m.glossary_search()}
           leftSection={<SearchIcon width={12} height={12} />}
           value={search}
@@ -395,7 +405,7 @@ function SetPanel({
         />
       )}
 
-      {set.entries.length > 0 && (
+      {(set.entries.length > 0 || search.trim()) && (
         <Table.ScrollContainer minWidth={480}>
           <Table verticalSpacing="sm" highlightOnHover>
             <Table.Thead>
@@ -407,6 +417,15 @@ function SetPanel({
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
+              {search.trim() && !filteredEntries.length && (
+                <Table.Tr>
+                  <Table.Td colSpan={4}>
+                    <Text role="status" size="sm" c="dimmed" ta="center" py="md">
+                      {m.glossary_search_empty({ query: search })}
+                    </Text>
+                  </Table.Td>
+                </Table.Tr>
+              )}
               {filteredEntries.map(({ entry: r, originalIndex: i }) => (
                 <Table.Tr key={`${r.source}-${i}`}>
                   <Table.Td>
@@ -426,11 +445,11 @@ function SetPanel({
                     <ActionIcon
                       variant="subtle"
                       color="danger"
-                      size="sm"
+                      size="md"
                       onClick={() => removeEntry(i)}
-                      aria-label={m.glossary_remove_aria()}
+                      aria-label={m.glossary_remove_aria({ term: r.source })}
                     >
-                      <TrashIcon width={13} height={13} />
+                      <TrashIcon width={14} height={14} />
                     </ActionIcon>
                   </Table.Td>
                 </Table.Tr>

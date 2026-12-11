@@ -13,8 +13,8 @@
   padding: 16px;
   align-content: space-between;
   border: 1px solid var(--options-rule, var(--mantine-color-default-border));
-  border-radius: 8px;
-  transition: background-color 120ms ease;
+  border-radius: var(--mantine-radius-md);
+  transition: background-color var(--options-motion);
 }
 
 .styleRow:hover {
@@ -25,13 +25,56 @@
   background-color: var(--interline-selection-surface);
 }
 
-.styleRow:focus-within {
-  outline: 2px solid var(--mantine-color-cinnabar-6);
-  outline-offset: 2px;
-}
-
 @media (max-width: 720px) {
   .styleGrid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.disclosure {
+  padding: 4px 8px;
+  margin-inline: -8px;
+  border-radius: var(--mantine-radius-sm);
+  transition: background-color var(--options-motion);
+}
+.disclosure:hover,
+.dropzone:hover {
+  background-color: var(--mantine-color-default-hover);
+}
+.disclosure:active,
+.dropzone:active {
+  background-color: var(--interline-selection-surface);
+}
+.chevron {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+  transition: transform var(--options-motion);
+}
+:global([dir='rtl']) .chevron {
+  transform: rotate(180deg);
+}
+.disclosure[aria-expanded='true'] .chevron {
+  transform: rotate(90deg);
+}
+.dropzone {
+  border: 1px dashed var(--mantine-color-default-border);
+  text-align: center;
+  width: 100%;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition:
+    border-color var(--options-motion),
+    background-color var(--options-motion);
+}
+.dropzone:hover,
+.dropzone[data-dragging] {
+  border-color: var(--interline-accent-ink);
+}
+.dropzone[data-dragging] {
+  background-color: color-mix(in srgb, var(--mantine-color-cinnabar-6) 6%, var(--mantine-color-default));
+}
+
+.receipt:empty {
+  position: absolute;
 }

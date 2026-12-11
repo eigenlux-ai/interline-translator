@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { MantineProvider } from '@mantine/core';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { MantineProvider, Popover } from '@mantine/core';
+import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sendMessage } from '@/core/messaging';
 import type { CacheConfig, Config } from '@/data/models';
@@ -21,7 +21,10 @@ async function renderPage(cache?: Partial<CacheConfig>) {
   let view!: ReturnType<typeof render>;
   await act(async () => {
     view = render(
-      <MantineProvider>
+      <MantineProvider
+        env="test"
+        theme={{ components: { Popover: Popover.extend({ defaultProps: { hideDetached: false } }) } }}
+      >
         <CacheSettings config={config} onPatch={onPatch} />
       </MantineProvider>
     );
@@ -52,11 +55,22 @@ describe('cache settings', () => {
       .mockResolvedValueOnce({ page: 1, subtitle: 1 })
       .mockRejectedValueOnce(new Error('Unauthorized cache request'));
     const { view } = await renderPage();
+    const trigger = view.getByRole('button', { name: m.cache_clear_all() });
+    fireEvent.click(trigger);
+    const cancel = within(await view.findByRole('dialog')).getByRole('button', { name: m.common_cancel() });
+    await waitFor(() => expect(document.activeElement).toBe(cancel));
+    fireEvent.click(cancel);
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    expect(sendMessage).not.toHaveBeenCalledWith('clearTranslationCache', 'all');
+    fireEvent.click(trigger);
+    const confirm = within(await view.findByRole('dialog')).getByRole('button', { name: m.cache_clear_all() });
     await act(async () => {
-      fireEvent.click(view.getByRole('button', { name: m.cache_clear_all() }));
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
     });
+    expect(vi.mocked(sendMessage).mock.calls.filter(([type]) => type === 'clearTranslationCache')).toHaveLength(1);
     expect(sendMessage).toHaveBeenLastCalledWith('clearTranslationCache', 'all');
-    expect(view.getByRole('status').textContent).toBe(m.cache_failed());
+    expect(view.getByRole('status').textContent).toBe(m.cache_failed({ error: 'Unauthorized cache request' }));
   });
 
   it('describes the active expiry rule and greys out the policy when the cache is off', async () => {

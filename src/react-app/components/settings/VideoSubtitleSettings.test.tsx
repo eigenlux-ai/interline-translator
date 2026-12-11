@@ -31,11 +31,13 @@ describe('video subtitle settings', () => {
     await act(async () => {
       fireEvent.change(view.getByLabelText(m.video_subtitles_font()), { target: { value: '30' } });
     });
+    expect(view.getByRole('status').textContent).toBe(m.video_subtitles_preferences_saved());
     expect(gateway.patchVideoSubtitles).toHaveBeenLastCalledWith({ appearance: { fontSize: 30 } });
     await act(async () => {
       fireEvent.click(view.getByRole('button', { name: m.video_subtitles_reset() }));
     });
     expect(gateway.resetVideoSubtitles).toHaveBeenCalledOnce();
+    expect(view.getByRole('status').textContent).toBe(m.video_subtitles_saved());
   });
   it('opens the cache page instead of clearing in place', async () => {
     const onOpenCache = vi.fn();

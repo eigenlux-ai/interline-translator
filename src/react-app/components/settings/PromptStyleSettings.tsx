@@ -10,9 +10,8 @@
  * its error CODES map to localized copy here.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
-  Badge,
   Button,
   Code,
   Collapse,
@@ -25,6 +24,7 @@ import {
   Text,
   Textarea,
   TextInput,
+  VisuallyHidden,
 } from '@mantine/core';
 import { randomId } from '@/core/uid';
 import type { Config, PromptExpertConfig, PromptStyle } from '@/data/models';
@@ -35,6 +35,7 @@ import {
   type ExpertTemplateError,
 } from '@/services/translation/prompts';
 import { BUILTIN_STYLES, isBuiltinStyleId } from '@/services/translation/prompts/builtin-styles';
+import ConfirmAction from './ConfirmAction';
 import PatternRuleTable from './PatternRuleTable';
 import cls from './SettingsControls.module.css';
 import SettingsSection from './SettingsSection';
@@ -59,7 +60,7 @@ const expertError: Record<ExpertTemplateError, () => string> = {
 
 export interface PromptStyleSettingsProps {
   config: Config;
-  onSave: (next: Config) => void;
+  onSave: (next: Config) => void | Promise<void>;
 }
 
 export default function PromptStyleSettings({ config, onSave }: PromptStyleSettingsProps) {
@@ -82,7 +83,7 @@ export default function PromptStyleSettings({ config, onSave }: PromptStyleSetti
   const removeStyle = (id: string) => {
     const styles = prompt.styles.filter((s) => s.id !== id);
     const activeStyleId = prompt.activeStyleId === id ? undefined : prompt.activeStyleId;
-    onSave({ ...config, prompt: { ...prompt, styles, activeStyleId } });
+    return onSave({ ...config, prompt: { ...prompt, styles, activeStyleId } });
   };
 
   const duplicate = (src: PromptStyle, localizedName: string) =>
@@ -90,7 +91,12 @@ export default function PromptStyleSettings({ config, onSave }: PromptStyleSetti
 
   return (
     <SettingsSection title={m.styles_section_title()} description={m.styles_section_desc()}>
-      <Radio.Group value={toStyleSelectValue(prompt.activeStyleId)} onChange={setActive}>
+      <Radio.Group
+        label={<VisuallyHidden>{m.styles_section_title()}</VisuallyHidden>}
+        styles={{ label: { position: 'absolute' } }}
+        value={toStyleSelectValue(prompt.activeStyleId)}
+        onChange={setActive}
+      >
         <div className={cls.styleGrid}>
           <StyleRow value={PLAIN} name={m.style_plain_name()} desc={m.style_plain_desc()} />
           {BUILTIN_STYLES.map((s) => (
@@ -100,7 +106,7 @@ export default function PromptStyleSettings({ config, onSave }: PromptStyleSetti
               name={styleDisplayName(prompt, s.id)}
               desc={builtinCopy[s.id]?.desc() ?? ''}
               actions={
-                <Button size="compact-xs" variant="subtle" onClick={() => duplicate(s, styleDisplayName(prompt, s.id))}>
+                <Button size="compact-sm" variant="subtle" onClick={() => duplicate(s, styleDisplayName(prompt, s.id))}>
                   {m.styles_duplicate()}
                 </Button>
               }
@@ -120,12 +126,15 @@ export default function PromptStyleSettings({ config, onSave }: PromptStyleSetti
               desc={s.directives.split('\n')[0]}
               actions={
                 <Group gap={4} wrap="nowrap">
-                  <Button size="compact-xs" variant="subtle" onClick={() => setEditing(s)}>
+                  <Button size="compact-sm" variant="subtle" onClick={() => setEditing(s)}>
                     {m.styles_edit()}
                   </Button>
-                  <Button size="compact-xs" variant="subtle" color="danger" onClick={() => removeStyle(s.id)}>
-                    {m.styles_delete()}
-                  </Button>
+                  <ConfirmAction
+                    label={m.styles_delete()}
+                    message={m.styles_delete_confirm({ name: s.name })}
+                    size="compact-sm"
+                    onConfirm={() => removeStyle(s.id)}
+                  />
                 </Group>
               }
             />
@@ -227,9 +236,9 @@ function StyleEditor({
         onChange={(e) => setName(e.currentTarget.value)}
         data-autofocus
       />
-      <Stack gap={4}>
+      <Stack gap={8}>
         <Group justify="space-between" align="center">
-          <Text size="xs" fw={500}>
+          <Text size="sm" fw={500}>
             {m.styles_directives_label()}
           </Text>
           <Group gap={4} align="center">
@@ -239,7 +248,7 @@ function StyleEditor({
             {['{target}', '{source}', '{text}', '{title}'].map((variable) => (
               <Button
                 key={variable}
-                size="compact-xs"
+                size="compact-sm"
                 variant="subtle"
                 color="cinnabar"
                 style={{ fontFamily: 'var(--mantine-font-family-monospace)', fontSize: 12 }}
@@ -262,7 +271,7 @@ function StyleEditor({
           maxRows={10}
         />
       </Stack>
-      <Stack gap={4}>
+      <Stack gap={8}>
         <Text size="xs" c="dimmed">
           {m.styles_preview_label()}
         </Text>
@@ -307,7 +316,7 @@ function SiteRules({ config, onSave }: PromptStyleSettingsProps) {
         onChange={saveRules}
         makeRule={(pattern) => ({ pattern, styleId })}
         addLabel={m.styles_rule_add()}
-        removeAria={m.styles_rule_remove_aria()}
+        removeAria={m.styles_rule_remove_aria}
         controlWidth={200}
         addExtra={
           <Select
@@ -339,29 +348,57 @@ function ExpertMode({
   onSave,
 }: {
   expert: PromptExpertConfig | undefined;
-  onSave: (e: PromptExpertConfig | undefined) => void;
+  onSave: (e: PromptExpertConfig | undefined) => void | Promise<void>;
 }) {
   // Drafts live in ExpertForm, remounted (via key) whenever the STORED expert
   // changes: an edit saved in another window/context resets these drafts to
   // the new truth instead of being silently clobbered by our stale copies on
   // the next save. Mid-typing external saves discard local typing — the
   // honest resolution of a two-writer conflict.
-  return <ExpertForm key={JSON.stringify(expert ?? null)} expert={expert} onSave={onSave} />;
+  const revision = useRef(0);
+  const [receipt, setReceipt] = useState<{ saved?: string; error?: string }>({});
+  const clearReceipt = () => {
+    revision.current++;
+    setReceipt({});
+  };
+  const persist = async (next: PromptExpertConfig | undefined, reset = false) => {
+    clearReceipt();
+    const submitted = revision.current;
+    try {
+      await onSave(next);
+      if (!reset && submitted === revision.current) setReceipt({ saved: JSON.stringify(next ?? null) });
+    } catch (e) {
+      if (submitted === revision.current)
+        setReceipt({ error: m.backup_save_failed({ error: e instanceof Error ? e.message : String(e) }) });
+    }
+  };
+  const stored = JSON.stringify(expert ?? null);
+  return (
+    <Stack gap="xs">
+      <ExpertForm key={stored} expert={expert} onSave={persist} onEdit={clearReceipt} />
+      <Text role="status" size="xs" c={receipt.error ? 'danger' : 'dimmed'} className={cls.receipt}>
+        {receipt.error ?? (receipt.saved === stored ? m.expert_saved() : '')}
+      </Text>
+    </Stack>
+  );
 }
 
 function ExpertForm({
   expert,
   onSave,
+  onEdit,
 }: {
   expert: PromptExpertConfig | undefined;
-  onSave: (e: PromptExpertConfig | undefined) => void;
+  onSave: (e: PromptExpertConfig | undefined, reset?: boolean) => Promise<void>;
+  onEdit: () => void;
 }) {
+  const singleField = useRef<HTMLTextAreaElement>(null);
+  const batchField = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(Boolean(expert));
   const [singleSystem, setSingleSystem] = useState(expert?.single?.system ?? '');
   const [singleUser, setSingleUser] = useState(expert?.single?.user ?? '');
   const [batchSystem, setBatchSystem] = useState(expert?.batch?.system ?? '');
   const [error, setError] = useState<ExpertTemplateError | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const save = () => {
     const next: PromptExpertConfig = {
@@ -377,11 +414,12 @@ function ExpertForm({
     };
     const problem = validateExpertTemplates(next);
     setError(problem);
-    if (problem) return;
+    if (problem) {
+      requestAnimationFrame(() => (problem === 'single-text-missing' ? singleField : batchField).current?.focus());
+      return;
+    }
     const empty = !next.single && !next.batch;
-    onSave(empty ? undefined : next);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1500);
+    void onSave(empty ? undefined : next);
   };
 
   const reset = () => {
@@ -389,7 +427,7 @@ function ExpertForm({
     setSingleUser('');
     setBatchSystem('');
     setError(null);
-    onSave(undefined);
+    return onSave(undefined, true);
   };
 
   return (
@@ -408,40 +446,53 @@ function ExpertForm({
           <Textarea
             label={m.expert_single_system_label()}
             value={singleSystem}
-            onChange={(e) => setSingleSystem(e.currentTarget.value)}
+            onChange={(e) => {
+              onEdit();
+              setError(null);
+              setSingleSystem(e.currentTarget.value);
+            }}
             autosize
             minRows={2}
             maxRows={8}
           />
           <Textarea
             label={m.expert_single_user_label(PH)}
+            ref={singleField}
+            error={error === 'single-text-missing' ? expertError[error]() : undefined}
             value={singleUser}
-            onChange={(e) => setSingleUser(e.currentTarget.value)}
+            onChange={(e) => {
+              onEdit();
+              setError(null);
+              setSingleUser(e.currentTarget.value);
+            }}
             autosize
             minRows={2}
             maxRows={6}
           />
           <Textarea
             label={m.expert_batch_system_label(PH)}
+            ref={batchField}
+            error={error === 'batch-marker-missing' ? expertError[error]() : undefined}
             value={batchSystem}
-            onChange={(e) => setBatchSystem(e.currentTarget.value)}
+            onChange={(e) => {
+              onEdit();
+              setError(null);
+              setBatchSystem(e.currentTarget.value);
+            }}
             autosize
             minRows={2}
             maxRows={8}
           />
-          {error && (
-            <Text size="sm" c="danger">
-              {expertError[error]()}
-            </Text>
-          )}
           <Group gap="xs">
             <Button variant="light" onClick={save}>
               {m.expert_save()}
             </Button>
-            <Button variant="subtle" onClick={reset}>
-              {m.expert_reset()}
-            </Button>
-            {saved && <Badge variant="light">{m.expert_saved()}</Badge>}
+            <ConfirmAction
+              label={m.expert_reset()}
+              message={m.expert_reset_confirm()}
+              position="bottom-start"
+              onConfirm={reset}
+            />
           </Group>
         </Stack>
       </Collapse>

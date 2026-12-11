@@ -28,7 +28,6 @@ import {
   NumberInput,
   Paper,
   PasswordInput,
-  Popover,
   Select,
   Stack,
   Switch,
@@ -55,7 +54,9 @@ import { m } from '@/paraglide/messages.js';
 import { isUnencryptedRemoteURL, isValidBaseURL } from '@/services/config/provider-endpoint';
 import { getTranslationService, type ProviderValidation } from '@/services/translation/contract';
 import { inferModelCapabilities } from '@/services/translation/model-capabilities';
-import { CheckIcon, ChevronIcon, LockOpenIcon, PlusIcon } from '../icons';
+import { AlertCircleIcon, CheckCircleIcon, CheckIcon, ChevronIcon, LockOpenIcon, PlusIcon } from '../icons';
+import ConfirmAction from './ConfirmAction';
+import cls from './SettingsControls.module.css';
 import SettingsSection from './SettingsSection';
 
 const ADDABLE: Array<{ kind: LlmProviderKind; label: string; defaultModel: string }> = [
@@ -96,9 +97,9 @@ export const BASE_URL_HINT: Record<string, string> = {
 };
 
 /** "Third-party service" chip shown wherever a {@link THIRD_PARTY_KINDS} preset appears. */
-function ThirdPartyBadge({ size = 'xs' }: { size?: 'xs' | 'sm' }) {
+function ThirdPartyBadge() {
   return (
-    <Badge variant="light" color="sand" size={size} style={{ flexShrink: 0 }}>
+    <Badge fz="xs" variant="light" color="sand" size="sm" style={{ flexShrink: 0 }}>
       {m.provider_third_party()}
     </Badge>
   );
@@ -200,6 +201,8 @@ export function providerInUse(config: Config, id: string): ProviderUse | undefin
 function saveFailed(e: unknown) {
   notifications.show({
     color: 'danger',
+    autoClose: false,
+    icon: <AlertCircleIcon />,
     message: m.backup_save_failed({ error: e instanceof Error ? e.message : String(e) }),
   });
 }
@@ -254,13 +257,12 @@ function ProviderCard({
   inUse: ProviderUse | undefined;
   /** Resolves once the change is stored; rejects when the write fails. */
   onUpdate: (partial: Partial<ProviderConfig>) => Promise<void>;
-  onRemove: () => void;
+  onRemove: () => void | Promise<void>;
 }) {
   const [models, setModels] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [validating, setValidating] = useState(false);
   const [lastLatency, setLastLatency] = useState<number | null>(null);
-  const [confirmingRemove, setConfirmingRemove] = useState(false);
   // Drafts (need configuring) start expanded; validated engines start collapsed.
   const [open, setOpen] = useState(p.draft ?? false);
   // A validated engine keeps serving its saved connection while the user edits:
@@ -358,12 +360,14 @@ function ProviderCard({
       setModels(list);
       notifications.show(
         list.length
-          ? { color: 'cinnabar', message: m.provider_models_loaded({ count: list.length }) }
+          ? { color: 'cinnabar', icon: <CheckCircleIcon />, message: m.provider_models_loaded({ count: list.length }) }
           : { color: 'sand', message: m.provider_models_empty() }
       );
     } catch (e) {
       notifications.show({
         color: 'danger',
+        autoClose: false,
+        icon: <AlertCircleIcon />,
         title: m.provider_models_failed(),
         message: e instanceof Error ? e.message : String(e),
       });
@@ -386,7 +390,13 @@ function ProviderCard({
     setValidating(true);
     const start = performance.now();
     const failed = (message: string) =>
-      notifications.show({ color: 'danger', title: m.provider_validate_failed(), message });
+      notifications.show({
+        color: 'danger',
+        autoClose: false,
+        icon: <AlertCircleIcon />,
+        title: m.provider_validate_failed(),
+        message,
+      });
     try {
       const res = await getTranslationService().validateProvider(target);
       if (!mounted.current) return;
@@ -424,6 +434,7 @@ function ProviderCard({
       setLastLatency(latency);
       notifications.show({
         color: 'cinnabar',
+        icon: <CheckCircleIcon />,
         message: res.sample
           ? `${m.provider_validate_passed_sample({ sample: res.sample })} (${latency}ms)`
           : `${m.provider_validate_passed()} (${latency}ms)`,
@@ -439,6 +450,7 @@ function ProviderCard({
   // default) but never OFF, and never deleted.
   const inUseLabel =
     inUse === 'default' ? m.provider_in_use_default() : inUse === 'subtitles' ? m.provider_in_use_subtitles() : '';
+  const switchName = m.provider_enable_aria({ name: p.label || p.id });
   const switchLocked = !!inUse && p.enabled;
 
   if (p.kind === 'google-mt') {
@@ -457,14 +469,23 @@ function ProviderCard({
                 {p.kind}
               </Text>
             </Group>
-            <Tooltip label={inUseLabel} disabled={!switchLocked} withArrow>
-              <Box>
+            <Tooltip
+              events={{ hover: true, focus: true, touch: true }}
+              label={inUseLabel}
+              disabled={!switchLocked}
+              withArrow
+            >
+              <Box
+                role={switchLocked ? 'group' : undefined}
+                aria-label={switchLocked ? switchName : undefined}
+                tabIndex={switchLocked ? 0 : undefined}
+              >
                 <Switch
                   size="sm"
                   checked={p.enabled}
                   disabled={switchLocked}
                   onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
-                  aria-label={m.provider_enable_aria()}
+                  aria-label={switchName}
                 />
               </Box>
             </Tooltip>
@@ -486,31 +507,27 @@ function ProviderCard({
     >
       <Stack gap="sm">
         <Group justify="space-between" wrap="nowrap">
-          <UnstyledButton onClick={() => setOpen((o) => !o)} aria-expanded={open} style={{ flex: 1, minWidth: 0 }}>
+          <UnstyledButton
+            className={cls.disclosure}
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            style={{ flex: 1, minWidth: 0 }}
+          >
             <Group gap="xs" wrap="wrap">
-              <ChevronIcon
-                width={13}
-                height={13}
-                style={{
-                  transform: open ? 'rotate(90deg)' : 'none',
-                  transition: 'transform .15s',
-                  flexShrink: 0,
-                  opacity: 0.5,
-                }}
-              />
+              <ChevronIcon className={cls.chevron} width={12} height={12} />
               <Text fw={600} truncate>
                 {p.label ?? p.id}
               </Text>
               <Text size="xs" c="dimmed" ff="monospace" style={{ overflowWrap: 'anywhere' }}>
                 {p.kind}
               </Text>
-              {THIRD_PARTY_KINDS.has(p.kind) && <ThirdPartyBadge size="sm" />}
+              {THIRD_PARTY_KINDS.has(p.kind) && <ThirdPartyBadge />}
               {inferModelCapabilities(p.kind, p.model).reasoning === 'mandatory' && (
-                <Badge variant="light" color="cinnabar" size="sm" style={{ flexShrink: 0 }}>
+                <Badge fz="xs" variant="light" color="cinnabar" size="sm" style={{ flexShrink: 0 }}>
                   {m.provider_reasoning_required()}
                 </Badge>
               )}
-              <Badge variant="light" color={p.draft ? 'sand' : 'gray'} size="sm" style={{ flexShrink: 0 }}>
+              <Badge fz="xs" variant="light" color={p.draft ? 'sand' : 'gray'} size="sm" style={{ flexShrink: 0 }}>
                 {p.draft ? m.provider_badge_draft() : m.provider_badge_validated()}
               </Badge>
               {!open && p.model.trim() && (
@@ -525,17 +542,22 @@ function ProviderCard({
                 wrapper lets the tooltip show over the disabled switch (which
                 itself swallows pointer events). */}
             <Tooltip
+              events={{ hover: true, focus: true, touch: true }}
               label={p.draft ? m.provider_enable_after_validate() : inUseLabel}
               disabled={!p.draft && !switchLocked}
               withArrow
             >
-              <Box>
+              <Box
+                role={p.draft || switchLocked ? 'group' : undefined}
+                aria-label={p.draft || switchLocked ? switchName : undefined}
+                tabIndex={p.draft || switchLocked ? 0 : undefined}
+              >
                 <Switch
                   size="sm"
                   checked={p.enabled}
                   disabled={p.draft || switchLocked}
                   onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
-                  aria-label={m.provider_enable_aria()}
+                  aria-label={switchName}
                 />
               </Box>
             </Tooltip>
@@ -543,44 +565,25 @@ function ProviderCard({
                 of value — delete freely. A validated engine carries a working
                 key: one mis-click must not eat it. */}
             {inUse ? (
-              <Tooltip label={inUseLabel} withArrow>
-                <Box>
-                  <Button size="compact-xs" variant="subtle" color="danger" disabled>
+              <Tooltip events={{ hover: true, focus: true, touch: true }} label={inUseLabel} withArrow>
+                <Box role="group" tabIndex={0} aria-label={m.provider_remove()}>
+                  <Button size="compact-sm" variant="subtle" color="danger" disabled>
                     {m.provider_remove()}
                   </Button>
                 </Box>
               </Tooltip>
             ) : p.draft ? (
-              <Button size="compact-xs" variant="subtle" color="danger" onClick={onRemove}>
+              <Button size="compact-sm" variant="subtle" color="danger" onClick={onRemove}>
                 {m.provider_remove()}
               </Button>
             ) : (
-              <Popover
-                opened={confirmingRemove}
-                onChange={setConfirmingRemove}
-                withArrow
-                position="bottom-end"
-                shadow="md"
-              >
-                <Popover.Target>
-                  <Button size="compact-xs" variant="subtle" color="danger" onClick={() => setConfirmingRemove(true)}>
-                    {m.provider_remove()}
-                  </Button>
-                </Popover.Target>
-                <Popover.Dropdown maw={240}>
-                  <Stack gap="xs">
-                    <Text size="sm">{m.provider_remove_confirm_text()}</Text>
-                    <Group gap="xs" justify="flex-end">
-                      <Button size="compact-sm" variant="default" onClick={() => setConfirmingRemove(false)}>
-                        {m.common_cancel()}
-                      </Button>
-                      <Button size="compact-sm" color="danger" onClick={onRemove}>
-                        {m.provider_remove_confirm()}
-                      </Button>
-                    </Group>
-                  </Stack>
-                </Popover.Dropdown>
-              </Popover>
+              <ConfirmAction
+                size="compact-sm"
+                label={m.provider_remove()}
+                message={m.provider_remove_confirm_text()}
+                confirmLabel={m.provider_remove_confirm()}
+                onConfirm={onRemove}
+              />
             )}
           </Group>
         </Group>
@@ -604,15 +607,20 @@ function ProviderCard({
               error={baseURLError ? m.provider_base_url_invalid() : undefined}
               leftSection={
                 unencrypted ? (
-                  <Tooltip label={m.provider_base_url_unencrypted()} withArrow>
+                  <Tooltip
+                    events={{ hover: true, focus: true, touch: true }}
+                    label={m.provider_base_url_unencrypted()}
+                    withArrow
+                  >
                     <Box
                       component="span"
+                      tabIndex={0}
                       role="img"
                       aria-label={m.provider_base_url_unencrypted()}
                       c="sand"
                       style={{ display: 'inline-flex' }}
                     >
-                      <LockOpenIcon width={13} height={13} />
+                      <LockOpenIcon width={14} height={14} />
                     </Box>
                   </Tooltip>
                 ) : undefined
@@ -642,12 +650,17 @@ function ProviderCard({
                 editConn({ extraHeaders: parseHeaders(text) });
               }}
             />
-            <Stack gap={4}>
+            <Stack gap={8}>
               <Group justify="space-between" align="center" gap="xs" wrap="nowrap">
-                <Text size="xs" fw={500}>
+                <Text size="sm" fw={500}>
                   {m.provider_model()}
                 </Text>
-                <Tooltip label={m.provider_fill_key_first()} disabled={!fetchNeedsKey} withArrow>
+                <Tooltip
+                  events={{ hover: true, focus: true, touch: true }}
+                  label={m.provider_fill_key_first()}
+                  disabled={!fetchNeedsKey}
+                  withArrow
+                >
                   {/* data-disabled (not `disabled`) keeps pointer events so the tooltip still shows */}
                   <Button
                     size="compact-xs"
@@ -655,6 +668,7 @@ function ProviderCard({
                     loading={loading}
                     disabled={baseURLError}
                     data-disabled={fetchNeedsKey || undefined}
+                    aria-disabled={fetchNeedsKey || undefined}
                     onClick={(e) => {
                       if (fetchNeedsKey) {
                         e.preventDefault();
@@ -680,20 +694,15 @@ function ProviderCard({
             {/* Sampling knobs. Folded by default and unset by default — an
                 omitted knob is never sent, so this block changes nothing until
                 the user deliberately fills a field. */}
-            <Stack gap={4}>
-              <UnstyledButton onClick={() => setParamsOpen((o) => !o)} aria-expanded={paramsOpen}>
+            <Stack gap={8}>
+              <UnstyledButton
+                className={cls.disclosure}
+                onClick={() => setParamsOpen((o) => !o)}
+                aria-expanded={paramsOpen}
+              >
                 <Group gap={8} wrap="nowrap">
-                  <ChevronIcon
-                    width={11}
-                    height={11}
-                    style={{
-                      transform: paramsOpen ? 'rotate(90deg)' : 'none',
-                      transition: 'transform .15s',
-                      flexShrink: 0,
-                      opacity: 0.5,
-                    }}
-                  />
-                  <Text size="xs" fw={500}>
+                  <ChevronIcon className={cls.chevron} width={12} height={12} />
+                  <Text size="sm" fw={500}>
                     {m.provider_params()}
                   </Text>
                   {!paramsOpen && summary && (
@@ -800,7 +809,7 @@ function ProviderCard({
                   {m.provider_edit_pending()}
                 </Text>
                 <Group gap="xs" wrap="nowrap">
-                  <Button size="compact-xs" variant="subtle" disabled={validating} onClick={discard}>
+                  <Button size="compact-sm" variant="subtle" disabled={validating} onClick={discard}>
                     {m.provider_discard_changes()}
                   </Button>
                   <Button
@@ -822,12 +831,18 @@ function ProviderCard({
                     {m.provider_validated_usable()}
                   </Text>
                   {lastLatency !== null && (
-                    <Badge size="xs" variant="light" color="teal">
+                    <Badge
+                      fz="xs"
+                      size="sm"
+                      variant="light"
+                      color="teal"
+                      c="light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-2))"
+                    >
                       {lastLatency}ms
                     </Badge>
                   )}
                 </Group>
-                <Button size="compact-xs" variant="subtle" loading={validating} onClick={validate}>
+                <Button size="compact-sm" variant="subtle" loading={validating} onClick={validate}>
                   {m.provider_revalidate()}
                 </Button>
               </Group>
@@ -874,7 +889,7 @@ export default function ProviderSettings({ config, onSave }: ProviderSettingsPro
     });
 
   const remove = (id: string) =>
-    void save((current) =>
+    save((current) =>
       providerInUse(current, id) ? current : { ...current, providers: current.providers.filter((p) => p.id !== id) }
     ).catch(saveFailed);
 

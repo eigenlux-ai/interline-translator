@@ -35,7 +35,12 @@ export default function SiteSettings({ config, onSave }: SiteSettingsProps) {
         <Text size="sm" fw={500}>
           {m.site_default_label()}
         </Text>
-        <SegmentedControl data={modeOptions()} value={sc.defaultMode} onChange={(v) => setDefault(v as SiteMode)} />
+        <SegmentedControl
+          aria-label={m.site_default_label()}
+          data={modeOptions()}
+          value={sc.defaultMode}
+          onChange={(v) => setDefault(v as SiteMode)}
+        />
       </Stack>
 
       <Stack gap={8}>
@@ -47,9 +52,10 @@ export default function SiteSettings({ config, onSave }: SiteSettingsProps) {
           onChange={setRules}
           makeRule={(pattern) => ({ pattern, mode: 'always' as SiteMode })}
           addLabel={m.site_add_rule()}
-          removeAria={m.site_remove_rule_aria()}
+          removeAria={m.site_remove_rule_aria}
           renderControl={(r, replace) => (
             <SegmentedControl
+              aria-label={m.site_rule_mode({ pattern: r.pattern })}
               size="xs"
               data={modeOptions()}
               value={r.mode}
