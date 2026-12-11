@@ -88,8 +88,8 @@ export function buildPetalCss(pendingClass: string): string {
   return `
 .${pendingClass} {
   display: inline-block;
-  width: 1.1em; height: 1.1em;
-  vertical-align: -0.2em;
+  width: 1em; height: 1em;
+  vertical-align: -0.125em;
   overflow: visible; /* breathing scale + round caps near the viewBox edge */
 }
 .${pendingClass} .${PETAL_BREATHE} {

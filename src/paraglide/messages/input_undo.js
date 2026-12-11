@@ -6,57 +6,57 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Input_UndoInputs */
 
 const zh_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ 还原原文`)
+	return /** @type {LocalizedString} */ (`还原原文`)
 };
 
 const zh_tw2_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ 還原原文`)
+	return /** @type {LocalizedString} */ (`還原原文`)
 };
 
 const en_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ Restore original`)
+	return /** @type {LocalizedString} */ (`Restore original`)
 };
 
 const ja_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ 原文に戻す`)
+	return /** @type {LocalizedString} */ (`原文に戻す`)
 };
 
 const ko_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ 원문 복원`)
+	return /** @type {LocalizedString} */ (`원문 복원`)
 };
 
 const fr_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ Rétablir l'original`)
+	return /** @type {LocalizedString} */ (`Rétablir l'original`)
 };
 
 const de_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ Original wiederherstellen`)
+	return /** @type {LocalizedString} */ (`Original wiederherstellen`)
 };
 
 const es_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ Restaurar el original`)
+	return /** @type {LocalizedString} */ (`Restaurar el original`)
 };
 
 const ru_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ Вернуть оригинал`)
+	return /** @type {LocalizedString} */ (`Вернуть оригинал`)
 };
 
 const pt_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ Restaurar o original`)
+	return /** @type {LocalizedString} */ (`Restaurar o original`)
 };
 
 const it_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ Ripristina l'originale`)
+	return /** @type {LocalizedString} */ (`Ripristina l'originale`)
 };
 
 const ar_input_undo = /** @type {(inputs: Input_UndoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`↩ استعادة الأصل`)
+	return /** @type {LocalizedString} */ (`استعادة الأصل`)
 };
 
 /**
 * | output |
 * | --- |
-* | "↩ Restore original" |
+* | "Restore original" |
 *
 * @param {Input_UndoInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

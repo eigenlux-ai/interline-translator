@@ -6,57 +6,57 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Video_Subtitles_UnavailableInputs */
 
 const zh_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`所选服务不可用，请在设置中选择已启用的服务。`)
+	return /** @type {LocalizedString} */ (`所选引擎不可用，请在设置中选择已启用的引擎。`)
 };
 
 const zh_tw2_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`所選服務無法使用，請在設定中選擇已啟用的服務。`)
+	return /** @type {LocalizedString} */ (`所選引擎無法使用，請在設定中選擇已啟用的引擎。`)
 };
 
 const en_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Selected service is unavailable. Choose an enabled service in settings.`)
+	return /** @type {LocalizedString} */ (`The selected engine is unavailable. Choose an enabled engine in settings.`)
 };
 
 const ja_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`選択したサービスは利用できません。設定で有効なサービスを選んでください。`)
+	return /** @type {LocalizedString} */ (`選択したエンジンは利用できません。設定で有効なエンジンを選んでください。`)
 };
 
 const ko_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`선택한 서비스를 사용할 수 없습니다. 설정에서 활성화된 서비스를 선택하세요.`)
+	return /** @type {LocalizedString} */ (`선택한 엔진을 사용할 수 없습니다. 설정에서 활성화된 엔진을 선택하세요.`)
 };
 
 const fr_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Le service sélectionné est indisponible. Choisissez un service activé dans les réglages.`)
+	return /** @type {LocalizedString} */ (`Le moteur sélectionné est indisponible. Choisissez un moteur activé dans les réglages.`)
 };
 
 const de_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Der gewählte Dienst ist nicht verfügbar. Wählen Sie einen aktivierten Dienst in den Einstellungen.`)
+	return /** @type {LocalizedString} */ (`Die ausgewählte Engine ist nicht verfügbar. Wählen Sie in den Einstellungen eine aktivierte Engine aus.`)
 };
 
 const es_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`El servicio elegido no está disponible. Selecciona un servicio activo en los ajustes.`)
+	return /** @type {LocalizedString} */ (`El motor seleccionado no está disponible. Elige un motor activo en los ajustes.`)
 };
 
 const ru_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Выбранный сервис недоступен. Выберите включённый сервис в настройках.`)
+	return /** @type {LocalizedString} */ (`Выбранный движок недоступен. Выберите включённый движок в настройках.`)
 };
 
 const pt_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`O serviço selecionado não está disponível. Escolha um serviço ativo nas definições.`)
+	return /** @type {LocalizedString} */ (`O motor selecionado não está disponível. Escolha um motor ativo nas configurações.`)
 };
 
 const it_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Il servizio selezionato non è disponibile. Scegli un servizio attivo nelle impostazioni.`)
+	return /** @type {LocalizedString} */ (`Il motore selezionato non è disponibile. Scegli un motore attivo nelle impostazioni.`)
 };
 
 const ar_video_subtitles_unavailable = /** @type {(inputs: Video_Subtitles_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`الخدمة المحددة غير متاحة. اختر خدمة مفعلة في الإعدادات.`)
+	return /** @type {LocalizedString} */ (`المحرّك المحدد غير متاح. اختر محرّكًا مفعّلًا في الإعدادات.`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Selected service is unavailable. Choose an enabled service in settings." |
+* | "The selected engine is unavailable. Choose an enabled engine in settings." |
 *
 * @param {Video_Subtitles_UnavailableInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

@@ -18,25 +18,33 @@
  */
 
 import { PROJECT_PREFIX, Z_INDEX } from '@/constants';
+import { RTL_UI_LANGS } from '@/data/models/lang';
 import { getHostColorScheme, subscribeHostColorScheme } from '@/dom/host-scheme';
 import { buildPetalCss, createPetalSpinner } from '@/dom/inject/petal-loader';
+import { getUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 
 const HINT_TAG = `${PROJECT_PREFIX}-input-hint`;
 const SPINNER_CLASS = `${PROJECT_PREFIX}-input-hint-spinner`;
 const UNDO_MS = 4500; // how long the undo affordance lingers
-const FAIL_MS = 1600; // failure notice: long enough to read, gone before it nags
+const FAIL_MS = 4500;
 
 /** Place the host element just under an editable's bounding box (viewport-fixed). */
 function positionUnder(host: HTMLElement, anchor: Element): void {
   const r = anchor.getBoundingClientRect();
-  host.style.left = `${Math.round(r.left)}px`;
+  const width = host.offsetWidth;
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const inlineStart = host.dir === 'rtl' ? r.right - width : r.left;
+  host.style.left = `${Math.round(Math.max(0, Math.min(inlineStart, viewportWidth - width)))}px`;
   host.style.top = `${Math.round(Math.min(r.bottom + 8, window.innerHeight - 40))}px`;
 }
 
 export class InputHint {
   private host: HTMLElement | null = null;
   private shadow: ShadowRoot | null = null;
+  private undoDraft: HTMLElement | null = null;
+  private status: HTMLSpanElement | null = null;
+  private announcementFrame: number | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private offScroll: (() => void) | null = null;
   private offScheme: (() => void) | null = null;
@@ -60,10 +68,17 @@ export class InputHint {
     return this.host !== null && e.composedPath().includes(this.host);
   }
 
-  private ensure(anchor: Element): ShadowRoot {
+  focusUndo(): boolean {
+    const button = this.shadow?.querySelector('button');
+    if (!button) return false;
+    button.focus({ preventScroll: true });
+    return this.shadow?.activeElement === button;
+  }
+
+  private ensure(): ShadowRoot {
     if (!this.host) {
       const host = document.createElement(HINT_TAG);
-      host.style.cssText = `position:fixed;z-index:${Z_INDEX.popover};margin:0;padding:0;border:0;background:none;pointer-events:none`;
+      host.style.cssText = `position:fixed;width:max-content;z-index:${Z_INDEX.popover};margin:0;padding:0;border:0;background:none;pointer-events:none`;
       const shadow = host.attachShadow({ mode: 'open' });
       const style = document.createElement('style');
       // Manuscript tokens (theme.other), hand-mirrored: this overlay is
@@ -76,12 +91,12 @@ export class InputHint {
         }
         .pill {
           display: inline-flex; align-items: center; gap: 8px;
-          font: 12px/1.5 "LXGW WenKai", "Kaiti SC", "Noto Serif SC", serif;
+          font: 13px/1.5 "LXGW WenKai", "Kaiti SC", "Noto Serif SC", serif;
           color: #3A332A; background: rgba(255,253,248,0.90);
           border: 1px solid rgba(33,28,21,0.14); border-radius: 8px;
           padding: 4px 12px; box-shadow: 0 1px 2px rgba(33,28,21,.06), 0 4px 12px -4px rgba(33,28,21,.12);
           backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-          max-width: calc(100vw - 24px); overflow-wrap: anywhere;
+          box-sizing: border-box; max-width: calc(100vw - 24px); overflow-wrap: anywhere;
           white-space: normal;
           animation: pillIn 120ms cubic-bezier(0.2, 0, 0, 1);
         }
@@ -90,24 +105,32 @@ export class InputHint {
           border-color: rgba(236,228,214,0.16);
           box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 12px -4px rgba(0,0,0,.5);
         }
+        .sr {
+          position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+        }
         .undo { pointer-events: auto; cursor: pointer; }
         .undo:hover { color: #C2402A; }
+        .undo:active { transform: scale(0.98); }
         .undo:focus-visible { outline: 2px solid #C2402A; outline-offset: 2px; }
         :host(.dark) .undo:hover, :host(.dark) .undo:focus-visible { color: #E2614A; }
         .fail { color: #A81D2D; }
-        :host(.dark) .fail { color: #E04C5C; }
+        :host(.dark) .fail { color: #E97B87; }
         .kbd {
-          font: 11px/1.4 "Spline Sans Mono", ui-monospace, monospace;
+          font: 12px/1.4 "Spline Sans Mono", ui-monospace, monospace;
           padding: 0 4px; border: 1px solid currentColor; border-radius: 4px;
         }
         @media (prefers-reduced-motion: reduce) {
           .pill { animation: none; }
+          .undo:active { transform: none; }
         }
         .${SPINNER_CLASS} { color: #C2402A; }
         :host(.dark) .${SPINNER_CLASS} { color: #E2614A; }
         ${buildPetalCss(SPINNER_CLASS)}
       `;
-      shadow.append(style);
+      this.status = document.createElement('span');
+      this.status.className = 'sr';
+      this.status.setAttribute('role', 'status');
+      shadow.append(style, this.status);
       document.body.appendChild(host);
       this.host = host;
       this.shadow = shadow;
@@ -120,11 +143,29 @@ export class InputHint {
     // Follow the HOST page's painted scheme, synced per showing (the
     // subscription above only fires on CHANGES while the pill is up).
     this.host.classList.toggle('dark', getHostColorScheme() === 'dark');
-    positionUnder(this.host, anchor);
+    this.host.lang = getUiLocale();
+    this.host.dir = RTL_UI_LANGS[getUiLocale()] ? 'rtl' : 'ltr';
     return this.shadow!;
   }
 
-  private swapPill(anchor: Element): { shadow: ShadowRoot; pill: HTMLSpanElement } {
+  private clearAnnouncement(): void {
+    if (this.announcementFrame !== null) cancelAnimationFrame(this.announcementFrame);
+    this.announcementFrame = null;
+    if (this.status) this.status.textContent = '';
+  }
+
+  private announce(text: string): void {
+    // Update after the empty live region has had a chance to enter the accessibility tree.
+    this.announcementFrame = requestAnimationFrame(() => {
+      this.announcementFrame = requestAnimationFrame(() => {
+        this.announcementFrame = null;
+        if (this.status) this.status.textContent = text;
+      });
+    });
+  }
+
+  private swapPill(pill: HTMLElement): ShadowRoot {
+    this.clearAnnouncement();
     if (this.hideTimer) {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
@@ -133,18 +174,18 @@ export class InputHint {
     // previous undo pill's scroll listener.
     this.offScroll?.();
     this.offScroll = null;
-    const shadow = this.ensure(anchor);
+    const shadow = this.ensure();
+    this.undoDraft = null;
     shadow.querySelector('.pill')?.remove();
-    this.host!.style.pointerEvents = 'none';
-    const pill = document.createElement('span');
     pill.className = 'pill';
     shadow.append(pill);
-    return { shadow, pill };
+    return shadow;
   }
 
   /** Show the "Translating…" spinner pill under `anchor`. */
   spinner(anchor: Element): void {
-    const { shadow, pill } = this.swapPill(anchor);
+    const pill = document.createElement('span');
+    const shadow = this.swapPill(pill);
     // The spinner's `<use href="#…">` layers resolve only inside their OWN
     // tree, so the shared geometry must live in this shadow root — built
     // against `document`, every layer points at nothing and the spinner
@@ -152,10 +193,12 @@ export class InputHint {
     const spin = createPetalSpinner(shadow);
     spin.setAttribute('class', SPINNER_CLASS);
     spin.setAttribute('aria-hidden', 'true');
-    pill.setAttribute('role', 'status');
+    pill.setAttribute('aria-hidden', 'true');
     const label = document.createElement('span');
     label.textContent = m.common_translating();
     pill.append(spin, label);
+    positionUnder(this.host!, anchor);
+    this.announce(label.textContent);
   }
 
   /**
@@ -164,10 +207,13 @@ export class InputHint {
    * but their draft is untouched, so nothing needs doing — no button, no nag.
    */
   fail(anchor: Element): void {
-    const { pill } = this.swapPill(anchor);
+    const pill = document.createElement('span');
+    this.swapPill(pill);
     pill.classList.add('fail');
-    pill.setAttribute('role', 'status');
+    pill.setAttribute('aria-hidden', 'true');
     pill.textContent = m.input_failed();
+    positionUnder(this.host!, anchor);
+    this.announce(pill.textContent);
     this.dismissOnScroll();
     this.hideTimer = setTimeout(() => this.hide(), FAIL_MS);
   }
@@ -177,11 +223,15 @@ export class InputHint {
    * original text. Auto-dismisses after {@link UNDO_MS}.
    */
   undo(anchor: Element, onUndo: () => void): void {
-    const { pill } = this.swapPill(anchor);
+    const pill = document.createElement('button');
+    this.swapPill(pill);
+    this.undoDraft = anchor instanceof HTMLElement ? anchor : null;
+    pill.type = 'button';
     pill.classList.add('undo');
-    pill.setAttribute('role', 'button');
-    pill.tabIndex = 0;
-    pill.textContent = `${m.input_undo()} `;
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↩';
+    pill.append(arrow, m.input_undo());
     // The shortcut everyone's fingers already know — within the undo window
     // the controller answers Cmd/Ctrl+Z (the native stack is broken by most
     // write paths); the label makes that discoverable.
@@ -189,26 +239,19 @@ export class InputHint {
     kbd.className = 'kbd';
     kbd.textContent = /mac/i.test(navigator.platform) ? '⌘Z' : 'Ctrl+Z';
     pill.append(kbd);
-    const trigger = () => {
+    positionUnder(this.host!, anchor);
+    // Keep pointer focus in the draft. Native click also covers keyboard and AT activation.
+    pill.addEventListener('pointerdown', (event) => event.preventDefault());
+    pill.addEventListener('click', () => {
       onUndo();
       this.hide();
-    };
-    // pointerdown, not click: fire before the field can blur/scroll it away.
-    pill.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      trigger();
-    });
-    pill.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        trigger();
-      }
     });
     this.dismissOnScroll();
     this.hideTimer = setTimeout(() => this.hide(), UNDO_MS);
   }
 
   hide(): void {
+    this.clearAnnouncement();
     if (this.hideTimer) {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
@@ -217,8 +260,13 @@ export class InputHint {
     this.offScroll = null;
     this.offScheme?.();
     this.offScheme = null;
+    // If keyboard focus was on the disappearing button (activation, shortcut, or timeout),
+    // return it to the draft. Pointer-only hints never take focus.
+    if (this.shadow?.activeElement && this.undoDraft?.isConnected) this.undoDraft.focus({ preventScroll: true });
+    this.undoDraft = null;
     this.host?.remove();
     this.host = null;
     this.shadow = null;
+    this.status = null;
   }
 }

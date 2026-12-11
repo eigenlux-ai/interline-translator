@@ -113,7 +113,10 @@ function buildPresetCss(): string {
   const rules: string[] = [];
   for (const name of Object.keys(PRESET_VISUALS) as BilingualStyle[]) {
     const v = PRESET_VISUALS[name];
-    const styleSel = `[${DATA_OMNI.translated}][${DATA_OMNI.style}="${name}"]`;
+    // Keep status messages visible in every contrast mode while masking translated content as it streams.
+    const state =
+      name === 'dim' || name === 'blur' ? `:not([${DATA_OMNI.state}="pending"], [${DATA_OMNI.state}="error"])` : '';
+    const styleSel = `[${DATA_OMNI.translated}]${state}[${DATA_OMNI.style}="${name}"]`;
     if (v.common) rules.push(`${styleSel} { ${declBlock(v.common)} }`);
     if (v.block) rules.push(`${OMNI_BLOCK_TAG}[${DATA_OMNI.style}="${name}"] { ${declBlock(v.block)} }`);
     if (v.inline) rules.push(`${OMNI_INLINE_TAG}[${DATA_OMNI.style}="${name}"] { ${declBlock(v.inline)} }`);

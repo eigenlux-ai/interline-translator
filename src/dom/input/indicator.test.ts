@@ -1,10 +1,15 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DATA_OMNI, PROJECT_PREFIX } from '@/constants';
+import { syncUiLocale } from '@/i18n';
+import { m } from '@/paraglide/messages.js';
 import { InputHint } from './indicator';
 
 afterEach(() => {
   document.body.innerHTML = '';
+  syncUiLocale('en', 'en');
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe('InputHint spinner', () => {
@@ -25,4 +30,62 @@ describe('InputHint spinner', () => {
     hint.hide();
     expect(document.querySelector(`[${DATA_OMNI.petalDefs}]`)).toBeNull();
   });
+});
+
+it('keeps one status region, announces only the latest visible state and clears it on Undo or hide', () => {
+  vi.useFakeTimers();
+  const anchor = document.createElement('textarea');
+  document.body.append(anchor);
+  const hint = new InputHint();
+  hint.spinner(anchor);
+  const host = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!;
+  const shadow = host.shadowRoot!;
+  const status = shadow.querySelector('[role="status"]')!;
+  expect(status.textContent).toBe('');
+  expect(shadow.querySelector('.pill')?.getAttribute('aria-hidden')).toBe('true');
+  vi.advanceTimersByTime(50);
+  expect(status.textContent).toBe(m.common_translating());
+
+  hint.spinner(anchor);
+  hint.fail(anchor);
+  expect(shadow.querySelector('[role="status"]')).toBe(status);
+  expect(status.textContent).toBe('');
+  vi.advanceTimersByTime(2000);
+  expect(host.isConnected).toBe(true);
+  expect(status.textContent).toBe(m.input_failed());
+  expect(shadow.querySelector('.fail')?.getAttribute('aria-hidden')).toBe('true');
+
+  hint.fail(anchor);
+  hint.undo(anchor, vi.fn());
+  vi.advanceTimersByTime(50);
+  expect(status.textContent).toBe('');
+  const undo = shadow.querySelector('button')!;
+  expect(undo.closest('[aria-hidden="true"]')).toBeNull();
+  expect(undo.querySelector('[aria-hidden="true"]')?.textContent).toBe('↩');
+  expect(undo.textContent).toContain(m.input_undo());
+
+  hint.spinner(anchor);
+  hint.hide();
+  vi.advanceTimersByTime(50);
+  expect(status.textContent).toBe('');
+  expect(host.isConnected).toBe(false);
+});
+
+it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {
+  const anchor = document.createElement('input');
+  document.body.append(anchor);
+  vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(new DOMRect(window.innerWidth - 40, 40, 20, 20));
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(160);
+  const hint = new InputHint();
+  hint.spinner(anchor);
+  const host = document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`)!;
+  expect(host.dir).toBe('ltr');
+  expect(host.style.left).toBe(`${window.innerWidth - 160}px`);
+
+  syncUiLocale('ar', 'ar');
+  hint.fail(anchor);
+  expect(host.dir).toBe('rtl');
+  expect(host.lang).toBe('ar');
+  expect(host.style.left).toBe(`${window.innerWidth - 180}px`);
+  hint.hide();
 });

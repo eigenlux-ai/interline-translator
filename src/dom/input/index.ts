@@ -129,8 +129,8 @@ export class InputTranslator {
     if (!e.isTrusted) return;
     // The undo window: Cmd/Ctrl+Z restores (the native stack is broken by
     // most write paths — setNativeValue clears it, editor setData resets its
-    // own history — so within the window WE are the user's Z). Any other real
-    // keystroke ENDS the window: typing more or Enter-to-send both mean
+    // own history — so within the window WE are the user's Z). A real edit
+    // ends the window: typing more or Enter-to-send both mean
     // "accepted, moved on". Bare modifiers pass through — Cmd+Z arrives as a
     // Meta keydown first, and eating the window there would kill the shortcut.
     if (this.lastEdit) {
@@ -138,6 +138,18 @@ export class InputTranslator {
         e.preventDefault();
         e.stopPropagation(); // the page's own undo must not also fire
         this.restoreLast();
+        return;
+      }
+      // The hint lives at the end of the document. Tab to it directly from the
+      // translated draft, and resume the draft's tab order when leaving it.
+      const plainTab = e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey;
+      const draft = this.lastEdit.el;
+      if (this.hint.ownsEvent(e)) {
+        if (!plainTab) return;
+        if (draft instanceof HTMLElement) draft.focus({ preventScroll: true });
+        if (e.shiftKey) e.preventDefault();
+      } else if (plainTab && !e.shiftKey && draft.contains(getDeepActiveElement()) && this.hint.focusUndo()) {
+        e.preventDefault();
         return;
       }
       if (!['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) {
@@ -257,7 +269,7 @@ export class InputTranslator {
       }
     } catch {
       if (signal.aborted) return;
-      // Quietly, not silently: the user pressed the gesture — a 1.6s notice
+      // Quietly, not silently: the user pressed the gesture — a brief notice
       // ("Translation failed; original unchanged") acknowledges it without interrupting typing.
       this.hint.fail(el);
     } finally {

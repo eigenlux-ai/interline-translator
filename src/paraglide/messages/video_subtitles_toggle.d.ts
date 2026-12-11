@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Translate subtitles for this playback" |
+* | "CC: Translate subtitles for this playback" |
 *
 * @param {Video_Subtitles_ToggleInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

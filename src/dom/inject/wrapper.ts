@@ -15,6 +15,8 @@
  */
 
 import { DATA_OMNI, OMNI_BLOCK_TAG, OMNI_INLINE_TAG } from '@/constants';
+import { getUiLocale } from '@/i18n';
+import { m } from '@/paraglide/messages.js';
 import { isInlineTag, isShellElement } from '../filter';
 import { NEWLINE_PRESERVING, NO_CARVE_TAGS } from '../policy';
 import type { TranslationUnit } from '../traversal';
@@ -532,7 +534,8 @@ export function setPending(node: HTMLElement, tree: Document | ShadowRoot): void
   const spinner = createPetalSpinner(tree);
   spinner.setAttribute('class', PENDING_CLASS);
   spinner.setAttribute('role', 'img');
-  spinner.setAttribute('aria-label', 'translating');
+  spinner.setAttribute('aria-label', m.common_translating());
+  spinner.setAttribute('lang', getUiLocale());
   node.appendChild(spinner);
 }
 
@@ -545,7 +548,7 @@ export function setTranslatedHtml(node: HTMLElement, html: string): void {
 /** Show an error marker on a translation node (icon + message, never colour alone). */
 export function setError(node: HTMLElement, message: string): void {
   node.setAttribute(DATA_OMNI.state, 'error');
-  node.textContent = `⚠ ${message}`;
+  node.textContent = `⚠\uFE0E ${message}`;
 }
 
 /**

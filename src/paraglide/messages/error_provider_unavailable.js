@@ -14,7 +14,7 @@ const zh_tw2_error_provider_unavailable = /** @type {(inputs: Error_Provider_Una
 };
 
 const en_error_provider_unavailable = /** @type {(inputs: Error_Provider_UnavailableInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`The current engine cannot be used. Check it in Settings.`)
+	return /** @type {LocalizedString} */ (`The current engine cannot be used. Check it in settings.`)
 };
 
 const ja_error_provider_unavailable = /** @type {(inputs: Error_Provider_UnavailableInputs) => LocalizedString} */ () => {
@@ -56,7 +56,7 @@ const ar_error_provider_unavailable = /** @type {(inputs: Error_Provider_Unavail
 /**
 * | output |
 * | --- |
-* | "The current engine cannot be used. Check it in Settings." |
+* | "The current engine cannot be used. Check it in settings." |
 *
 * @param {Error_Provider_UnavailableInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

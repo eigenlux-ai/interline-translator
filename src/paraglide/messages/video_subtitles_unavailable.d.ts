@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Selected service is unavailable. Choose an enabled service in settings." |
+* | "The selected engine is unavailable. Choose an enabled engine in settings." |
 *
 * @param {Video_Subtitles_UnavailableInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
