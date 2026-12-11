@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "{completed} / {total} subtítulos traducidos",
   "video_subtitles_buffer_action": "Pausar y preparar",
   "video_subtitles_resume": "Seguir reproduciendo",
+  "video_subtitles_retranslate": "Volver a traducir los subtítulos",
   "video_subtitles_change_engine": "Cambiar de motor",
   "video_subtitles_dismiss_slow": "Ahora no",
   "options_nav_cache": "Caché",

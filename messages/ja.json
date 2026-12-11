@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "{completed} / {total} 件の字幕を翻訳済み",
   "video_subtitles_buffer_action": "一時停止して準備",
   "video_subtitles_resume": "再生を続ける",
+  "video_subtitles_retranslate": "字幕を再翻訳",
   "video_subtitles_change_engine": "エンジンを変更",
   "video_subtitles_dismiss_slow": "今はしない",
   "options_nav_cache": "キャッシュ",

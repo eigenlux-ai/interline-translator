@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "{completed} / {total} legendas traduzidas",
   "video_subtitles_buffer_action": "Pausar e preparar",
   "video_subtitles_resume": "Continuar a reprodução",
+  "video_subtitles_retranslate": "Traduzir legendas novamente",
   "video_subtitles_change_engine": "Trocar motor",
   "video_subtitles_dismiss_slow": "Agora não",
   "options_nav_cache": "Cache",

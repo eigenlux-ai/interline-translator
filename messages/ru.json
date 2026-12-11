@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "Переведено {completed} / {total} субтитров",
   "video_subtitles_buffer_action": "Приостановить и подготовить",
   "video_subtitles_resume": "Продолжить воспроизведение",
+  "video_subtitles_retranslate": "Перевести субтитры заново",
   "video_subtitles_change_engine": "Сменить движок",
   "video_subtitles_dismiss_slow": "Не сейчас",
   "options_nav_cache": "Кэш",

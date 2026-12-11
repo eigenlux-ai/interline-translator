@@ -34,3 +34,11 @@ describe('subtitle wire validation', () => {
     expect(isSubtitleTranslationEvent({ ...event, text: 'x'.repeat(32001) })).toBe(false);
   });
 });
+
+it("accepts any numeric re-translate cutoff (range checks are the background's) and rejects other types", () => {
+  expect(isSubtitleWindow({ ...window, freshSince: 1_700_000_000_000 })).toBe(true);
+  expect(isSubtitleWindow({ ...window, freshSince: NaN })).toBe(true);
+  expect(isSubtitleWindow({ ...window, freshSince: '1700000000000' })).toBe(false);
+  // Extension messaging serializes like JSON: NaN and Infinity arrive as null.
+  expect(isSubtitleWindow(JSON.parse(JSON.stringify({ ...window, freshSince: Infinity })))).toBe(true);
+});

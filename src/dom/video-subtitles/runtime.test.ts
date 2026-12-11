@@ -227,6 +227,29 @@ describe('YouTube subtitle runtime integration', () => {
     expect(latest.assistance?.kind).toBe('buffer-ready');
     expect(video.paused).toBe(true);
   });
+  it('re-translate keeps a buffer and its pause, and completes it again with fresh results', () => {
+    setup(true);
+    playing();
+    track();
+    actions.buffer!();
+    complete();
+    expect(latest.assistance).toMatchObject({ kind: 'buffering', completed: 1, total: 2 });
+    actions.retranslate!();
+    expect(latest.assistance).toMatchObject({ kind: 'buffering', completed: 0, total: 2 });
+    expect(video.paused).toBe(true);
+    const next = windows.at(-1)!;
+    expect(next.subscriptions.map((s) => s.text)).toEqual(['Hello world', 'Next line']);
+    for (const sub of next.subscriptions)
+      emit({
+        version: 1,
+        type: 'completed',
+        generation: next.generation,
+        trackVersion: next.trackVersion,
+        ...sub,
+        text: 'x',
+      });
+    expect(latest.assistance?.kind).toBe('buffer-ready');
+  });
   it('preserves the buffer and in-flight results across embed fullscreen entry and exit', () => {
     const config = setup(true, true);
     config.config.requests.mtLookAheadSeconds = 0;
@@ -432,6 +455,20 @@ describe('YouTube subtitle runtime integration', () => {
     expect(latest.translation).toBe('');
     complete(undefined, '修订后的句子');
     expect(latest.translation).toBe('修订后的句子');
+  });
+
+  it('re-translates the settled live sentence, not the prefix that was in flight', async () => {
+    setup(true);
+    track('ignored', 'en', true);
+    await vi.advanceTimersByTimeAsync(3000);
+    const caption = document.querySelector('.ytp-caption-segment')!;
+    caption.textContent = 'I can';
+    await vi.advanceTimersByTimeAsync(500);
+    caption.textContent = 'I cannot wait';
+    await vi.advanceTimersByTimeAsync(1600);
+    actions.retranslate!();
+    expect(windows.at(-1)!.subscriptions.map((s) => s.text)).toEqual(['I cannot wait']);
+    expect(windows.at(-1)!.freshSince).toEqual(expect.any(Number));
   });
 
   it('does not let a late live prefix overwrite a full cached translation', async () => {
@@ -834,6 +871,50 @@ describe('YouTube subtitle runtime integration', () => {
     complete();
     expect(latest.status).toBe('dom');
     expect(latest.translation).toBe('你好');
+  });
+  it('re-translates from here on: drops results, carries the cutoff, refuses stale results, keeps the source', () => {
+    setup(true);
+    track();
+    complete();
+    expect(latest.translation).toBe('你好');
+    const old = windows.at(-1)!;
+    const reads = vi.mocked(window.postMessage).mock.calls.length;
+    actions.retranslate!();
+    const next = windows.at(-1)!;
+    expect(next.freshSince).toEqual(expect.any(Number));
+    expect(next.generation).toBeGreaterThan(old.generation);
+    expect(next.subscriptions[0].text).toBe('Hello world');
+    expect(latest.translation).toBe('');
+    complete(old, '旧的');
+    expect(latest.translation).toBe('');
+    complete(next, '新的');
+    expect(latest.translation).toBe('新的');
+    expect(vi.mocked(window.postMessage).mock.calls.length).toBe(reads);
+    // The cutoff outlives stop/start, as the page's does.
+    actions.toggle();
+    actions.toggle();
+    track();
+    expect(windows.at(-1)!.freshSince).toBe(next.freshSince);
+  });
+  it('re-translate resubmits a DOM line still settling and sends at once during reconnect backoff', () => {
+    setup(true);
+    vi.advanceTimersByTime(3000);
+    const segment = document.querySelector('.ytp-caption-segment')!;
+    segment.textContent = 'Settling line';
+    video.dispatchEvent(new Event('timeupdate'));
+    vi.advanceTimersByTime(100);
+    actions.retranslate!();
+    vi.advanceTimersByTime(450);
+    expect(windows.at(-1)!.subscriptions[0].text).toBe('Settling line');
+    expect(windows.at(-1)!.freshSince).toEqual(expect.any(Number));
+    complete();
+    expect(latest.translation).toBe('你好');
+    disconnect();
+    const count = windows.length;
+    actions.retranslate!();
+    expect(windows.length).toBe(count + 1);
+    expect(windows.at(-1)!.subscriptions[0].text).toBe('Settling line');
+    expect(latest.translation).toBe('');
   });
   it('restarts reconnect backoff after a recovered connection returns a valid result', () => {
     setup(true);

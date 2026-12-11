@@ -3,7 +3,8 @@ import { retryDelay } from '@/core/subtitles/retry';
 /** Subtitle business queue. Independent from the page queue; transport owns no queue. */
 import type { Config, ProviderConfig } from '@/data/models';
 import { sharedAdmission } from '@/services/translation/admission';
-import { dexieCache } from '@/services/translation/cache/db';
+import { dexieCache, type CacheReadOptions } from '@/services/translation/cache/db';
+import { notBeforeOf } from '@/services/translation/fresh';
 import { subtitleCacheEpoch, subtitleCacheKey, writeSubtitleCache } from './cache';
 import { executeSubtitleBatch, type SubtitleExecution } from './execute';
 import {
@@ -19,7 +20,12 @@ interface Consumer {
   cue: SubtitleSubscription;
 }
 interface Task {
+  /** Task identity: the cache key, plus the re-translate cutoff when there is one. */
   key: string;
+  /** The persistent `subtitle:` cache key. */
+  cacheKey: string;
+  /** Re-translate cutoff: cached rows written before it read as misses. */
+  notBefore?: number;
   config: Config;
   provider: ProviderConfig;
   target: string;
@@ -54,7 +60,7 @@ export interface SubtitleManagerDeps {
   ) => Promise<{ config: Config; provider: ProviderConfig; target: string }>;
   execute?: (input: SubtitleExecution) => Promise<Map<string, string>>;
   key?: typeof subtitleCacheKey;
-  cacheGet?: (key: string) => Promise<string | undefined>;
+  cacheGet?: (key: string, opts?: CacheReadOptions) => Promise<string | undefined>;
   cacheWrite?: typeof writeSubtitleCache;
 }
 function retryable(error: unknown): boolean {
@@ -80,9 +86,14 @@ export class SubtitleRequestManager {
     this.sessions.set(id, { owner, emit, revision: 0, preparing: false, consumers: new Map() });
     return true;
   }
-  async updateWindow(id: string, window: SubtitleWindow): Promise<void> {
+  async updateWindow(id: string, input: SubtitleWindow): Promise<void> {
     const session = this.sessions.get(id);
     if (!session) return;
+    // The re-translate cutoff comes from a content script: keep only a valid
+    // one, once, so a config replay of the stored window reuses this verdict.
+    const { freshSince, ...rest } = input;
+    const cutoff = notBeforeOf(freshSince);
+    const window: SubtitleWindow = cutoff === undefined ? rest : { ...rest, freshSince: cutoff };
     const revision = ++session.revision;
     session.preparing = true;
     try {
@@ -120,7 +131,7 @@ export class SubtitleRequestManager {
       const keyed = await Promise.all(
         window.subscriptions.map(async (cue) => ({
           cue,
-          key: await (this.deps.key ?? subtitleCacheKey)(
+          cacheKey: await (this.deps.key ?? subtitleCacheKey)(
             prepared.config,
             prepared.provider,
             prepared.target,
@@ -131,7 +142,10 @@ export class SubtitleRequestManager {
         }))
       );
       if (session.revision !== revision || !this.sessions.has(id)) return;
-      for (const { cue, key } of keyed) {
+      for (const { cue, cacheKey } of keyed) {
+        // A re-translate never joins an ordinary in-flight task (it would get
+        // the cached answer it asked to skip), nor one with another cutoff.
+        const key = cutoff === undefined ? cacheKey : `${cacheKey}|fresh:${cutoff}`;
         const previous = session.consumers.get(cue.subscriptionId);
         if (previous === key) {
           const existing = this.tasks.get(key);
@@ -148,7 +162,18 @@ export class SubtitleRequestManager {
           continue;
         }
         if (!task) {
-          task = { key, ...prepared, window, cue, consumers: new Map(), attempts: 0, readyAt: 0, state: 'queued' };
+          task = {
+            key,
+            cacheKey,
+            ...(cutoff === undefined ? {} : { notBefore: cutoff }),
+            ...prepared,
+            window,
+            cue,
+            consumers: new Map(),
+            attempts: 0,
+            readyAt: 0,
+            state: 'queued',
+          };
           this.tasks.set(key, task);
         } else {
           task.config = prepared.config;
@@ -312,7 +337,9 @@ export class SubtitleRequestManager {
     const delivered = new Set<string>();
     try {
       for (const task of batch) {
-        const hit = await (this.deps.cacheGet ?? dexieCache.get)(task.key).catch(() => undefined);
+        const hit = await (this.deps.cacheGet ?? dexieCache.get)(task.cacheKey, { notBefore: task.notBefore }).catch(
+          () => undefined
+        );
         diagnostic({ event: hit ? 'cache-hit' : 'cache-miss' });
         if (hit) this.finish(task, hit);
         else if (task.consumers.size) pending.push(task);
@@ -364,7 +391,7 @@ export class SubtitleRequestManager {
           const item = pending.find((t) => t.key === key);
           if (!item || this.tasks.get(item.key) !== item || abort.signal.aborted) return;
           delivered.add(item.key);
-          void (this.deps.cacheWrite ?? writeSubtitleCache)(item.key, text, epoch).catch(() => {});
+          void (this.deps.cacheWrite ?? writeSubtitleCache)(item.cacheKey, text, epoch).catch(() => {});
           this.finish(item, text);
         },
         items: pending.map((t) => ({
@@ -379,7 +406,7 @@ export class SubtitleRequestManager {
         if (delivered.has(item.key)) continue;
         const text = results.get(item.key);
         if (text) {
-          await (this.deps.cacheWrite ?? writeSubtitleCache)(item.key, text, epoch).catch(() => {});
+          await (this.deps.cacheWrite ?? writeSubtitleCache)(item.cacheKey, text, epoch).catch(() => {});
           if (this.tasks.get(item.key) === item) this.finish(item, text);
         } else this.fail(item, new Error('Missing subtitle batch item'));
       }

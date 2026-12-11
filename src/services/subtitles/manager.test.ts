@@ -592,3 +592,59 @@ describe('configuration preparation admission guard', () => {
     h.manager.close('two');
   });
 });
+
+describe('re-translate cutoff', () => {
+  function freshHarness() {
+    const config = makeTestConfig();
+    const reads: { key: string; notBefore?: number }[] = [];
+    const writes = vi.fn(async () => {});
+    const execute = vi.fn(async (input: SubtitleExecution) => new Map(input.items.map((i) => [i.key, `T:${i.text}`])));
+    const manager = new SubtitleRequestManager({
+      prepare: async () => ({ config, provider: config.providers[0], target: 'zh-CN' }),
+      key: async (_config, _provider, _target, _window, item) => `subtitle:${item.text}`,
+      cacheGet: async (key, opts) => {
+        reads.push({ key, notBefore: opts?.notBefore });
+        return undefined;
+      },
+      cacheWrite: writes,
+      execute,
+    });
+    const events: SubtitleTranslationEvent[] = [];
+    manager.open('one', '1:document', (e) => events.push(e));
+    manager.open('two', '2:document', () => {});
+    return { manager, reads, writes, execute, events };
+  }
+
+  it('reads the cache with the cutoff and writes under the plain cache key', async () => {
+    const h = freshHarness();
+    const cutoff = Date.now() - 1000;
+    await h.manager.updateWindow('one', { ...windowOf([cue('a', 'current')]), freshSince: cutoff });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(h.reads).toEqual([{ key: 'subtitle:a', notBefore: cutoff }]);
+    expect(h.writes).toHaveBeenCalledWith('subtitle:a', 'T:a', expect.any(Number));
+    expect(h.events.at(-1)).toMatchObject({ type: 'completed', text: 'T:a' });
+  });
+
+  it('never lets a re-translate join an ordinary in-flight task, or one with another cutoff', async () => {
+    const h = harness();
+    await h.manager.updateWindow('one', windowOf([cue('same', 'current')]));
+    h.manager.open('two', '2:document', () => {});
+    h.manager.open('three', '3:document', () => {});
+    await h.manager.updateWindow('two', { ...windowOf([cue('same', 'current')]), freshSince: Date.now() - 10 });
+    await h.manager.updateWindow('three', { ...windowOf([cue('same', 'current')]), freshSince: Date.now() - 5 });
+    expect(h.manager.size).toBe(3);
+  });
+
+  it('reads an out-of-range cutoff as an ordinary request, also when the stored window is replayed', async () => {
+    const h = freshHarness();
+    await h.manager.updateWindow('one', { ...windowOf([cue('future', 'current')]), freshSince: Date.now() + 60_000 });
+    await h.manager.updateWindow('two', { ...windowOf([cue('nan', 'current')]), freshSince: NaN });
+    await vi.advanceTimersByTimeAsync(10);
+    // Time passes beyond the once-future value; a config replay must not revive it.
+    vi.setSystemTime(Date.now() + 120_000);
+    h.manager.refresh();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(h.reads.length).toBeGreaterThan(0);
+    expect(h.reads.every((r) => r.notBefore === undefined)).toBe(true);
+  });
+});

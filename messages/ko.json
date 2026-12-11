@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "자막 {total}개 중 {completed}개 번역 완료",
   "video_subtitles_buffer_action": "일시 정지하고 준비",
   "video_subtitles_resume": "계속 재생",
+  "video_subtitles_retranslate": "자막 다시 번역",
   "video_subtitles_change_engine": "엔진 변경",
   "video_subtitles_dismiss_slow": "나중에",
   "options_nav_cache": "캐시",

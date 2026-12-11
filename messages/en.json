@@ -336,6 +336,7 @@
   "video_subtitles_buffer_progress": "Translated {completed} / {total} captions",
   "video_subtitles_buffer_action": "Pause and buffer",
   "video_subtitles_resume": "Continue playing",
+  "video_subtitles_retranslate": "Re-translate subtitles",
   "video_subtitles_change_engine": "Change engine",
   "video_subtitles_dismiss_slow": "Not now",
   "options_nav_cache": "Cache",
