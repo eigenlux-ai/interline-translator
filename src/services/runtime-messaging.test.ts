@@ -11,7 +11,7 @@ import { cacheStats, clearPageCache, countRemovedBy, getCachePolicy, sweepExpire
 import { registerCacheServer } from './translation/cache/server';
 import { getTranslationService } from './translation/contract';
 import { executeTranslate } from './translation/execute';
-import { registerTranslationService } from './translation/impl';
+import { registerTranslationService, translateInputForSender } from './translation/impl';
 
 vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn() }));
 vi.mock('./translation/cache/db', () => ({
@@ -125,6 +125,77 @@ it.each(['reader.example.test', 'editor.example.test'])('enforces a never rule f
   await expect(getTranslationService().translate({ text: 'Test draft', source: 'auto', target: 'en' })).rejects.toThrow(
     'Input translation is unavailable for this site'
   );
+  expect(executeTranslate).not.toHaveBeenCalled();
+});
+
+/** The top frame's content script, through the callback transport, as webext-core frames its replies. */
+function answerTopFrame(site: () => string | null) {
+  return vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockImplementation(((...args: unknown[]) => {
+    const message = args[1] as { type?: string };
+    const callback = args.at(-1) as (reply: unknown) => void;
+    callback(message.type === 'getTopSite' ? { res: site() } : undefined);
+    return Promise.resolve();
+  }) as never);
+}
+
+it.each([
+  [[], 'editor.example.test'],
+  [['mail.example.test'], null],
+  [['editor.example.test'], null],
+])('gates an editor in an about:blank popup by the site its top frame names (never: %j)', async (never, domain) => {
+  const base = await getConfig();
+  const config = structuredClone(base);
+  for (const pattern of never) config.siteControl.rules.push({ pattern, mode: 'never' });
+  await setConfig(config, base);
+  const ask = answerTopFrame(() => 'mail.example.test');
+  const tab = await fakeBrowser.tabs.create({ url: 'about:blank' });
+  sender = { id: fakeBrowser.runtime.id, tab, frameId: 2, url: 'https://editor.example.test/compose' };
+  await expect(sendMessage('getInputContext', undefined)).resolves.toEqual({
+    hosts: ['mail.example.test', 'editor.example.test'],
+  });
+  expect(ask).toHaveBeenCalledWith(
+    tab.id,
+    expect.objectContaining({ type: 'getTopSite' }),
+    { frameId: 0 },
+    expect.any(Function)
+  );
+  const result = getTranslationService().translate({ text: 'Draft', source: 'auto', target: 'en' });
+  if (domain) {
+    await expect(result).resolves.toMatchObject({ text: 'Translated fixture' });
+    expect(vi.mocked(executeTranslate).mock.calls[0]?.[0].context?.domain).toBe(domain);
+  } else {
+    await expect(result).rejects.toThrow('Input translation is unavailable for this site');
+    expect(executeTranslate).not.toHaveBeenCalled();
+  }
+});
+
+it('drops a draft whose request ended while the top frame was asked', async () => {
+  const controller = new AbortController();
+  answerTopFrame(() => {
+    controller.abort();
+    return 'mail.example.test';
+  });
+  const tab = await fakeBrowser.tabs.create({ url: 'about:blank' });
+  const popupFrame = { id: fakeBrowser.runtime.id, tab, frameId: 2, url: 'https://editor.example.test/compose' };
+  await expect(
+    translateInputForSender({ text: 'Draft', source: 'auto', target: 'en' }, popupFrame, controller.signal)
+  ).rejects.toThrow();
+  expect(executeTranslate).not.toHaveBeenCalled();
+});
+
+it('drops a draft whose request ends while a stalled top frame is asked', async () => {
+  const controller = new AbortController();
+  // A top frame stuck in a modal dialog never answers.
+  vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockImplementation((() => new Promise(() => {})) as never);
+  const tab = await fakeBrowser.tabs.create({ url: 'about:blank' });
+  const popupFrame = { id: fakeBrowser.runtime.id, tab, frameId: 2, url: 'https://editor.example.test/compose' };
+  const pending = translateInputForSender(
+    { text: 'Draft', source: 'auto', target: 'en' },
+    popupFrame,
+    controller.signal
+  );
+  controller.abort(new Error('cancelled'));
+  await expect(pending).rejects.toThrow();
   expect(executeTranslate).not.toHaveBeenCalled();
 });
 

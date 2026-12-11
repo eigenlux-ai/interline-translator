@@ -43,6 +43,8 @@ const state = vi.hoisted(() => ({
   pages: [] as Array<{ opts: { freshSince?: () => number | undefined }; stopped: boolean }>,
   failNextStart: false,
   inputs: [] as Array<{ freshSince?: () => Promise<number | undefined> }>,
+  /** Scripted getInputContext answers, consumed in order; when empty, both sites. */
+  inputContexts: [] as Array<{ hosts: string[] } | null>,
 }));
 
 vi.mock('#imports', () => ({ defineContentScript: (value: unknown) => value }));
@@ -92,7 +94,10 @@ vi.mock('@/core/messaging', () => ({
     state.sent.push([type, data]);
     if (type === 'getFramePageTranslation') return state.frameAnswer ? state.frameAnswer() : { enabled: false };
     // The background resolves a cross-origin frame's embedding site from the sender.
-    if (type === 'getInputContext') return { hosts: ['top.example', 'example.test'] };
+    if (type === 'getInputContext') {
+      const next = state.inputContexts.shift();
+      return next === undefined ? { hosts: ['top.example', 'example.test'] } : next;
+    }
     return null;
   },
 }));
@@ -117,6 +122,7 @@ beforeEach(() => {
   state.pages = [];
   state.failNextStart = false;
   state.inputs = [];
+  state.inputContexts = [];
   state.config.siteControl.defaultMode = 'auto';
   emitted = [];
   offEmitted = onPageTranslationState((active) => emitted.push(active));
@@ -414,6 +420,13 @@ describe('top frame: initialisation', () => {
   });
 });
 
+describe('top frame: site for its frames', () => {
+  it("names this document's site to the background", async () => {
+    await boot();
+    expect(state.handlers.getTopSite({ data: undefined })).toBe('example.test');
+  });
+});
+
 describe('sub-frames', () => {
   let topDescriptor: PropertyDescriptor | undefined;
   beforeEach(() => {
@@ -437,6 +450,40 @@ describe('sub-frames', () => {
     state.watchers.forEach((cb) => cb(state.config)); // the next config change
     await flush();
     expect(state.inputs).toHaveLength(1); // the embedding hosts were kept
+  });
+
+  it('asks for its sites again while the top frame cannot answer yet', async () => {
+    vi.useFakeTimers();
+    try {
+      state.inputContexts = [null, null];
+      void (definition as unknown as { main: (ctx: unknown) => Promise<void> }).main({
+        onInvalidated: (cb: () => void) => cleanups.push(cb),
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(state.inputs).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(state.inputs).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(state.inputs).toHaveLength(1);
+      expect(state.sent.filter(([type]) => type === 'getInputContext')).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stays off when the top frame never answers', async () => {
+    vi.useFakeTimers();
+    try {
+      state.inputContexts = [null, null, null];
+      void (definition as unknown as { main: (ctx: unknown) => Promise<void> }).main({
+        onInvalidated: (cb: () => void) => cleanups.push(cb),
+      });
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(state.inputs).toHaveLength(0);
+      expect(state.sent.filter(([type]) => type === 'getInputContext')).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('input waits for the first applied state, then carries the inherited cutoff', async () => {
