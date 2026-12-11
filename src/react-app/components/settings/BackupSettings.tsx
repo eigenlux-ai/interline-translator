@@ -15,10 +15,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Badge, Button, Group, Paper, Popover, Stack, Text } from '@mantine/core';
+import { randomId } from '@/core/uid';
 import { ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
-import { providerRunNeedsKey, type Config } from '@/data/models';
+import { effectiveApiKey, providerRunNeedsKey, type Config } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import { migrate } from '@/services/config/migrations/v001';
+import { withoutQuery } from '@/services/config/provider-endpoint';
 import { configSchema, defaultConfig } from '@/services/config/schema';
 import { getTranslationService } from '@/services/translation/contract';
 import { draftValidationPatch, providerConnFingerprint } from './ProviderSettings';
@@ -60,8 +62,35 @@ export function draftImportedProviders(config: Config): Config {
 }
 
 /**
+ * Versions before 1.3 cached LLM output without the engine's custom headers,
+ * and a default export strips headers. An imported engine that arrives without
+ * headers must therefore not land on header-less cache keys its local twin
+ * filled while it had headers: unless the file or a header-less local twin
+ * carries a cache generation, it gets a new one.
+ */
+export function carryCacheGenerations(imported: Config, local: Config): Config {
+  const byId = new Map(local.providers.map((p) => [p.id, p]));
+  return {
+    ...imported,
+    providers: imported.providers.map((p) => {
+      if (p.kind === 'google-mt' || Object.keys(p.extraHeaders ?? {}).length || p.cacheGeneration) return p;
+      // A header-less file without a generation may be an older default
+      // export of an engine that had headers. Nothing local proves its
+      // header-less keys are clean (the local twin may since have changed
+      // address, or be gone), so it starts a new generation, unless the local
+      // twin already has one and no headers.
+      const mine = byId.get(p.id);
+      const reuse = mine && !Object.keys(mine.extraHeaders ?? {}).length ? mine.cacheGeneration : undefined;
+      // `||`: an empty generation means none, as the fingerprint reads it.
+      return { ...p, cacheGeneration: reuse || randomId() };
+    }),
+  };
+}
+
+/**
  * The payload written to `interline-config.json`. Omit all custom headers as
- * well as API keys: gateways can put credentials in arbitrary header names.
+ * well as API keys, and address query strings: gateways can put credentials
+ * in arbitrary header names or query parameters.
  * Other settings may still contain private data. The confirmed credential
  * export preserves the complete configuration for moving between devices.
  */
@@ -71,7 +100,12 @@ export function exportableConfig(config: Config, includeApiKeys = false): Config
     ...config,
     providers: config.providers.map((p) => {
       const provider = { ...p, apiKeys: [] };
+      // Stripping headers makes a header-less engine of the file: like clearing
+      // them in settings, it must not reuse cache written while they applied.
+      if (Object.keys(p.extraHeaders ?? {}).length) provider.cacheGeneration = randomId();
       delete provider.extraHeaders;
+      // A gateway may take its credential as a query parameter.
+      if (provider.baseURL) provider.baseURL = withoutQuery(provider.baseURL);
       return provider;
     }),
   };
@@ -79,6 +113,11 @@ export function exportableConfig(config: Config, includeApiKeys = false): Config
 
 export default function BackupSettings({ config, onSave, onOpenProviders }: BackupSettingsProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  /** The newest config, for async work (import inspection, validation batches). */
+  const latestConfig = useRef(config);
+  useEffect(() => {
+    latestConfig.current = config;
+  });
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [parsedPreview, setParsedPreview] = useState<{
     providers: number;
@@ -125,7 +164,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
         providers: parsed.providers.length,
         rules: parsed.siteControl.rules.length,
         glossary: parsed.glossary.length,
-        config: draftImportedProviders(parsed),
+        config: draftImportedProviders(carryCacheGenerations(parsed, latestConfig.current)),
       });
       setStatus(null);
     } catch (e) {
@@ -140,10 +179,6 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
   const [importedDrafts, setImportedDrafts] = useState<string[]>([]);
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState<{ passed: number; failed: number } | null>(null);
-  const latestConfig = useRef(config);
-  useEffect(() => {
-    latestConfig.current = config;
-  });
   // A batch belongs to one import on a mounted page: leaving the page, a new
   // import or a reset retires it, so it never writes a stale whole config.
   const batch = useRef(0);
@@ -151,7 +186,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
   const pendingDrafts = config.providers.filter((p) => p.draft && importedDrafts.includes(p.id));
   // A default export carries no keys, so only engines that came with what a
   // check needs are offered "validate now"; the rest need the engine page.
-  const checkable = pendingDrafts.filter((p) => p.model.trim() && (p.apiKeys[0] || !providerRunNeedsKey(p.kind)));
+  const checkable = pendingDrafts.filter((p) => p.model.trim() && (effectiveApiKey(p) || !providerRunNeedsKey(p.kind)));
 
   /** Validate the checkable drafts one by one; each result merges into the latest config. */
   const validateImported = async () => {
@@ -170,7 +205,9 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
         .validateProvider(p)
         .catch((e: unknown) => (e instanceof Error ? e : new Error(String(e))));
       if (run !== batch.current) return;
-      if (result instanceof Error) {
+      // The call failed, or the check never reached the engine (queue busy):
+      // nothing is known about this engine, so stop and change nothing.
+      if (result instanceof Error || result.errorCode === 'busy') {
         setStatus({ ok: false, msg: m.backup_drafts_check_interrupted() });
         break;
       }

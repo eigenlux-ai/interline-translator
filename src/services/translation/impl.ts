@@ -19,6 +19,7 @@ import type { Browser } from '#imports';
 import { generateText } from 'ai';
 import { onMessage } from '@/core/messaging';
 import {
+  effectiveApiKey,
   providerRunNeedsKey,
   type Config,
   type LangCode,
@@ -128,6 +129,9 @@ export async function translateInputForSender(
   );
 }
 
+/** The validation never got a translation slot, so it says nothing about the engine. */
+class ValidationNotRun extends Error {}
+
 class TranslationServiceImpl implements TranslationService {
   translate(req: TranslateRequest): Promise<TranslateResult> {
     return translateQueued(req);
@@ -173,7 +177,7 @@ class TranslationServiceImpl implements TranslationService {
 
   async validateProvider(provider: ProviderConfig): Promise<ProviderValidation> {
     if (provider.kind === 'google-mt') return { ok: true }; // keyless free MT — always usable
-    const apiKey = provider.apiKeys[0];
+    const apiKey = effectiveApiKey(provider);
     if (!apiKey && providerRunNeedsKey(provider.kind))
       return { ok: false, errorCode: 'missing-api-key', error: 'An API key is required.' };
     if (!provider.model.trim()) return { ok: false, errorCode: 'missing-model', error: 'A model is required.' };
@@ -186,15 +190,24 @@ class TranslationServiceImpl implements TranslationService {
       // a temperature other than 1, so a knob the model refuses must fail HERE,
       // at the button the user just pressed — not later, on every translation.
       const signal = AbortSignal.timeout(15_000);
-      const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'interactive', signal }, () =>
-        generateText({
-          model,
-          prompt: 'Reply with the single word: ok',
-          abortSignal: signal,
-          maxRetries: 0,
-          ...llmCallOptions(provider),
+      // Whether the check got past the shared queue. A wait that expires, or a
+      // full queue, means nothing reached the engine: "busy", never a verdict.
+      let started = false;
+      const gen = await sharedAdmission
+        .run({ providerId: provider.id, kind: 'interactive', signal }, () => {
+          started = true;
+          return generateText({
+            model,
+            prompt: 'Reply with the single word: ok',
+            abortSignal: signal,
+            maxRetries: 0,
+            ...llmCallOptions(provider),
+          });
         })
-      );
+        .catch((e: unknown) => {
+          if (!started) throw new ValidationNotRun();
+          throw e;
+        });
       // A reply cut short (output cap too low, content filter) is exactly how
       // real translations with these settings would fail: not a pass.
       const shortStop = shortStopError(gen.finishReason);
@@ -208,6 +221,9 @@ class TranslationServiceImpl implements TranslationService {
       if (!reply) return { ok: false, errorCode: 'empty-reply', error: 'The engine returned an empty reply.' };
       return { ok: true, sample: reply.slice(0, 40) };
     } catch (e) {
+      if (e instanceof ValidationNotRun) {
+        return { ok: false, errorCode: 'busy', error: 'Translation is busy; the check did not run.' };
+      }
       if (e instanceof DOMException && e.name === 'TimeoutError') {
         return { ok: false, errorCode: 'timeout', error: 'Validation timed out after 15 seconds.' };
       }

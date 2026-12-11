@@ -142,3 +142,14 @@ it('a check that never ran changes no engine and says so', async () => {
   await act(async () => new Promise((r) => setTimeout(r, 20)));
   expect(view.getByText(m.backup_drafts_checked({ passed: 2, failed: 0 }))).toBeTruthy();
 });
+
+it('a busy queue stops the batch without touching any engine', async () => {
+  validateProvider.mockResolvedValue({ ok: false, errorCode: 'busy', error: 'busy' });
+  const { view, live } = await importBackup();
+  await act(async () => {
+    fireEvent.click(view.getByText(m.backup_drafts_validate({ count: 2 })));
+  });
+  expect(validateProvider).toHaveBeenCalledOnce();
+  expect(live().providers.filter((p) => p.validationError)).toHaveLength(0);
+  expect(view.getByText(m.backup_drafts_check_interrupted())).toBeTruthy();
+});

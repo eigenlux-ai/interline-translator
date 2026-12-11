@@ -43,6 +43,8 @@ import { getModelsService } from '@/core/rpc/provider-models';
 import { randomId } from '@/core/uid';
 import { providerValidationError } from '@/react-app/error-copy';
 import {
+  effectiveApiKey,
+  normalizeHeaders,
   providerModelsNeedKey,
   type Config,
   type LlmProviderKind,
@@ -118,15 +120,16 @@ function headersToText(h?: Record<string, string>): string {
 }
 /** Parse "Header-Name: value" lines back to a record (undefined when empty). */
 function parseHeaders(text: string): Record<string, string> | undefined {
-  const out: Record<string, string> = {};
+  const lines: [string, string][] = [];
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     const i = line.indexOf(':');
     if (i <= 0) continue; // skip blanks and lines without a "name: value" split
     const k = line.slice(0, i).trim();
-    if (k) out[k] = line.slice(i + 1).trim();
+    if (k) lines.push([k, line.slice(i + 1).trim()]);
   }
-  return Object.keys(out).length ? out : undefined;
+  // In line order, so the last line of a name wins whatever its spelling.
+  return normalizeHeaders(lines);
 }
 
 /**
@@ -209,6 +212,7 @@ const KNOWN_VALIDATION_CODES = new Set<string>([
   'output-limit',
   'content-filter',
   'empty-reply',
+  'busy',
 ]);
 
 /**
@@ -222,6 +226,17 @@ export function draftValidationPatch(p: ProviderConfig, result: ProviderValidati
     return { validationError: code };
   }
   return { draft: false, enabled: p.enableOnValidate ?? true, validationError: undefined, enableOnValidate: undefined };
+}
+
+/**
+ * Settings edit only the first key (the one requests use); any further keys a
+ * backup carries stay as they are. A cleared first key keeps its slot while
+ * others follow, so a request still finds no key rather than another one.
+ */
+export function withFirstKey(keys: string[], first: string): string[] {
+  const rest = keys.slice(1);
+  if (first) return [first, ...rest];
+  return rest.length ? ['', ...rest] : [];
 }
 
 /** The connection fingerprint, for callers outside the card. */
@@ -292,7 +307,7 @@ function ProviderCard({
   }, []);
 
   // OpenRouter's /models is public and Ollama is local → no key needed to list.
-  const fetchNeedsKey = providerModelsNeedKey(view.kind) && !view.apiKeys[0];
+  const fetchNeedsKey = providerModelsNeedKey(view.kind) && !effectiveApiKey(view);
 
   /** Drop the form edits, including raw header text that never parsed. */
   const discard = () => {
@@ -383,6 +398,11 @@ function ProviderCard({
       }
       const latency = Math.round(performance.now() - start);
       if (!res.ok) {
+        // A check that never ran is not a verdict: record nothing.
+        if (res.errorCode === 'busy') {
+          notifications.show({ color: 'sand', message: providerValidationError(res) });
+          return;
+        }
         if (mode === 'draft') await onUpdate(draftValidationPatch(p, res)).catch(saveFailed);
         failed(providerValidationError(res));
         return;
@@ -605,7 +625,7 @@ function ProviderCard({
               size="xs"
               placeholder="sk-…"
               value={view.apiKeys[0] ?? ''}
-              onChange={(e) => editConn({ apiKeys: e.currentTarget.value ? [e.currentTarget.value] : [] })}
+              onChange={(e) => editConn({ apiKeys: withFirstKey(view.apiKeys, e.currentTarget.value) })}
             />
             <Textarea
               label={m.provider_headers()}
@@ -845,7 +865,12 @@ export default function ProviderSettings({ config, onSave }: ProviderSettingsPro
         if (partial.enabled === false && target.enabled) return current;
         if (partial.draft === true && !target.draft) return current;
       }
-      return { ...current, providers: current.providers.map((p) => (p.id === id ? { ...p, ...partial } : p)) };
+      // Clearing every custom header: start a new cache generation, so the
+      // engine never lands on header-less keys written while headers applied.
+      const clearsHeaders =
+        'extraHeaders' in partial && !partial.extraHeaders && Object.keys(target.extraHeaders ?? {}).length > 0;
+      const patch = clearsHeaders ? { ...partial, cacheGeneration: randomId() } : partial;
+      return { ...current, providers: current.providers.map((p) => (p.id === id ? { ...p, ...patch } : p)) };
     });
 
   const remove = (id: string) =>

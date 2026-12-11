@@ -11,8 +11,8 @@
  */
 
 import { createProxyService, registerService, type ProxyServiceKey } from '@webext-core/proxy-service';
-import type { LlmProviderKind } from '@/data/models';
-import { resolveProviderBaseURL } from '@/services/config/provider-endpoint';
+import { effectiveApiKey, type LlmProviderKind } from '@/data/models';
+import { resolveProviderBaseURL, splitBaseURL } from '@/services/config/provider-endpoint';
 import { fetchJson } from '@/services/request';
 
 export interface ListModelsInput {
@@ -25,8 +25,6 @@ export interface ListModelsInput {
   extraHeaders?: Record<string, string>;
 }
 
-const stripTrailingSlash = (s: string) => s.replace(/\/+$/, '');
-
 /** OpenAI-shaped `{ data: [{ id }] }` response. */
 interface OpenAiModelsResponse {
   data?: Array<{ id?: string }>;
@@ -38,19 +36,48 @@ interface GoogleModelsResponse {
 
 const sortUnique = (ids: string[]) => Array.from(new Set(ids.filter(Boolean))).sort((a, b) => a.localeCompare(b));
 
+/**
+ * Defaults first, then the user's custom headers replace any default of the
+ * same name (case-insensitive) — the order the SDKs use for real requests, so
+ * listing models authenticates exactly like validation and translation.
+ */
+export function mergeHeaders(defaults: Record<string, string>, extra?: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = { ...defaults };
+  for (const [name, value] of Object.entries(extra ?? {})) {
+    for (const k of Object.keys(out)) if (k.toLowerCase() === name.toLowerCase()) delete out[k];
+    out[name] = value;
+  }
+  return out;
+}
+
+/** `base` + endpoint path, keeping the configured query string after the path. */
+function endpointURL(base: string, query: URLSearchParams, path: string): URL {
+  const url = new URL(base);
+  url.pathname = `${url.pathname.replace(/\/+$/, '')}${path}`;
+  for (const [name, value] of query) url.searchParams.append(name, value);
+  return url;
+}
+
 export class ModelsService {
   async list(input: ListModelsInput): Promise<string[]> {
     const { kind, apiKey, extraHeaders } = input;
-    const baseURL = resolveProviderBaseURL(input.baseURL);
+    const configured = resolveProviderBaseURL(input.baseURL);
     const key = apiKey?.trim() ?? '';
 
     if (kind === 'google') {
-      // Gemini: key in the query string; no Bearer header.
-      const base = stripTrailingSlash(baseURL || 'https://generativelanguage.googleapis.com/v1beta');
-      const res = await fetchJson<GoogleModelsResponse>(`${base}/models?key=${encodeURIComponent(key)}&pageSize=1000`, {
-        method: 'GET',
-        headers: { ...extraHeaders },
-      });
+      // Gemini: the credential goes in `key`. Use the one translation uses: a
+      // custom x-goog-api-key header wins over the API key field (the SDK sends
+      // that header and lets custom headers override it). A `key` in the
+      // configured address is reserved, never a second credential.
+      const { base, query } = splitBaseURL(configured || 'https://generativelanguage.googleapis.com/v1beta', ['key']);
+      const url = endpointURL(base, query, '/models');
+      url.searchParams.set('key', effectiveApiKey({ kind, apiKeys: key ? [key] : [], extraHeaders }));
+      url.searchParams.set('pageSize', '1000');
+      // The credential travels once, in `key`; the header form is not sent too.
+      const headers = Object.fromEntries(
+        Object.entries(extraHeaders ?? {}).filter(([n]) => n.toLowerCase() !== 'x-goog-api-key')
+      );
+      const res = await fetchJson<GoogleModelsResponse>(url.toString(), { method: 'GET', headers });
       const ids = (res.models ?? [])
         .filter((m) => !m.supportedGenerationMethods || m.supportedGenerationMethods.includes('generateContent'))
         .map((m) => (m.name ?? '').replace(/^models\//, ''));
@@ -60,16 +87,24 @@ export class ModelsService {
     // OpenAI / OpenRouter / Anthropic / openai-compatible all expose `/models`
     // returning `{ data: [{ id }] }`. Only the base URL and auth headers differ.
     // `kind` is non-google here (google returned above); cast narrows the index.
-    const base = stripTrailingSlash(baseURL || DEFAULT_BASE[kind as Exclude<LlmProviderKind, 'google'>]);
-    const headers: Record<string, string> = { ...extraHeaders };
-    if (kind === 'anthropic' || kind === 'anthropic-compatible') {
-      if (key) headers['x-api-key'] = key;
-      headers['anthropic-version'] = '2023-06-01';
-      headers['anthropic-dangerous-direct-browser-access'] = 'true';
+    const { base, query } = splitBaseURL(configured || DEFAULT_BASE[kind as Exclude<LlmProviderKind, 'google'>]);
+    const anthropic = kind === 'anthropic' || kind === 'anthropic-compatible';
+    // The Anthropic SDK serves the bare official host from `/v1`; list there too.
+    const root = new URL(base);
+    if (anthropic && root.origin === 'https://api.anthropic.com' && /^\/?$/.test(root.pathname)) root.pathname = '/v1';
+    const defaults: Record<string, string> = {};
+    if (anthropic) {
+      if (key) defaults['x-api-key'] = key;
+      defaults['anthropic-version'] = '2023-06-01';
+      defaults['anthropic-dangerous-direct-browser-access'] = 'true';
     } else if (key) {
-      headers.Authorization = `Bearer ${key}`;
+      defaults.Authorization = `Bearer ${key}`;
     }
-    const res = await fetchJson<OpenAiModelsResponse>(`${base}/models`, { method: 'GET', headers });
+    const url = endpointURL(root.toString(), query, '/models');
+    const res = await fetchJson<OpenAiModelsResponse>(url.toString(), {
+      method: 'GET',
+      headers: mergeHeaders(defaults, extraHeaders),
+    });
     return sortUnique((res.data ?? []).map((m) => m.id ?? ''));
   }
 }

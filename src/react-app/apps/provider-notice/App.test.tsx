@@ -5,7 +5,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import ProviderNoticeApp from './App';
 
 const hooks = vi.hoisted(() => ({
-  onNotice: undefined as undefined | ((message: { data: { reason: 'unvalidated' | 'unavailable' } }) => void),
+  onNotice: undefined as
+    | undefined
+    | ((message: { data: { reason: 'unvalidated' | 'unavailable'; providerId: string } }) => void),
   onConfig: undefined as undefined | (() => void),
   show: vi.fn(),
 }));
@@ -32,11 +34,24 @@ it('shows each reason once per page load, and again after a config change', () =
     </MantineProvider>
   );
   // Page translation keeps failing batch after batch as the reader scrolls.
-  for (let i = 0; i < 5; i++) hooks.onNotice!({ data: { reason: 'unvalidated' } });
+  for (let i = 0; i < 5; i++) hooks.onNotice!({ data: { reason: 'unvalidated', providerId: 'a' } });
   expect(hooks.show).toHaveBeenCalledOnce();
-  hooks.onNotice!({ data: { reason: 'unavailable' } });
+  hooks.onNotice!({ data: { reason: 'unavailable', providerId: 'a' } });
   expect(hooks.show).toHaveBeenCalledTimes(2);
   hooks.onConfig!();
-  hooks.onNotice!({ data: { reason: 'unvalidated' } });
+  hooks.onNotice!({ data: { reason: 'unvalidated', providerId: 'a' } });
   expect(hooks.show).toHaveBeenCalledTimes(3);
+});
+
+it('two engines failing on one page each get their notice', () => {
+  hooks.show.mockClear();
+  render(
+    <MantineProvider>
+      <ProviderNoticeApp />
+    </MantineProvider>
+  );
+  hooks.onNotice!({ data: { reason: 'unvalidated', providerId: 'a' } });
+  hooks.onNotice!({ data: { reason: 'unvalidated', providerId: 'b' } });
+  hooks.onNotice!({ data: { reason: 'unvalidated', providerId: 'a' } });
+  expect(hooks.show).toHaveBeenCalledTimes(2);
 });

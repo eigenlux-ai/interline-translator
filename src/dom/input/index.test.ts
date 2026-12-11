@@ -381,6 +381,24 @@ describe('InputTranslator re-translate cutoff', () => {
     t.stop();
   });
 
+  it('the wait for the cutoff spends the same deadline the background gets', async () => {
+    const input = field();
+    let release!: (v: number) => void;
+    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+    t.start();
+    const before = Date.now();
+    trigger(input);
+    await tick();
+    await new Promise((r) => setTimeout(r, 20)); // the frame answers late
+    release(1234);
+    await tick();
+    const deadline = translate.mock.calls[0][2] as number;
+    // Fixed when the gesture started (budget 50ms in this suite), not when the request left.
+    expect(deadline).toBeLessThanOrEqual(before + 50 + 5);
+    expect(deadline).toBeLessThan(Date.now() + 50 - 10);
+    t.stop();
+  });
+
   it('omits the field when there is no cutoff', async () => {
     const input = field();
     const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: async () => undefined });

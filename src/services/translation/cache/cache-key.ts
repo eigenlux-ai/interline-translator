@@ -5,7 +5,7 @@
  * runs and across machines, and must NOT leak secrets:
  *
  *   - include only a whitelist of provider fields that actually change output
- *     (id/kind/model/baseURL + selected providerOptions);
+ *     (id/kind/model/baseURL, providerOptions, params, custom headers);
  *   - NEVER include API keys (plaintext secret) or volatile fields (enabled,
  *     label, apiKeys array) — those don't change the translation;
  *   - serialize the parts as a JSON tuple, then SHA-256 → hex.
@@ -53,14 +53,31 @@ export function stableProviderFingerprint(p: ProviderConfig): string {
   // params (temperature/maxOutputTokens/reasoning) change the generated text, so
   // they belong in the key exactly like providerOptions — without them, lowering
   // the temperature and re-translating would just replay the old cached text.
-  return JSON.stringify([
+  const parts = [
     p.id,
     p.kind,
     p.model,
     p.baseURL ?? '',
     stableStringify(p.providerOptions ?? {}),
     stableStringify(p.params ?? {}),
-  ]);
+  ];
+  // A gateway may pick the backend, tenant or glossary from ANY header,
+  // credentials included, so every custom header separates cached output.
+  // Names are case-insensitive. The fingerprint only feeds hashes and the
+  // in-memory job key; it is never stored as is. No headers → the exact
+  // fingerprint earlier versions produced, so existing cache stays valid.
+  const headers = canonicalHeaders(p.extraHeaders);
+  if (headers) parts.push(headers);
+  if (p.cacheGeneration) parts.push(`generation:${p.cacheGeneration}`);
+  return JSON.stringify(parts);
+}
+
+function canonicalHeaders(h: Record<string, string> | undefined): string {
+  // Values exactly as sent: a gateway sees every byte, so two values that only
+  // differ in whitespace may route differently. Names are case-insensitive.
+  const entries = Object.entries(h ?? {}).map(([k, v]) => [k.toLowerCase(), v] as const);
+  if (!entries.length) return '';
+  return stableStringify(Object.fromEntries(entries));
 }
 
 async function sha256Hex(input: string): Promise<string> {

@@ -203,6 +203,9 @@ export class InputTranslator {
       // frame. The wait shares the request's time budget and ends on cancel
       // (stop / invalidation), so a late answer never sends a request for a
       // gesture that already failed or was cancelled.
+      // One absolute deadline for the whole gesture, fixed now: the background
+      // gets the same instant, so the wait below never extends its budget.
+      const deadline = Date.now() + INPUT_TRANSLATION_TIMEOUT_MS;
       const budget = AbortSignal.any([signal, AbortSignal.timeout(INPUT_TRANSLATION_TIMEOUT_MS)]);
       const freshSince = await untilAborted(this.opts.freshSince?.(), budget);
       const translated = await translateInput(
@@ -214,7 +217,8 @@ export class InputTranslator {
           context: { title: document.title.trim().slice(0, 200) || undefined },
           ...(freshSince !== undefined ? { freshSince } : {}),
         },
-        budget
+        budget,
+        deadline
       );
       if (signal.aborted) return;
       // Empty output guard: engines legitimately return '' (think-only LLM

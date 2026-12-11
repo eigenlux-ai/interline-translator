@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Config, ProviderConfig } from '@/data/models';
-import { computeCacheKey, singleTranslationKey, type CacheKeyInput } from './cache-key';
+import { computeCacheKey, singleTranslationKey, stableProviderFingerprint, type CacheKeyInput } from './cache-key';
 
 const provider: ProviderConfig = {
   id: 'p1',
@@ -164,4 +164,34 @@ it('separates provider model and endpoint containing the old delimiter', async (
   const a = { ...base, provider: { ...provider, model: 'a~b', baseURL: 'c' } };
   const b = { ...base, provider: { ...provider, model: 'a', baseURL: 'b~c' } };
   expect(await computeCacheKey(a)).not.toBe(await computeCacheKey(b));
+});
+
+describe('stableProviderFingerprint — custom headers', () => {
+  const base = { id: 'gw', kind: 'openai-compatible' as const, apiKeys: ['k'], model: 'm', enabled: true };
+  it('is unchanged for an engine without headers (existing cache stays valid)', () => {
+    expect(stableProviderFingerprint(base)).toBe(JSON.stringify(['gw', 'openai-compatible', 'm', '', '{}', '{}']));
+    expect(stableProviderFingerprint({ ...base, extraHeaders: {} })).toBe(stableProviderFingerprint(base));
+  });
+  it('separates any header, credentials included; names are case-insensitive', () => {
+    const a = stableProviderFingerprint({ ...base, extraHeaders: { 'X-Route': 'A' } });
+    expect(a).not.toBe(stableProviderFingerprint({ ...base, extraHeaders: { 'X-Route': 'B' } }));
+    expect(a).toBe(stableProviderFingerprint({ ...base, extraHeaders: { 'x-route': 'A' } }));
+    expect(stableProviderFingerprint({ ...base, extraHeaders: { Authorization: 'tenant-a' } })).not.toBe(
+      stableProviderFingerprint({ ...base, extraHeaders: { Authorization: 'tenant-b' } })
+    );
+  });
+});
+
+describe('stableProviderFingerprint — cache generation', () => {
+  it('a cleared engine with a new generation never reuses header-less keys', () => {
+    const base = { id: 'gw', kind: 'openai-compatible' as const, apiKeys: ['k'], model: 'm', enabled: true };
+    expect(stableProviderFingerprint({ ...base, cacheGeneration: 'g1' })).not.toBe(stableProviderFingerprint(base));
+  });
+});
+
+it('header values count byte for byte; only names ignore case', () => {
+  const base = { id: 'gw', kind: 'openai-compatible' as const, apiKeys: ['k'], model: 'm', enabled: true };
+  expect(stableProviderFingerprint({ ...base, extraHeaders: { 'X-Route': 'A\u00a0' } })).not.toBe(
+    stableProviderFingerprint({ ...base, extraHeaders: { 'X-Route': 'A' } })
+  );
 });

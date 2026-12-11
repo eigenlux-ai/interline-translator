@@ -56,6 +56,15 @@ describe('exportableConfig', () => {
     expect(cfg.providers.find((p) => p.id === 'my-openai')!.apiKeys).toEqual(['sk-secret']);
   });
 
+  it('drops address query strings, which may carry a credential, unless asked to keep them', () => {
+    const cfg = withSecret();
+    cfg.providers[1] = { ...cfg.providers[1], baseURL: 'https://gw.example/v1?subscription-key=query-secret' };
+    const out = exportableConfig(cfg);
+    expect(out.providers[1].baseURL).toBe('https://gw.example/v1');
+    expect(JSON.stringify(out)).not.toContain('query-secret');
+    expect(exportableConfig(cfg, true).providers[1].baseURL).toContain('query-secret');
+  });
+
   it('keeps the keys only when explicitly asked to', () => {
     const cfg = withSecret();
     expect(exportableConfig(cfg, true)).toEqual(cfg);

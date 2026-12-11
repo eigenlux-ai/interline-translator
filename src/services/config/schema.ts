@@ -9,7 +9,7 @@
  */
 
 import { z } from 'zod';
-import { BILINGUAL_STYLES, DISPLAY_MODES, type Config } from '@/data/models';
+import { BILINGUAL_STYLES, DISPLAY_MODES, normalizeHeaders, type Config, type ProviderConfig } from '@/data/models';
 import { UI_LANGS } from '@/data/models/lang';
 import { CACHE_TTL_DAYS, defaultCacheConfig } from './cache-defaults';
 import { defaultInputTranslation, getBrowserTranslationTarget } from './language-defaults';
@@ -27,6 +27,9 @@ const providerKind = z.enum([
   'google-mt',
 ]);
 
+/** The longest engine id a pinned subtitle engine may reference. */
+const MAX_PROVIDER_ID = 200;
+
 const providerFields = z.object({
   id: z.string().min(1),
   kind: providerKind,
@@ -36,11 +39,13 @@ const providerFields = z.object({
   // A corrupt non-string address must remain distinct from the empty default.
   baseURL: z.string().optional().catch('Invalid endpoint value'),
   model: z.string(),
+  // One value per name (case-insensitive): what the form saves and the SDKs send.
   extraHeaders: z.record(z.string(), z.string()).optional(),
   enabled: z.boolean(),
   draft: z.boolean().optional(),
   validationError: z.string().optional().catch(undefined),
   enableOnValidate: z.boolean().optional().catch(undefined),
+  cacheGeneration: z.string().optional().catch(undefined),
   providerOptions: z.record(z.string(), z.unknown()).optional(),
   // `.optional()` so configs saved before this field validate (no migration).
   // Deliberately NO range cap on temperature: the sane range is a UI affordance
@@ -61,9 +66,83 @@ const providerFields = z.object({
 });
 
 /** Exported so a corrupted `providers` array can be salvaged one entry at a time. */
-export const providerConfigSchema = providerFields.transform((provider) =>
-  provider.baseURL && !isValidBaseURL(provider.baseURL) ? { ...provider, enabled: false, draft: true } : provider
-);
+export const providerConfigSchema = providerFields.transform((raw) => {
+  // One value per header name (case-insensitive), the last spelling winning:
+  // what the form saves and the SDKs send. A stored engine whose same-named
+  // headers disagreed may now send a different value than the one it was
+  // validated with (a credential, a tenant), so it goes back to the gate.
+  const extraHeaders = normalizeHeaders(raw.extraHeaders);
+  const provider = { ...raw, extraHeaders };
+  if (!extraHeaders) delete provider.extraHeaders;
+  // Back to the gate with a bad address; a validated engine records its switch
+  // so passing validation later restores it rather than turning it on.
+  if (provider.baseURL && !isValidBaseURL(provider.baseURL)) {
+    return provider.draft
+      ? { ...provider, enabled: false }
+      : { ...provider, enabled: false, draft: true, enableOnValidate: raw.enabled };
+  }
+  if (!provider.draft && provider.kind !== 'google-mt' && headersConflict(raw.extraHeaders)) {
+    return { ...provider, draft: true, enabled: false, enableOnValidate: raw.enabled };
+  }
+  return provider;
+});
+
+/** Two spellings of one header name with different values. */
+function headersConflict(h: Record<string, string> | undefined): boolean {
+  const seen = new Map<string, string>();
+  for (const [name, value] of Object.entries(h ?? {})) {
+    const key = name.toLowerCase();
+    if (seen.has(key) && seen.get(key) !== value) return true;
+    seen.set(key, value);
+  }
+  return false;
+}
+
+/**
+ * Engine ids must be unique: settings, validation and deletion address an
+ * engine by id, so two entries sharing one would be edited, validated and
+ * removed together. The first keeps its id (existing references already
+ * resolve to it). Each later duplicate gets a fresh id that avoids every id in
+ * use and every `reserved` reference (the default and pinned subtitle ids,
+ * even when no engine has them yet, so a renamed copy never silently becomes
+ * the chosen engine). A renamed LLM engine goes back to the validation gate;
+ * the keyless free MT has no gate, so it keeps its switch.
+ */
+export function dedupeProviderIds(
+  providers: ProviderConfig[],
+  reserved: (string | undefined)[] = []
+): ProviderConfig[] {
+  const taken = new Set<string>([...providers.map((p) => p.id), ...reserved.filter((r): r is string => !!r)]);
+  const kept = new Set<string>();
+  return providers.map((p) => {
+    if (!kept.has(p.id)) {
+      kept.add(p.id);
+      return p;
+    }
+    // Stay within the 200 characters a pinned subtitle engine id may have.
+    const fresh = (n: number) => `${p.id.slice(0, MAX_PROVIDER_ID - `-${n}`.length)}-${n}`;
+    let n = 2;
+    while (taken.has(fresh(n))) n++;
+    const id = fresh(n);
+    taken.add(id);
+    kept.add(id);
+    if (p.kind === 'google-mt') return { ...p, id };
+    return {
+      ...p,
+      id,
+      draft: true,
+      enabled: false,
+      validationError: undefined,
+      enableOnValidate: p.draft ? (p.enableOnValidate ?? true) : p.enabled,
+    };
+  });
+}
+
+/** Provider ids a config refers to by name. */
+export function referencedProviderIds(config: Pick<Config, 'translate' | 'videoSubtitles'>): (string | undefined)[] {
+  const subtitles = config.videoSubtitles.translation.provider;
+  return [config.translate.defaultProviderId, subtitles.mode === 'fixed' ? subtitles.providerId : undefined];
+}
 
 const siteMode = z.enum(['auto', 'always', 'never']);
 
@@ -88,7 +167,7 @@ export const videoSubtitlesSchema = z
         ]),
         provider: z.discriminatedUnion('mode', [
           z.object({ mode: z.literal('inherit') }).strict(),
-          z.object({ mode: z.literal('fixed'), providerId: z.string().min(1).max(200) }).strict(),
+          z.object({ mode: z.literal('fixed'), providerId: z.string().min(1).max(MAX_PROVIDER_ID) }).strict(),
         ]),
       })
       .strict(),
@@ -136,7 +215,8 @@ export const cacheConfigSchema = z
   })
   .strict();
 
-export const configSchema = z.object({
+/** The config's fields, section by section (salvage parses them one at a time). */
+export const configShapeSchema = z.object({
   version: z.number().int().nonnegative(),
   // `.default(...)` so configs saved before this field validate (no migration).
   cache: cacheConfigSchema.default(defaultCacheConfig),
@@ -207,7 +287,13 @@ export const configSchema = z.object({
     // ambiguous shape still falls back to the whole-block layout by design.
     paragraphInterleave: z.boolean().default(true),
   }),
-}) satisfies z.ZodType<Config>;
+});
+
+/** A full config: every section valid, and engine ids unique. */
+export const configSchema = configShapeSchema.transform((config) => ({
+  ...config,
+  providers: dedupeProviderIds(config.providers, referencedProviderIds(config)),
+})) satisfies z.ZodType<Config>;
 
 /** Stable id of the seeded free MT provider (works with no API key). */
 export const FREE_MT_PROVIDER_ID = 'google-free';

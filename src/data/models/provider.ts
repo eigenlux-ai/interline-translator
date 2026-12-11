@@ -78,6 +78,13 @@ export interface ProviderConfig {
    * on when validated.
    */
   enableOnValidate?: boolean;
+  /**
+   * Set when the engine's custom headers are cleared. Versions before 1.3
+   * keyed the cache without headers, so a header-less key may hold output
+   * produced under a header (another tenant, another backend). A fresh value
+   * keeps the cleared engine off those entries.
+   */
+  cacheGeneration?: string;
   /** Passed through to ai-sdk `providerOptions` (e.g. reasoning toggles). */
   providerOptions?: Record<string, unknown>;
   /** Engine knobs set in settings (temperature / maxOutputTokens / reasoning). */
@@ -91,6 +98,38 @@ export interface ProviderConfig {
  */
 export function providerModelsNeedKey(kind: ProviderKind): boolean {
   return kind === 'openai' || kind === 'anthropic' || kind === 'google';
+}
+
+/**
+ * One value per header name, case-insensitively; a later line wins. HTTP
+ * treats names case-insensitively, so two spellings would otherwise both be
+ * sent (or merged) and could never be told apart by the cache.
+ */
+export function normalizeHeaders(
+  h: Record<string, string> | [string, string][] | undefined
+): Record<string, string> | undefined {
+  if (!h) return undefined;
+  const out: Record<string, string> = {};
+  for (const [name, value] of Array.isArray(h) ? h : Object.entries(h)) {
+    for (const k of Object.keys(out)) if (k.toLowerCase() === name.toLowerCase()) delete out[k];
+    out[name] = value;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * The credential a request for this engine actually uses. For Gemini a custom
+ * `x-goog-api-key` header wins over the API key field (the SDK lets custom
+ * headers override the one it builds), so a key kept only in that header
+ * still counts as a key. Every other kind uses the first key.
+ */
+export function effectiveApiKey(p: Pick<ProviderConfig, 'kind' | 'apiKeys' | 'extraHeaders'>): string {
+  if (p.kind === 'google') {
+    const header = Object.entries(p.extraHeaders ?? {}).find(([n]) => n.toLowerCase() === 'x-goog-api-key')?.[1];
+    if (header?.trim()) return header.trim();
+    // An empty header line is no credential; the field's key is used instead.
+  }
+  return p.apiKeys[0] ?? '';
 }
 
 /**
