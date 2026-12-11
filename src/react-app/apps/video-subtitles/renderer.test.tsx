@@ -12,6 +12,11 @@ import { defaultVideoSubtitles } from '@/services/config/video-subtitles';
 import { mountVideoSubtitleRenderer, PlayerSubtitles } from './renderer';
 
 const render = (node: ReactElement) => renderTree(<MantineProvider env="test">{node}</MantineProvider>);
+/** Open a Select: since Mantine 9.9 its dropdown stays hidden until its position is computed. */
+const open = async (input: HTMLElement) => {
+  fireEvent.click(input);
+  await act(async () => {});
+};
 afterEach(cleanup);
 function fixture(): VideoSubtitleView {
   return {
@@ -127,7 +132,7 @@ describe('player subtitle controls', () => {
       exact: false,
       selector: 'input[role="combobox"]',
     });
-    fireEvent.click(target);
+    await open(target);
     await act(async () => {
       fireEvent.click(view.getByRole('option', { name: '日本語' }));
     });
@@ -138,7 +143,7 @@ describe('player subtitle controls', () => {
         <PlayerSubtitles view={data} actions={commands} />
       </MantineProvider>
     );
-    fireEvent.click(target);
+    await open(target);
     await act(async () => {
       fireEvent.click(view.getByRole('option', { name: m.video_subtitles_inherit() }));
     });
@@ -189,7 +194,7 @@ describe('player subtitle controls', () => {
     commands.patch.mockRejectedValueOnce(new Error('disconnected'));
     const view = render(<PlayerSubtitles view={fixture()} actions={commands} />);
     fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }));
-    fireEvent.click(view.getByLabelText(m.display_label(), { selector: 'input[role="combobox"]' }));
+    await open(view.getByLabelText(m.display_label(), { selector: 'input[role="combobox"]' }));
     await act(async () => {
       fireEvent.click(view.getByRole('option', { name: m.display_original() }));
     });

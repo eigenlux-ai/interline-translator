@@ -87,9 +87,10 @@ const modal = (trapFocus?: boolean) => (
 it('wraps Tab and Shift+Tab at the ends of a Modal', async () => {
   const { shadowRoot, byId, tab } = await mount(modal());
   expect(shadowRoot.activeElement).toBe(byId('first'));
-  expect(tab().defaultPrevented).toBe(false);
+  // Since Mantine 9.9 the trap moves focus on every Tab, not only at the ends.
+  expect(tab().defaultPrevented).toBe(true);
+  expect(shadowRoot.activeElement).toBe(byId('last'));
 
-  byId('last').focus();
   expect(tab().defaultPrevented).toBe(true);
   expect(shadowRoot.activeElement).toBe(byId('first'));
 
