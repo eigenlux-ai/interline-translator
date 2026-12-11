@@ -15,7 +15,7 @@
  * and an unset knob is never sent upstream.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Autocomplete,
   Badge,
@@ -247,6 +247,27 @@ export function providerConnFingerprint(p: ProviderConfig): string {
   return connFingerprint(p);
 }
 
+function LockedControl({ name, reason, children }: { name: string; reason: string; children: ReactNode }) {
+  const reasonId = useId();
+  return (
+    <Tooltip events={{ hover: true, focus: true, touch: true }} label={reason} disabled={!reason} withArrow>
+      <Box
+        role={reason ? 'group' : undefined}
+        aria-label={reason ? name : undefined}
+        aria-describedby={reason ? reasonId : undefined}
+        tabIndex={reason ? 0 : undefined}
+      >
+        {children}
+        {reason && (
+          <span id={reasonId} hidden>
+            {reason}
+          </span>
+        )}
+      </Box>
+    </Tooltip>
+  );
+}
+
 function ProviderCard({
   p,
   inUse,
@@ -451,7 +472,8 @@ function ProviderCard({
   const inUseLabel =
     inUse === 'default' ? m.provider_in_use_default() : inUse === 'subtitles' ? m.provider_in_use_subtitles() : '';
   const switchName = m.provider_enable_aria({ name: p.label || p.id });
-  const switchLocked = !!inUse && p.enabled;
+  const inUseSwitchReason = p.enabled ? inUseLabel : '';
+  const switchReason = p.draft ? m.provider_enable_after_validate() : inUseSwitchReason;
 
   if (p.kind === 'google-mt') {
     return (
@@ -469,26 +491,15 @@ function ProviderCard({
                 {p.kind}
               </Text>
             </Group>
-            <Tooltip
-              events={{ hover: true, focus: true, touch: true }}
-              label={inUseLabel}
-              disabled={!switchLocked}
-              withArrow
-            >
-              <Box
-                role={switchLocked ? 'group' : undefined}
-                aria-label={switchLocked ? switchName : undefined}
-                tabIndex={switchLocked ? 0 : undefined}
-              >
-                <Switch
-                  size="sm"
-                  checked={p.enabled}
-                  disabled={switchLocked}
-                  onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
-                  aria-label={switchName}
-                />
-              </Box>
-            </Tooltip>
+            <LockedControl name={switchName} reason={inUseSwitchReason}>
+              <Switch
+                size="sm"
+                checked={p.enabled}
+                disabled={!!inUseSwitchReason}
+                onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
+                aria-label={switchName}
+              />
+            </LockedControl>
           </Group>
           <Text size="xs" c="dimmed">
             {m.provider_free_desc()}
@@ -541,37 +552,24 @@ function ProviderCard({
             {/* Can't enable an unvalidated engine, nor switch off one in use. Box
                 wrapper lets the tooltip show over the disabled switch (which
                 itself swallows pointer events). */}
-            <Tooltip
-              events={{ hover: true, focus: true, touch: true }}
-              label={p.draft ? m.provider_enable_after_validate() : inUseLabel}
-              disabled={!p.draft && !switchLocked}
-              withArrow
-            >
-              <Box
-                role={p.draft || switchLocked ? 'group' : undefined}
-                aria-label={p.draft || switchLocked ? switchName : undefined}
-                tabIndex={p.draft || switchLocked ? 0 : undefined}
-              >
-                <Switch
-                  size="sm"
-                  checked={p.enabled}
-                  disabled={p.draft || switchLocked}
-                  onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
-                  aria-label={switchName}
-                />
-              </Box>
-            </Tooltip>
+            <LockedControl name={switchName} reason={switchReason}>
+              <Switch
+                size="sm"
+                checked={p.enabled}
+                disabled={!!switchReason}
+                onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
+                aria-label={switchName}
+              />
+            </LockedControl>
             {/* In use: settings name the replacement first. A draft holds nothing
                 of value — delete freely. A validated engine carries a working
                 key: one mis-click must not eat it. */}
             {inUse ? (
-              <Tooltip events={{ hover: true, focus: true, touch: true }} label={inUseLabel} withArrow>
-                <Box role="group" tabIndex={0} aria-label={m.provider_remove()}>
-                  <Button size="compact-sm" variant="subtle" color="danger" disabled>
-                    {m.provider_remove()}
-                  </Button>
-                </Box>
-              </Tooltip>
+              <LockedControl name={`${m.provider_remove()} ${p.label || p.id}`} reason={inUseLabel}>
+                <Button size="compact-sm" variant="subtle" color="danger" disabled>
+                  {m.provider_remove()}
+                </Button>
+              </LockedControl>
             ) : p.draft ? (
               <Button size="compact-sm" variant="subtle" color="danger" onClick={onRemove}>
                 {m.provider_remove()}
@@ -809,7 +807,7 @@ function ProviderCard({
                   {m.provider_edit_pending()}
                 </Text>
                 <Group gap="xs" wrap="nowrap">
-                  <Button size="compact-sm" variant="subtle" disabled={validating} onClick={discard}>
+                  <Button size="compact-xs" variant="subtle" disabled={validating} onClick={discard}>
                     {m.provider_discard_changes()}
                   </Button>
                   <Button
@@ -831,18 +829,12 @@ function ProviderCard({
                     {m.provider_validated_usable()}
                   </Text>
                   {lastLatency !== null && (
-                    <Badge
-                      fz="xs"
-                      size="sm"
-                      variant="light"
-                      color="teal"
-                      c="light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-2))"
-                    >
+                    <Badge fz="xs" size="sm" variant="light" color="teal" className={cls.latency}>
                       {lastLatency}ms
                     </Badge>
                   )}
                 </Group>
-                <Button size="compact-sm" variant="subtle" loading={validating} onClick={validate}>
+                <Button size="compact-xs" variant="subtle" loading={validating} onClick={validate}>
                   {m.provider_revalidate()}
                 </Button>
               </Group>

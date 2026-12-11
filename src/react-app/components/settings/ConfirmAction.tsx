@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Group, Popover, Stack, Text, type ButtonProps } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { m } from '@/paraglide/messages.js';
@@ -25,6 +25,7 @@ export default function ConfirmAction({
 }: ConfirmActionProps) {
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
+  const descriptionId = useId();
   const submitted = useRef(false);
   const target = useRef<HTMLButtonElement>(null);
 
@@ -63,7 +64,17 @@ export default function ConfirmAction({
   };
 
   return (
-    <Popover opened={opened} onChange={setOpened} position={position} trapFocus returnFocus withArrow shadow="md">
+    <Popover
+      opened={opened}
+      onChange={setOpened}
+      closeOnEscape={!busy}
+      closeOnClickOutside={!busy}
+      position={position}
+      trapFocus
+      returnFocus
+      withArrow
+      shadow="md"
+    >
       <Popover.Target>
         <Button
           ref={target}
@@ -74,15 +85,17 @@ export default function ConfirmAction({
           onClick={(event) => {
             event.currentTarget.focus();
             submitted.current = false;
-            setOpened(true);
+            setOpened((open) => !open);
           }}
         >
           {label}
         </Button>
       </Popover.Target>
-      <Popover.Dropdown maw={240}>
+      <Popover.Dropdown maw={240} aria-describedby={descriptionId}>
         <Stack gap="xs">
-          <Text size="sm">{message}</Text>
+          <Text id={descriptionId} size="sm">
+            {message}
+          </Text>
           <Group gap="xs" justify="flex-end">
             <Button data-autofocus size="compact-sm" variant="default" disabled={busy} onClick={() => setOpened(false)}>
               {m.common_cancel()}

@@ -17,8 +17,10 @@
   overflow: hidden;
 }
 .choice[data-compact] {
+  position: relative;
   min-height: 64px;
   padding: 8px;
+  padding-block-start: 14px;
 }
 .choice[aria-pressed='true'] {
   border-color: var(--choice-accent);
@@ -53,6 +55,9 @@
   color: #fffdf8;
 }
 .choice[data-compact] .tick {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
   width: 12px;
   height: 12px;
 }
@@ -61,7 +66,7 @@
     filter var(--options-motion, 150ms ease),
     opacity var(--options-motion, 150ms ease);
 }
-.choice[data-blur-swatch]:is(:hover, :focus-visible) .gloss {
+.choice[data-preset='blur']:is(:hover, :focus-visible) .gloss {
   filter: none !important;
   opacity: 1 !important;
 }

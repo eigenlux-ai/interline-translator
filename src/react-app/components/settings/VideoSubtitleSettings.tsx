@@ -1,5 +1,5 @@
 /** Independent subtitle preferences; every edit uses the background field gateway. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Accordion,
   Alert,
@@ -31,20 +31,24 @@ export default function VideoSubtitleSettings({ config, onOpenCache }: { config:
   const preferences = config.videoSubtitles;
   const projection = toPublicConfig(config);
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(0);
+  const latestOperation = useRef(0);
+  const busy = pending > 0;
   const run = async (operation: () => Promise<unknown>, action: string, success = m.video_subtitles_saved()) => {
+    const id = ++latestOperation.current;
     setStatus(null);
-    setBusy(true);
+    setPending((count) => count + 1);
     try {
       await operation();
-      setStatus({ ok: true, message: success });
+      if (id === latestOperation.current) setStatus({ ok: true, message: success });
     } catch (e) {
+      if (id !== latestOperation.current) return;
       setStatus({
         ok: false,
         message: m.video_subtitles_action_failed({ action, error: e instanceof Error ? e.message : String(e) }),
       });
     } finally {
-      setBusy(false);
+      setPending((count) => count - 1);
     }
   };
   const patch = (fields: VideoSubtitlesPatch) => {

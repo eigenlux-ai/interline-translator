@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "Gérer le cache",
   "video_subtitles_saved": "Terminé",
   "video_subtitles_preferences_saved": "Enregistré",
-  "video_subtitles_operation_failed": "L’opération a échoué. Réessayez.",
   "video_subtitles_save_failed": "Impossible d’enregistrer cette modification. Réessayez.",
   "video_subtitles_resume_failed": "Impossible de reprendre la lecture. Réessayez.",
   "video_subtitles_toggle": "CC : Traduire les sous-titres pour cette lecture",

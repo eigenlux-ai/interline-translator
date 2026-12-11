@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "Manage cache",
   "video_subtitles_saved": "Done",
   "video_subtitles_preferences_saved": "Saved",
-  "video_subtitles_operation_failed": "The operation failed. Please try again.",
   "video_subtitles_save_failed": "Couldn’t save this change. Please try again.",
   "video_subtitles_resume_failed": "Couldn’t resume playback. Try again.",
   "video_subtitles_toggle": "CC: Translate subtitles for this playback",

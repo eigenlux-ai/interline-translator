@@ -50,6 +50,26 @@ describe('cache settings', () => {
     expect(view.getByRole('status').textContent).toBe(m.cache_cleared());
   });
 
+  it('toggles clear-all confirmation and keeps it open through a pending clear', async () => {
+    const clear = Promise.withResolvers<{ page: number; subtitle: number }>();
+    vi.mocked(sendMessage).mockResolvedValueOnce({ page: 2, subtitle: 3 }).mockReturnValueOnce(clear.promise);
+    const { view } = await renderPage();
+    const trigger = view.getByRole('button', { name: m.cache_clear_all() });
+    fireEvent.click(trigger);
+    expect(view.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(trigger);
+    expect(view.queryByRole('dialog')).toBeNull();
+    fireEvent.click(trigger);
+    const dialog = view.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: m.cache_clear_all() }));
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    fireEvent.mouseDown(view.container);
+    expect(view.getByRole('dialog')).toBe(dialog);
+    expect(within(dialog).getByRole('button', { name: m.common_cancel() })).toHaveProperty('disabled', true);
+    await act(async () => clear.resolve({ page: 0, subtitle: 0 }));
+    expect(view.queryByRole('dialog')).toBeNull();
+  });
+
   it('reports a failed clear', async () => {
     vi.mocked(sendMessage)
       .mockResolvedValueOnce({ page: 1, subtitle: 1 })

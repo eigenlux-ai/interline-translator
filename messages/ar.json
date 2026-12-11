@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "إدارة التخزين المؤقت",
   "video_subtitles_saved": "تم",
   "video_subtitles_preferences_saved": "تم الحفظ",
-  "video_subtitles_operation_failed": "فشلت العملية. حاول مجددًا.",
   "video_subtitles_save_failed": "تعذّر حفظ التغيير. حاول مرة أخرى.",
   "video_subtitles_resume_failed": "تعذّر استئناف التشغيل. حاول مرة أخرى.",
   "video_subtitles_toggle": "CC: ترجمة الفيديو لهذا التشغيل",

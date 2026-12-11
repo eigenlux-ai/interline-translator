@@ -23,7 +23,9 @@ import {
   Table,
   Text,
   TextInput,
+  VisuallyHidden,
 } from '@mantine/core';
+import { useDebouncedValue } from '@mantine/hooks';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, CheckCircleIcon, PlusIcon, SearchIcon, TrashIcon } from '@/react-app/components/icons';
 import type { Config, GlossaryEntry, GlossarySet } from '@/data/models';
@@ -330,8 +332,12 @@ function SetPanel({
         )
     : set.entries.map((entry, originalIndex) => ({ entry, originalIndex }));
 
+  const emptyMessage = search.trim() && !filteredEntries.length ? m.glossary_search_empty({ query: search }) : '';
+  const [announcement] = useDebouncedValue(emptyMessage, 350);
+
   return (
     <Stack gap="sm">
+      <VisuallyHidden role="status">{emptyMessage === announcement ? announcement : ''}</VisuallyHidden>
       <Group gap="xs" align="flex-end" wrap="wrap">
         <TextInput
           label={m.glossary_set_name_label()}
@@ -417,11 +423,11 @@ function SetPanel({
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {search.trim() && !filteredEntries.length && (
+              {emptyMessage && (
                 <Table.Tr>
                   <Table.Td colSpan={4}>
-                    <Text role="status" size="sm" c="dimmed" ta="center" py="md">
-                      {m.glossary_search_empty({ query: search })}
+                    <Text size="sm" c="dimmed" ta="center" py="md">
+                      {emptyMessage}
                     </Text>
                   </Table.Td>
                 </Table.Tr>

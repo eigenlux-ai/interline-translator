@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "キャッシュ管理",
   "video_subtitles_saved": "完了",
   "video_subtitles_preferences_saved": "保存しました",
-  "video_subtitles_operation_failed": "操作に失敗しました。もう一度お試しください。",
   "video_subtitles_save_failed": "変更を保存できませんでした。もう一度お試しください。",
   "video_subtitles_resume_failed": "再生を再開できませんでした。もう一度お試しください。",
   "video_subtitles_toggle": "CC：今回の再生で字幕を翻訳",

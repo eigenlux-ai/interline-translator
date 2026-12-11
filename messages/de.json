@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "Cache verwalten",
   "video_subtitles_saved": "Erledigt",
   "video_subtitles_preferences_saved": "Gespeichert",
-  "video_subtitles_operation_failed": "Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.",
   "video_subtitles_save_failed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
   "video_subtitles_resume_failed": "Die Wiedergabe konnte nicht fortgesetzt werden. Versuchen Sie es erneut.",
   "video_subtitles_toggle": "CC: Untertitel für diese Wiedergabe übersetzen",

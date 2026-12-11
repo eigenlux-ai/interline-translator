@@ -39,6 +39,39 @@ describe('video subtitle settings', () => {
     expect(gateway.resetVideoSubtitles).toHaveBeenCalledOnce();
     expect(view.getByRole('status').textContent).toBe(m.video_subtitles_saved());
   });
+  it.each([true, false])(
+    'keeps all pending writes busy and only reports the newest (oldest first: %s)',
+    async (oldestFirst) => {
+      const older = Promise.withResolvers<void>();
+      const newer = Promise.withResolvers<void>();
+      gateway.patchVideoSubtitles.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+      const view = render(
+        <MantineProvider>
+          <VideoSubtitleSettings config={defaultConfig()} onOpenCache={() => {}} />
+        </MantineProvider>
+      );
+      const reset = view.getByRole('button', { name: m.video_subtitles_reset() });
+      fireEvent.click(view.getByRole('switch', { name: m.video_subtitles_enabled() }));
+      fireEvent.click(view.getByRole('switch', { name: 'YouTube' }));
+      const failNewer = () => newer.reject(new Error('storage full'));
+      const expected = m.video_subtitles_action_failed({
+        action: m.video_subtitles_save_settings(),
+        error: 'storage full',
+      });
+
+      await act(async () => (oldestFirst ? older.resolve() : failNewer()));
+      expect(reset).toHaveProperty('disabled', true);
+      expect(view.queryByRole('status')?.textContent).toBe(oldestFirst ? undefined : expected);
+      await act(async () => (oldestFirst ? failNewer() : older.resolve()));
+      expect(reset).toHaveProperty('disabled', false);
+      expect(view.getByRole('status').textContent).toBe(expected);
+    }
+  );
+
+  it('compiles only the action-specific subtitle failure messages', () => {
+    expect(m).not.toHaveProperty('video_subtitles_operation_failed');
+  });
+
   it('opens the cache page instead of clearing in place', async () => {
     const onOpenCache = vi.fn();
     const view = render(

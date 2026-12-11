@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "Gerir cache",
   "video_subtitles_saved": "Concluído",
   "video_subtitles_preferences_saved": "Salvo",
-  "video_subtitles_operation_failed": "A operação falhou. Tente novamente.",
   "video_subtitles_save_failed": "Não foi possível salvar a alteração. Tente novamente.",
   "video_subtitles_resume_failed": "Não foi possível retomar a reprodução. Tente novamente.",
   "video_subtitles_toggle": "CC: Traduzir legendas nesta reprodução",

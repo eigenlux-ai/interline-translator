@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "Управление кэшем",
   "video_subtitles_saved": "Готово",
   "video_subtitles_preferences_saved": "Сохранено",
-  "video_subtitles_operation_failed": "Не удалось выполнить операцию. Повторите попытку.",
   "video_subtitles_save_failed": "Не удалось сохранить изменение. Попробуйте ещё раз.",
   "video_subtitles_resume_failed": "Не удалось продолжить воспроизведение. Попробуйте ещё раз.",
   "video_subtitles_toggle": "CC: Переводить субтитры при этом просмотре",

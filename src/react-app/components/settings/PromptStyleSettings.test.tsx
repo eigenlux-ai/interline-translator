@@ -76,8 +76,9 @@ it('returns focus to the section when a confirmed style deletion removes its tri
   const view = render(page(config, save));
   expect(view.getByRole('radiogroup', { name: m.styles_section_title() })).toBeTruthy();
   fireEvent.click(view.getByRole('button', { name: m.styles_delete() }));
-  const dialog = within(view.getByRole('dialog'));
-  expect(dialog.getByText(m.styles_delete_confirm({ name: 'Travel' }))).toBeTruthy();
+  const message = m.styles_delete_confirm({ name: 'Travel' });
+  const dialog = within(view.getByRole('dialog', { description: message }));
+  expect(dialog.getByText(message)).toBeTruthy();
   expect(save).not.toHaveBeenCalled();
   await act(async () => fireEvent.click(dialog.getByRole('button', { name: m.styles_delete() })));
   const next = save.mock.calls[0][0];

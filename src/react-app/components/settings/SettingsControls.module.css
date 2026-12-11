@@ -75,6 +75,10 @@
   background-color: color-mix(in srgb, var(--mantine-color-cinnabar-6) 6%, var(--mantine-color-default));
 }
 
+:global([data-mantine-color-scheme='light']) .latency {
+  color: #06694b;
+}
+
 .receipt:empty {
   position: absolute;
 }

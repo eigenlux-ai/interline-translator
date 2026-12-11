@@ -323,7 +323,6 @@ export * from "./video_subtitles_reset.js";
 export * from "./video_subtitles_manage_cache.js";
 export * from "./video_subtitles_saved.js";
 export * from "./video_subtitles_preferences_saved.js";
-export * from "./video_subtitles_operation_failed.js";
 export * from "./video_subtitles_save_failed.js";
 export * from "./video_subtitles_resume_failed.js";
 export * from "./video_subtitles_toggle.js";

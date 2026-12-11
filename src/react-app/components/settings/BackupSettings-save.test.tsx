@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { MantineProvider } from '@mantine/core';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { MantineProvider, Popover } from '@mantine/core';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { m } from '@/paraglide/messages.js';
 import { defaultConfig } from '@/services/config/schema';
@@ -109,4 +109,35 @@ it('keeps the most recently chosen file when earlier file reading finishes late'
     fireEvent.click(view.getByText(m.backup_apply_import()));
   });
   expect(onSave.mock.calls[0][0].language.ui).toBe('fr');
+});
+
+it('toggles both backup confirmations and keeps a pending reset open until storage settles', async () => {
+  const write = Promise.withResolvers<void>();
+  const onSave = vi.fn(() => write.promise);
+  const view = render(
+    <MantineProvider
+      env="test"
+      theme={{ components: { Popover: Popover.extend({ defaultProps: { hideDetached: false } }) } }}
+    >
+      <BackupSettings config={defaultConfig()} onSave={onSave} />
+    </MantineProvider>
+  );
+  for (const name of [m.backup_export_keys(), m.backup_reset()]) {
+    const trigger = view.getByRole('button', { name });
+    fireEvent.click(trigger);
+    expect(view.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(trigger);
+    expect(view.queryByRole('dialog')).toBeNull();
+  }
+  fireEvent.click(view.getByRole('button', { name: m.backup_reset() }));
+  const dialog = view.getByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: m.backup_reset_confirm() }));
+  expect(onSave).toHaveBeenCalledOnce();
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  fireEvent.mouseDown(view.container);
+  expect(view.getByRole('dialog')).toBe(dialog);
+  expect(within(dialog).getByRole('button', { name: m.common_cancel() })).toHaveProperty('disabled', true);
+  await act(async () => write.resolve());
+  expect(view.queryByRole('dialog')).toBeNull();
+  expect(view.getByText(m.backup_reset_done())).toBeTruthy();
 });

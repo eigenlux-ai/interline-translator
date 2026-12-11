@@ -13,7 +13,7 @@
  */
 
 import type { CSSProperties } from 'react';
-import { Box, SimpleGrid, Text, UnstyledButton, useMantineContext, useMantineTheme } from '@mantine/core';
+import { SimpleGrid, Text, UnstyledButton, useMantineContext, useMantineTheme } from '@mantine/core';
 import { useSurfaceColorScheme } from '@/surface/use-color-scheme';
 import { CheckIcon } from '@/react-app/components/icons';
 import { BILINGUAL_STYLES, type BilingualStyle } from '@/data/models';
@@ -47,17 +47,10 @@ interface Tokens {
   accent: string;
 }
 
-/** Merge a preset's declarations into a React style object (block signature wins when it exists). */
-function presetSampleStyle(preset: BilingualStyle): CSSProperties {
-  const v = PRESET_VISUALS[preset];
-  const layout = v.block ?? v.inline; // show the block identity (bar/panel) where a preset has one
-  return { ...(v.common ?? {}), ...(layout ?? {}), ['--aie-omt-accent' as string]: PRESET_ACCENT } as CSSProperties;
-}
-
-function SelectionTick() {
+function SelectionTick({ size = 12 }: { size?: number }) {
   return (
     <span className={cls.tick} aria-hidden="true">
-      <CheckIcon width={12} height={12} strokeWidth={2.5} />
+      <CheckIcon width={size} height={size} strokeWidth={2.5} />
     </span>
   );
 }
@@ -78,18 +71,18 @@ function StyleSwatch({
   compact: boolean;
   onSelect: () => void;
 }) {
-  const isBlur = preset === 'blur';
+  const label = PRESET_LABEL[preset]();
+  const visual = PRESET_VISUALS[preset];
   // The sample is in the UI language, so 'kai' previews THAT language's hand
   // (the page resolves it per target, which the UI follows by default).
   const glossFont = handFaceStyle(font === 'kai' ? handFaceFor(getUiLocale()) : null);
-  const sampleFontSize = compact ? 12 : 14;
 
   return (
     <UnstyledButton
       onClick={onSelect}
       aria-pressed={active}
-      aria-label={m.style_aria({ label: PRESET_LABEL[preset]() })}
-      data-blur-swatch={isBlur ? '' : undefined}
+      aria-label={m.style_aria({ label })}
+      data-preset={preset}
       className={`${cls.choice} ${cls.swatch}`}
       data-compact={compact || undefined}
       style={
@@ -112,9 +105,9 @@ function StyleSwatch({
             letterSpacing: '0.01em',
           }}
         >
-          {PRESET_LABEL[preset]()}
+          {label}
         </Text>
-        {active && <SelectionTick />}
+        {active && <SelectionTick size={compact ? 8 : 12} />}
       </span>
 
       {/* Live sample — a faint source echo (roomy only) over the styled translation. The
@@ -122,31 +115,36 @@ function StyleSwatch({
           language (zh UI demos en→zh, en UI demos zh→en), so the swatch always
           previews what a gloss would look like for THIS user; the compact
           gloss fits the narrow ball panel. */}
-      <Box component="span" style={{ display: 'block' }}>
+      <span>
         {!compact && (
           <Text component="span" style={{ display: 'block', fontSize: 12, color: tokens.inkFaint, lineHeight: 1.4 }}>
             {m.style_sample_source()}
           </Text>
         )}
-        <Box
-          component="span"
+        <span
           className={cls.gloss}
-          style={{
-            display: 'block',
-            marginTop: compact ? 0 : 2,
-            ...glossFont,
-            fontSize: sampleFontSize,
-            lineHeight: 1.4,
-            color: tokens.gloss,
-            width: 'fit-content',
-            maxWidth: '100%',
-            overflowWrap: 'anywhere',
-            ...presetSampleStyle(preset),
-          }}
+          style={
+            {
+              display: 'block',
+              marginTop: compact ? 0 : 2,
+              ...glossFont,
+              fontSize: compact ? 12 : 14,
+              lineHeight: 1.4,
+              color: tokens.gloss,
+              width: 'fit-content',
+              maxWidth: '100%',
+              overflowWrap: 'anywhere',
+              ...visual.common,
+              ...(visual.block ?? visual.inline),
+              // The preview stylesheet owns motion, including the reduced-motion override.
+              transition: undefined,
+              '--aie-omt-accent': PRESET_ACCENT,
+            } as CSSProperties
+          }
         >
           {compact ? m.style_sample_gloss_compact() : m.style_sample_gloss()}
-        </Box>
-      </Box>
+        </span>
+      </span>
     </UnstyledButton>
   );
 }

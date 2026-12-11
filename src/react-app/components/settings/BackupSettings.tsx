@@ -283,6 +283,8 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
               returnFocus
               opened={confirmingExportKeys}
               onChange={setConfirmingExportKeys}
+              closeOnEscape={!saving}
+              closeOnClickOutside={!saving}
               withArrow
               position="bottom-start"
               shadow="md"
@@ -291,9 +293,10 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                 <Button
                   variant="subtle"
                   size="sm"
+                  disabled={saving}
                   onClick={(event) => {
                     event.currentTarget.focus();
-                    setConfirmingExportKeys(true);
+                    setConfirmingExportKeys((open) => !open);
                   }}
                 >
                   {m.backup_export_keys()}
@@ -307,11 +310,12 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                       data-autofocus
                       size="compact-sm"
                       variant="default"
+                      disabled={saving}
                       onClick={() => setConfirmingExportKeys(false)}
                     >
                       {m.common_cancel()}
                     </Button>
-                    <Button size="compact-sm" color="danger" onClick={exportConfigWithKeys}>
+                    <Button size="compact-sm" color="danger" disabled={saving} onClick={exportConfigWithKeys}>
                       {m.backup_export_keys_confirm()}
                     </Button>
                   </Group>
@@ -328,6 +332,8 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
             returnFocus
             opened={confirmingReset}
             onChange={setConfirmingReset}
+            closeOnEscape={!saving}
+            closeOnClickOutside={!saving}
             withArrow
             position="bottom-end"
             shadow="md"
@@ -337,9 +343,10 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                 variant="subtle"
                 color="danger"
                 size="sm"
+                disabled={saving}
                 onClick={(event) => {
                   event.currentTarget.focus();
-                  setConfirmingReset(true);
+                  setConfirmingReset((open) => !open);
                 }}
               >
                 {m.backup_reset()}
@@ -349,7 +356,13 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
               <Stack gap="xs">
                 <Text size="sm">{m.backup_reset_confirm_text()}</Text>
                 <Group gap="xs" justify="flex-end">
-                  <Button data-autofocus size="compact-sm" variant="default" onClick={() => setConfirmingReset(false)}>
+                  <Button
+                    data-autofocus
+                    size="compact-sm"
+                    variant="default"
+                    disabled={saving}
+                    onClick={() => setConfirmingReset(false)}
+                  >
                     {m.common_cancel()}
                   </Button>
                   <Button size="compact-sm" color="danger" loading={saving} onClick={reset}>

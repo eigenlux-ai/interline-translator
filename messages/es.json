@@ -325,7 +325,6 @@
   "video_subtitles_manage_cache": "Gestionar caché",
   "video_subtitles_saved": "Hecho",
   "video_subtitles_preferences_saved": "Guardado",
-  "video_subtitles_operation_failed": "La operación ha fallado. Inténtalo de nuevo.",
   "video_subtitles_save_failed": "No se pudo guardar el cambio. Vuelve a intentarlo.",
   "video_subtitles_resume_failed": "No se pudo reanudar la reproducción. Vuelve a intentarlo.",
   "video_subtitles_toggle": "CC: Traducir subtítulos en esta reproducción",
