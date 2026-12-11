@@ -33,12 +33,53 @@ export function defaultVideoSubtitles(): VideoSubtitlesConfig {
   };
 }
 
+/** Why a chosen engine cannot translate: never validated, or failed validation / switched off. */
+export type ProviderUnusableReason = 'unvalidated' | 'unavailable';
+
+/** Error-message markers for the two reasons; `humanizeError` matches on them. */
+export const PROVIDER_UNUSABLE_MARKERS: Record<ProviderUnusableReason, string> = {
+  unvalidated: 'provider-unvalidated',
+  unavailable: 'provider-unavailable',
+};
+
+export type ProviderSelection =
+  | { provider: ProviderConfig }
+  | { provider?: undefined; reason: ProviderUnusableReason; chosen?: ProviderConfig };
+
+const usable = (p: ProviderConfig) => p.enabled && !p.draft;
+
+/**
+ * Pick the engine for a request. An engine the user chose (by id) that exists
+ * but cannot run is reported, never swapped for another service. Only when no
+ * chosen engine exists does `fallback` take the first usable one; `fixed` (a
+ * subtitle engine pinned by id) reports it unavailable instead.
+ */
+export function selectProvider(
+  config: Config,
+  wantedId: string | undefined,
+  mode: 'fallback' | 'fixed'
+): ProviderSelection {
+  const chosen = wantedId ? config.providers.find((p) => p.id === wantedId) : undefined;
+  if (chosen) {
+    if (usable(chosen)) return { provider: chosen };
+    const reason = chosen.draft && !chosen.validationError ? 'unvalidated' : 'unavailable';
+    return { reason, chosen };
+  }
+  const first = mode === 'fallback' ? config.providers.find(usable) : undefined;
+  return first ? { provider: first } : { reason: 'unavailable' };
+}
+
+/** The subtitle engine selection: pinned engine, or the global default. */
+export function selectSubtitleProvider(config: Config): ProviderSelection {
+  const selection = config.videoSubtitles.translation.provider;
+  return selection.mode === 'fixed'
+    ? selectProvider(config, selection.providerId, 'fixed')
+    : selectProvider(config, config.translate.defaultProviderId, 'fallback');
+}
+
 /** Fixed missing/disabled providers never silently fall back to another service. */
 export function resolveSubtitleProvider(config: Config): ProviderConfig | undefined {
-  const selection = config.videoSubtitles.translation.provider;
-  const available = config.providers.filter((p) => p.enabled && !p.draft);
-  if (selection.mode === 'fixed') return available.find((p) => p.id === selection.providerId);
-  return available.find((p) => p.id === config.translate.defaultProviderId) ?? available[0];
+  return selectSubtitleProvider(config).provider;
 }
 
 export function mergeVideoSubtitles(current: VideoSubtitlesConfig, patch: VideoSubtitlesPatch): VideoSubtitlesConfig {

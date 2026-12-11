@@ -16,15 +16,15 @@ Translation still involves processing page content. With an online engine, the t
 
 ### What is processed and when
 
-| Feature | Data used |
-| --- | --- |
-| Page translation | Text extracted from the page and the source/target languages. Translation can start through your action or a matching automatic site rule. |
-| Selection translation and vocabulary notes | Selected text; AI features can also use the translation, page title and neighboring text to explain context. |
-| YouTube subtitles | Available caption text and source/target languages are sent to the selected translation provider when translation is enabled. Existing human target captions can be used without machine translation. Audio is not transcribed. Automatic activation is off by default. |
-| Input translation | The draft in the supported input/editor when its translation shortcut is triggered, plus the chosen language. |
-| AI styles and glossaries | Applicable prompt instructions, matching glossary entries and relevant context are included in AI requests. The page domain is used locally to select applicable rules. |
-| Whole-page context (optional, off by default) | Up to the first 8,000 characters of page text, potentially including text not yet scrolled into view, is sent to the AI provider to produce context for subsequent translations. |
-| Provider setup | Fetching models or validating an engine contacts the configured endpoint and may send a test request, using credentials when required. |
+| Feature                                       | Data used                                                                                                                                                                                                                                                               |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page translation                              | Text extracted from the page and the source/target languages. Translation can start through your action or a matching automatic site rule.                                                                                                                              |
+| Selection translation and vocabulary notes    | Selected text; AI features can also use the translation, page title and neighboring text to explain context.                                                                                                                                                            |
+| YouTube subtitles                             | Available caption text and source/target languages are sent to the selected translation provider when translation is enabled. Existing human target captions can be used without machine translation. Audio is not transcribed. Automatic activation is off by default. |
+| Input translation                             | The draft in the supported input/editor when its translation shortcut is triggered, plus the chosen language.                                                                                                                                                           |
+| AI styles and glossaries                      | Applicable prompt instructions, matching glossary entries and relevant context are included in AI requests. The page domain is used locally to select applicable rules.                                                                                                 |
+| Whole-page context (optional, off by default) | Up to the first 8,000 characters of page text, potentially including text not yet scrolled into view, is sent to the AI provider to produce context for subsequent translations.                                                                                        |
+| Provider setup                                | Fetching models or validating an engine contacts the configured endpoint and may send a test request, using credentials when required.                                                                                                                                  |
 
 The built-in key-free engine uses Google's online translation service. Custom engines send requests to the provider or endpoint you select, such as OpenAI, Anthropic, Google Gemini, OpenRouter or a compatible local/cloud service. These recipients can receive request content and ordinary connection information such as your IP address. Their retention, processing and account terms are governed by their own policies.
 
@@ -41,17 +41,17 @@ Interline uses this data to provide the translation features described above. Th
 
 ### Network and browser features
 
-Custom endpoint URLs require HTTPS except for supported loopback addresses and `.local` hosts, where HTTP is allowed for local setups. HTTP connections are not encrypted by Interline. Use an endpoint you trust.
+Custom endpoint URLs may use HTTPS or HTTP. HTTP connections are not encrypted: your API key and the text being translated cross the network in plain text. Settings mark an HTTP endpoint that is not on your own device. Use an endpoint you trust.
 
 Read-aloud uses the browser's speech synthesis service; processing depends on the selected browser/system voice. The optional language-detection model is downloaded through Chrome's built-in model capability when requested and available. These browser-managed features have their own availability and data-handling behavior.
 
 ### Browser permissions
 
-| Permission | Purpose |
-| --- | --- |
-| `storage` | Save extension settings and credentials locally. |
-| `contextMenus` | Provide page and selection translation actions in the right-click menu. |
-| `alarms` | Schedule periodic local translation-cache cleanup and retry saving initial preferences after temporary storage failures. |
+| Permission                 | Purpose                                                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                  | Save extension settings and credentials locally.                                                                                                                     |
+| `contextMenus`             | Provide page and selection translation actions in the right-click menu.                                                                                              |
+| `alarms`                   | Schedule periodic local translation-cache cleanup and retry saving initial preferences after temporary storage failures.                                             |
 | Host access (`<all_urls>`) | Run translation content scripts on supported pages and contact translation services across origins. Browser-restricted pages remain inaccessible to content scripts. |
 
 The extension does not request the separate `tabs` or `scripting` permissions. Its host access is still broad and is used for the page translation features above.
@@ -82,15 +82,15 @@ Interline（行间）是一款开源的浏览器双语阅读与翻译扩展。�
 
 ### 处理哪些内容、何时处理
 
-| 功能 | 使用的数据 |
-| --- | --- |
-| 整页翻译 | 从页面提取的文本、源语言和目标语言。可由主动操作或匹配的自动翻译规则触发。 |
-| 划词翻译与词汇释义 | 选中文本；AI 功能还可使用译文、页面标题和相邻文本来理解上下文。 |
-| YouTube 字幕 | 开启翻译后，将可用字幕文本及源语言、目标语言发送给所选翻译服务商。可直接使用目标语言的人工字幕，不必调用机器翻译。不转写音频，自动开启默认关闭。 |
-| 输入框翻译 | 在受支持的输入框或编辑器中触发翻译快捷操作时的草稿，以及目标语言。 |
-| AI 风格与术语表 | 生效的提示词指令、匹配的术语条目与相关上下文会进入 AI 请求。页面域名在本地用于选择规则。 |
-| 通读全文（可选，默认关闭） | 将页面前 8,000 个字符发送给 AI 服务商生成后续翻译所用的上下文，包括尚未滚动到的文本。 |
-| 引擎设置 | 获取模型列表或验证引擎时会访问配置的端点，可能发送测试请求，并按需使用认证凭据。 |
+| 功能                       | 使用的数据                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 整页翻译                   | 从页面提取的文本、源语言和目标语言。可由主动操作或匹配的自动翻译规则触发。                                                                       |
+| 划词翻译与词汇释义         | 选中文本；AI 功能还可使用译文、页面标题和相邻文本来理解上下文。                                                                                  |
+| YouTube 字幕               | 开启翻译后，将可用字幕文本及源语言、目标语言发送给所选翻译服务商。可直接使用目标语言的人工字幕，不必调用机器翻译。不转写音频，自动开启默认关闭。 |
+| 输入框翻译                 | 在受支持的输入框或编辑器中触发翻译快捷操作时的草稿，以及目标语言。                                                                               |
+| AI 风格与术语表            | 生效的提示词指令、匹配的术语条目与相关上下文会进入 AI 请求。页面域名在本地用于选择规则。                                                         |
+| 通读全文（可选，默认关闭） | 将页面前 8,000 个字符发送给 AI 服务商生成后续翻译所用的上下文，包括尚未滚动到的文本。                                                            |
+| 引擎设置                   | 获取模型列表或验证引擎时会访问配置的端点，可能发送测试请求，并按需使用认证凭据。                                                                 |
 
 内置免 Key 引擎使用 Google 在线翻译服务。自定义引擎会访问你选择的服务商或端点，例如 OpenAI、Anthropic、Google Gemini、OpenRouter，以及兼容协议的本地或云端服务。接收方可能获得请求内容和 IP 地址等常规连接信息，其保存、处理与账号条款由各自政策规定。
 
@@ -109,17 +109,17 @@ Interline（行间）是一款开源的浏览器双语阅读与翻译扩展。�
 
 ### 网络与浏览器功能
 
-自定义端点默认要求 HTTPS；受支持的回环地址和 `.local` 主机允许 HTTP，以便连接本地服务。行间不会为 HTTP 连接额外加密，请使用你信任的端点。
+自定义端点可以使用 HTTPS 或 HTTP。HTTP 连接不加密，API Key 和待翻译的文本会以明文在网络上传输。对于不在本机上的 HTTP 端点，设置页会给出标记。请使用你信任的端点。
 
 朗读使用浏览器语音合成服务，数据处理方式取决于所选浏览器或系统语音。可选的语言检测模型在你请求且浏览器支持时，通过 Chrome 内置模型能力下载。这些由浏览器管理的功能有各自的可用性与数据处理方式。
 
 ### 浏览器权限
 
-| 权限 | 用途 |
-| --- | --- |
-| `storage` | 在本地保存扩展设置和凭据。 |
-| `contextMenus` | 在右键菜单提供整页与选区翻译入口。 |
-| `alarms` | 定期清理本地翻译缓存，并在临时存储故障后重试保存初始偏好。 |
+| 权限                         | 用途                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| `storage`                    | 在本地保存扩展设置和凭据。                                                           |
+| `contextMenus`               | 在右键菜单提供整页与选区翻译入口。                                                   |
+| `alarms`                     | 定期清理本地翻译缓存，并在临时存储故障后重试保存初始偏好。                           |
 | 主机访问权限（`<all_urls>`） | 在支持的页面运行翻译内容脚本，并跨域访问翻译服务。浏览器限制页面仍无法注入内容脚本。 |
 
 扩展不申请单独的 `tabs` 或 `scripting` 权限，但仍具有用于上述网页翻译功能的广泛主机访问权限。

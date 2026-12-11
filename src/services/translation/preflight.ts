@@ -18,6 +18,11 @@ import {
   type TranslateMode,
 } from '@/data/models';
 import {
+  PROVIDER_UNUSABLE_MARKERS,
+  selectProvider,
+  type ProviderUnusableReason,
+} from '@/services/config/video-subtitles';
+import {
   cleanModelName,
   inferModelCapabilities,
   isAnthropicThinkingModel,
@@ -41,19 +46,38 @@ export interface CallEnv {
   useMt: boolean;
 }
 
-/** Pick the provider for a request: explicit id → default → first enabled. */
-export function resolveProvider(config: Config, providerId?: string): ProviderConfig {
-  const wanted = providerId ?? config.translate.defaultProviderId;
-  // Draft engines are unvalidated and disabled engines are switched OFF by the
-  // user — never use either, even as the named/default id; fall through to the
-  // first enabled non-draft (the free MT is never a draft, so a usable engine
-  // always exists).
-  const byId = wanted ? config.providers.find((p) => p.id === wanted && p.enabled && !p.draft) : undefined;
-  const provider = byId ?? config.providers.find((p) => p.enabled && !p.draft);
-  if (!provider) {
-    throw new Error('[translation] no provider configured — add an API key or enable the free MT fallback.');
+/**
+ * The engine the user chose cannot run. Carries a stable marker in its message
+ * (messaging keeps only name and message), and is never retried: the same
+ * configuration fails the same way until the user acts in settings.
+ */
+export class ProviderUnusableError extends Error {
+  readonly isRetryable = false;
+  constructor(
+    readonly reason: ProviderUnusableReason,
+    readonly providerLabel: string
+  ) {
+    super(
+      `[translation] ${PROVIDER_UNUSABLE_MARKERS[reason]}: ${
+        reason === 'unvalidated' ? 'the engine has not been validated' : 'the engine cannot be used'
+      }`
+    );
+    this.name = 'ProviderUnusableError';
   }
-  return provider;
+}
+
+/**
+ * Pick the provider for a request: explicit id, else the default. An engine
+ * that exists but is a draft or switched off throws instead of falling back to
+ * another service; only a missing id falls through to the first usable engine.
+ */
+export function resolveProvider(config: Config, providerId?: string): ProviderConfig {
+  const selection = selectProvider(config, providerId ?? config.translate.defaultProviderId, 'fallback');
+  if (selection.provider) return selection.provider;
+  if (selection.chosen) {
+    throw new ProviderUnusableError(selection.reason, selection.chosen.label ?? selection.chosen.id);
+  }
+  throw new Error('[translation] no provider configured — add an API key or enable the free MT fallback.');
 }
 
 /** Resolve provider + language pair + mode for one call. */

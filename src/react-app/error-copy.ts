@@ -8,6 +8,7 @@
  */
 
 import { m } from '@/paraglide/messages.js';
+import { PROVIDER_UNUSABLE_MARKERS } from '@/services/config/video-subtitles';
 import type { ProviderValidation } from '@/services/translation/contract';
 
 /** Resolve local validation failures in the UI locale; preserve provider diagnostics. */
@@ -19,6 +20,12 @@ export function providerValidationError(result: ProviderValidation): string {
       return m.provider_validate_hint_model();
     case 'timeout':
       return m.error_timeout();
+    case 'output-limit':
+      return m.provider_validate_output_limit();
+    case 'content-filter':
+      return m.provider_validate_content_filter();
+    case 'empty-reply':
+      return m.provider_validate_empty_reply();
     default:
       return result.error || m.provider_unknown_error();
   }
@@ -27,6 +34,10 @@ export function providerValidationError(result: ProviderValidation): string {
 /** A plain-language first line for a raw error message. */
 export function humanizeError(raw: string): string {
   const s = raw.toLowerCase();
+  // Checked first: the chosen engine is a draft or switched off, which only
+  // settings can fix — no transport wording applies.
+  if (s.includes(PROVIDER_UNUSABLE_MARKERS.unvalidated)) return m.error_provider_unvalidated();
+  if (s.includes(PROVIDER_UNUSABLE_MARKERS.unavailable)) return m.error_provider_unavailable();
   if (s.includes('api key') || s.includes('unauthorized') || s.includes('401')) {
     return m.error_no_key();
   }

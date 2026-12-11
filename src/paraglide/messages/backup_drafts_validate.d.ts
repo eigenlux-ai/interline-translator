@@ -1,16 +1,18 @@
 /**
 * | output |
 * | --- |
-* | "Use an https:// URL — http:// only works for localhost." |
+* | "Validate now ({count})" |
 *
-* @param {Provider_Base_Url_InsecureInputs} inputs
+* @param {Backup_Drafts_ValidateInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
 * @returns {LocalizedString}
 */
-export const provider_base_url_insecure: ((inputs?: Provider_Base_Url_InsecureInputs, options?: {
+export const backup_drafts_validate: ((inputs: Backup_Drafts_ValidateInputs, options?: {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Provider_Base_Url_InsecureInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Backup_Drafts_ValidateInputs, {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
 }, {}>;
 export type LocalizedString = import("../runtime.js").LocalizedString;
-export type Provider_Base_Url_InsecureInputs = {};
+export type Backup_Drafts_ValidateInputs = {
+    count: NonNullable<unknown>;
+};

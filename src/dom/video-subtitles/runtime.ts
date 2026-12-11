@@ -27,6 +27,8 @@ export interface VideoSubtitleSettings {
   targetLanguage: string;
   providerId?: string;
   providerKind: string;
+  /** Why the chosen engine cannot translate, when it exists but is unusable. */
+  providerUnusable?: 'unvalidated' | 'unavailable';
   /** Output-affecting provider, prompt and glossary configuration. */
   translationRevision?: string;
   providers: { id: string; label: string; kind: string }[];

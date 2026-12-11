@@ -76,3 +76,33 @@ it('returns a localizable timeout while preserving raw provider failures', async
     error: 'Model not available at this endpoint',
   });
 });
+
+it('a reply cut short by the output cap fails validation', async () => {
+  generate.mockReset();
+  generate.mockResolvedValue({ text: '', finishReason: 'length' });
+  registerTranslationService();
+  const result = await captured.service!.validateProvider({
+    id: 'capped',
+    kind: 'openai',
+    enabled: true,
+    apiKeys: ['test'],
+    model: 'model',
+    params: { maxOutputTokens: 1 },
+  });
+  expect(result.ok).toBe(false);
+  expect(result.errorCode).toBe('output-limit');
+});
+
+it('an empty reply fails validation', async () => {
+  generate.mockReset();
+  generate.mockResolvedValue({ text: '  <think>…</think> ', finishReason: 'stop' });
+  registerTranslationService();
+  const result = await captured.service!.validateProvider({
+    id: 'silent',
+    kind: 'openai',
+    enabled: true,
+    apiKeys: ['test'],
+    model: 'model',
+  });
+  expect(result).toMatchObject({ ok: false, errorCode: 'empty-reply' });
+});

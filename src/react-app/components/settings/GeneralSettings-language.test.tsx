@@ -45,3 +45,24 @@ it('lets a Dutch browser switch away from Dutch and select it again', async () =
   );
   expect(onPatch).toHaveBeenLastCalledWith({ translate: { ...defaultConfig('en').translate, target: 'nl' } });
 });
+
+it('keeps an unusable default engine visible, labelled with why', () => {
+  const config = defaultConfig('en');
+  config.providers.push({
+    id: 'oai',
+    kind: 'openai',
+    label: 'My OpenAI',
+    apiKeys: [],
+    model: 'm',
+    enabled: false,
+    draft: true,
+  });
+  config.translate.defaultProviderId = 'oai';
+  const view = render(
+    <MantineProvider env="test">
+      <GeneralSettings config={config} onPatch={vi.fn()} />
+    </MantineProvider>
+  );
+  const picker = view.getByRole('combobox', { name: m.settings_default_provider() }) as HTMLInputElement;
+  expect(picker.value).toBe(`My OpenAI (${m.provider_badge_draft()})`);
+});

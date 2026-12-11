@@ -80,7 +80,7 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     ...(browser === 'firefox'
       ? {
-          // Keep packaged-code restrictions without upgrading local HTTP providers to HTTPS.
+          // Keep packaged-code restrictions without upgrading HTTP providers (local or remote) to HTTPS.
           content_security_policy: { extension_pages: "script-src 'self'; object-src 'self';" },
           browser_specific_settings: {
             gecko: {

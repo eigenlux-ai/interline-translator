@@ -49,9 +49,17 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
 
   const sources = sourceOptions(m.settings_source_auto());
 
+  // Usable engines, plus the current default when it is not: an unusable
+  // default must still show what the user picked (and why it fails) instead
+  // of a blank field.
   const providerOptions = config.providers
-    .filter((p) => p.enabled && !p.draft)
-    .map((p) => ({ value: p.id, label: p.label ?? p.id }));
+    .filter((p) => (p.enabled && !p.draft) || p.id === config.translate.defaultProviderId)
+    .map((p) => {
+      const label = p.label ?? p.id;
+      if (p.enabled && !p.draft) return { value: p.id, label };
+      const state = p.draft && !p.validationError ? m.provider_badge_draft() : m.provider_state_unavailable();
+      return { value: p.id, label: `${label} (${state})` };
+    });
 
   const setTranslate = (partial: Partial<Config['translate']>) =>
     onPatch({ translate: { ...config.translate, ...partial } });

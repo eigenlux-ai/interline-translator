@@ -13,18 +13,22 @@
  * users moving machines on purpose.
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Badge, Button, Group, Paper, Popover, Stack, Text } from '@mantine/core';
 import { ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
-import type { Config } from '@/data/models';
+import { providerRunNeedsKey, type Config } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import { migrate } from '@/services/config/migrations/v001';
 import { configSchema, defaultConfig } from '@/services/config/schema';
+import { getTranslationService } from '@/services/translation/contract';
+import { draftValidationPatch, providerConnFingerprint } from './ProviderSettings';
 import SettingsSection from './SettingsSection';
 
 export interface BackupSettingsProps {
   config: Config;
   onSave: (next: Config) => void | Promise<void>;
+  /** Opens the engine settings, where each imported draft can be validated. */
+  onOpenProviders?: () => void;
 }
 
 /**
@@ -38,7 +42,20 @@ export interface BackupSettingsProps {
 export function draftImportedProviders(config: Config): Config {
   return {
     ...config,
-    providers: config.providers.map((p) => (p.kind === 'google-mt' ? p : { ...p, draft: true, enabled: false })),
+    providers: config.providers.map((p) =>
+      p.kind === 'google-mt'
+        ? p
+        : {
+            ...p,
+            draft: true,
+            enabled: false,
+            validationError: undefined,
+            // The switch to restore once validation passes: the backup's own
+            // state, or, for an engine that was already a draft there, its
+            // recorded intent (a fresh draft turns on when validated).
+            enableOnValidate: p.draft ? (p.enableOnValidate ?? true) : p.enabled,
+          }
+    ),
   };
 }
 
@@ -60,7 +77,7 @@ export function exportableConfig(config: Config, includeApiKeys = false): Config
   };
 }
 
-export default function BackupSettings({ config, onSave }: BackupSettingsProps) {
+export default function BackupSettings({ config, onSave, onOpenProviders }: BackupSettingsProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [parsedPreview, setParsedPreview] = useState<{
@@ -119,16 +136,82 @@ export default function BackupSettings({ config, onSave }: BackupSettingsProps) 
   };
 
   const [confirmingReset, setConfirmingReset] = useState(false);
+  /** Engines the last import turned into drafts; the notice follows them live. */
+  const [importedDrafts, setImportedDrafts] = useState<string[]>([]);
+  const [checking, setChecking] = useState(false);
+  const [checked, setChecked] = useState<{ passed: number; failed: number } | null>(null);
+  const latestConfig = useRef(config);
+  useEffect(() => {
+    latestConfig.current = config;
+  });
+  // A batch belongs to one import on a mounted page: leaving the page, a new
+  // import or a reset retires it, so it never writes a stale whole config.
+  const batch = useRef(0);
+  useEffect(() => () => void batch.current++, []);
+  const pendingDrafts = config.providers.filter((p) => p.draft && importedDrafts.includes(p.id));
+  // A default export carries no keys, so only engines that came with what a
+  // check needs are offered "validate now"; the rest need the engine page.
+  const checkable = pendingDrafts.filter((p) => p.model.trim() && (p.apiKeys[0] || !providerRunNeedsKey(p.kind)));
+
+  /** Validate the checkable drafts one by one; each result merges into the latest config. */
+  const validateImported = async () => {
+    const run = ++batch.current;
+    setChecking(true);
+    setChecked(null);
+    setStatus(null);
+    let passed = 0;
+    let failed = 0;
+    for (const p of checkable) {
+      if (run !== batch.current) return;
+      const fingerprint = providerConnFingerprint(p);
+      // Provider failures come back as `{ ok: false }`; a rejection means the
+      // check itself never ran, so it says nothing about the engine.
+      const result = await getTranslationService()
+        .validateProvider(p)
+        .catch((e: unknown) => (e instanceof Error ? e : new Error(String(e))));
+      if (run !== batch.current) return;
+      if (result instanceof Error) {
+        setStatus({ ok: false, msg: m.backup_drafts_check_interrupted() });
+        break;
+      }
+      const current = latestConfig.current;
+      const now = current.providers.find((x) => x.id === p.id);
+      // Edited, deleted or validated elsewhere meanwhile: this result is stale.
+      if (!now?.draft || providerConnFingerprint(now) !== fingerprint) continue;
+      const next = {
+        ...current,
+        providers: current.providers.map((x) => (x.id === p.id ? { ...x, ...draftValidationPatch(x, result) } : x)),
+      };
+      try {
+        await onSave(next);
+      } catch (e) {
+        // Not a validation result: stop, and say the configuration was not saved.
+        setStatus({ ok: false, msg: m.backup_save_failed({ error: e instanceof Error ? e.message : String(e) }) });
+        break;
+      }
+      latestConfig.current = next;
+      if (result.ok) passed++;
+      else failed++;
+    }
+    if (run !== batch.current) return;
+    setChecked({ passed, failed });
+    setChecking(false);
+  };
+
   const persist = async (next: Config, importing: boolean) => {
     if (savingRef.current) return;
     savingRef.current = true;
     inspection.current++; // reset/import invalidates any older file read
+    batch.current++; // and any validation batch of the previous import
+    setChecking(false);
     setSaving(true);
     setStatus(null);
     try {
       await onSave(next);
       setParsedPreview(null);
       setConfirmingReset(false);
+      setChecked(null);
+      setImportedDrafts(importing ? next.providers.filter((p) => p.draft).map((p) => p.id) : []);
       setStatus({ ok: true, msg: importing ? m.backup_imported() : m.backup_reset_done() });
     } catch (e) {
       setStatus({ ok: false, msg: m.backup_save_failed({ error: e instanceof Error ? e.message : String(e) }) });
@@ -303,6 +386,34 @@ export default function BackupSettings({ config, onSave }: BackupSettingsProps) 
         {status && (
           <Alert color={status.ok ? 'cinnabar' : 'danger'} variant="light">
             {status.msg}
+          </Alert>
+        )}
+        {(pendingDrafts.length > 0 || checked) && (
+          <Alert color="sand" variant="light">
+            <Stack gap="xs" align="flex-start">
+              <Text size="sm">
+                {pendingDrafts.length > 0
+                  ? m.backup_drafts_pending({ count: pendingDrafts.length })
+                  : m.backup_drafts_done()}
+              </Text>
+              {checked && (
+                <Text size="xs" c="dimmed">
+                  {m.backup_drafts_checked({ passed: checked.passed, failed: checked.failed })}
+                </Text>
+              )}
+              <Group gap="xs">
+                {checkable.length > 0 && (
+                  <Button size="compact-sm" loading={checking} onClick={() => void validateImported()}>
+                    {m.backup_drafts_validate({ count: checkable.length })}
+                  </Button>
+                )}
+                {onOpenProviders && (
+                  <Button size="compact-sm" variant="default" disabled={checking} onClick={onOpenProviders}>
+                    {m.backup_drafts_open_providers()}
+                  </Button>
+                )}
+              </Group>
+            </Stack>
           </Alert>
         )}
       </Stack>

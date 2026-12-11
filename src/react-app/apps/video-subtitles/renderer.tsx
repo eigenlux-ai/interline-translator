@@ -16,7 +16,7 @@ import { m } from '@/paraglide/messages';
 import classes from './renderer.module.css';
 
 const LANGUAGES = langOptions();
-const statusText = (status: VideoSubtitleView['status']) =>
+const statusText = ({ status, settings }: Pick<VideoSubtitleView, 'status' | 'settings'>) =>
   ({
     ready: '',
     fetching: m.video_subtitles_fetching(),
@@ -25,7 +25,12 @@ const statusText = (status: VideoSubtitleView['status']) =>
     'rate-limited': m.error_rate_limited(),
     'translation-failed': m.video_subtitles_translation_failed(),
     loading: m.video_subtitles_loading(),
-    unavailable: m.video_subtitles_unavailable(),
+    unavailable:
+      settings.providerUnusable === 'unvalidated'
+        ? m.error_provider_unvalidated()
+        : settings.providerUnusable === 'unavailable'
+          ? m.error_provider_unavailable()
+          : m.video_subtitles_unavailable(),
     dom: m.video_subtitles_dom(),
   })[status];
 type Actions = Parameters<VideoSubtitleRuntimePorts['render']>[1];
@@ -339,9 +344,9 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
                   {view.sourceLanguage || '—'}
                 </Text>
               </Group>
-              {statusText(view.status) && (
+              {statusText(view) && (
                 <Text size="xs" c="dimmed" role="status">
-                  {statusText(view.status)}
+                  {statusText(view)}
                 </Text>
               )}
               {error && (
@@ -393,7 +398,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
               role="status"
               style={{ background: 'rgba(0,0,0,.7)' }}
             >
-              {statusText(view.status)}
+              {statusText(view)}
             </div>
           )}
         </div>

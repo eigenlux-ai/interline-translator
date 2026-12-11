@@ -22,6 +22,7 @@ function settings(config: PublicConfig, hosts: string[]): VideoSubtitleSettings 
         : config.videoSubtitles.translation.target.language,
     providerId: config.effectiveSubtitleProvider.id,
     providerKind: config.effectiveSubtitleProvider.kind,
+    providerUnusable: config.effectiveSubtitleProvider.reason,
     providers: config.availableProviders,
   };
 }

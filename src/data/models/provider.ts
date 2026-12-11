@@ -65,6 +65,19 @@ export interface ProviderConfig {
    * "Validate" confirms its key/model/endpoint actually work. Cleared on success.
    */
   draft?: boolean;
+  /**
+   * Why the last validation of this draft failed: a `ProviderValidation`
+   * error code, or `failed` for any other reason. Cleared when validation
+   * passes or the draft is edited. Lets translation tell "not validated yet"
+   * from "validated and failed".
+   */
+  validationError?: string;
+  /**
+   * The switch state an imported draft returns to once validation passes,
+   * taken from the backup. Unset for drafts created in settings, which turn
+   * on when validated.
+   */
+  enableOnValidate?: boolean;
   /** Passed through to ai-sdk `providerOptions` (e.g. reasoning toggles). */
   providerOptions?: Record<string, unknown>;
   /** Engine knobs set in settings (temperature / maxOutputTokens / reasoning). */

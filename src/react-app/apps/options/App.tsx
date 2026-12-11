@@ -145,7 +145,9 @@ export default function OptionsApp() {
             {active === 'sites' && <SiteSettings config={config} onSave={save} />}
             {active === 'cache' && <CacheSettings config={config} onPatch={patch} />}
             {active === 'about' && <AboutSettings />}
-            {active === 'backup' && <BackupSettings config={config} onSave={save} />}
+            {active === 'backup' && (
+              <BackupSettings config={config} onSave={save} onOpenProviders={() => setActive('providers')} />
+            )}
           </main>
         </div>
 
