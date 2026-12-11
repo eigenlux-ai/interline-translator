@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { MantineProvider } from '@mantine/core';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -220,6 +221,23 @@ describe('Small settings seal — the panel entry', () => {
     outside.focus();
     await waitFor(() => expect(subSeal(view.baseElement)).not.toBeNull());
     expect(document.activeElement).toBe(outside);
+  });
+
+  it('gives compact swatches their own dark paper above the elevated panel', async () => {
+    const view = mountBall();
+    await act(() => tick());
+    reveal(view.baseElement);
+    act(() => subSeal(view.baseElement)!.click());
+    await view.findByRole('button', { name: m.ball_close_panel() });
+    const swatches = view.baseElement.querySelectorAll<HTMLElement>('button[data-compact]');
+    expect(swatches.length).toBeGreaterThan(0);
+    for (const swatch of swatches)
+      expect(swatch.style.getPropertyValue('--choice-paper')).toBe('var(--panel-swatch-paper)');
+    const overlayCss = readFileSync('src/entrypoints/float-ui.content/Overlays.module.css', 'utf8');
+    expect(overlayCss).toMatch(/\.panel\s*\{[^}]*--panel-swatch-paper:\s*var\(--mantine-color-default\)/);
+    expect(overlayCss).toMatch(
+      /\[data-mantine-color-scheme='dark'\]\) \.panel\s*\{[^}]*--panel-swatch-paper:\s*#30261d/i
+    );
   });
 
   it('opens the panel; outside pointerdown and Escape both dismiss it', async () => {

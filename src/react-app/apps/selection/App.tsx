@@ -29,6 +29,7 @@ import {
 } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { useSurfaceColorScheme } from '@/surface/use-color-scheme';
+import { showProviderNotice } from '@/react-app/apps/provider-notice/App';
 import {
   CheckIcon,
   CloseIcon,
@@ -42,11 +43,13 @@ import { humanizeError } from '@/react-app/error-copy';
 import { usePointerDrag, type DragPoint } from '@/react-app/hooks/usePointerDrag';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
 import { DATA_OMNI, Z_INDEX } from '@/constants';
+import { RTL_UI_LANGS } from '@/data/models/lang';
 import { selectionNeighbors } from '@/dom/selection-context';
 import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
 import { syncUiLocaleFrom } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { isSiteEnabled } from '@/services/config/site-control';
+import { SelectionProviderError } from '@/services/stream';
 import { streamAnnotate, streamTranslate } from '@/services/stream/client';
 
 interface SelectionInfo {
@@ -56,6 +59,45 @@ interface SelectionInfo {
   /** Paragraphs before/after the selection — captured at selection time (the
    *  live Selection is gone by the time the user clicks Translate). */
   neighbors: string[];
+}
+
+interface Failure {
+  cause?: string;
+  announced?: boolean;
+}
+
+interface StreamState {
+  text: string;
+  loading?: boolean;
+  failure?: Failure;
+}
+
+const emptyStream: StreamState = { text: '' };
+
+async function readCardStream(
+  openStream: (signal: AbortSignal) => AsyncIterable<string>,
+  signal: AbortSignal,
+  update: (state: StreamState) => void
+) {
+  let text = '';
+  update({ text, loading: true });
+  try {
+    for await (const delta of openStream(signal)) {
+      if (signal.aborted) return;
+      text += delta;
+      update({ text, loading: true });
+    }
+    if (!signal.aborted) update({ text, failure: text.trim() ? undefined : {} });
+  } catch (error) {
+    if (signal.aborted) return;
+    update({
+      text,
+      failure: {
+        cause: error instanceof Error ? error.message : String(error),
+        announced: error instanceof SelectionProviderError && showProviderNotice(error.notice),
+      },
+    });
+  }
 }
 
 const MAX_SELECTION = 5000;
@@ -171,7 +213,11 @@ function capturePageSelection() {
         selection.anchorOffset !== anchorOffset ||
         selection.focusOffset !== focusOffset)
     ) {
-      selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+      try {
+        selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+      } catch {
+        // The page may have shortened a still-connected text node since capture.
+      }
     }
   };
 }
@@ -187,21 +233,17 @@ export default function SelectionApp() {
    *  selection anchor for THIS showing only — never persisted; a new selection
    *  or a dismiss drops it and the card falls back to the anchor. */
   const [manualPos, setManualPos] = useState<DragPoint | null>(null);
-  const [result, setResult] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [{ text: result, loading, failure }, setTranslation] = useState(emptyStream);
   const [copied, setCopied] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [notesLoading, setNotesLoading] = useState(false);
-  const [notesError, setNotesError] = useState('');
+  const [{ text: notes, loading: notesLoading, failure: notesFailure }, setNotes] = useState(emptyStream);
   const [config] = usePublicConfig();
   const siteEnabled = !!config && isSiteEnabled(config.siteControl, location.hostname);
   // annotation — the reader's-companion notes under the translation. LLM-only: with
   // the free MT as the default engine the affordance simply doesn't exist.
   const canAnnotate = config ? config.defaultProviderKind !== '' && config.defaultProviderKind !== 'google-mt' : false;
   // The card speaks the language its user reads; synced before any m.*() below.
-  syncUiLocaleFrom(config);
+  const locale = syncUiLocaleFrom(config);
   const reqId = useRef(0);
   const copiedTimer = useRef<number | undefined>(undefined);
   const pending = useRef<AbortController | null>(null);
@@ -316,7 +358,7 @@ export default function SelectionApp() {
       setManualPos(null);
       setSel({ text, x: ax, y: ay, neighbors: selectionNeighbors(s!) });
       setOpen(false);
-      setResult('');
+      setTranslation(emptyStream);
     };
     const schedule = (delay: number, point: { x: number; y: number } | null) => {
       window.clearTimeout(timer);
@@ -370,32 +412,16 @@ export default function SelectionApp() {
     if (config && !siteEnabled) dismiss();
   }, [config, siteEnabled, dismiss]);
 
-  const annotate = useCallback(async (source: string, translation: string) => {
+  const annotate = (source: string, translation: string) => {
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
-    const id = reqId.current;
-    setNotesLoading(true);
-    setNotesError('');
-    setNotes('');
-    let got = '';
-    try {
-      for await (const delta of streamAnnotate(
-        { text: source, translation, target: '' },
-        undefined,
-        controller.signal
-      )) {
-        if (id !== reqId.current) return;
-        got += delta;
-        setNotes(got);
-      }
-      if (id === reqId.current && !got.trim()) setNotesError(m.sel_notes_failed());
-    } catch (err) {
-      if (id === reqId.current) setNotesError(humanizeError(err instanceof Error ? err.message : String(err)));
-    } finally {
-      if (id === reqId.current) setNotesLoading(false);
-    }
-  }, []);
+    return readCardStream(
+      (signal) => streamAnnotate({ text: source, translation, target: '' }, undefined, signal),
+      controller.signal,
+      setNotes
+    );
+  };
 
   /**
    * Whether the card's latest translation was a re-translate. A failed one
@@ -404,26 +430,19 @@ export default function SelectionApp() {
    */
   const lastFresh = useRef(false);
   /** `fresh`: re-translate, skipping any cached translation of this selection (one request only). */
-  const translate = useCallback(
-    async (fresh = false) => {
-      if (!sel || !siteEnabled) return;
-      lastFresh.current = fresh;
-      invalidate();
-      const id = reqId.current;
-      const controller = new AbortController();
-      pending.current = controller;
-      setOpen(true);
-      setLoading(true);
-      setResult('');
-      setError('');
-      setCopied(false);
-      setNotesLoading(false);
-      setNotesOpen(false);
-      setNotes('');
-      setNotesError('');
-      let got = '';
-      try {
-        for await (const delta of streamTranslate(
+  const translate = (fresh = false) => {
+    if (!sel || !siteEnabled) return;
+    lastFresh.current = fresh;
+    invalidate();
+    const controller = new AbortController();
+    pending.current = controller;
+    setOpen(true);
+    setCopied(false);
+    setNotesOpen(false);
+    setNotes(emptyStream);
+    return readCardStream(
+      (signal) =>
+        streamTranslate(
           {
             text: sel.text,
             source: 'auto',
@@ -436,21 +455,12 @@ export default function SelectionApp() {
             ...(fresh ? { freshSince: Date.now() } : {}),
           },
           undefined,
-          controller.signal
-        )) {
-          if (id !== reqId.current) return;
-          got += delta;
-          setResult(got);
-        }
-        if (id === reqId.current && !got.trim()) setError(m.common_translate_failed());
-      } catch (err) {
-        if (id === reqId.current) setError(humanizeError(err instanceof Error ? err.message : String(err)));
-      } finally {
-        if (id === reqId.current) setLoading(false);
-      }
-    },
-    [sel, siteEnabled, invalidate]
-  );
+          signal
+        ),
+      controller.signal,
+      setTranslation
+    );
+  };
 
   const copyResult = async () => {
     const id = reqId.current;
@@ -481,6 +491,9 @@ export default function SelectionApp() {
     inkSoft: { light: string; dark: string };
   };
   const fontKai = other.fontKai;
+  const error = failure && (failure.cause === undefined ? m.common_translate_failed() : humanizeError(failure.cause));
+  const notesError =
+    notesFailure && (notesFailure.cause === undefined ? m.sel_notes_failed() : humanizeError(notesFailure.cause));
 
   // Dragged spot wins; otherwise the selection anchor. Same clamp either way.
   const anchor = manualPos ?? { x: sel.x, y: sel.y + 6 };
@@ -500,7 +513,7 @@ export default function SelectionApp() {
       }}
     >
       <VisuallyHidden role="status" aria-atomic="true">
-        {open && !loading ? error || (result && m.sel_translation_complete()) : ''}
+        {open && !loading && !failure?.announced && (error || (result && m.sel_translation_complete()))}
       </VisuallyHidden>
       {!open && (
         <UnstyledButton
@@ -732,7 +745,7 @@ export default function SelectionApp() {
                           style={{ fontFamily: fontKai, fontWeight: 600 }}
                         >
                           <SparklesIcon width={12} height={12} />
-                          {`${m.sel_notes()} ${notesOpen ? '▾' : '▸'}`}
+                          {`${m.sel_notes()} ${notesOpen ? '▾' : RTL_UI_LANGS[locale] ? '◂' : '▸'}`}
                         </UnstyledButton>
 
                         {notesOpen && (
@@ -758,7 +771,11 @@ export default function SelectionApp() {
                               </Box>
                             ) : notesError ? (
                               <Group gap="sm" wrap="nowrap">
-                                <Text size="xs" c="var(--glass-error)">
+                                <Text
+                                  size="xs"
+                                  c="var(--glass-error)"
+                                  role={notesFailure?.announced ? undefined : 'alert'}
+                                >
                                   {notesError}
                                 </Text>
                                 <UnstyledButton

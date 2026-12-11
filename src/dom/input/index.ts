@@ -76,7 +76,14 @@ export class InputTranslator {
    * had one — without it a restore writes back plain text, which silently
    * destroys the bold/links/lists the draft came with.
    */
-  private lastEdit: { el: Element; kind: EditableKind; original: string; rich?: RichSnapshot } | null = null;
+  private lastEdit: {
+    el: Element;
+    kind: EditableKind;
+    original: string;
+    translated: string;
+    domAfter: string;
+    rich?: RichSnapshot;
+  } | null = null;
 
   constructor(private readonly opts: InputTranslatorOptions) {
     this.trigger = new SpaceTrigger(opts);
@@ -145,7 +152,11 @@ export class InputTranslator {
       const plainTab = e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey;
       const draft = this.lastEdit.el;
       if (this.hint.ownsEvent(e)) {
-        if (!plainTab) return;
+        if (!plainTab && e.key !== 'Escape') return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+        }
         if (draft instanceof HTMLElement) draft.focus({ preventScroll: true });
         if (e.shiftKey) e.preventDefault();
       } else if (plainTab && !e.shiftKey && draft.contains(getDeepActiveElement()) && this.hint.focusUndo()) {
@@ -260,8 +271,15 @@ export class InputTranslator {
       const applied = await replaceEditableText(el, kind, translated, { expectedBefore: baseline, signal });
       if (signal.aborted) return;
       if (applied) {
-        this.lastEdit = { el, kind, original: baseline, ...(model?.rich ? { rich: model.rich } : {}) };
-        this.hint.undo(el, () => this.restoreLast()); // brief undo affordance
+        const edit = { el, kind, original: baseline, translated, domAfter: readEditableText(el), rich: model?.rich };
+        this.lastEdit = edit;
+        this.hint.undo(
+          el,
+          () => this.restoreLast(),
+          () => {
+            if (this.lastEdit === edit) this.lastEdit = null;
+          }
+        );
       } else {
         // The write didn't land (editor fought every strategy). The draft is
         // intact — say so briefly instead of vanishing the spinner wordlessly.
@@ -284,7 +302,11 @@ export class InputTranslator {
   private restoreLast(): void {
     const e = this.lastEdit;
     if (!e) return;
-    void replaceEditableText(e.el, e.kind, e.original, e.rich ? { rich: e.rich } : {});
+    void replaceEditableText(e.el, e.kind, e.original, {
+      expectedBefore: e.translated,
+      expectedDomBefore: e.domAfter,
+      rich: e.rich,
+    });
     this.lastEdit = null;
     this.hint.hide();
   }

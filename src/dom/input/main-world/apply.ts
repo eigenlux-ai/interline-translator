@@ -604,7 +604,10 @@ export async function applyToEditor(
 
   const beforeStripped = stripTriggerSpaces(before);
   if (before === text || beforeStripped === text) return 'applied'; // identity no-op
-  if (expectedBefore !== undefined && beforeStripped !== expectedBefore) return 'raced';
+  if (expectedBefore !== undefined && before !== expectedBefore && beforeStripped !== expectedBefore) {
+    // Quill's model includes a final newline even when the text we committed did not.
+    if (hit.name !== 'quill' || expectedBefore.endsWith('\n') || before !== expectedBefore + '\n') return 'raced';
+  }
 
   // Only ever back into the adapter that produced it: the payload is opaque, so
   // handing CKEditor's HTML to Lexical's state parser would corrupt the document

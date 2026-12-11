@@ -2,6 +2,7 @@
 import { MantineProvider } from '@mantine/core';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { AlertCircleIcon } from '@/react-app/components/icons';
 import ProviderNoticeApp from './App';
 
 const hooks = vi.hoisted(() => ({
@@ -39,7 +40,13 @@ it('shows each reason once per page load, and again after a config change', () =
   expect(hooks.show).toHaveBeenCalledOnce();
   hooks.onNotice!({ data: { reason: 'unavailable', providerId: 'a' } });
   expect(hooks.show).toHaveBeenCalledTimes(2);
-  expect(hooks.show).toHaveBeenCalledWith(expect.objectContaining({ autoClose: false, radius: 'lg' }));
+  expect(hooks.show).toHaveBeenCalledWith(
+    expect.objectContaining({
+      autoClose: false,
+      radius: 'lg',
+      icon: expect.objectContaining({ type: AlertCircleIcon }),
+    })
+  );
   hooks.onConfig!();
   expect(hooks.hide.mock.calls).toEqual([['provider-a:unvalidated'], ['provider-a:unavailable']]);
   hooks.onNotice!({ data: { reason: 'unvalidated', providerId: 'a' } });

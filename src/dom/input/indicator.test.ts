@@ -89,3 +89,15 @@ it('clamps the translated pill to the viewport and aligns its start edge in RTL'
   expect(host.style.left).toBe(`${window.innerWidth - 180}px`);
   hint.hide();
 });
+
+it('uses the contrast-tested hover and focus ink for Undo and its outline in both schemes', () => {
+  const anchor = document.createElement('input');
+  document.body.append(anchor);
+  const hint = new InputHint();
+  hint.undo(anchor, vi.fn());
+  const css = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!.shadowRoot!.querySelector('style')!.textContent;
+  expect(css).toMatch(/\.undo:hover, \.undo:focus-visible\s*\{\s*color: #A73522/i);
+  expect(css).toMatch(/:host\(\.dark\) \.undo:hover, :host\(\.dark\) \.undo:focus-visible\s*\{\s*color: #F28B76/i);
+  expect(css).toMatch(/\.undo:focus-visible\s*\{\s*outline: 2px solid currentColor/i);
+  hint.hide();
+});

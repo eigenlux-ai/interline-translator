@@ -46,6 +46,14 @@ it('does not open a stream that has already been cancelled', async () => {
   ).resolves.toMatchObject({ done: true });
   expect(port.postMessage).not.toHaveBeenCalled();
 });
+it('keeps the engine notice paired with its own failed request', async () => {
+  const stream = streamTranslate({ text: 'hello', source: 'auto', target: 'en' }, 'request');
+  const next = stream.next();
+  const notice = { reason: 'unvalidated', providerId: 'draft' };
+  messages({ type: 'error', requestId: 'other', message: 'unrelated', providerNotice: notice });
+  messages({ type: 'error', requestId: 'request', message: 'provider-unvalidated', providerNotice: notice });
+  await expect(next).rejects.toMatchObject({ message: 'provider-unvalidated', notice });
+});
 it('still surfaces an unexpected disconnect', async () => {
   const stream = streamTranslate({ text: 'hello', source: 'auto', target: 'en' }, 'request');
   const next = stream.next();

@@ -202,6 +202,23 @@ describe('player subtitle controls', () => {
       expect(view.getAllByRole('status').map((el) => el.textContent)).toEqual([message()]);
     }
   );
+  it('updates the player’s pre-mounted status from ready to failure and keeps the caption and panel copies visible', () => {
+    const commands = actions();
+    const data = fixture();
+    const player = (view: VideoSubtitleView) => (
+      <MantineProvider env="test">
+        <PlayerSubtitles view={view} actions={commands} />
+      </MantineProvider>
+    );
+    const view = renderTree(player(data));
+    const region = view.getByRole('status');
+    expect(region.textContent).toBe('');
+    fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }));
+    view.rerender(player({ ...data, status: 'translation-failed' }));
+    expect(view.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe(m.video_subtitles_translation_failed());
+    expect(view.getAllByText(m.video_subtitles_translation_failed())).toHaveLength(3);
+  });
   it('shows an actionable error when a preference write fails', async () => {
     const commands = actions();
     commands.patch.mockRejectedValueOnce(new Error('disconnected'));

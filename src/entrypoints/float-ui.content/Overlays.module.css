@@ -1,8 +1,10 @@
 .panel {
+  --panel-swatch-paper: var(--mantine-color-default);
   background: var(--mantine-color-body);
 }
 
 :global([data-mantine-color-scheme='dark']) .panel {
+  --panel-swatch-paper: #30261d;
   background: var(--mantine-color-default);
 }
 
@@ -75,13 +77,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pill {
-    transition:
-      background-color 140ms ease,
-      scale 140ms ease;
-  }
-
-  .pill:active {
-    scale: 0.96;
+    transition: background-color 140ms ease;
   }
 
   .link:active {

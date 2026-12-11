@@ -14,13 +14,7 @@
  */
 
 import { streamText, type LanguageModel } from 'ai';
-import type {
-  AnnotateStart,
-  InputStreamStart,
-  StreamClientMessage,
-  StreamServerMessage,
-  TranslateRequest,
-} from '@/data/models';
+import type { AnnotateStart, InputStreamStart, StreamClientMessage, TranslateRequest } from '@/data/models';
 import { getConfig } from '@/services/config/storage';
 import { sharedAdmission } from '@/services/translation/admission';
 import { singleTranslationKey } from '@/services/translation/cache/cache-key';
@@ -40,7 +34,7 @@ import { createLlmModel } from '@/services/translation/provider/llm';
 import { createThinkStripper } from '@/services/translation/reasoning';
 import { handleBatchStart } from './batch-server';
 import { runStreamHandler } from './handler';
-import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME } from './index';
+import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME, type StreamServerMessage } from './index';
 import { makeWatchdog, shortStopError, watchdogError } from './limiter';
 
 /** The runtime Port type, extracted from the onConnect listener signature. */
@@ -190,7 +184,7 @@ export async function handleStart(
   await runStreamHandler(
     requestId,
     controllers,
-    (message) => post({ type: 'error', requestId, message }),
+    (message, providerNotice) => post({ type: 'error', requestId, message, providerNotice }),
     async (ac) => {
       const text = request.text.trim();
       if (!text) {
@@ -244,7 +238,7 @@ export async function handleStart(
       const trimmed = full?.trim();
       if (trimmed) void dexieCache.set(key, trimmed).catch(() => {});
     },
-    port.sender
+    'selection'
   );
 }
 
@@ -266,7 +260,7 @@ async function handleAnnotate(
   await runStreamHandler(
     requestId,
     controllers,
-    (message) => post({ type: 'error', requestId, message }),
+    (message, providerNotice) => post({ type: 'error', requestId, message, providerNotice }),
     async (ac) => {
       const config = await getConfig();
       const provider = resolveProvider(config, msg.providerId);
@@ -290,6 +284,6 @@ async function handleAnnotate(
           })
       );
     },
-    port.sender
+    'selection'
   );
 }

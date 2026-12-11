@@ -252,6 +252,13 @@ describe('applyToEditor — atomic apply semantics', () => {
     expect(quill.setText).toHaveBeenCalledWith('你好', 'user');
   });
 
+  it('accepts the committed translation as the Undo baseline despite Quill’s required final newline', async () => {
+    const { body, quill } = mountWiredQuill('original');
+    await expect(applyToEditor(body, 'translated', 'original\n')).resolves.toBe('applied');
+    await expect(applyToEditor(body, 'original', 'translated')).resolves.toBe('applied');
+    expect(quill.setText).toHaveBeenLastCalledWith('original', 'user');
+  });
+
   it('reports an identity translation as applied WITHOUT writing (no destructive escalation)', async () => {
     const { body, quill } = mountWiredQuill('already target');
     await expect(applyToEditor(body, 'already target\n')).resolves.toBe('applied');

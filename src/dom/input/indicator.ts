@@ -43,6 +43,7 @@ export class InputHint {
   private host: HTMLElement | null = null;
   private shadow: ShadowRoot | null = null;
   private undoDraft: HTMLElement | null = null;
+  private onUndoEnd?: () => void;
   private status: HTMLSpanElement | null = null;
   private announcementFrame: number | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
@@ -109,10 +110,10 @@ export class InputHint {
           position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
         }
         .undo { pointer-events: auto; cursor: pointer; }
-        .undo:hover { color: #C2402A; }
+        .undo:hover, .undo:focus-visible { color: #A73522; }
         .undo:active { transform: scale(0.98); }
-        .undo:focus-visible { outline: 2px solid #C2402A; outline-offset: 2px; }
-        :host(.dark) .undo:hover, :host(.dark) .undo:focus-visible { color: #E2614A; }
+        .undo:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        :host(.dark) .undo:hover, :host(.dark) .undo:focus-visible { color: #F28B76; }
         .fail { color: #A81D2D; }
         :host(.dark) .fail { color: #E97B87; }
         .kbd {
@@ -175,6 +176,8 @@ export class InputHint {
     this.offScroll?.();
     this.offScroll = null;
     const shadow = this.ensure();
+    this.onUndoEnd?.();
+    this.onUndoEnd = undefined;
     this.undoDraft = null;
     shadow.querySelector('.pill')?.remove();
     pill.className = 'pill';
@@ -222,9 +225,10 @@ export class InputHint {
    * Swap the spinner for a clickable "undo" affordance that restores the
    * original text. Auto-dismisses after {@link UNDO_MS}.
    */
-  undo(anchor: Element, onUndo: () => void): void {
+  undo(anchor: Element, onUndo: () => void, onEnd?: () => void): void {
     const pill = document.createElement('button');
     this.swapPill(pill);
+    this.onUndoEnd = onEnd;
     this.undoDraft = anchor instanceof HTMLElement ? anchor : null;
     pill.type = 'button';
     pill.classList.add('undo');
@@ -242,6 +246,11 @@ export class InputHint {
     positionUnder(this.host!, anchor);
     // Keep pointer focus in the draft. Native click also covers keyboard and AT activation.
     pill.addEventListener('pointerdown', (event) => event.preventDefault());
+    const isolateActivation = (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+    };
+    pill.addEventListener('keydown', isolateActivation);
+    pill.addEventListener('keyup', isolateActivation);
     pill.addEventListener('click', () => {
       onUndo();
       this.hide();
@@ -263,6 +272,8 @@ export class InputHint {
     // If keyboard focus was on the disappearing button (activation, shortcut, or timeout),
     // return it to the draft. Pointer-only hints never take focus.
     if (this.shadow?.activeElement && this.undoDraft?.isConnected) this.undoDraft.focus({ preventScroll: true });
+    this.onUndoEnd?.();
+    this.onUndoEnd = undefined;
     this.undoDraft = null;
     this.host?.remove();
     this.host = null;
