@@ -1,0 +1,42 @@
+// @vitest-environment happy-dom
+import { MantineProvider } from '@mantine/core';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import ProviderNoticeApp from './App';
+
+const hooks = vi.hoisted(() => ({
+  onNotice: undefined as undefined | ((message: { data: { reason: 'unvalidated' | 'unavailable' } }) => void),
+  onConfig: undefined as undefined | (() => void),
+  show: vi.fn(),
+}));
+vi.mock('@/core/messaging', () => ({
+  onMessage: (_type: string, cb: typeof hooks.onNotice) => {
+    hooks.onNotice = cb;
+    return () => {};
+  },
+  sendMessage: vi.fn(),
+}));
+vi.mock('@/services/config/public', () => ({
+  watchPublicConfig: (cb: () => void) => {
+    hooks.onConfig = cb;
+    return () => {};
+  },
+}));
+vi.mock('@mantine/notifications', () => ({ notifications: { show: hooks.show } }));
+afterEach(cleanup);
+
+it('shows each reason once per page load, and again after a config change', () => {
+  render(
+    <MantineProvider>
+      <ProviderNoticeApp />
+    </MantineProvider>
+  );
+  // Page translation keeps failing batch after batch as the reader scrolls.
+  for (let i = 0; i < 5; i++) hooks.onNotice!({ data: { reason: 'unvalidated' } });
+  expect(hooks.show).toHaveBeenCalledOnce();
+  hooks.onNotice!({ data: { reason: 'unavailable' } });
+  expect(hooks.show).toHaveBeenCalledTimes(2);
+  hooks.onConfig!();
+  hooks.onNotice!({ data: { reason: 'unvalidated' } });
+  expect(hooks.show).toHaveBeenCalledTimes(3);
+});

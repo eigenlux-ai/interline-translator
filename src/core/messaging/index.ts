@@ -19,6 +19,7 @@ import type {
   TranslateRequest,
   TranslateResult,
 } from '@/data/models';
+import type { ProviderUnusableReason } from '@/services/config/video-subtitles';
 
 /** The top document's page translation, as sub-frames follow it. */
 export interface PageTranslationState {
@@ -78,6 +79,8 @@ interface ProtocolMap {
   getSubtitleContext(): { hosts: string[] } | null;
   /** Browser-validated site rules for an embedded editor. */
   getInputContext(): { hosts: string[] } | null;
+  /** Background → top frame: the chosen engine cannot run; show why. */
+  showProviderNotice(notice: { reason: ProviderUnusableReason }): void;
 }
 
 // The existing transport uses sendResponse + return true, including for Promise

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG_VERSION, migrate } from './migrations/v001';
-import { isSafeBaseURL } from './provider-endpoint';
+import { isUnencryptedRemoteURL, isValidBaseURL } from './provider-endpoint';
 import { configSchema, defaultConfig, FREE_MT_PROVIDER_ID, providerConfigSchema } from './schema';
 
 describe('config schema', () => {
@@ -74,60 +74,62 @@ describe('config schema', () => {
   });
 });
 
-describe('provider baseURL safety', () => {
-  it('takes https anywhere, and http only on a local host', () => {
-    expect(isSafeBaseURL('https://api.example.com/v1')).toBe(true);
-    expect(isSafeBaseURL('http://localhost:11434/v1')).toBe(true); // the seeded Ollama base
-    expect(isSafeBaseURL('http://127.0.0.1:8080')).toBe(true);
-    expect(isSafeBaseURL('http://[::1]:8080/v1')).toBe(true);
-    expect(isSafeBaseURL('http://ollama.local/v1')).toBe(true);
+describe('provider baseURL rule', () => {
+  it('takes any http(s) URL, including plain http to a remote host', () => {
+    expect(isValidBaseURL('https://api.example.com/v1')).toBe(true);
+    expect(isValidBaseURL('http://localhost:11434/v1')).toBe(true); // the seeded Ollama base
+    expect(isValidBaseURL('http://192.168.1.5:11434/v1')).toBe(true);
+    expect(isValidBaseURL('http://nas:8080')).toBe(true);
+    expect(isValidBaseURL('http://api.example.com/v1')).toBe(true);
 
-    expect(isSafeBaseURL('http://evil.example.com')).toBe(false);
-    expect(isSafeBaseURL('http://localhost.evil.example.com')).toBe(false); // a suffix is not a host
-    expect(isSafeBaseURL('ftp://files.example.com')).toBe(false);
-    expect(isSafeBaseURL('api.example.com')).toBe(false); // no scheme = not a URL
-    expect(isSafeBaseURL('')).toBe(false);
+    expect(isValidBaseURL('ftp://files.example.com')).toBe(false);
+    expect(isValidBaseURL('file:///etc/hosts')).toBe(false);
+    expect(isValidBaseURL('javascript:alert(1)')).toBe(false);
+    expect(isValidBaseURL('api.example.com')).toBe(false); // no scheme = not a URL
+    expect(isValidBaseURL('')).toBe(false);
   });
 
-  it('accepts only actual loopback IPv4 hosts, never domains beginning with 127', () => {
-    for (const host of ['127.0.0.0', '127.255.255.255', '127.42.10.3']) {
-      expect(isSafeBaseURL(`http://${host}/v1`)).toBe(true);
-    }
-    for (const host of [
-      '127.evil.example',
-      '127.0.0.1.evil.example',
-      '127.1.example',
-      '128.0.0.1',
-      '126.255.255.255',
-      '127.256.0.1',
+  it('marks plain http as unencrypted unless it stays on this machine', () => {
+    for (const url of [
+      'http://localhost:11434/v1',
+      'http://127.0.0.1:8080',
+      'http://[::1]:8080/v1',
+      'https://x.test',
     ]) {
-      expect(isSafeBaseURL(`http://${host}/v1`)).toBe(false);
+      expect(isUnencryptedRemoteURL(url)).toBe(false);
     }
+    for (const url of [
+      'http://192.168.1.5:11434/v1',
+      'http://ollama.local/v1',
+      'http://api.example.com',
+      'http://localhost.evil.example.com', // a suffix is not a host
+      'http://127.evil.example',
+    ]) {
+      expect(isUnencryptedRemoteURL(url)).toBe(true);
+    }
+    expect(isUnencryptedRemoteURL('not a url')).toBe(false);
   });
 
-  it.each(['http://provider.example.test/v1', null])(
-    'keeps an invalid endpoint in a disabled draft (%s)',
-    (baseURL) => {
-      const p = providerConfigSchema.parse({
-        id: 'llm',
-        kind: 'openai-compatible',
-        apiKeys: ['fixture-key'],
-        extraHeaders: { 'X-Project': 'fixture' },
-        baseURL,
-        model: 'llama3.1',
-        enabled: true,
-      });
-      expect(p).toMatchObject({
-        baseURL: baseURL ?? expect.any(String),
-        enabled: false,
-        draft: true,
-        apiKeys: ['fixture-key'],
-        extraHeaders: { 'X-Project': 'fixture' },
-      });
-      expect(p.baseURL).toBeTruthy();
-      expect(providerConfigSchema.parse(p)).toEqual(p);
-    }
-  );
+  it.each(['ftp://provider.example.test/v1', null])('keeps an invalid endpoint in a disabled draft (%s)', (baseURL) => {
+    const p = providerConfigSchema.parse({
+      id: 'llm',
+      kind: 'openai-compatible',
+      apiKeys: ['fixture-key'],
+      extraHeaders: { 'X-Project': 'fixture' },
+      baseURL,
+      model: 'llama3.1',
+      enabled: true,
+    });
+    expect(p).toMatchObject({
+      baseURL: baseURL ?? expect.any(String),
+      enabled: false,
+      draft: true,
+      apiKeys: ['fixture-key'],
+      extraHeaders: { 'X-Project': 'fixture' },
+    });
+    expect(p.baseURL).toBeTruthy();
+    expect(providerConfigSchema.parse(p)).toEqual(p);
+  });
 
   it('keeps a safe endpoint verbatim', () => {
     const cfg = defaultConfig();

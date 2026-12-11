@@ -331,6 +331,7 @@ export async function handleBatchStart(
 
       if (ac.signal.aborted) return;
       post({ type: 'batchDone', requestId });
-    }
+    },
+    port.sender
   );
 }

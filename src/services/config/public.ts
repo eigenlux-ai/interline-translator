@@ -18,7 +18,12 @@ import { storage } from '#imports';
 import { PROJECT_PREFIX } from '@/constants';
 import type { Config, VideoSubtitlesPatch } from '@/data/models';
 import { defaultInputTranslation, getBrowserTranslationTarget } from './language-defaults';
-import { defaultVideoSubtitles, resolveSubtitleProvider } from './video-subtitles';
+import {
+  defaultVideoSubtitles,
+  selectProvider,
+  selectSubtitleProvider,
+  type ProviderUnusableReason,
+} from './video-subtitles';
 
 export interface AvailableSubtitleProvider {
   id: string;
@@ -27,6 +32,8 @@ export interface AvailableSubtitleProvider {
 }
 export interface EffectiveSubtitleProvider {
   status: 'inherited' | 'fixed' | 'unavailable';
+  /** Set with `unavailable` when the chosen engine exists but cannot run. */
+  reason?: ProviderUnusableReason;
   id?: string;
   label: string;
   kind: Config['providers'][number]['kind'] | '';
@@ -55,17 +62,14 @@ export const PUBLIC_CONFIG_KEY = `local:${PROJECT_PREFIX}:config-public` as cons
 
 /** Project a full config down to what content scripts may hold. */
 export function toPublicConfig(config: Config, subtitleTranslationRevision = ''): PublicConfig {
-  // Mirror preflight.resolveProvider's selection (skip disabled/draft, fall
-  // back to the first enabled non-draft) — a bare id lookup made the annotation
-  // affordance follow a provider that the runtime would never use (e.g. a
-  // DISABLED LLM default → button shown, every click fails). Inlined rather
-  // than imported: public.ts is content-bundle territory and must not grow
-  // dependencies; a test pins the two against each other.
-  const wanted = config.translate.defaultProviderId;
-  const def =
-    (wanted ? config.providers.find((p) => p.id === wanted && p.enabled && !p.draft) : undefined) ??
-    config.providers.find((p) => p.enabled && !p.draft);
-  const subtitleProvider = resolveSubtitleProvider(config);
+  // The same selection preflight.resolveProvider runs, so the annotation
+  // affordance never follows an engine the runtime would refuse. An unusable
+  // chosen engine keeps its label (the ball names what the user picked) but no
+  // kind, so LLM-only affordances stay hidden.
+  const selected = selectProvider(config, config.translate.defaultProviderId, 'fallback');
+  const def = selected.provider ?? selected.chosen;
+  const subtitleSelection = selectSubtitleProvider(config);
+  const subtitleProvider = subtitleSelection.provider;
   return {
     subtitleTranslationRevision,
     videoSubtitles: config.videoSubtitles,
@@ -78,6 +82,7 @@ export function toPublicConfig(config: Config, subtitleTranslationRevision = '')
           ? 'inherited'
           : 'fixed'
         : 'unavailable',
+      ...(!subtitleProvider && subtitleSelection.chosen ? { reason: subtitleSelection.reason } : {}),
       ...(subtitleProvider ? { id: subtitleProvider.id } : {}),
       label: subtitleProvider?.label ?? subtitleProvider?.id ?? '',
       kind: subtitleProvider?.kind ?? '',
@@ -88,7 +93,7 @@ export function toPublicConfig(config: Config, subtitleTranslationRevision = '')
     appearance: config.appearance,
     uiLanguage: config.language.ui,
     defaultProviderLabel: def?.label ?? def?.id ?? '',
-    defaultProviderKind: def?.kind ?? '',
+    defaultProviderKind: selected.provider?.kind ?? '',
   };
 }
 

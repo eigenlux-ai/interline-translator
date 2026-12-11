@@ -173,6 +173,17 @@ describe('player subtitle controls', () => {
     ).toBe(m.video_subtitles_unavailable());
     expect(view.getByRole('button', { name: m.common_retry() })).toBeTruthy();
   });
+  it.each([
+    ['unvalidated', () => m.error_provider_unvalidated()],
+    ['unavailable', () => m.error_provider_unavailable()],
+    [undefined, () => m.video_subtitles_unavailable()],
+  ] as const)('says why the subtitle engine is unavailable (%s)', (reason, text) => {
+    const data = fixture();
+    data.status = 'unavailable';
+    data.settings = { ...data.settings, providerId: undefined, providerUnusable: reason };
+    const view = render(<PlayerSubtitles view={data} actions={actions()} />);
+    expect(view.getAllByText(text()).length).toBeGreaterThan(0);
+  });
   it('shows an actionable error when a preference write fails', async () => {
     const commands = actions();
     commands.patch.mockRejectedValueOnce(new Error('disconnected'));

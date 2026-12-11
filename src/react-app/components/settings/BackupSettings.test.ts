@@ -25,6 +25,41 @@ describe('draftImportedProviders', () => {
     expect(p.apiKeys).toEqual(['sk-secret']);
   });
 
+  it('remembers the switch each engine returns to once validated', () => {
+    const cfg = imported();
+    cfg.providers.push(
+      { id: 'off', kind: 'openai', apiKeys: ['k'], model: 'm', enabled: false },
+      // Already a draft in the backup (exported mid-edit): its own intent wins,
+      // and a fresh draft turns on when validated.
+      { id: 'draft', kind: 'openai', apiKeys: ['k'], model: 'm', enabled: false, draft: true },
+      {
+        id: 'draft-off',
+        kind: 'openai',
+        apiKeys: ['k'],
+        model: 'm',
+        enabled: false,
+        draft: true,
+        enableOnValidate: false,
+      },
+      {
+        id: 'failed',
+        kind: 'openai',
+        apiKeys: ['k'],
+        model: 'm',
+        enabled: false,
+        draft: true,
+        validationError: 'timeout',
+      }
+    );
+    const byId = Object.fromEntries(draftImportedProviders(cfg).providers.map((p) => [p.id, p]));
+    expect(byId['my-openai'].enableOnValidate).toBe(true);
+    expect(byId.off.enableOnValidate).toBe(false);
+    expect(byId.draft.enableOnValidate).toBe(true);
+    expect(byId['draft-off'].enableOnValidate).toBe(false);
+    // A failure recorded on another device says nothing about this one.
+    expect(byId.failed.validationError).toBeUndefined();
+  });
+
   it('leaves the free MT engine alone — it has no gate to pass', () => {
     const providers = draftImportedProviders(imported()).providers;
     expect(providers.map((x) => x.id)).toEqual([FREE_MT_PROVIDER_ID, 'my-openai']);

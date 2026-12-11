@@ -50,10 +50,10 @@ import {
   type ProviderConfig,
 } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
-import { isSafeBaseURL } from '@/services/config/provider-endpoint';
-import { getTranslationService } from '@/services/translation/contract';
+import { isUnencryptedRemoteURL, isValidBaseURL } from '@/services/config/provider-endpoint';
+import { getTranslationService, type ProviderValidation } from '@/services/translation/contract';
 import { inferModelCapabilities } from '@/services/translation/model-capabilities';
-import { CheckIcon, ChevronIcon, PlusIcon } from '../icons';
+import { CheckIcon, ChevronIcon, LockOpenIcon, PlusIcon } from '../icons';
 import SettingsSection from './SettingsSection';
 
 const ADDABLE: Array<{ kind: LlmProviderKind; label: string; defaultModel: string }> = [
@@ -104,7 +104,8 @@ function ThirdPartyBadge({ size = 'xs' }: { size?: 'xs' | 'sm' }) {
 
 export interface ProviderSettingsProps {
   config: Config;
-  onSave: (next: Config) => void;
+  /** Resolves once stored; rejects when the write is refused. */
+  onSave: (next: Config) => void | Promise<unknown>;
 }
 
 /** `{ "X-Foo": "bar" }` → "X-Foo: bar\n…" for the textarea. */
@@ -178,13 +179,66 @@ function connFingerprint(x: ProviderConfig): string {
   return JSON.stringify([x.kind, x.baseURL, x.apiKeys, x.model, x.extraHeaders, x.params]);
 }
 
+/** The fields a validation proves: edited in a local form on a validated engine. */
+type ConnFields = Pick<ProviderConfig, 'baseURL' | 'apiKeys' | 'extraHeaders' | 'model' | 'params'>;
+
+/** Who relies on an engine. Such an engine cannot be deleted or switched off. */
+export type ProviderUse = 'default' | 'subtitles';
+
+/** The global default wins the label when an engine serves both. */
+export function providerInUse(config: Config, id: string): ProviderUse | undefined {
+  if (config.translate.defaultProviderId === id) return 'default';
+  const subtitles = config.videoSubtitles.translation.provider;
+  if (subtitles.mode === 'fixed' && subtitles.providerId === id) return 'subtitles';
+  return undefined;
+}
+
+/** A refused write is reported as such, never as a validation result. */
+function saveFailed(e: unknown) {
+  notifications.show({
+    color: 'danger',
+    message: m.backup_save_failed({ error: e instanceof Error ? e.message : String(e) }),
+  });
+}
+
+/** Validation error codes the settings surface has copy for; others read as a generic failure. */
+const KNOWN_VALIDATION_CODES = new Set<string>([
+  'missing-api-key',
+  'missing-model',
+  'timeout',
+  'output-limit',
+  'content-filter',
+  'empty-reply',
+]);
+
+/**
+ * What a validation result writes to a DRAFT engine. Shared by the engine card
+ * and the backup page's batch, so both restore an imported engine's switch the
+ * same way.
+ */
+export function draftValidationPatch(p: ProviderConfig, result: ProviderValidation): Partial<ProviderConfig> {
+  if (!result.ok) {
+    const code = result.errorCode && KNOWN_VALIDATION_CODES.has(result.errorCode) ? result.errorCode : 'failed';
+    return { validationError: code };
+  }
+  return { draft: false, enabled: p.enableOnValidate ?? true, validationError: undefined, enableOnValidate: undefined };
+}
+
+/** The connection fingerprint, for callers outside the card. */
+export function providerConnFingerprint(p: ProviderConfig): string {
+  return connFingerprint(p);
+}
+
 function ProviderCard({
   p,
+  inUse,
   onUpdate,
   onRemove,
 }: {
   p: ProviderConfig;
-  onUpdate: (partial: Partial<ProviderConfig>) => void;
+  inUse: ProviderUse | undefined;
+  /** Resolves once the change is stored; rejects when the write fails. */
+  onUpdate: (partial: Partial<ProviderConfig>) => Promise<void>;
   onRemove: () => void;
 }) {
   const [models, setModels] = useState<string[]>([]);
@@ -194,34 +248,41 @@ function ProviderCard({
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   // Drafts (need configuring) start expanded; validated engines start collapsed.
   const [open, setOpen] = useState(p.draft ?? false);
+  // A validated engine keeps serving its saved connection while the user edits:
+  // changes live here until "Validate and save" passes. A draft is never used
+  // for translation, so its edits write through (and survive leaving the page).
+  const [form, setForm] = useState<Partial<ConnFields> | null>(null);
+  const view: ProviderConfig = p.draft || !form ? p : { ...p, ...form };
+  const dirty = !p.draft && form !== null && connFingerprint(view) !== connFingerprint(p);
   // users never touch them, and an engine card is long enough already.
   const [paramsOpen, setParamsOpen] = useState(() => paramsSummary(p.params) !== '');
   // "Reasoning on" is self-contained in the collapsed chip; a bare "On" is not.
   const summary = paramsSummary(
-    p.params,
-    p.params?.reasoning === undefined
+    view.params,
+    view.params?.reasoning === undefined
       ? undefined
-      : `${m.provider_param_reasoning()} ${p.params.reasoning ? m.provider_param_reasoning_on() : m.provider_param_reasoning_off()}`
+      : `${m.provider_param_reasoning()} ${view.params.reasoning ? m.provider_param_reasoning_on() : m.provider_param_reasoning_off()}`
   );
   // The headers textarea is edited as raw text; config gets the parsed record.
   const [headerText, setHeaderText] = useState(() => headersToText(p.extraHeaders));
   // Render-phase adjustment (the React "state from props" pattern): while
-  // typing HERE, config always equals the parse of the local draft — so a
-  // parsed-form mismatch can only be an EXTERNAL change (backup import,
-  // another surface). Adopt it; otherwise the stale draft would overwrite it
-  // on the next keystroke.
+  // typing HERE, the shown record always equals the parse of the local text —
+  // so a parsed-form mismatch can only be an EXTERNAL change (backup import,
+  // another surface, discarding the form). Adopt it; otherwise the stale text
+  // would overwrite it on the next keystroke.
   const [seenHeaders, setSeenHeaders] = useState(() => headersToText(p.extraHeaders));
-  const externalHeaders = headersToText(p.extraHeaders);
+  const externalHeaders = headersToText(view.extraHeaders);
   if (externalHeaders !== seenHeaders) {
     setSeenHeaders(externalHeaders);
     if (externalHeaders !== headersToText(parseHeaders(headerText))) setHeaderText(externalHeaders);
   }
-  const baseURLError = !!p.baseURL && !isSafeBaseURL(p.baseURL);
-  /** Latest props for async validate() to re-check against (its `p` goes stale). */
-  const latestConn = useRef(p);
+  const baseURLError = !!view.baseURL && !isValidBaseURL(view.baseURL);
+  const unencrypted = !!view.baseURL && isUnencryptedRemoteURL(view.baseURL);
+  /** Latest shown connection for async validate() to re-check against (its `view` goes stale). */
+  const latestConn = useRef(view);
   const mounted = useRef(false);
   useEffect(() => {
-    latestConn.current = p;
+    latestConn.current = view;
   });
   useEffect(() => {
     mounted.current = true;
@@ -231,27 +292,53 @@ function ProviderCard({
   }, []);
 
   // OpenRouter's /models is public and Ollama is local → no key needed to list.
-  const fetchNeedsKey = providerModelsNeedKey(p.kind) && !p.apiKeys[0];
+  const fetchNeedsKey = providerModelsNeedKey(view.kind) && !view.apiKeys[0];
 
-  // Editing anything that affects the connection invalidates a prior validation:
-  // drop back to draft (and off) so the engine must be re-validated before use.
-  const editConn = (partial: Partial<ProviderConfig>) => onUpdate({ ...partial, draft: true, enabled: false });
+  /** Drop the form edits, including raw header text that never parsed. */
+  const discard = () => {
+    setForm(null);
+    setHeaderText(headersToText(p.extraHeaders));
+  };
+
+  // Leaving the Engines page unmounts the card: unsaved form edits are gone,
+  // so say so instead of dropping them silently.
+  const unsaved = useRef<string | null>(null);
+  useEffect(() => {
+    unsaved.current = dirty ? (p.label ?? p.id) : null;
+  });
+  useEffect(
+    () => () => {
+      if (unsaved.current) {
+        notifications.show({ color: 'sand', message: m.provider_edits_discarded({ name: unsaved.current }) });
+      }
+    },
+    []
+  );
+
+  // A draft's edit is stored at once and clears a stale validation failure; a
+  // validated engine's edit stays in the form until validation passes.
+  const editConn = (partial: Partial<ConnFields>) => {
+    if (p.draft) void onUpdate({ ...partial, validationError: undefined }).catch(saveFailed);
+    else setForm((current) => ({ ...current, ...partial }));
+  };
 
   // Keep the current value in the option list so it always shows as selected.
   const modelOptions = useMemo(
-    () => Array.from(new Set([...(p.model ? [p.model] : []), ...models])),
-    [p.model, models]
+    () => Array.from(new Set([...(view.model ? [view.model] : []), ...models])),
+    [view.model, models]
   );
 
   async function fetchModels() {
     if (baseURLError) return;
     setLoading(true);
     try {
+      // The same connection Validate would check: the form's address, key and
+      // headers, never a saved gateway credential sent to a new address.
       const list = await getModelsService().list({
-        kind: p.kind as LlmProviderKind,
-        baseURL: p.baseURL,
-        apiKey: p.apiKeys[0],
-        extraHeaders: p.extraHeaders,
+        kind: view.kind as LlmProviderKind,
+        baseURL: view.baseURL,
+        apiKey: view.apiKeys[0],
+        extraHeaders: view.extraHeaders,
       });
       setModels(list);
       notifications.show(
@@ -270,48 +357,69 @@ function ProviderCard({
     }
   }
 
+  /**
+   * Three cases. A draft: a pass makes it usable (switch per enableOnValidate),
+   * a failure is recorded on it. A validated engine with form edits: a pass
+   * stores the edits, a failure leaves the saved connection serving. A
+   * validated engine without edits: a re-check that writes nothing.
+   */
   async function validate() {
     if (baseURLError) return;
-    const snapshot = connFingerprint(p);
+    const target = view;
+    const mode = p.draft ? 'draft' : dirty ? 'edit' : 'recheck';
+    const snapshot = connFingerprint(target);
     setValidating(true);
     const start = performance.now();
+    const failed = (message: string) =>
+      notifications.show({ color: 'danger', title: m.provider_validate_failed(), message });
     try {
-      const res = await getTranslationService().validateProvider(p);
+      const res = await getTranslationService().validateProvider(target);
       if (!mounted.current) return;
-      const latency = Math.round(performance.now() - start);
-      if (res.ok) {
-        // The user edited the connection while we validated — the result
-        // proves the OLD config; marking the new one Validated would lie.
-        if (connFingerprint(latestConn.current) !== snapshot) {
-          notifications.show({ color: 'sand', message: m.provider_conn_changed() });
-          return;
-        }
-        setLastLatency(latency);
-        onUpdate({ draft: false, enabled: true }); // validated → usable + switched on
-        notifications.show({
-          color: 'cinnabar',
-          message: res.sample
-            ? `${m.provider_validate_passed_sample({ sample: res.sample })} (${latency}ms)`
-            : `${m.provider_validate_passed()} (${latency}ms)`,
-        });
-      } else {
-        notifications.show({
-          color: 'danger',
-          title: m.provider_validate_failed(),
-          message: providerValidationError(res),
-        });
+      // The user edited the connection while we validated — the result
+      // proves the OLD config; recording it on the new one would lie.
+      if (connFingerprint(latestConn.current) !== snapshot) {
+        notifications.show({ color: 'sand', message: m.provider_conn_changed() });
+        return;
       }
-    } catch (e) {
+      const latency = Math.round(performance.now() - start);
+      if (!res.ok) {
+        if (mode === 'draft') await onUpdate(draftValidationPatch(p, res)).catch(saveFailed);
+        failed(providerValidationError(res));
+        return;
+      }
+      // A refused write is not a failed validation: say it was not saved, and
+      // keep the form for another try.
+      try {
+        if (mode === 'draft') await onUpdate(draftValidationPatch(p, res));
+        else if (mode === 'edit') await onUpdate({ ...form, validationError: undefined });
+      } catch (e) {
+        if (mounted.current) saveFailed(e);
+        return;
+      }
       if (!mounted.current) return;
+      // Clear only the submitted edits: typing during the write makes a newer
+      // form that still needs its own validation.
+      if (mode === 'edit')
+        setForm((current) => (current && connFingerprint({ ...p, ...current }) === snapshot ? null : current));
+      setLastLatency(latency);
       notifications.show({
-        color: 'danger',
-        title: m.provider_validate_failed(),
-        message: e instanceof Error ? e.message : String(e),
+        color: 'cinnabar',
+        message: res.sample
+          ? `${m.provider_validate_passed_sample({ sample: res.sample })} (${latency}ms)`
+          : `${m.provider_validate_passed()} (${latency}ms)`,
       });
+    } catch (e) {
+      if (mounted.current) failed(e instanceof Error ? e.message : String(e));
     } finally {
       if (mounted.current) setValidating(false);
     }
   }
+
+  // An engine in use can be switched ON (an old config may hold a disabled
+  // default) but never OFF, and never deleted.
+  const inUseLabel =
+    inUse === 'default' ? m.provider_in_use_default() : inUse === 'subtitles' ? m.provider_in_use_subtitles() : '';
+  const switchLocked = !!inUse && p.enabled;
 
   if (p.kind === 'google-mt') {
     return (
@@ -329,12 +437,17 @@ function ProviderCard({
                 {p.kind}
               </Text>
             </Group>
-            <Switch
-              size="sm"
-              checked={p.enabled}
-              onChange={(e) => onUpdate({ enabled: e.currentTarget.checked })}
-              aria-label={m.provider_enable_aria()}
-            />
+            <Tooltip label={inUseLabel} disabled={!switchLocked} withArrow>
+              <Box>
+                <Switch
+                  size="sm"
+                  checked={p.enabled}
+                  disabled={switchLocked}
+                  onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
+                  aria-label={m.provider_enable_aria()}
+                />
+              </Box>
+            </Tooltip>
           </Group>
           <Text size="xs" c="dimmed">
             {m.provider_free_desc()}
@@ -388,22 +501,36 @@ function ProviderCard({
             </Group>
           </UnstyledButton>
           <Group gap="xs" wrap="nowrap">
-            {/* Can't enable an unvalidated engine. Box wrapper lets the tooltip
-                show over the disabled switch (which itself swallows pointer events). */}
-            <Tooltip label={m.provider_enable_after_validate()} disabled={!p.draft} withArrow>
+            {/* Can't enable an unvalidated engine, nor switch off one in use. Box
+                wrapper lets the tooltip show over the disabled switch (which
+                itself swallows pointer events). */}
+            <Tooltip
+              label={p.draft ? m.provider_enable_after_validate() : inUseLabel}
+              disabled={!p.draft && !switchLocked}
+              withArrow
+            >
               <Box>
                 <Switch
                   size="sm"
                   checked={p.enabled}
-                  disabled={p.draft}
-                  onChange={(e) => onUpdate({ enabled: e.currentTarget.checked })}
+                  disabled={p.draft || switchLocked}
+                  onChange={(e) => void onUpdate({ enabled: e.currentTarget.checked }).catch(saveFailed)}
                   aria-label={m.provider_enable_aria()}
                 />
               </Box>
             </Tooltip>
-            {/* A draft holds nothing of value — delete freely. A validated
-                engine carries a working key: one mis-click must not eat it. */}
-            {p.draft ? (
+            {/* In use: settings name the replacement first. A draft holds nothing
+                of value — delete freely. A validated engine carries a working
+                key: one mis-click must not eat it. */}
+            {inUse ? (
+              <Tooltip label={inUseLabel} withArrow>
+                <Box>
+                  <Button size="compact-xs" variant="subtle" color="danger" disabled>
+                    {m.provider_remove()}
+                  </Button>
+                </Box>
+              </Tooltip>
+            ) : p.draft ? (
               <Button size="compact-xs" variant="subtle" color="danger" onClick={onRemove}>
                 {m.provider_remove()}
               </Button>
@@ -444,7 +571,7 @@ function ProviderCard({
               label={m.provider_name()}
               size="xs"
               value={p.label ?? ''}
-              onChange={(e) => onUpdate({ label: e.currentTarget.value })}
+              onChange={(e) => void onUpdate({ label: e.currentTarget.value }).catch(saveFailed)}
             />
             <TextInput
               label={m.provider_base_url()}
@@ -453,15 +580,31 @@ function ProviderCard({
               // The placeholder is a third-party EXAMPLE for these kinds — say
               // so, and say where a blank field actually goes.
               description={THIRD_PARTY_KINDS.has(p.kind) ? m.provider_base_url_third_party_desc() : undefined}
-              value={p.baseURL ?? ''}
-              error={baseURLError ? m.provider_base_url_insecure() : undefined}
+              value={view.baseURL ?? ''}
+              error={baseURLError ? m.provider_base_url_invalid() : undefined}
+              leftSection={
+                unencrypted ? (
+                  <Tooltip label={m.provider_base_url_unencrypted()} withArrow>
+                    <Box
+                      component="span"
+                      role="img"
+                      aria-label={m.provider_base_url_unencrypted()}
+                      c="sand"
+                      style={{ display: 'inline-flex' }}
+                    >
+                      <LockOpenIcon width={13} height={13} />
+                    </Box>
+                  </Tooltip>
+                ) : undefined
+              }
+              leftSectionPointerEvents="auto"
               onChange={(e) => editConn({ baseURL: e.currentTarget.value || undefined })}
             />
             <PasswordInput
               label={m.provider_api_key()}
               size="xs"
               placeholder="sk-…"
-              value={p.apiKeys[0] ?? ''}
+              value={view.apiKeys[0] ?? ''}
               onChange={(e) => editConn({ apiKeys: e.currentTarget.value ? [e.currentTarget.value] : [] })}
             />
             <Textarea
@@ -509,7 +652,7 @@ function ProviderCard({
                 placeholder={MODEL_HINT[p.kind] ?? m.provider_model_placeholder()}
                 aria-label={m.provider_model()}
                 data={modelOptions}
-                value={p.model}
+                value={view.model}
                 onChange={(val) => editConn({ model: val })}
               />
             </Stack>
@@ -554,8 +697,10 @@ function ProviderCard({
                       step={0.1}
                       decimalScale={2}
                       placeholder={m.provider_param_unset()}
-                      value={p.params?.temperature ?? ''}
-                      onChange={(v) => onUpdate({ params: patchParams(p.params, 'temperature', readNumberInput(v)) })}
+                      value={view.params?.temperature ?? ''}
+                      onChange={(v) =>
+                        editConn({ params: patchParams(view.params, 'temperature', readNumberInput(v)) })
+                      }
                     />
                     <NumberInput
                       label={m.provider_param_max_tokens()}
@@ -564,9 +709,9 @@ function ProviderCard({
                       step={256}
                       allowDecimal={false}
                       placeholder={m.provider_param_unset()}
-                      value={p.params?.maxOutputTokens ?? ''}
+                      value={view.params?.maxOutputTokens ?? ''}
                       onChange={(v) =>
-                        onUpdate({ params: patchParams(p.params, 'maxOutputTokens', readNumberInput(v)) })
+                        editConn({ params: patchParams(view.params, 'maxOutputTokens', readNumberInput(v)) })
                       }
                     />
                     <Select
@@ -578,8 +723,8 @@ function ProviderCard({
                         { value: 'on', label: m.provider_param_reasoning_on() },
                         { value: 'off', label: m.provider_param_reasoning_off() },
                       ]}
-                      value={p.params?.reasoning === undefined ? '' : p.params.reasoning ? 'on' : 'off'}
-                      onChange={(v) => onUpdate({ params: patchParams(p.params, 'reasoning', readReasoning(v)) })}
+                      value={view.params?.reasoning === undefined ? '' : view.params.reasoning ? 'on' : 'off'}
+                      onChange={(v) => editConn({ params: patchParams(view.params, 'reasoning', readReasoning(v)) })}
                     />
                   </Group>
                   <Text size="xs" c="dimmed">
@@ -588,12 +733,12 @@ function ProviderCard({
                   <Text size="xs" c="dimmed">
                     {m.provider_param_reasoning_desc()}
                   </Text>
-                  {inferModelCapabilities(p.kind, p.model).reasoning === 'mandatory' && (
+                  {inferModelCapabilities(view.kind, view.model).reasoning === 'mandatory' && (
                     <Text size="xs" c="cinnabar" fw={500}>
                       {m.provider_reasoning_required_desc()}
                     </Text>
                   )}
-                  {inferModelCapabilities(p.kind, p.model).fixedTemperature && (
+                  {inferModelCapabilities(view.kind, view.model).fixedTemperature && (
                     <Text size="xs" c="dimmed">
                       {m.provider_temperature_fixed_desc()}
                     </Text>
@@ -602,12 +747,22 @@ function ProviderCard({
               </Collapse>
             </Stack>
 
-            {/* Validation gate: a draft engine must pass a live check before it can be
-                enabled. Editing the connection above drops it back to draft. */}
+            {/* Validation gate: a draft engine must pass a live check before it
+                can be enabled; a validated engine's edits are stored only once
+                they pass; an unedited validated engine can be re-checked. */}
             {p.draft ? (
               <Group justify="space-between" align="center" gap="sm" wrap="nowrap">
-                <Text size="xs" c="dimmed">
-                  {p.model.trim() ? m.provider_validate_hint_ready() : m.provider_validate_hint_model()}
+                <Text size="xs" c={p.validationError ? 'danger' : 'dimmed'}>
+                  {p.validationError
+                    ? `${m.provider_validate_failed()}: ${providerValidationError({
+                        ok: false,
+                        errorCode: KNOWN_VALIDATION_CODES.has(p.validationError)
+                          ? (p.validationError as ProviderValidation['errorCode'])
+                          : undefined,
+                      })}`
+                    : p.model.trim()
+                      ? m.provider_validate_hint_ready()
+                      : m.provider_validate_hint_model()}
                 </Text>
                 <Button
                   size="xs"
@@ -618,6 +773,26 @@ function ProviderCard({
                 >
                   {m.provider_validate()}
                 </Button>
+              </Group>
+            ) : dirty ? (
+              <Group justify="space-between" align="center" gap="sm" wrap="nowrap">
+                <Text size="xs" c="dimmed">
+                  {m.provider_edit_pending()}
+                </Text>
+                <Group gap="xs" wrap="nowrap">
+                  <Button size="compact-xs" variant="subtle" disabled={validating} onClick={discard}>
+                    {m.provider_discard_changes()}
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="light"
+                    loading={validating}
+                    disabled={!view.model.trim() || baseURLError}
+                    onClick={validate}
+                  >
+                    {m.provider_validate_and_save()}
+                  </Button>
+                </Group>
               </Group>
             ) : (
               <Group justify="space-between" align="center" gap="sm" wrap="nowrap">
@@ -651,29 +826,32 @@ export default function ProviderSettings({ config, onSave }: ProviderSettingsPro
   useEffect(() => {
     latest.current = { config, onSave };
   });
-  const save = (change: (current: Config) => Config) => {
+  const save = async (change: (current: Config) => Config): Promise<void> => {
     const next = change(latest.current.config);
     if (next === latest.current.config) return;
     latest.current.config = next;
-    latest.current.onSave(next);
+    await latest.current.onSave(next);
   };
+  /**
+   * An engine in use (global default, pinned subtitle engine) is never switched
+   * off or turned back into a draft here, whatever the caller sends; switching
+   * it on stays allowed. The UI disables those controls; this is the backstop.
+   */
   const update = (id: string, partial: Partial<ProviderConfig>) =>
-    save((current) =>
-      current.providers.some((p) => p.id === id)
-        ? { ...current, providers: current.providers.map((p) => (p.id === id ? { ...p, ...partial } : p)) }
-        : current
-    );
-
-  const remove = (id: string) => {
     save((current) => {
-      const providers = current.providers.filter((p) => p.id !== id);
-      const translate =
-        current.translate.defaultProviderId === id
-          ? { ...current.translate, defaultProviderId: providers.find((p) => p.enabled)?.id }
-          : current.translate;
-      return { ...current, providers, translate };
+      const target = current.providers.find((p) => p.id === id);
+      if (!target) return current;
+      if (providerInUse(current, id)) {
+        if (partial.enabled === false && target.enabled) return current;
+        if (partial.draft === true && !target.draft) return current;
+      }
+      return { ...current, providers: current.providers.map((p) => (p.id === id ? { ...p, ...partial } : p)) };
     });
-  };
+
+  const remove = (id: string) =>
+    void save((current) =>
+      providerInUse(current, id) ? current : { ...current, providers: current.providers.filter((p) => p.id !== id) }
+    ).catch(saveFailed);
 
   const add = (kind: LlmProviderKind, label: string) => {
     const provider: ProviderConfig = {
@@ -686,7 +864,7 @@ export default function ProviderSettings({ config, onSave }: ProviderSettingsPro
       draft: true,
       ...(kind === 'openai-compatible' ? { baseURL: 'http://localhost:11434/v1' } : {}),
     };
-    save((current) => ({ ...current, providers: [...current.providers, provider] }));
+    void save((current) => ({ ...current, providers: [...current.providers, provider] })).catch(saveFailed);
   };
 
   const addMenu = (
@@ -750,7 +928,13 @@ export default function ProviderSettings({ config, onSave }: ProviderSettingsPro
         )}
 
         {config.providers.map((p) => (
-          <ProviderCard key={p.id} p={p} onUpdate={(partial) => update(p.id, partial)} onRemove={() => remove(p.id)} />
+          <ProviderCard
+            key={p.id}
+            p={p}
+            inUse={providerInUse(config, p.id)}
+            onUpdate={(partial) => update(p.id, partial)}
+            onRemove={() => remove(p.id)}
+          />
         ))}
       </Stack>
     </SettingsSection>

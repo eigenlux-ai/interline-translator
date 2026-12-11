@@ -29,6 +29,7 @@ import {
 import { isInputTranslationAllowed } from '@/services/config/site-control';
 import { getConfig } from '@/services/config/storage';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
+import { shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { stableProviderFingerprint, stableStringify } from './cache/cache-key';
 import { dexieCache } from './cache/db';
@@ -38,6 +39,7 @@ import { notBeforeOf } from './fresh';
 import { inputSenderContext } from './input-sender';
 import { llmCallOptions, requireApiKey, resolveProvider } from './preflight';
 import { buildSummaryPrompt } from './prompts';
+import { noticeProviderUnusable } from './provider-notice';
 import { createLlmModel } from './provider/llm';
 import { googleFreeTranslate } from './provider/mt';
 import { RequestQueue } from './queue/request-queue';
@@ -193,7 +195,18 @@ class TranslationServiceImpl implements TranslationService {
           ...llmCallOptions(provider),
         })
       );
-      return { ok: true, sample: gen.text.trim().slice(0, 40) };
+      // A reply cut short (output cap too low, content filter) is exactly how
+      // real translations with these settings would fail: not a pass.
+      const shortStop = shortStopError(gen.finishReason);
+      if (shortStop) {
+        const errorCode = gen.finishReason === 'length' ? 'output-limit' : 'content-filter';
+        return { ok: false, errorCode, error: shortStop.message };
+      }
+      // Asked for one word, a working engine always says something; an empty
+      // reply (after reasoning is stripped) would fail every translation.
+      const reply = stripThink(gen.text).trim();
+      if (!reply) return { ok: false, errorCode: 'empty-reply', error: 'The engine returned an empty reply.' };
+      return { ok: true, sample: reply.slice(0, 40) };
     } catch (e) {
       if (e instanceof DOMException && e.name === 'TimeoutError') {
         return { ok: false, errorCode: 'timeout', error: 'Validation timed out after 15 seconds.' };
@@ -231,6 +244,7 @@ export function registerTranslationService() {
       ? translateQueued(req, { owner, kind: 'interactive' })
       : translateInputForSender(req, sender);
     return result.catch((error: unknown) => {
+      noticeProviderUnusable(error, sender);
       throw replyError(error);
     });
   });

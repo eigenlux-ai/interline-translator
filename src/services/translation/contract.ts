@@ -19,7 +19,7 @@ import type { LangCode, ProviderConfig, TranslateRequest, TranslateResult } from
 export interface ProviderValidation {
   ok: boolean;
   /** Stable local failure code; the settings surface owns its translated copy. */
-  errorCode?: 'missing-api-key' | 'missing-model' | 'timeout';
+  errorCode?: 'missing-api-key' | 'missing-model' | 'timeout' | 'output-limit' | 'content-filter' | 'empty-reply';
   /** Failure reason (network / auth / unknown model), surfaced in the UI. */
   error?: string;
   /** A short snippet of the model's reply on success (proof of life). */

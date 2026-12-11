@@ -90,30 +90,64 @@ describe('config gateway', () => {
 });
 
 describe('toPublicConfig — annotate gate follows the RUNTIME provider selection', () => {
-  it('a DISABLED default provider is skipped in favor of the first enabled non-draft (mirrors resolveProvider)', async () => {
+  it('a DISABLED default provider is reported, not swapped for another engine (mirrors resolveProvider)', async () => {
     const { toPublicConfig } = await import('./public');
     const { defaultConfig } = await import('./schema');
     const cfg = defaultConfig();
     cfg.providers = [
-      { id: 'oai', kind: 'openai', apiKeys: ['sk'], model: 'g', enabled: false }, // disabled default
+      { id: 'oai', kind: 'openai', apiKeys: ['sk'], model: 'g', enabled: false, label: 'My OpenAI' }, // disabled default
       { id: 'google-free', kind: 'google-mt', apiKeys: [], model: '', enabled: true },
     ];
     cfg.translate.defaultProviderId = 'oai';
     const pub = toPublicConfig(cfg);
-    // The runtime would fall back to the MT engine — the annotation gate must see MT,
-    // not the disabled LLM (which rendered a button that could never work).
-    expect(pub.defaultProviderKind).toBe('google-mt');
+    // The runtime refuses the disabled default, so no LLM-only affordance; the
+    // ball still names the engine the user picked.
+    expect(pub.defaultProviderKind).toBe('');
+    expect(pub.defaultProviderLabel).toBe('My OpenAI');
   });
 
-  it('a draft default is skipped the same way', async () => {
+  it('a draft default is reported the same way', async () => {
     const { toPublicConfig } = await import('./public');
     const { defaultConfig } = await import('./schema');
     const cfg = defaultConfig();
     cfg.providers = [
-      { id: 'oai', kind: 'openai', apiKeys: ['sk'], model: 'g', enabled: true, draft: true },
+      { id: 'oai', kind: 'openai', apiKeys: ['sk'], model: 'g', enabled: false, draft: true },
       { id: 'anthropic', kind: 'anthropic', apiKeys: ['sk'], model: 'c', enabled: true },
     ];
     cfg.translate.defaultProviderId = 'oai';
+    expect(toPublicConfig(cfg).defaultProviderKind).toBe('');
+  });
+
+  it('a missing default still falls back to the first usable engine', async () => {
+    const { toPublicConfig } = await import('./public');
+    const { defaultConfig } = await import('./schema');
+    const cfg = defaultConfig();
+    cfg.providers = [{ id: 'anthropic', kind: 'anthropic', apiKeys: ['sk'], model: 'c', enabled: true }];
+    cfg.translate.defaultProviderId = 'deleted';
     expect(toPublicConfig(cfg).defaultProviderKind).toBe('anthropic');
+  });
+
+  it('projects why the subtitle engine is unavailable, and never falls back from a pinned one', async () => {
+    const { toPublicConfig } = await import('./public');
+    const { defaultConfig } = await import('./schema');
+    const cfg = defaultConfig();
+    cfg.providers.push({ id: 'oai', kind: 'openai', apiKeys: ['sk'], model: 'g', enabled: false, draft: true });
+    cfg.translate.defaultProviderId = 'oai';
+    expect(toPublicConfig(cfg).effectiveSubtitleProvider).toMatchObject({
+      status: 'unavailable',
+      reason: 'unvalidated',
+    });
+    cfg.providers[1] = { ...cfg.providers[1], validationError: 'failed' };
+    expect(toPublicConfig(cfg).effectiveSubtitleProvider).toMatchObject({
+      status: 'unavailable',
+      reason: 'unavailable',
+    });
+    // A pinned engine that was deleted: unavailable, and Google free is NOT used.
+    cfg.translate.defaultProviderId = 'google-free';
+    cfg.videoSubtitles.translation.provider = { mode: 'fixed', providerId: 'deleted' };
+    const sub = toPublicConfig(cfg).effectiveSubtitleProvider;
+    expect(sub.status).toBe('unavailable');
+    expect(sub.id).toBeUndefined();
+    expect(sub.reason).toBeUndefined();
   });
 });

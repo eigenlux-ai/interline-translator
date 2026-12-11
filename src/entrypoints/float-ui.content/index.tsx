@@ -10,6 +10,7 @@ import { defineContentScript } from '#imports';
 import surfaceCss from 'virtual:surface-css';
 import { createShadowSurfaceUi } from '@/surface/shadow';
 import FloatingBallApp from '@/react-app/apps/floating-ball/App';
+import ProviderNoticeApp from '@/react-app/apps/provider-notice/App';
 import SelectionApp from '@/react-app/apps/selection/App';
 import VideoSubtitleApp from '@/react-app/apps/video-subtitles/App';
 import { renderSurfaceApp } from '@/react-app/bootstrap';
@@ -40,6 +41,7 @@ export default defineContentScript({
             <SelectionApp />
             <FloatingBallApp />
             <VideoSubtitleApp />
+            <ProviderNoticeApp />
           </>,
           { signal: controller.signal }
         );

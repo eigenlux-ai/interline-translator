@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Config, ProviderConfig } from '@/data/models';
 import { makeTestConfig } from '@/test-utils/config';
 import { executeTranslate, resolveProvider } from './execute';
+import { ProviderUnusableError } from './preflight';
 
 /** A generateText stub that returns fixed text and records its call args. */
 function stubGenerate(text: string) {
@@ -45,20 +46,38 @@ describe('resolveProvider', () => {
     expect(() => resolveProvider(makeConfig([]))).toThrow(/no provider configured/);
   });
 
-  it('skips a draft engine — even when named — and falls back to a usable one', () => {
-    const draft = { ...llmProvider, draft: true };
-    // explicit id points at the draft → ignored, falls through to the MT fallback
-    expect(resolveProvider(makeConfig([mtProvider, draft], 'oai'), 'oai').id).toBe('google-free');
-    // a draft is also skipped in the first-enabled fallback
+  it('reports a chosen draft as unvalidated instead of falling back', () => {
+    const draft = { ...llmProvider, enabled: false, draft: true };
+    // explicit id or default pointing at the draft → a typed error, never Google
+    expect(() => resolveProvider(makeConfig([mtProvider, draft], 'oai'), 'oai')).toThrow(/provider-unvalidated/);
+    expect(() => resolveProvider(makeConfig([mtProvider, draft], 'oai'))).toThrow(/provider-unvalidated/);
+    // with no choice made, a draft is still skipped in the first-usable fallback
     expect(resolveProvider(makeConfig([draft, mtProvider])).id).toBe('google-free');
   });
 
-  it('skips a DISABLED engine — even when named or default — the user switched it off', () => {
+  it('reports a draft that failed validation, or a disabled engine, as unavailable', () => {
+    const failed = { ...llmProvider, enabled: false, draft: true, validationError: 'missing-api-key' };
+    expect(() => resolveProvider(makeConfig([mtProvider, failed], 'oai'))).toThrow(/provider-unavailable/);
     const disabled = { ...llmProvider, enabled: false };
-    // explicit id points at the disabled provider → ignored
-    expect(resolveProvider(makeConfig([mtProvider, disabled]), 'oai').id).toBe('google-free');
-    // defaultProviderId points at the disabled provider → ignored too
-    expect(resolveProvider(makeConfig([mtProvider, disabled], 'oai')).id).toBe('google-free');
+    expect(() => resolveProvider(makeConfig([mtProvider, disabled]), 'oai')).toThrow(/provider-unavailable/);
+    expect(() => resolveProvider(makeConfig([mtProvider, disabled], 'oai'))).toThrow(/provider-unavailable/);
+  });
+
+  it('marks the unusable-engine error as not retryable', () => {
+    const draft = { ...llmProvider, enabled: false, draft: true };
+    try {
+      resolveProvider(makeConfig([mtProvider, draft], 'oai'));
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(ProviderUnusableError);
+      expect((e as ProviderUnusableError).isRetryable).toBe(false);
+      expect((e as ProviderUnusableError).reason).toBe('unvalidated');
+    }
+  });
+
+  it('falls back to the first usable engine only when the chosen id no longer exists', () => {
+    expect(resolveProvider(makeConfig([mtProvider], 'deleted')).id).toBe('google-free');
+    expect(resolveProvider(makeConfig([mtProvider]), 'deleted').id).toBe('google-free');
   });
 });
 

@@ -14,7 +14,7 @@ import { UI_LANGS } from '@/data/models/lang';
 import { CACHE_TTL_DAYS, defaultCacheConfig } from './cache-defaults';
 import { defaultInputTranslation, getBrowserTranslationTarget } from './language-defaults';
 import { CONFIG_VERSION } from './migrations/v001';
-import { isSafeBaseURL } from './provider-endpoint';
+import { isValidBaseURL } from './provider-endpoint';
 import { defaultVideoSubtitles, SUBTITLE_REQUEST_LIMITS } from './video-subtitles';
 
 const providerKind = z.enum([
@@ -39,6 +39,8 @@ const providerFields = z.object({
   extraHeaders: z.record(z.string(), z.string()).optional(),
   enabled: z.boolean(),
   draft: z.boolean().optional(),
+  validationError: z.string().optional().catch(undefined),
+  enableOnValidate: z.boolean().optional().catch(undefined),
   providerOptions: z.record(z.string(), z.unknown()).optional(),
   // `.optional()` so configs saved before this field validate (no migration).
   // Deliberately NO range cap on temperature: the sane range is a UI affordance
@@ -60,7 +62,7 @@ const providerFields = z.object({
 
 /** Exported so a corrupted `providers` array can be salvaged one entry at a time. */
 export const providerConfigSchema = providerFields.transform((provider) =>
-  provider.baseURL && !isSafeBaseURL(provider.baseURL) ? { ...provider, enabled: false, draft: true } : provider
+  provider.baseURL && !isValidBaseURL(provider.baseURL) ? { ...provider, enabled: false, draft: true } : provider
 );
 
 const siteMode = z.enum(['auto', 'always', 'never']);

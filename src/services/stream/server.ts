@@ -163,7 +163,8 @@ async function handleInputStart(
       signal.throwIfAborted();
       post({ type: 'chunk', requestId, delta: out.text });
       post({ type: 'done', requestId });
-    }
+    },
+    port.sender
   );
 }
 
@@ -242,7 +243,8 @@ export async function handleStart(
       );
       const trimmed = full?.trim();
       if (trimmed) void dexieCache.set(key, trimmed).catch(() => {});
-    }
+    },
+    port.sender
   );
 }
 
@@ -287,6 +289,7 @@ async function handleAnnotate(
             ...llmCallOptions(provider),
           })
       );
-    }
+    },
+    port.sender
   );
 }
