@@ -1,9 +1,8 @@
 /**
  * Explains a failed translation whose cause is the chosen engine: a draft that
  * still needs validation, or one that failed validation or was switched off.
- * In-page surfaces keep their generic failure state; this one notification
- * says why and links to settings. Top frame only (float-ui), so a failure in a
- * sub-frame input still surfaces here.
+ * The notice links to settings in the top frame (float-ui), including failures
+ * from inputs inside subframes.
  */
 import { useEffect } from 'react';
 import { Button, Stack, Text } from '@mantine/core';
@@ -27,23 +26,29 @@ export default function ProviderNoticeApp() {
       notifications.show({
         id: `provider-${key}`,
         color: 'danger',
-        autoClose: 8000,
+        autoClose: false,
+        radius: 'lg',
         message: (
-          <Stack gap={6} align="flex-start">
+          <Stack gap={8} align="flex-start">
             <Text size="sm">
               {data.reason === 'unvalidated' ? m.error_provider_unvalidated() : m.error_provider_unavailable()}
             </Text>
-            <Button size="compact-xs" variant="light" onClick={() => void sendMessage('openOptionsPage', undefined)}>
-              {m.provider_notice_open_settings()}
+            <Button size="compact-sm" variant="light" onClick={() => void sendMessage('openOptionsPage', undefined)}>
+              {m.popup_open_settings()}
             </Button>
           </Stack>
         ),
       });
     });
-    const stopWatching = watchPublicConfig(() => shown.clear());
+    const clearNotices = () => {
+      for (const key of shown) notifications.hide(`provider-${key}`);
+      shown.clear();
+    };
+    const stopWatching = watchPublicConfig(clearNotices);
     return () => {
       stopMessages();
       stopWatching();
+      clearNotices();
     };
   }, []);
   return null;
