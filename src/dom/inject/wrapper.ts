@@ -402,7 +402,9 @@ export function ensureGlossNode(
   // Whose font the translation would wear without a face: its parent's for an inside
   // gloss, the source's for the clipped sibling (mirrorTypography copies it).
   let fontHost: Element | null = null;
-  if (mode === 'inline') {
+  if (unit.before?.parentElement === unit.element) {
+    unit.element.insertBefore(node, unit.before);
+  } else if (mode === 'inline') {
     // Inline gloss appended INSIDE the source → inherits the source's type and
     // reads on the same line.
     inlineHost(unit.element).appendChild(node);

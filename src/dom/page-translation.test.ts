@@ -479,6 +479,71 @@ describe('PageTranslator', () => {
     expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual([prose]);
   });
 
+  it.each([false, true])('samples only the visible parts of details (open=%s)', async (open) => {
+    const index = 'Browse the collection by topic '.repeat(300);
+    const article = 'Divers discovered a trading vessel on the sea floor. '.repeat(16).trim();
+    document.body.innerHTML = `<details ${open ? 'open' : ''}><summary>All topics</summary><p>${index}</p></details>
+      <article><h1>Maritime archaeology news</h1><p>${article}</p></article>`;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    pt.start();
+    await waitFor(() => summarizePage.mock.calls.length > 0);
+    const sample = summarizePage.mock.calls[0][0] as string;
+    expect(sample).toBe(
+      open ? `All topics ${index}`.slice(0, 8000) : `All topics Maritime archaeology news ${article}`
+    );
+  });
+
+  it.each(['translate', 'class'])('skips the summary when html opts out via %s', async (attr) => {
+    const html = document.documentElement;
+    html.setAttribute(attr, attr === 'translate' ? 'no' : 'notranslate');
+    try {
+      document.body.innerHTML = `<p>${'Opted out at document root. '.repeat(32)}</p>`;
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        pageContext: true,
+      });
+      pt.start();
+      await waitForDone();
+      expect(summarizePage).not.toHaveBeenCalled();
+    } finally {
+      html.removeAttribute(attr);
+    }
+  });
+
+  it.each([true, false])('translates comments independently of block reply editors (richText=%s)', async (richText) => {
+    document.body.innerHTML = `<div>The photos clearly show the old river bed.<div contenteditable="true"><br></div></div>
+      <div>Direct comment with a hidden reply form.<form hidden><div contenteditable>HiddenDraft</div></form></div>
+      <div>Final remark with a <a href="#">useful link</a> in context.<div contenteditable>ReplyDraft</div></div>`;
+    const editor = document.querySelector('[contenteditable]')!;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0, richText });
+    pt.start();
+    const items = () => translateBatch.mock.calls.flatMap(([r]) => r.items);
+    await waitFor(() => items().length >= 3, 3000);
+    expect(items()).toEqual([
+      'The photos clearly show the old river bed.',
+      'Direct comment with a hidden reply form.',
+      richText
+        ? 'Final remark with a {{0}}useful link{{1}} in context.'
+        : 'Final remark with a useful link in context.',
+    ]);
+    await waitForDone(3);
+    expect(document.querySelectorAll('[contenteditable]')).toHaveLength(3);
+    expect(editor.previousElementSibling?.hasAttribute(DATA_OMNI.translated)).toBe(true);
+    editor.textContent = 'RevisedDraft';
+    await tick();
+    pt.stop();
+    expect(document.querySelector('[contenteditable]')).toBe(editor);
+    expect(editor.textContent).toBe('RevisedDraft');
+    expect(JSON.stringify(translateBatch.mock.calls)).not.toContain('Draft');
+  });
+
   it.each([true, false])('skips inline editors and preserves edits on stop (richText=%s)', async (richText) => {
     document.body.innerHTML = `<p>Public paragraph</p>
       <p>Project title: <span contenteditable="true">DraftBeta</span></p>

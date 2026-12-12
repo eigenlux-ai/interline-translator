@@ -1633,11 +1633,17 @@ function isUnchanged(translated: string, serialized: string, visible: string): b
  * page content, and must not reach the summary request.
  */
 function sampleText(root: HTMLElement, limit: number): string {
-  if (root.ownerDocument.designMode === 'on' || root.isContentEditable) return '';
+  const optOut = '[translate="no" i], .notranslate';
+  if (root.ownerDocument.designMode === 'on' || root.isContentEditable || root.closest(optOut)) return '';
   let text = '';
-  const excluded = `${EDITOR_SELECTOR}, [translate="no" i], .notranslate, textarea, script, style, noscript, template, [${DATA_OMNI.translated}]`;
+  const excluded = `${EDITOR_SELECTOR}, ${optOut}, textarea, script, style, noscript, template, [${DATA_OMNI.translated}]`;
   const visit = (el: Element) => {
     if (el.matches(excluded) || isHidden(el) || isVisuallyHidden(el)) return;
+    if (el.tagName === 'DETAILS' && !el.hasAttribute('open')) {
+      const summary = el.querySelector(':scope > summary');
+      if (summary) visit(summary);
+      return;
+    }
     for (const child of el.childNodes) {
       if (text.length >= limit) return;
       if (child.nodeType === Node.ELEMENT_NODE) visit(child as Element);

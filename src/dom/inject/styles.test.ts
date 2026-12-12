@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { EDITOR_SELECTOR } from '../policy';
 import { HAND_FACES } from './hand-face';
 import { PRESET_VISUALS, SRC_FAMILY_VAR, SRC_FONT_VAR, SRC_LINE_VAR, TRANSLATION_CSS } from './styles';
 
@@ -66,7 +67,7 @@ describe('generated preset stylesheet', () => {
     expect(css).toContain(':host-context(html[data-omni-display="original"]) [data-omni-translated]');
     // translation-only — the collapse is GATED on :has(translation): a skipped unit keeps its text.
     expect(css).toContain(
-      'html[data-omni-display="translation"] [data-omni-walked]:has([data-omni-translated]) { font-size: 0 !important; line-height: 0 !important; }'
+      `html[data-omni-display="translation"] [data-omni-walked]:has([data-omni-translated]):not(:has(${EDITOR_SELECTOR})) { font-size: 0 !important; line-height: 0 !important; }`
     );
     // Clipped-source fallback: the translation is an afterend SIBLING, invisible to
     // :has(descendant) — those sources collapse via their stamped attribute,
