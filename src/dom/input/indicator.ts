@@ -43,6 +43,7 @@ export class InputHint {
   private host: HTMLElement | null = null;
   private shadow: ShadowRoot | null = null;
   private undoDraft: HTMLElement | null = null;
+  private pendingRelease?: AbortController;
   private onUndoEnd?: () => void;
   private status: HTMLSpanElement | null = null;
   private announcementFrame: number | null = null;
@@ -236,9 +237,7 @@ export class InputHint {
     arrow.setAttribute('aria-hidden', 'true');
     arrow.textContent = '↩';
     pill.append(arrow, m.input_undo());
-    // The shortcut everyone's fingers already know — within the undo window
-    // the controller answers Cmd/Ctrl+Z (the native stack is broken by most
-    // write paths); the label makes that discoverable.
+    // The controller handles Cmd/Ctrl+Z for DOM writes. Model editors handle their own shortcut.
     const kbd = document.createElement('span');
     kbd.className = 'kbd';
     kbd.textContent = /mac/i.test(navigator.platform) ? '⌘Z' : 'Ctrl+Z';
@@ -253,11 +252,21 @@ export class InputHint {
       isolateActivation(event);
       if (event.key !== 'Enter' || event.repeat) return;
       // The native click removes the button on keydown. Its keyup then targets the draft.
+      this.pendingRelease?.abort();
       const release = new AbortController();
+      this.pendingRelease = release;
+      const code = event.code;
+      window.addEventListener(
+        'keydown',
+        (down) => {
+          if (!down.repeat && down.key === 'Enter' && down.code === code) release.abort();
+        },
+        { capture: true, signal: release.signal }
+      );
       window.addEventListener(
         'keyup',
         (up) => {
-          if (up.key !== 'Enter' || up.code !== event.code) return;
+          if (up.key !== 'Enter' || up.code !== code) return;
           up.preventDefault();
           up.stopImmediatePropagation();
           release.abort();
@@ -273,6 +282,12 @@ export class InputHint {
     });
     this.dismissOnScroll();
     this.hideTimer = setTimeout(() => this.hide(), UNDO_MS);
+  }
+
+  dispose(): void {
+    this.pendingRelease?.abort();
+    this.pendingRelease = undefined;
+    this.hide();
   }
 
   hide(): void {

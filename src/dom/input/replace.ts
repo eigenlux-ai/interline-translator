@@ -31,17 +31,20 @@ import { squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './proto
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Set a native field's value via the prototype setter, bypassing React's tracker. */
-export function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): void {
+export function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): string {
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
   if (setter) setter.call(el, value);
   else el.value = value;
+  // Read browser normalization before host listeners can restore a different draft.
+  const committed = el.value;
   // `composed`: every native input/change is composed, and this module writes
   // into fields nested in shadow DOM (see ./active-element) — an uncomposed
   // event stops at the root and a framework listener delegated outside it never
   // learns the value changed.
   el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   el.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  return committed;
 }
 
 function selectAllContent(el: HTMLElement): void {
@@ -286,6 +289,8 @@ export async function replaceEditableText(
     expectedBefore?: string;
     expectedDomBefore?: string;
     onModelCommit?: (text: string) => void;
+    onNativeCommit?: (text: string) => void;
+    onModelRace?: () => void;
     rich?: RichSnapshot;
     signal?: AbortSignal;
   } = {}
@@ -295,7 +300,10 @@ export async function replaceEditableText(
   // Undo may have a different DOM representation from the model (virtualized editors).
   const undo = opts.expectedDomBefore !== undefined;
   if (undo && current !== opts.expectedDomBefore) return false;
-  if (isMainWorldEditor(el)) {
+  const mainWorld = isMainWorldEditor(el);
+  // Undo must verify the same kind of state that the translation committed.
+  if (undo && mainWorld !== (opts.expectedBefore !== undefined)) return false;
+  if (mainWorld) {
     const outcome = await injectViaMainWorld(el, value, {
       ...(opts.expectedBefore !== undefined ? { expectedBefore: opts.expectedBefore } : {}),
       ...(opts.rich ? { rich: opts.rich } : {}),
@@ -303,11 +311,15 @@ export async function replaceEditableText(
       onModelCommit: opts.onModelCommit,
     });
     if (outcome === 'applied') return true;
-    if (outcome === 'raced') return false; // user kept typing — never clobber, never fall back
+    if (outcome === 'raced') {
+      opts.onModelRace?.();
+      return false; // never clobber, never fall back
+    }
     // 'miss': a native field matching the main-world list is a hidden conduit
     // (Monaco/CM5) — writing IT would change nothing visible while reporting
-    // success, so fail honestly. Contenteditable bodies still get the chain.
-    if (kind !== 'contenteditable') return false;
+    // success. Only initial contenteditable translations can use the DOM
+    // fallback. A model Undo needs the adapter to verify its exact baseline.
+    if (undo || kind !== 'contenteditable') return false;
     if (opts.signal?.aborted || readEditableText(el) !== current) return false;
     return replaceContentEditable(el as HTMLElement, value, opts.signal);
   }
@@ -321,7 +333,8 @@ export async function replaceEditableText(
     return false;
   if (kind === 'input' || kind === 'textarea') {
     const field = el as HTMLInputElement | HTMLTextAreaElement;
-    if (field.value !== value) setNativeValue(field, value);
+    const committed = field.value === value ? value : setNativeValue(field, value);
+    opts.onNativeCommit?.(committed);
     return true;
   }
   return replaceContentEditable(el as HTMLElement, value, opts.signal);

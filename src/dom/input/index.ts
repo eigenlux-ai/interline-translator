@@ -80,7 +80,7 @@ export class InputTranslator {
     el: Element;
     kind: EditableKind;
     original: string;
-    modelAfter: string;
+    modelAfter?: string;
     domAfter: string;
     rich?: RichSnapshot;
   } | null = null;
@@ -126,7 +126,7 @@ export class InputTranslator {
     this.trigger.reset();
     this.stopFn?.();
     this.stopFn = null;
-    this.hint.hide();
+    this.hint.dispose();
     this.lastEdit = null;
   }
 
@@ -134,17 +134,17 @@ export class InputTranslator {
     // Synthetic keydowns must not drive the trigger: a page could fabricate
     // the whole space sequence and fire a translation with no user gesture.
     if (!e.isTrusted) return;
-    // The undo window: Cmd/Ctrl+Z restores (the native stack is broken by
-    // most write paths — setNativeValue clears it, editor setData resets its
-    // own history — so within the window WE are the user's Z). A real edit
+    // Cmd/Ctrl+Z restores DOM writes (setNativeValue clears native history).
+    // Main-world editors own their shortcut: checking the model requires
+    // an asynchronous round trip, possible only for the Undo button. A real edit
     // ends the window: typing more or Enter-to-send both mean
     // "accepted, moved on". Bare modifiers pass through — Cmd+Z arrives as a
     // Meta keydown first, and eating the window there would kill the shortcut.
     if (this.lastEdit) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-        if (readEditableText(this.lastEdit.el) !== this.lastEdit.domAfter) {
+        if (this.lastEdit.modelAfter !== undefined || readEditableText(this.lastEdit.el) !== this.lastEdit.domAfter) {
           this.hint.hide();
-          return; // The draft owns the first undo after dictation, autofill, etc.
+          return;
         }
         e.preventDefault();
         e.stopPropagation(); // the page's own undo must not also fire
@@ -272,17 +272,38 @@ export class InputTranslator {
         this.hint.hide();
         return;
       }
-      let modelAfter = translated;
+      const requiresModelReceipt = isMainWorldEditor(el);
+      let modelAfter: string | undefined;
+      let nativeAfter: string | undefined;
+      let raced = false;
       const applied = await replaceEditableText(el, kind, translated, {
         expectedBefore: baseline,
         signal,
         onModelCommit: (text) => {
           modelAfter = text;
         },
+        onNativeCommit: (text) => {
+          nativeAfter = text;
+        },
+        onModelRace: () => {
+          raced = true;
+        },
       });
       if (signal.aborted) return;
-      if (applied) {
-        const edit = { el, kind, original: baseline, modelAfter, domAfter: readEditableText(el), rich: model?.rich };
+      if (raced) {
+        // The translation may already have landed. Don't claim the original was kept.
+        this.hint.hide();
+      } else if (applied) {
+        const domAfter = readEditableText(el);
+        // Older responders accept writes but cannot enforce an exact Undo baseline.
+        if (
+          (nativeAfter !== undefined && domAfter !== nativeAfter) ||
+          (requiresModelReceipt && modelAfter === undefined)
+        ) {
+          this.hint.hide();
+          return;
+        }
+        const edit = { el, kind, original: baseline, modelAfter, domAfter, rich: model?.rich };
         this.lastEdit = edit;
         this.hint.undo(
           el,

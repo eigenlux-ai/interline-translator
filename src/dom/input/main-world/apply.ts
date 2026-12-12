@@ -577,8 +577,8 @@ type ApplyOutcome = { status: 'applied'; text: string } | { status: 'raced' | 'm
  *
  *  - 'applied': the model now shows `text` (including the no-op case where it
  *    already did — an identity translation is success, not a cue to escalate);
- *  - 'raced': the model no longer matches `expectedBefore` — the user kept
- *    typing while the translation was in flight; NOTHING was written;
+ *  - 'raced': the model changed before the write or during verification.
+ *    Never retry the write through the DOM in either case.
  *  - 'miss': no instance reachable, or the write didn't take. The bridge maps
  *    this to its DOM-chain fallback.
  *
@@ -622,9 +622,14 @@ export async function applyToEditor(
     return { status: 'miss' }; // exactly one adapter writes
   }
 
-  await settle(24); // let the editor's own update cycle flush before reading back
+  // Only a synchronous read can attribute editor-specific normalization to this write.
+  // A deferred commit must match the requested text exactly.
   try {
+    const immediate = handle.read();
+    await settle(24); // let the editor's own update cycle flush before reading back
     const now = handle.read();
+    const deferredCommit = immediate === before && now === text;
+    if (now !== immediate && !deferredCommit) return { status: 'raced' };
     // Whitespace-squashed containment: adapters serialize block boundaries
     // differently than the \n's in `text` (see squashWhitespace) — an exact
     // includes() false-misses a landed multi-line write, and the resulting
@@ -636,7 +641,7 @@ export async function applyToEditor(
       return { status: 'applied', text: now };
     }
   } catch {
-    /* read-back threw → treat as miss */
+    return { status: 'raced' };
   }
   return { status: 'miss' };
 }
