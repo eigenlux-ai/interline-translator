@@ -29,13 +29,15 @@ import {
   isSkippedElement,
 } from './filter';
 import { serializeInline, type SerializedInline } from './inject/placeholder';
-import { DROP_FROM_GLOSS } from './policy';
+import { DROP_FROM_GLOSS, EDITOR_SELECTOR } from './policy';
 import { anyShadowRoot } from './shadow';
 import { isHidden, isVisuallyHidden, visibleText } from './visibility';
 
 export interface TranslationUnit {
   id: string;
   element: Element;
+  /** A separate reply box following the comment, outside its inline run. */
+  before?: Element;
   /** Inline content flattened to placeholder text + tag fragments. */
   serialized: SerializedInline;
   /** Plain text (used for the cache key / plaintext fallback). */
@@ -69,10 +71,11 @@ const makeId = (): string => randomId(); // not randomUUID — that throws on pl
  *     both barred from holding a control. Everything else recurses, exactly as
  *     the pre-computed-display walk did.
  */
-function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | null): boolean {
+function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | null, hasEditor = false): boolean {
   let ownText: boolean | null = null;
   const hasOwnDirectText = () =>
     (ownText ??= Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? '').trim()));
+  if (hasEditor && !hasOwnDirectText()) return false;
   // Sentence flow = this element's inline run carries prose of its own: direct
   // text, or a text-bearing TRUE-inline phrasing child. Distinguishes a chip
   // amid a sentence (X's tweetText: spans around the @mention DIV) from a grid
@@ -85,6 +88,19 @@ function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | nul
         (c) => isInlineTag(c) && isInlineElement(c) && hasTranslatableText(c.textContent ?? '')
       ));
   for (const child of Array.from(el.children)) {
+    // Keep loose comment text and its inline formatting together beside a
+    // block editor or hidden reply form. Recurse around inline editors and
+    // visible wrappers before reading their text or cloning a placeholder.
+    if (hasEditor) {
+      if (child.matches(EDITOR_SELECTOR)) {
+        if (isInlineElement(child)) return false;
+        continue;
+      }
+      if (child.querySelector(EDITOR_SELECTOR)) {
+        if (isHidden(child)) continue;
+        return false;
+      }
+    }
     // A shadow host's content lives in its shadow tree — its light textContent
     // is empty, which the marker-child rule below would misread as "nothing
     // there", pruning the whole subtree as a text-less leaf. Always recurse.
@@ -227,7 +243,8 @@ export function* walkTranslationUnits(
       // fall through — slotted light children below are rendered content too
     }
 
-    if (isLeafBlock(el, probeShadow) && !isLinkGroup(el)) {
+    const editor = el.querySelector(EDITOR_SELECTOR);
+    if (isLeafBlock(el, probeShadow, !!editor) && !isLinkGroup(el)) {
       // Gate on VISIBLE text: an icon-only link whose only text is sr-only is
       // skipped (no invisible translation, no brand-name mangling).
       if (hasTranslatableText(visibleText(el))) {
@@ -239,6 +256,7 @@ export function* walkTranslationUnits(
         yield {
           id,
           element: el,
+          before: editor ? Array.from(el.children).find((child) => child.contains(editor)) : undefined,
           serialized: serializeInline(content),
           // Visible text only (sr-only/hidden excluded), whitespace-collapsed so
           // the cache key and length routing reflect real content length — not

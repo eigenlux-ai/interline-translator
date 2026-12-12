@@ -5,12 +5,13 @@
    host document. The assertions need direct host access to prove that. */
 import { Profiler } from 'react';
 import { generateColorsMap } from '@mantine/colors-generator';
-import { useDirection, useMantineTheme, type MantineTheme } from '@mantine/core';
+import { Notification, useDirection, useMantineTheme, type MantineTheme } from '@mantine/core';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createColorSchemeSource } from '@/surface/color-scheme';
 import { SurfaceProvider } from '@/surface/context';
 import type { SurfaceEnv } from '@/surface/defs';
+import { documentSurface } from '@/surface/document';
 import { createSatellite, SatelliteOutlet } from '@/surface/satellite';
 import { SURFACE_ROOT_CLASS, Z_INDEX } from '@/constants';
 import { hostColorSchemeSource } from '@/dom/host-scheme';
@@ -90,6 +91,78 @@ describe('MantineRegistry follow-host', () => {
       htmlAttrs
     );
   });
+});
+
+it.each(['document', 'shadow'] as const)('renders light and dark text and divider tokens on the %s root', (kind) => {
+  const env = kind === 'shadow' ? makeShadowEnv() : documentSurface();
+  const app = (scheme: 'light' | 'dark') => (
+    <SurfaceProvider env={env}>
+      <MantineRegistry colorScheme={scheme} primaryColor="cinnabar" />
+    </SurfaceProvider>
+  );
+  const view = render(app('light'), { container: env.kind === 'shadow' ? env.rootElement : undefined });
+  for (const [scheme, error, hair, strong] of [
+    ['light', '#d83243', 'rgba(81,55,31,.12)', 'rgba(81,55,31,.22)'],
+    ['dark', '#e97b87', 'rgba(245,222,185,.13)', 'rgba(245,222,185,.24)'],
+  ] as const) {
+    view.rerender(app(scheme));
+    const style = getComputedStyle(env.rootElement);
+    expect(style.getPropertyValue('--mantine-color-error')).toBe(error);
+    expect(style.getPropertyValue('--mantine-color-danger-text')).toBe(error);
+    expect(style.getPropertyValue('--interline-hair')).toBe(hair);
+    expect(style.getPropertyValue('--interline-hair-strong')).toBe(strong);
+  }
+});
+
+it('mirrors the reduced-motion attribute to existing and newly created satellites', () => {
+  const env = makeShadowEnv();
+  const anchor = document.createElement('p');
+  document.body.append(anchor);
+  const first = createSatellite(anchor, null);
+  const view = render(
+    <SurfaceProvider env={env}>
+      <MantineRegistry colorScheme="light" primaryColor="cinnabar">
+        <SatelliteOutlet />
+      </MantineRegistry>
+    </SurfaceProvider>,
+    { container: env.rootElement }
+  );
+  let second!: ReturnType<typeof createSatellite>;
+  act(() => {
+    second = createSatellite(anchor, null);
+  });
+  try {
+    expect(env.rootElement.dataset.respectReducedMotion).toBe('true');
+    for (const satellite of [first, second]) {
+      const root = satellite.hostElement.shadowRoot!.querySelector<HTMLElement>(`.${SURFACE_ROOT_CLASS}`)!;
+      expect(root.dataset.respectReducedMotion).toBe('true');
+    }
+  } finally {
+    view.unmount();
+    first.destroy();
+    second.destroy();
+  }
+});
+
+it('updates the notification close button when switching between LTR locales', async () => {
+  syncUiLocale('en', 'en');
+  const env = makeShadowEnv();
+  render(
+    <SurfaceProvider env={env}>
+      <MantineRegistry colorScheme="light" primaryColor="cinnabar">
+        <Notification>Message</Notification>
+      </MantineRegistry>
+    </SurfaceProvider>,
+    { container: env.rootElement }
+  );
+  const button = env.rootElement.querySelector('button')!;
+  expect(button.getAttribute('aria-label')).toBe('Close');
+  expect(button.title).toBe('Close');
+  await act(async () => {
+    syncUiLocale('zh', 'zh-CN');
+  });
+  expect(button.getAttribute('aria-label')).toBe('关闭');
+  expect(button.title).toBe('关闭');
 });
 
 /**

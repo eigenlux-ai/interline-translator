@@ -21,13 +21,13 @@
  *      editors that paint async (CodeMirror, Monaco) can't false-negative.
  *
  * The pure builders (`buildLexicalState`, `slateStart/End/Text`, `lexicalText`,
- * `textToParagraphHtml`) are exported for unit tests; the instance glue needs a
- * real editor and is verified in a live browser.
+ * `textToParagraphHtml`) are exported for unit tests. Editor integration tests
+ * also exercise the bridge with real editor libraries.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- page-realm editor instances are untyped by nature */
 
-import { squashWhitespace, stripTriggerSpaces, type RichSnapshot } from '../protocol';
+import { stripTriggerSpaces, type RichSnapshot } from '../protocol';
 
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -45,6 +45,10 @@ const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export interface EditorHandle {
   read: () => string;
   write: (text: string) => void;
+  /** Predict the model's plain-text representation before host callbacks can edit it. */
+  normalize?: (text: string) => string;
+  matchesPlain?: (text: string) => boolean;
+  cutHistory?: () => void;
   readRich?: () => string;
   writeRich?: (snapshot: string) => void;
 }
@@ -313,8 +317,17 @@ function quillAdapter(el: Element): EditorHandle | null {
     (typeof Quill?.find === 'function' ? Quill.find(container) : null) ?? (container as any)?.__quill ?? null;
   if (!quill || typeof quill.setText !== 'function') return null;
   return {
-    read: () => (typeof quill.getText === 'function' ? String(quill.getText()) : (body.textContent ?? '')),
+    // Quill terminates every document with one structural newline.
+    read: () =>
+      typeof quill.getText === 'function' ? String(quill.getText()).replace(/\n$/, '') : (body.textContent ?? ''),
     write: (text) => quill.setText(text, 'user'), // replaces the whole document
+    normalize: (text) => text.replace(/\r\n?/g, '\n').replace(/\n$/, ''),
+    // getText omits embeds and attributes added by synchronous text-change listeners.
+    matchesPlain: (text) => {
+      const ops = quill.getContents?.().ops;
+      return ops?.length === 1 && ops[0].insert === text + '\n' && !ops[0].attributes;
+    },
+    cutHistory: () => quill.history?.cutoff?.(),
     // dangerouslyPasteHTML(html) replaces the whole document through the
     // clipboard matchers, so Quill re-parses its own markup into deltas — the
     // one HTML entry point that keeps its model in sync. `getSemanticHTML` is
@@ -377,25 +390,48 @@ function ckeditor5Adapter(el: Element): EditorHandle | null {
 
 // ─────────────────────────────────── TipTap ─────────────────────────────────
 
+/** Mark the replacement itself and, only for a synchronous commit, the next boundary. */
+function isolateProseMirrorHistory(view: any, tr: any) {
+  const { state } = view;
+  if (!state.history$ && !view.closeHistory) return;
+  // Bundled prosemirror-history hosts often expose only the view.
+  const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
+  closeHistory(tr);
+  return () => {
+    // A second transaction built on stale state can roll back an async dispatch.
+    if (view.state !== state && view.state.doc === tr.doc) view.dispatch(closeHistory(view.state.tr));
+  };
+}
+
 function tiptapAdapter(el: Element): EditorHandle | null {
   // TipTap (unlike vanilla ProseMirror) attaches its Editor to the `.ProseMirror`
   // DOM node as `.editor`, so we get a real instance write here.
   const dom = el.closest('.ProseMirror, .tiptap') ?? el;
   const editor: any = (dom as any).editor ?? null;
   if (!editor?.commands || typeof editor.commands.setContent !== 'function') return null;
+  const setContent = (html: string) => {
+    const view = editor.view;
+    if (!view?.state || !editor.chain) return editor.commands.setContent(html);
+    let finish: (() => void) | undefined;
+    editor
+      .chain()
+      .setContent(html)
+      .command(({ tr }: any) => {
+        finish = isolateProseMirrorHistory(view, tr);
+        return true;
+      })
+      .run();
+    finish?.();
+  };
   return {
     // Default blockSeparator is "\n\n" — ask for "\n" to round-trip with write.
     read: () =>
       typeof editor.getText === 'function' ? String(editor.getText({ blockSeparator: '\n' })) : blockText(dom),
     // setContent parses string input as HTML — escape like CKEditor.
-    write: (text) => editor.commands.setContent(textToParagraphHtml(text)),
+    write: (text) => setContent(textToParagraphHtml(text)),
     // getHTML feeds the very setter the plain write uses, so the restore path
     // is the one TipTap itself documents for replacing a document.
-    ...richIf(
-      typeof editor.getHTML === 'function',
-      () => String(editor.getHTML() ?? ''),
-      (html) => editor.commands.setContent(html)
-    ),
+    ...richIf(typeof editor.getHTML === 'function', () => String(editor.getHTML() ?? ''), setContent),
   };
 }
 
@@ -450,7 +486,15 @@ function codemirrorAdapter(el: Element): EditorHandle | null {
     return {
       // Model truth — `.cm-content` textContent is only the VIRTUALIZED viewport.
       read: () => String(view.state.doc.toString()),
-      write: (text) => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } }),
+      normalize: (text) => view.state.toText?.(text).toString() ?? text,
+      write: (text) =>
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: text },
+          // A replacement never joins preceding typing. When exposed, the host's
+          // own annotation also separates the following input (identity matters).
+          userEvent: 'input.replace',
+          annotations: view.isolateHistory?.of('full'),
+        }),
     };
   }
   // CM5: the hidden textarea conduit sits inside `.CodeMirror`; the search
@@ -460,6 +504,7 @@ function codemirrorAdapter(el: Element): EditorHandle | null {
   if (cm5 && typeof cm5.setValue === 'function') {
     return {
       read: () => (typeof cm5.getValue === 'function' ? String(cm5.getValue()) : ''),
+      normalize: (text) => cm5.splitLines?.(text).join(cm5.lineSeparator()) ?? text,
       write: (text) => cm5.setValue(text),
     };
   }
@@ -483,6 +528,8 @@ function monacoAdapter(el: Element): EditorHandle | null {
   if (!ed || !model || typeof ed.executeEdits !== 'function') return null;
   return {
     read: () => (typeof model.getValue === 'function' ? String(model.getValue()) : ''),
+    normalize: (text) => text.replace(/\r\n?|\n/g, model.getEOL?.() ?? '\n'),
+    cutHistory: () => ed.pushUndoStop?.(),
     write: (text) => ed.executeEdits('interline', [{ range: model.getFullModelRange(), text }]),
   };
 }
@@ -503,7 +550,10 @@ function prosemirrorAdapter(el: Element): EditorHandle | null {
     read: () => String(view.state.doc.textBetween(0, view.state.doc.content.size, '\n')),
     write: (text) => {
       const { state } = view;
-      view.dispatch(state.tr.insertText(text, 0, state.doc.content.size));
+      const tr = state.tr.insertText(text, 0, state.doc.content.size);
+      const finish = isolateProseMirrorHistory(view, tr);
+      view.dispatch(tr);
+      finish?.();
     },
   };
 }
@@ -568,15 +618,17 @@ export function readEditor(el: Element): EditorRead | null {
   return { text };
 }
 
-export type ApplyOutcome = 'applied' | 'raced' | 'miss';
+// Only an exact commit gets an Undo receipt. An applied write without one
+// still ends the chain, since another strategy would overwrite host edits.
+type ApplyOutcome = { status: 'applied' | 'raced' | 'miss'; text?: string; rich?: RichSnapshot };
 
 /**
  * Replace the document of the editor owning `el` with `text`.
  *
  *  - 'applied': the model now shows `text` (including the no-op case where it
  *    already did — an identity translation is success, not a cue to escalate);
- *  - 'raced': the model no longer matches `expectedBefore` — the user kept
- *    typing while the translation was in flight; NOTHING was written;
+ *  - 'raced': the model changed before the write or during verification.
+ *    Never retry the write through the DOM in either case.
  *  - 'miss': no instance reachable, or the write didn't take. The bridge maps
  *    this to its DOM-chain fallback.
  *
@@ -589,48 +641,61 @@ export async function applyToEditor(
   el: Element,
   text: string,
   expectedBefore?: string,
-  rich?: RichSnapshot
+  rich?: RichSnapshot,
+  undo = false,
+  expectedRich?: RichSnapshot
 ): Promise<ApplyOutcome> {
   const hit = resolveEditor(el);
-  if (!hit) return 'miss';
+  if (!hit) return { status: 'miss' };
   const { handle } = hit;
 
   let before: string;
   try {
     before = handle.read();
+    if (expectedRich && (expectedRich.adapter !== hit.name || handle.readRich?.() !== expectedRich.data)) {
+      return { status: 'raced' };
+    }
   } catch {
-    return 'miss';
+    return { status: 'miss' };
   }
 
-  const beforeStripped = stripTriggerSpaces(before);
-  if (before === text || beforeStripped === text) return 'applied'; // identity no-op
-  if (expectedBefore !== undefined && beforeStripped !== expectedBefore) return 'raced';
+  const baseline = undo ? before : stripTriggerSpaces(before);
+  if (expectedBefore !== undefined && before !== expectedBefore && baseline !== expectedBefore) {
+    return { status: 'raced' };
+  }
+  if (before === text || baseline === text) return { status: 'applied' };
 
   // Only ever back into the adapter that produced it: the payload is opaque, so
   // handing CKEditor's HTML to Lexical's state parser would corrupt the document
   // we are supposed to be rescuing.
   const snapshot = rich?.adapter === hit.name ? rich.data : undefined;
+  let expected: string;
   try {
+    expected = handle.normalize?.(text) ?? text;
+    handle.cutHistory?.();
     if (snapshot !== undefined && handle.writeRich) handle.writeRich(snapshot);
     else handle.write(text);
   } catch {
-    return 'miss'; // exactly one adapter writes — a failed write is a miss, never a cascade
+    return { status: 'miss' }; // exactly one adapter writes
   }
 
-  await settle(24); // let the editor's own update cycle flush before reading back
   try {
+    handle.cutHistory?.();
+    const immediate = handle.read();
+    const committedRich = handle.readRich?.();
+    await settle(24); // let the editor's own update cycle flush before reading back
     const now = handle.read();
-    // Whitespace-squashed containment: adapters serialize block boundaries
-    // differently than the \n's in `text` (see squashWhitespace) — an exact
-    // includes() false-misses a landed multi-line write, and the resulting
-    // 'miss' sends the bridge to the DOM chain, which then mangles the very
-    // editor that just applied cleanly.
-    const wanted = squashWhitespace(text);
-    if (wanted && squashWhitespace(now).includes(wanted) && stripTriggerSpaces(now) !== beforeStripped) {
-      return 'applied';
+    const deferredCommit = immediate === before && now === expected;
+    if (now !== immediate && !deferredCommit) return { status: 'raced' };
+    if (now === before) return { status: now === expected ? 'applied' : 'miss' };
+    if (now !== expected) return { status: 'applied' };
+    if (!undo && handle.matchesPlain && !handle.matchesPlain(expected)) return { status: 'applied' };
+    if (committedRich !== undefined) {
+      if (deferredCommit || handle.readRich?.() !== committedRich) return { status: 'raced' };
+      return { status: 'applied', text: now, rich: { adapter: hit.name, data: committedRich } };
     }
+    return { status: 'applied', text: now };
   } catch {
-    /* read-back threw → treat as miss */
+    return { status: 'raced' };
   }
-  return 'miss';
 }

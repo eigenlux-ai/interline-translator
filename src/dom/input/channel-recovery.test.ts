@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { startResponder } from '@/entrypoints/editor-injector.content/responder';
+import { InputTranslator } from './index';
 import { injectViaMainWorld, readViaMainWorld } from './injector-bridge';
 import {
   closeInjectorPort,
@@ -8,10 +9,148 @@ import {
   receiveInjectorPortOffer,
   resetInjectorPortForTests,
 } from './port-handshake';
+import { INJECT_ATTR, INJECT_REQ, INJECT_RES } from './protocol';
+import { replaceEditableText } from './replace';
 
 let stopResponder: (() => void) | undefined;
 let stopReceiver: (() => void) | undefined;
 let initialWindowListeners: EventListenerOrEventListenerObject[];
+
+vi.mock('@/services/stream/client', () => ({ translateInput: async () => 'translated' }));
+vi.mock('@/services/stream', () => ({ INPUT_TRANSLATION_TIMEOUT_MS: 5000 }));
+
+function keydown(target: Element, key: string, modifiers: KeyboardEventInit = {}) {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  return target.dispatchEvent(event);
+}
+
+function startCodeMirror(collaborate = false) {
+  const editor = document.createElement('div');
+  editor.className = 'CodeMirror';
+  const conduit = document.createElement('textarea');
+  editor.append(conduit);
+  document.body.append(editor);
+  conduit.focus();
+  const model = {
+    value: 'original',
+    getValue: () => model.value,
+    setValue: (value: string) => {
+      model.value = value;
+      if (collaborate && value === 'translated') {
+        queueMicrotask(() => {
+          model.value += ' plus collaborator edit';
+        });
+      }
+    },
+  };
+  Object.assign(editor, { CodeMirror: model });
+  const translator = new InputTranslator({ defaultTarget: 'en' });
+  translator.start();
+  for (let i = 0; i < 3; i++) keydown(conduit, ' ');
+  return { translator, conduit, model };
+}
+
+const undoButton = () => document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+
+it('protects a collaborator edit between CodeMirror commit and verification', async () => {
+  const { translator, model, conduit } = startCodeMirror(true);
+  try {
+    await vi.waitFor(() => expect(model.value).toBe('translated plus collaborator edit'));
+    await vi.waitFor(() => expect(conduit.hasAttribute(INJECT_ATTR)).toBe(false));
+    const undo = undoButton();
+    undo?.click();
+    if (undo) await vi.waitFor(() => expect(conduit.hasAttribute(INJECT_ATTR)).toBe(false));
+    expect(model.value).toBe('translated plus collaborator edit');
+    expect(undo).toBeFalsy();
+    // A write did land, so the failure notice claiming the original was kept is wrong too.
+    expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+  } finally {
+    translator.stop();
+  }
+});
+
+it.each(['translated', 'translated plus collaborator edit'])(
+  'checks a deferred CodeMirror commit of %s before allowing Undo',
+  async (result) => {
+    const editor = mountEditor();
+    const dispatch = editor.view.dispatch.getMockImplementation()!;
+    editor.view.dispatch.mockImplementationOnce(() => {
+      queueMicrotask(() => dispatch({ changes: { insert: result } }));
+    });
+    editor.el.setAttribute('contenteditable', 'true');
+    editor.el.focus();
+    const paste = vi.fn();
+    editor.el.addEventListener('paste', paste);
+    const applied = await replaceEditableText(editor.el, 'contenteditable', 'translated', {
+      expectedBefore: editor.value(),
+    });
+    expect(editor.value()).toBe(result);
+    expect(paste).not.toHaveBeenCalled();
+    expect(editor.el.textContent).toBe('Only the visible fragment');
+    expect(applied).toBe(result === 'translated');
+  }
+);
+
+it.each(['ctrlKey', 'metaKey'])('passes %s+Z to CodeMirror after a model-only edit', async (modifier) => {
+  const { translator, model, conduit } = startCodeMirror();
+  try {
+    await vi.waitFor(() => expect(undoButton()).toBeTruthy());
+    model.value += ' plus collaborator edit';
+    const hostUndo = vi.fn();
+    conduit.addEventListener('keydown', hostUndo);
+    expect(keydown(conduit, 'z', { [modifier]: true })).toBe(true);
+    expect(hostUndo).toHaveBeenCalledOnce();
+    expect(model.value).toBe('translated plus collaborator edit');
+  } finally {
+    translator.stop();
+  }
+});
+
+it('does not fall back to the DOM if CodeMirror can no longer verify a model Undo', async () => {
+  const editor = mountEditor();
+  editor.el.setAttribute('contenteditable', 'true');
+  editor.el.focus();
+  const original = editor.value();
+  expect(await replaceEditableText(editor.el, 'contenteditable', 'translated', { expectedBefore: original })).toBe(
+    true
+  );
+  const viewport = editor.el.innerText;
+  Reflect.deleteProperty(editor.el, 'cmTile');
+  const restored = await replaceEditableText(editor.el, 'contenteditable', original, {
+    expectedDomBefore: viewport,
+    expectedBefore: 'translated',
+  });
+  expect(editor.el.innerText).toBe(viewport);
+  expect(restored).toBe(false);
+});
+
+it('keeps a model edit when a resumed legacy responder omits committed text', async () => {
+  // Emulate the old wire contract on the existing port, including its permissive undo.
+  const prototype: MessagePort = Object.getPrototypeOf((await injectorPort())!);
+  const post = prototype.postMessage;
+  vi.spyOn(prototype, 'postMessage').mockImplementation(function (this: MessagePort, data) {
+    if (data.__omni === INJECT_RES && data.status === 'applied') delete data.text;
+    if (data.__omni === INJECT_REQ) delete data.undo;
+    post.call(this, data);
+  });
+  startResponder();
+  const { translator, model, conduit } = startCodeMirror();
+  try {
+    await vi.waitFor(() => expect(model.value).toBe('translated'));
+    await vi.waitFor(() => expect(conduit.hasAttribute(INJECT_ATTR)).toBe(false));
+    model.value += ' ';
+    const undo = undoButton();
+    undo?.click();
+    if (undo) await vi.waitFor(() => expect(conduit.hasAttribute(INJECT_ATTR)).toBe(false));
+    expect(model.value).toBe('translated ');
+    expect(undo).toBeFalsy();
+    expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+    expect(keydown(conduit, 'z', { ctrlKey: true })).toBe(true);
+  } finally {
+    translator.stop();
+  }
+});
 
 function mountEditor(parent: Node = document.body) {
   const el = document.createElement('div');
@@ -111,6 +250,35 @@ it('can read and apply after missing the entire early receiver', async () => {
   expect(await injectViaMainWorld(editor.el, 'Translated model', { expectedBefore: editor.value() })).toBe('applied');
   expect(editor.value()).toBe('Translated model');
   expect(editor.view.dispatch).toHaveBeenCalledOnce();
+});
+
+it('preserves a CodeMirror 5 model-only trailing space on Undo', async () => {
+  const editor = document.createElement('div');
+  editor.className = 'CodeMirror';
+  const conduit = document.createElement('textarea');
+  editor.append(conduit);
+  document.body.append(editor);
+  let model = 'original  ';
+  const setValue = vi.fn((value: string) => {
+    model = value;
+  });
+  Object.assign(editor, { CodeMirror: { getValue: () => model, setValue } });
+
+  const onModelCommit = vi.fn();
+  expect(
+    await replaceEditableText(conduit, 'textarea', 'translated', { expectedBefore: 'original', onModelCommit })
+  ).toBe(true);
+  expect(onModelCommit).toHaveBeenCalledWith('translated', undefined);
+  expect(model).toBe('translated');
+  model += ' ';
+  expect(
+    await replaceEditableText(conduit, 'textarea', 'original', {
+      expectedDomBefore: conduit.value,
+      expectedBefore: 'translated',
+    })
+  ).toBe(false);
+  expect(setValue).toHaveBeenCalledTimes(1);
+  expect(model).toBe('translated ');
 });
 
 it('cancels an in-flight handshake without adopting its queued offer after teardown', async () => {

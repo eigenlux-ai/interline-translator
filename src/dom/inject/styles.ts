@@ -14,6 +14,7 @@
 
 import { DATA_OMNI, OMNI_BLOCK_TAG, OMNI_INLINE_TAG, PROJECT_PREFIX } from '@/constants';
 import type { BilingualStyle, DisplayMode } from '@/data/models';
+import { EDITOR_SELECTOR } from '../policy';
 import { HAND_FACES, type HandFace } from './hand-face';
 import { buildPetalCss } from './petal-loader';
 
@@ -113,7 +114,10 @@ function buildPresetCss(): string {
   const rules: string[] = [];
   for (const name of Object.keys(PRESET_VISUALS) as BilingualStyle[]) {
     const v = PRESET_VISUALS[name];
-    const styleSel = `[${DATA_OMNI.translated}][${DATA_OMNI.style}="${name}"]`;
+    // Keep status messages visible in every contrast mode while masking translated content as it streams.
+    const state =
+      name === 'dim' || name === 'blur' ? `:not([${DATA_OMNI.state}="pending"], [${DATA_OMNI.state}="error"])` : '';
+    const styleSel = `[${DATA_OMNI.translated}]${state}[${DATA_OMNI.style}="${name}"]`;
     if (v.common) rules.push(`${styleSel} { ${declBlock(v.common)} }`);
     if (v.block) rules.push(`${OMNI_BLOCK_TAG}[${DATA_OMNI.style}="${name}"] { ${declBlock(v.block)} }`);
     if (v.inline) rules.push(`${OMNI_INLINE_TAG}[${DATA_OMNI.style}="${name}"] { ${declBlock(v.inline)} }`);
@@ -160,7 +164,9 @@ function modeRules(mode: DisplayMode, inner: string, body: string): string {
  */
 function buildDisplayModeCss(): string {
   const gloss = `[${DATA_OMNI.translated}]`;
-  const src = `[${DATA_OMNI.walked}]:has(${gloss})`;
+  // Collapsing a comment's loose text would also zero the reply editor's
+  // inherited font. Keep both texts visible in this shared container.
+  const src = `[${DATA_OMNI.walked}]:has(${gloss}):not(:has(${EDITOR_SELECTOR}))`;
   // The clipped-source fallback puts the translation OUTSIDE the source (afterend
   // sibling) — `:has(descendant translation)` can't see it, so those sources carry an
   // explicit attribute stamped at injection (wrapper.ensureGlossNode) AND the

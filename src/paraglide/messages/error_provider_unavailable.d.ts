@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "The current engine cannot be used. Check it in Settings." |
+* | "The current engine cannot be used. Check it in settings." |
 *
 * @param {Error_Provider_UnavailableInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

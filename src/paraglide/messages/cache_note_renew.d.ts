@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Each entry's lifetime restarts whenever it is used." |
+* | "Using an entry renews it only if more than 24 hours have passed since it was saved or last renewed (12 hours for a one-day duration)." |
 *
 * @param {Cache_Note_RenewInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

@@ -11,7 +11,15 @@
  */
 
 import { DATA_OMNI, PROJECT_PREFIX } from '@/constants';
-import { CHIP_MAX_CHARS, CODE_PRE_CLASS, CONTROL_SELECTOR, INLINE_TAGS, NON_CONTENT_TAGS, SKIP_TAGS } from './policy';
+import {
+  CHIP_MAX_CHARS,
+  CODE_PRE_CLASS,
+  CONTROL_SELECTOR,
+  EDITOR_SELECTOR,
+  INLINE_TAGS,
+  NON_CONTENT_TAGS,
+  SKIP_TAGS,
+} from './policy';
 
 /** Uppercase tag name — SVG/MathML elements report a lowercase tagName (svg, math). */
 function tag(el: Element): string {
@@ -220,8 +228,7 @@ export function isSkippedElement(el: Element): boolean {
   // Editable surfaces — handled by the input-translation path, not page translation.
   // A designMode document (iframe rich-text editors) is one editor as a whole.
   if (el.ownerDocument?.designMode === 'on') return true;
-  const editable = el.getAttribute('contenteditable');
-  if (editable === '' || editable === 'true' || editable === 'plaintext-only') return true;
+  if (el.matches(EDITOR_SELECTOR)) return true;
   if (isAriaHidden(el)) return true;
   return false;
 }
@@ -255,8 +262,7 @@ export function inSkippedAncestry(el: Element, boundary?: Node, { ignoreAriaHidd
     if (cur.getAttribute('translate') === 'no') return true;
     if (cur.classList?.contains('notranslate')) return true;
     if (!ignoreAriaHidden && isAriaHidden(cur)) return true;
-    const editable = cur.getAttribute('contenteditable');
-    if (editable === '' || editable === 'true' || editable === 'plaintext-only') return true;
+    if (cur.matches(EDITOR_SELECTOR)) return true;
     const root = cur.getRootNode();
     cur = cur.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
   }

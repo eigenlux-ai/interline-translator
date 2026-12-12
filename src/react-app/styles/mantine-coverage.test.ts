@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
  *     must fail visibly when the map needs to be rebuilt.
  *
  * Each mapping contains a dependency closure: traverse relative imports from
- * esm/components/<Name>/ and collect every referenced *.module.mjs. Each CSS
+ * esm/components/<Name>/ and collect every referenced *.module(.css).mjs. Each CSS
  * module corresponds to a styles/<name>.layer.css file. Compound components
  * such as Menu.Item and Table.Thead share their parent's module and are thus
  * included in the parent's closure.
@@ -86,6 +86,7 @@ const EXPECTED_CORE_IMPORTS = [...BASE_STYLES, ...DEPENDENCY_ORDER];
 /** Component name -> required styles/<X>.layer.css dependency closure, using installed filenames. */
 const STYLE_FILE_MAP: Record<string, string[]> = {
   Accordion: ['Accordion', 'UnstyledButton'],
+  ActionBar: ['ActionBar', 'Affix', 'CloseButton', 'Paper', 'UnstyledButton'],
   ActionIcon: ['ActionIcon', 'Loader', 'UnstyledButton'],
   Affix: ['Affix'],
   Alert: ['Alert', 'CloseButton', 'UnstyledButton'],
@@ -112,6 +113,18 @@ const STYLE_FILE_MAP: Record<string, string[]> = {
   Burger: ['Burger', 'UnstyledButton'],
   Button: ['Button', 'Loader', 'UnstyledButton'],
   Card: ['Card', 'Paper'],
+  Cascader: [
+    'Cascader',
+    'CloseButton',
+    'Combobox',
+    'Input',
+    'Loader',
+    'Overlay',
+    'Popover',
+    'ScrollArea',
+    'UnstyledButton',
+    'VisuallyHidden',
+  ],
   Center: ['Center'],
   Checkbox: [
     'Checkbox',
@@ -141,6 +154,7 @@ const STYLE_FILE_MAP: Record<string, string[]> = {
   ],
   ColorPicker: ['ColorPicker', 'ColorSwatch'],
   ColorSwatch: ['ColorSwatch'],
+  ColorWheel: ['ColorWheel'],
   Combobox: [
     'CloseButton',
     'Combobox',
@@ -152,10 +166,13 @@ const STYLE_FILE_MAP: Record<string, string[]> = {
     'UnstyledButton',
     'VisuallyHidden',
   ],
+  CompareSlider: ['CompareSlider'],
   Container: ['Container'],
+  DataList: ['DataList'],
   Dialog: ['Affix', 'CloseButton', 'Dialog', 'Paper', 'UnstyledButton'],
   Divider: ['Divider'],
   Drawer: ['CloseButton', 'Drawer', 'ModalBase', 'Overlay', 'Paper', 'ScrollArea', 'UnstyledButton', 'VisuallyHidden'],
+  EmptyState: ['EmptyState'],
   Fieldset: ['Fieldset'],
   FileInput: ['CloseButton', 'Input', 'Loader', 'UnstyledButton'],
   Flex: ['Flex'],
@@ -178,7 +195,30 @@ const STYLE_FILE_MAP: Record<string, string[]> = {
   Mark: ['Mark'],
   Marquee: ['Marquee'],
   MaskInput: ['CloseButton', 'Input', 'Loader', 'UnstyledButton'],
+  Mentions: [
+    'CloseButton',
+    'Combobox',
+    'Input',
+    'Loader',
+    'Mentions',
+    'Overlay',
+    'Popover',
+    'ScrollArea',
+    'UnstyledButton',
+    'VisuallyHidden',
+  ],
   Menu: ['CloseButton', 'Input', 'Loader', 'Menu', 'Overlay', 'Popover', 'UnstyledButton', 'VisuallyHidden'],
+  Menubar: [
+    'CloseButton',
+    'Input',
+    'Loader',
+    'Menu',
+    'Menubar',
+    'Overlay',
+    'Popover',
+    'UnstyledButton',
+    'VisuallyHidden',
+  ],
   Modal: ['CloseButton', 'Modal', 'ModalBase', 'Overlay', 'Paper', 'ScrollArea', 'UnstyledButton', 'VisuallyHidden'],
   ModalBase: ['CloseButton', 'ModalBase', 'Overlay', 'Paper', 'UnstyledButton', 'VisuallyHidden'],
   MultiSelect: [
@@ -203,11 +243,25 @@ const STYLE_FILE_MAP: Record<string, string[]> = {
   Pagination: ['Group', 'Pagination', 'UnstyledButton'],
   Paper: ['Paper'],
   PasswordInput: ['ActionIcon', 'CloseButton', 'Input', 'Loader', 'PasswordInput', 'UnstyledButton'],
+  Persona: ['Avatar', 'Persona', 'VisuallyHidden'],
+  PhoneInput: [
+    'CloseButton',
+    'Combobox',
+    'Input',
+    'Loader',
+    'Overlay',
+    'PhoneInput',
+    'Popover',
+    'ScrollArea',
+    'UnstyledButton',
+    'VisuallyHidden',
+  ],
   Pill: ['CloseButton', 'Pill', 'UnstyledButton'],
   PillsInput: ['CloseButton', 'Input', 'Loader', 'PillsInput', 'UnstyledButton'],
   PinInput: ['CloseButton', 'Group', 'Input', 'Loader', 'PinInput', 'UnstyledButton'],
   Popover: ['Overlay', 'Popover', 'VisuallyHidden'],
   Progress: ['Progress'],
+  QRCode: ['QRCode'],
   Radio: ['CloseButton', 'InlineInput', 'Input', 'Loader', 'Radio', 'RadioCard', 'RadioIndicator', 'UnstyledButton'],
   Rating: ['Rating'],
   RingProgress: ['RingProgress', 'Tooltip'],
@@ -233,6 +287,7 @@ const STYLE_FILE_MAP: Record<string, string[]> = {
   Splitter: ['Splitter'],
   Spoiler: ['Anchor', 'Spoiler', 'Text'],
   Stack: ['Stack'],
+  Stat: ['RollingNumber', 'Skeleton', 'Stat', 'VisuallyHidden'],
   Stepper: ['Loader', 'Stepper', 'UnstyledButton'],
   Switch: ['CloseButton', 'InlineInput', 'Input', 'Loader', 'Switch', 'UnstyledButton'],
   Table: ['ScrollArea', 'Table'],
@@ -255,9 +310,13 @@ const STYLE_FILE_MAP: Record<string, string[]> = {
   TextInput: ['CloseButton', 'Input', 'Loader', 'UnstyledButton'],
   Textarea: ['CloseButton', 'Input', 'Loader', 'UnstyledButton'],
   ThemeIcon: ['ThemeIcon'],
+  Tilt: ['Tilt'],
   Timeline: ['Timeline'],
   Title: ['Title'],
+  Toggle: ['Toggle'],
+  Toolbar: ['Toolbar'],
   Tooltip: ['Tooltip'],
+  Tour: ['Button', 'CloseButton', 'Group', 'Loader', 'Tour', 'UnstyledButton', 'VisuallyHidden'],
   Tree: ['Loader', 'Tree'],
   TreeSelect: [
     'CheckboxCard',
@@ -425,8 +484,10 @@ function deriveStyleClosure(component: string): string[] | null {
     const source = readFileSync(file, 'utf8');
     for (const match of source.matchAll(/from\s+"([^"]+)"/g)) {
       const spec = match[1];
-      if (spec.endsWith('.module.mjs')) {
-        modules.add(spec.slice(spec.lastIndexOf('/') + 1).replace('.module.mjs', ''));
+      // Mantine 9.9 names CSS modules X.module.css.mjs; earlier releases used X.module.mjs.
+      const module = /([^/]+)\.module(?:\.css)?\.mjs$/.exec(spec);
+      if (module) {
+        modules.add(module[1]);
       } else if (spec.startsWith('.')) {
         const target = resolve(dirname(file), spec);
         walk(target.endsWith('.mjs') ? target : `${target}.mjs`);
@@ -437,7 +498,7 @@ function deriveStyleClosure(component: string): string[] | null {
     for (const entry of readdirSync(d, { withFileTypes: true })) {
       const full = join(d, entry.name);
       if (entry.isDirectory()) walkDir(full);
-      else if (entry.name.endsWith('.mjs') && !entry.name.endsWith('.module.mjs')) walk(full);
+      else if (entry.name.endsWith('.mjs') && !/\.module(?:\.css)?\.mjs$/.test(entry.name)) walk(full);
     }
   };
   walkDir(dir);

@@ -4,13 +4,16 @@
  * connection edits stay in a local form until validation passes; a draft's
  * edits write through; the model list reads the form, never the saved engine.
  */
-import { MantineProvider } from '@mantine/core';
+import { readFileSync } from 'node:fs';
+import { DEFAULT_THEME, luminance, MantineProvider } from '@mantine/core';
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Config, ProviderConfig } from '@/data/models';
+import { syncUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { defaultConfig } from '@/services/config/schema';
 import ProviderSettings, { providerInUse, withFirstKey } from './ProviderSettings';
+import cls from './SettingsControls.module.css';
 
 // happy-dom does not implement the FontFaceSet used by Mantine Autosize.
 Object.defineProperty(document, 'fonts', { configurable: true, value: new EventTarget() });
@@ -20,8 +23,11 @@ const listModels = vi.hoisted(() => vi.fn());
 vi.mock('@/services/translation/contract', () => ({ getTranslationService: () => ({ validateProvider }) }));
 vi.mock('@/core/rpc/provider-models', () => ({ getModelsService: () => ({ list: listModels }) }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
+const controlsCss = readFileSync('src/react-app/components/settings/SettingsControls.module.css', 'utf8');
+
 afterEach(() => {
   cleanup();
+  syncUiLocale('en', 'en');
   vi.clearAllMocks();
 });
 
@@ -57,6 +63,28 @@ function setup(provider: ProviderConfig, edit: (c: Config) => void = () => {}) {
 const saved = (onSave: ReturnType<typeof setup>['onSave']) =>
   onSave.mock.calls.at(-1)![0].providers.find((p) => p.id === 'oai')!;
 
+it.each(['fr', 'de'])('wraps the edit actions and their row in narrow layouts (%s)', (locale) => {
+  syncUiLocale(locale, 'en');
+  const { card } = setup(llm());
+  fireEvent.change(card().getByLabelText(m.provider_model()), { target: { value: 'new' } });
+  const actions = card().getByText(m.provider_validate_and_save()).closest('button')!.parentElement!;
+  expect(actions.style.getPropertyValue('--group-wrap')).toBe('wrap');
+  expect(actions.style.maxWidth).toBe('100%');
+  expect(actions.parentElement!.style.getPropertyValue('--group-wrap')).toBe('wrap');
+});
+
+it('exposes a localized keyboard toggle for API key visibility', async () => {
+  syncUiLocale('de', 'en');
+  const { card } = setup(llm());
+  const button = await card().findByRole('button', { pressed: false });
+  expect(button.tabIndex).toBe(0);
+  expect(button.getAttribute('aria-label')).toBe(m.provider_api_key_toggle());
+  expect(button.title).toBe(m.provider_api_key_toggle());
+  fireEvent.keyDown(button, { key: 'Enter' });
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  expect(card().getByLabelText(m.provider_api_key())).toHaveProperty('type', 'text');
+});
+
 describe('engines in use', () => {
   it('names who relies on an engine', () => {
     const config = defaultConfig();
@@ -71,15 +99,38 @@ describe('engines in use', () => {
     const { card, onSave } = setup(llm(), (c) => (c.translate.defaultProviderId = 'oai'));
     const toggle = card().getByRole('switch');
     expect(toggle).toHaveProperty('disabled', true);
+    const description = m.provider_in_use_default();
+    expect(
+      card().getByRole('group', { name: m.provider_enable_aria({ name: 'My OpenAI' }), description }).tabIndex
+    ).toBe(0);
+    expect(card().getByRole('group', { name: `${m.provider_remove()} My OpenAI`, description }).tabIndex).toBe(0);
     fireEvent.click(toggle);
     expect(card().getByRole('button', { name: m.provider_remove() })).toHaveProperty('disabled', true);
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('exposes the locked reasons on the built-in engine and an unvalidated engine', () => {
+    const { view, config } = setup(llm({ draft: true, enabled: false }));
+    const builtin = config.providers[0];
+    expect(
+      view.getByRole('group', {
+        name: m.provider_enable_aria({ name: builtin.label || builtin.id }),
+        description: m.provider_in_use_default(),
+      }).tabIndex
+    ).toBe(0);
+    expect(
+      view.getByRole('group', {
+        name: m.provider_enable_aria({ name: 'My OpenAI' }),
+        description: m.provider_enable_after_validate(),
+      }).tabIndex
+    ).toBe(0);
   });
 
   it('can switch a disabled default back on', () => {
     const { card, onSave } = setup(llm({ enabled: false }), (c) => (c.translate.defaultProviderId = 'oai'));
     const toggle = card().getByRole('switch');
     expect(toggle).toHaveProperty('disabled', false);
+    expect(card().queryByRole('group', { name: m.provider_enable_aria({ name: 'My OpenAI' }) })).toBeNull();
     fireEvent.click(toggle);
     expect(saved(onSave).enabled).toBe(true);
   });
@@ -152,7 +203,9 @@ describe('a validated engine edits in a form', () => {
   it('discarding restores the saved values', () => {
     const { card } = setup(llm());
     fireEvent.change(card().getByLabelText(m.provider_model()), { target: { value: 'gpt-new' } });
-    fireEvent.click(card().getByText(m.provider_discard_changes()));
+    const discard = card().getByText(m.provider_discard_changes()).closest('button')!;
+    expect(discard.getAttribute('data-size')).toBe('compact-xs');
+    fireEvent.click(discard);
     expect((card().getByLabelText(m.provider_model()) as HTMLInputElement).value).toBe('gpt-old');
     expect(card().queryByText(m.provider_validate_and_save())).toBeNull();
   });
@@ -197,12 +250,32 @@ describe('a validated engine edits in a form', () => {
 
   it('re-checking an unedited engine writes nothing', async () => {
     const { card, onSave } = setup(llm({ enabled: false }));
+    const revalidate = card().getByText(m.provider_revalidate()).closest('button')!;
+    expect(revalidate.getAttribute('data-size')).toBe('compact-xs');
     validateProvider.mockResolvedValueOnce({ ok: true });
     await act(async () => {
-      fireEvent.click(card().getByText(m.provider_revalidate()));
+      fireEvent.click(revalidate);
     });
     expect(validateProvider).toHaveBeenCalledOnce();
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('makes latency readable in light mode and uses Mantine’s default dark foreground', async () => {
+    const { card } = setup(llm());
+    validateProvider.mockResolvedValueOnce({ ok: true });
+    await act(async () => fireEvent.click(card().getByText(m.provider_revalidate())));
+    const badge = card()
+      .getByText(/^\d+ms$/)
+      .closest<HTMLElement>('.mantine-Badge-root')!;
+    expect(badge.classList.contains(cls.latency)).toBe(true);
+    expect(badge.style.color).toBe('');
+    expect(badge.style.getPropertyValue('--badge-color')).toBe('var(--mantine-color-teal-light-color)');
+    const foreground = controlsCss.match(
+      /:global\(\[data-mantine-color-scheme='light'\]\) \.latency\s*\{\s*color: (#[a-f0-9]{6});/
+    )?.[1];
+    expect(foreground).toBeDefined();
+    const ratio = (luminance(DEFAULT_THEME.colors.teal[1]) + 0.05) / (luminance(foreground!) + 0.05);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
   it('lists models with the form’s address, key and headers, never the saved gateway credential', async () => {
@@ -220,10 +293,13 @@ describe('a validated engine edits in a form', () => {
     );
   });
 
-  it('marks an unencrypted remote address, but not loopback', () => {
+  it('marks an unencrypted remote address, but not loopback', async () => {
     const { card } = setup(llm({ kind: 'openai-compatible' }));
     fireEvent.change(card().getByLabelText(m.provider_base_url()), { target: { value: 'http://192.168.1.5/v1' } });
-    expect(card().getByLabelText(m.provider_base_url_unencrypted())).toBeTruthy();
+    const warning = await card().findByRole('img', { name: m.provider_base_url_unencrypted() });
+    expect(warning.tabIndex).toBe(0);
+    await act(async () => warning.focus());
+    expect(document.activeElement).toBe(warning);
     fireEvent.change(card().getByLabelText(m.provider_base_url()), { target: { value: 'http://localhost:11434/v1' } });
     expect(card().queryByLabelText(m.provider_base_url_unencrypted())).toBeNull();
   });

@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { MantineProvider } from '@mantine/core';
-import { act, cleanup, render, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { emitPageTranslationState, onFreshTranslation, onSetPageTranslation } from '@/core/page-translation-bridge';
 import { interlineTheme } from '@/react-app/managers/VisualManager/theme';
 import { m } from '@/paraglide/messages.js';
@@ -47,10 +48,7 @@ function mountBall() {
 const pointer = (type: string) => new PointerEvent(type, { bubbles: true, composed: true });
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
-const mainSeal = (c: HTMLElement) =>
-  c.querySelector<HTMLElement>(
-    `[aria-label="${m.ball_action_translate()}"], [aria-label="${m.ball_action_restore()}"]`
-  )!;
+const mainSeal = (c: HTMLElement) => c.querySelector<HTMLElement>(`button[aria-label="${m.ball_page_translation()}"]`)!;
 const subSeal = (c: HTMLElement) => c.querySelector<HTMLElement>(`[aria-label="${m.ball_open_panel()}"]`);
 const interleaveToggle = (c: HTMLElement) => {
   const label = [...c.querySelectorAll('*')].find((el) => el.textContent === m.interleave_label())!;
@@ -95,13 +93,16 @@ describe('main seal — the direct translate toggle', () => {
     });
   });
 
-  it('reflects the owner state: aria flips to restore + aria-pressed, next click turns OFF', async () => {
+  it('retains its accessible name while its pressed state and next action follow the owner', async () => {
     await withRequests(async (requests) => {
       const { baseElement } = mountBall();
       await act(() => tick());
-      act(() => emitPageTranslationState(true)); // owner: page is translated
       const seal = mainSeal(baseElement);
-      expect(seal.getAttribute('aria-label')).toBe(m.ball_action_restore());
+      expect(seal.getAttribute('aria-pressed')).toBe('false');
+      expect(seal.title).toBe(m.ball_action_translate());
+      act(() => emitPageTranslationState(true));
+      expect(seal.getAttribute('aria-label')).toBe(m.ball_page_translation());
+      expect(seal.title).toBe(m.ball_action_restore());
       expect(seal.getAttribute('aria-pressed')).toBe('true');
       clickMain(baseElement);
       expect(requests).toEqual([false]); // restore
@@ -181,6 +182,64 @@ describe('main seal — keyboard activation', () => {
 });
 
 describe('Small settings seal — the panel entry', () => {
+  it('focuses the mounted keyboard panel and closes the language list before returning to its opener', async () => {
+    const view = mountBall();
+    await act(() => tick());
+    reveal(view.baseElement);
+    fireEvent.click(subSeal(view.baseElement)!, { detail: 0 });
+    const close = await view.findByRole('button', { name: m.ball_close_panel() });
+    await waitFor(() => expect(document.activeElement).toBe(close));
+    expect(view.getByRole('region', { name: m.ball_page_translation() })).toBeTruthy();
+    expect(view.getByRole('radiogroup', { name: m.display_label() })).toBeTruthy();
+    expect(view.getByRole('radiogroup', { name: m.settings_font_title() })).toBeTruthy();
+    const select = view.getByRole('combobox', { name: m.ball_target() });
+    act(() => select.focus());
+    fireEvent.keyDown(select, { key: 'ArrowDown', code: 'ArrowDown' });
+    await waitFor(() => expect(select.getAttribute('aria-expanded')).toBe('true'));
+    fireEvent.keyDown(select, { key: 'Escape' });
+    await waitFor(() => expect(select.getAttribute('aria-expanded')).toBe('false'));
+    expect(subSeal(view.baseElement)).toBeNull();
+    fireEvent.keyDown(select, { key: 'Escape' });
+    await waitFor(() => expect(document.activeElement).toBe(subSeal(view.baseElement)));
+  });
+
+  it('leaves host focus alone on pointer open, pointer close, and outside dismissal', async () => {
+    const view = mountBall();
+    const outside = document.createElement('input');
+    view.container.appendChild(outside);
+    outside.focus();
+    await act(() => tick());
+    reveal(view.baseElement);
+    fireEvent.click(subSeal(view.baseElement)!, { detail: 1 });
+    const close = await view.findByRole('button', { name: m.ball_close_panel() });
+    expect(document.activeElement).toBe(outside);
+    fireEvent.click(close, { detail: 1 });
+    expect(document.activeElement).toBe(outside);
+    fireEvent.click(subSeal(view.baseElement)!, { detail: 0 });
+    await waitFor(() => expect(document.activeElement).toBe(view.getByRole('button', { name: m.ball_close_panel() })));
+    fireEvent.pointerDown(outside);
+    outside.focus();
+    await waitFor(() => expect(subSeal(view.baseElement)).not.toBeNull());
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('gives compact swatches their own dark paper above the elevated panel', async () => {
+    const view = mountBall();
+    await act(() => tick());
+    reveal(view.baseElement);
+    act(() => subSeal(view.baseElement)!.click());
+    await view.findByRole('button', { name: m.ball_close_panel() });
+    const swatches = view.baseElement.querySelectorAll<HTMLElement>('button[data-compact]');
+    expect(swatches.length).toBeGreaterThan(0);
+    for (const swatch of swatches)
+      expect(swatch.style.getPropertyValue('--choice-paper')).toBe('var(--panel-swatch-paper)');
+    const overlayCss = readFileSync('src/entrypoints/float-ui.content/Overlays.module.css', 'utf8');
+    expect(overlayCss).toMatch(/\.panel\s*\{[^}]*--panel-swatch-paper:\s*var\(--mantine-color-default\)/);
+    expect(overlayCss).toMatch(
+      /\[data-mantine-color-scheme='dark'\]\) \.panel\s*\{[^}]*--panel-swatch-paper:\s*#30261d/i
+    );
+  });
+
   it('opens the panel; outside pointerdown and Escape both dismiss it', async () => {
     const { baseElement } = mountBall();
     await act(() => tick());
@@ -234,6 +293,28 @@ describe('tuck — born half-hidden, press to reveal', () => {
       clickMain(baseElement); // now revealed: the click acts
       expect(requests).toEqual([true]);
     });
+  });
+
+  it('reveals the tucked seal without a slide, stamp or hover lift under reduced motion', async () => {
+    const match = window.matchMedia.bind(window);
+    const media = vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
+      const list = match(query);
+      if (query === '(prefers-reduced-motion: reduce)') Object.defineProperty(list, 'matches', { value: true });
+      return list;
+    });
+    onTestFinished(() => media.mockRestore());
+    const { baseElement } = mountBall();
+    await act(() => tick());
+    const seal = mainSeal(baseElement);
+    expect(seal.style.transition).toBe('none');
+    expect(seal.style.transform).toContain('translateX');
+    fireEvent.pointerOver(seal);
+    const settings = subSeal(baseElement)!;
+    fireEvent.pointerOver(settings);
+    expect(seal.style.transform).toBe('');
+    expect(settings.style.transform).toBe('');
+    expect(settings.style.animation).toBe('');
+    expect(settings.style.transition).toBe('none');
   });
 
   it('the invisible hit strip only exists while tucked — a visible seal covers no host page', async () => {

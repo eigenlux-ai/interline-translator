@@ -14,7 +14,7 @@ const zh_tw2_error_provider_unvalidated = /** @type {(inputs: Error_Provider_Unv
 };
 
 const en_error_provider_unvalidated = /** @type {(inputs: Error_Provider_UnvalidatedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`The current engine has not been validated and cannot be used. Validate it in Settings.`)
+	return /** @type {LocalizedString} */ (`The current engine has not been validated and cannot be used. Validate it in settings.`)
 };
 
 const ja_error_provider_unvalidated = /** @type {(inputs: Error_Provider_UnvalidatedInputs) => LocalizedString} */ () => {
@@ -56,7 +56,7 @@ const ar_error_provider_unvalidated = /** @type {(inputs: Error_Provider_Unvalid
 /**
 * | output |
 * | --- |
-* | "The current engine has not been validated and cannot be used. Validate it in Settings." |
+* | "The current engine has not been validated and cannot be used. Validate it in settings." |
 *
 * @param {Error_Provider_UnvalidatedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

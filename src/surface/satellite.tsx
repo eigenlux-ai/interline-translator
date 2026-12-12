@@ -99,6 +99,12 @@ function adjacentElement(anchor: Element, position: InsertPosition): Element | n
 
 let nextSatelliteId = 0;
 
+interface SatelliteAppearance {
+  colorScheme: 'light' | 'dark';
+  dir: 'ltr' | 'rtl';
+  respectReducedMotion: boolean;
+}
+
 class SatelliteRegistry {
   private records = new Map<string, SatelliteRecord>();
   private snapshot: SatelliteRecord[] = [];
@@ -115,16 +121,20 @@ class SatelliteRegistry {
   private observer: MutationObserver | null = null;
   private checkScheduled = false;
   private useConstructableSheets = true;
-  private colorScheme: 'light' | 'dark' | null = null;
-  private dir: 'ltr' | 'rtl' | null = null;
+  private appearance: SatelliteAppearance | null = null;
 
-  setAppearance(colorScheme: 'light' | 'dark', dir: 'ltr' | 'rtl') {
-    this.colorScheme = colorScheme;
-    this.dir = dir;
-    this.records.forEach((record) => {
-      record.rootElement.setAttribute('data-mantine-color-scheme', colorScheme);
-      record.rootElement.setAttribute('dir', dir);
-    });
+  setAppearance(appearance: SatelliteAppearance) {
+    this.appearance = appearance;
+    this.records.forEach(({ rootElement }) => this.applyAppearance(rootElement));
+  }
+
+  private applyAppearance(rootElement: HTMLElement) {
+    if (!this.appearance) return;
+    const { colorScheme, dir, respectReducedMotion } = this.appearance;
+    rootElement.setAttribute('data-mantine-color-scheme', colorScheme);
+    rootElement.setAttribute('dir', dir);
+    if (respectReducedMotion) rootElement.setAttribute('data-respect-reduced-motion', 'true');
+    else rootElement.removeAttribute('data-respect-reduced-motion');
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -249,8 +259,7 @@ class SatelliteRegistry {
     bridgeFocus(shadowRoot, { relayTab: isolated.includes('keydown') });
     const rootElement = document.createElement('div');
     rootElement.classList.add(SURFACE_ROOT_CLASS);
-    if (this.colorScheme) rootElement.setAttribute('data-mantine-color-scheme', this.colorScheme);
-    if (this.dir) rootElement.setAttribute('dir', this.dir);
+    this.applyAppearance(rootElement);
     shadowRoot.append(rootElement);
     this.records.set(id, { id, anchor, position, hostElement, rootElement, node });
     // Capture dynamic styles only while satellites need them.
@@ -291,8 +300,7 @@ class SatelliteRegistry {
     this.sheets = [];
     this.parsed.clear();
     this.cssTexts = [];
-    this.colorScheme = null;
-    this.dir = null;
+    this.appearance = null;
     if (hadRecords) this.commit();
   }
 
@@ -420,8 +428,12 @@ export function SatelliteOutlet() {
   }, [env.kind, env.shadowRoot, theme, computedColorScheme]);
 
   useLayoutEffect(() => {
-    satellites.setAppearance(computedColorScheme, dir);
-  }, [computedColorScheme, dir]);
+    satellites.setAppearance({
+      colorScheme: computedColorScheme,
+      dir,
+      respectReducedMotion: theme.respectReducedMotion,
+    });
+  }, [computedColorScheme, dir, theme.respectReducedMotion]);
 
   const hasRecords = records.length > 0;
   useEffect(() => {

@@ -1,16 +1,16 @@
 /**
 * | output |
 * | --- |
-* | "The operation failed. Please try again." |
+* | "Translation" |
 *
-* @param {Video_Subtitles_Operation_FailedInputs} inputs
+* @param {Settings_Translation_TitleInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
 * @returns {LocalizedString}
 */
-export const video_subtitles_operation_failed: ((inputs?: Video_Subtitles_Operation_FailedInputs, options?: {
+export const settings_translation_title: ((inputs?: Settings_Translation_TitleInputs, options?: {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Video_Subtitles_Operation_FailedInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Settings_Translation_TitleInputs, {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
 }, {}>;
 export type LocalizedString = import("../runtime.js").LocalizedString;
-export type Video_Subtitles_Operation_FailedInputs = {};
+export type Settings_Translation_TitleInputs = {};

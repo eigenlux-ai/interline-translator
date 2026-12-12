@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Could not fetch subtitles" |
+* | "Couldn’t fetch subtitles. Retry from subtitle settings." |
 *
 * @param {Video_Subtitles_Fetch_FailedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

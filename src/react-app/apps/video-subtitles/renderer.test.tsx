@@ -12,6 +12,11 @@ import { defaultVideoSubtitles } from '@/services/config/video-subtitles';
 import { mountVideoSubtitleRenderer, PlayerSubtitles } from './renderer';
 
 const render = (node: ReactElement) => renderTree(<MantineProvider env="test">{node}</MantineProvider>);
+/** Open a Select: since Mantine 9.9 its dropdown stays hidden until its position is computed. */
+const open = async (input: HTMLElement) => {
+  fireEvent.click(input);
+  await act(async () => {});
+};
 afterEach(cleanup);
 function fixture(): VideoSubtitleView {
   return {
@@ -75,7 +80,7 @@ describe('player subtitle controls', () => {
     expect(progress.getAttribute('value')).toBe('2');
     expect(progress.getAttribute('max')).toBe('5');
     await act(async () => fireEvent.click(view.getByRole('button', { name: m.video_subtitles_resume() })));
-    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_operation_failed());
+    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_resume_failed());
     expect(view.getByRole('button', { name: m.video_subtitles_resume() })).toBeTruthy();
   });
   it('saves the human-caption preference without changing the selected language or provider', async () => {
@@ -127,7 +132,7 @@ describe('player subtitle controls', () => {
       exact: false,
       selector: 'input[role="combobox"]',
     });
-    fireEvent.click(target);
+    await open(target);
     await act(async () => {
       fireEvent.click(view.getByRole('option', { name: '日本語' }));
     });
@@ -138,7 +143,7 @@ describe('player subtitle controls', () => {
         <PlayerSubtitles view={data} actions={commands} />
       </MantineProvider>
     );
-    fireEvent.click(target);
+    await open(target);
     await act(async () => {
       fireEvent.click(view.getByRole('option', { name: m.video_subtitles_inherit() }));
     });
@@ -170,7 +175,7 @@ describe('player subtitle controls', () => {
           selector: 'input[role="combobox"]',
         }) as HTMLInputElement
       ).value
-    ).toBe(m.video_subtitles_unavailable());
+    ).toBe(m.video_subtitles_engine_unavailable_short());
     expect(view.getByRole('button', { name: m.common_retry() })).toBeTruthy();
   });
   it.each([
@@ -184,16 +189,46 @@ describe('player subtitle controls', () => {
     const view = render(<PlayerSubtitles view={data} actions={actions()} />);
     expect(view.getAllByText(text()).length).toBeGreaterThan(0);
   });
+  it.each([
+    [true, 'translation-failed', m.video_subtitles_translation_failed],
+    [true, 'dom', m.video_subtitles_dom],
+    [false, 'unavailable', m.video_subtitles_unavailable],
+  ] as const)(
+    'announces the current status once with the panel open (enabled=%s, status=%s)',
+    (enabled, status, message) => {
+      const data = { ...fixture(), enabled, status };
+      const view = render(<PlayerSubtitles view={data} actions={actions()} />);
+      fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }));
+      expect(view.getAllByRole('status').map((el) => el.textContent)).toEqual([message()]);
+    }
+  );
+  it('updates the player’s pre-mounted status from ready to failure and keeps the caption and panel copies visible', () => {
+    const commands = actions();
+    const data = fixture();
+    const player = (view: VideoSubtitleView) => (
+      <MantineProvider env="test">
+        <PlayerSubtitles view={view} actions={commands} />
+      </MantineProvider>
+    );
+    const view = renderTree(player(data));
+    const region = view.getByRole('status');
+    expect(region.textContent).toBe('');
+    fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }));
+    view.rerender(player({ ...data, status: 'translation-failed' }));
+    expect(view.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe(m.video_subtitles_translation_failed());
+    expect(view.getAllByText(m.video_subtitles_translation_failed())).toHaveLength(3);
+  });
   it('shows an actionable error when a preference write fails', async () => {
     const commands = actions();
     commands.patch.mockRejectedValueOnce(new Error('disconnected'));
     const view = render(<PlayerSubtitles view={fixture()} actions={commands} />);
     fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }));
-    fireEvent.click(view.getByLabelText(m.display_label(), { selector: 'input[role="combobox"]' }));
+    await open(view.getByLabelText(m.display_label(), { selector: 'input[role="combobox"]' }));
     await act(async () => {
       fireEvent.click(view.getByRole('option', { name: m.display_original() }));
     });
-    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_operation_failed());
+    expect(view.getByRole('alert').textContent).toBe(m.video_subtitles_save_failed());
   });
 });
 

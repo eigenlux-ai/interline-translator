@@ -10,13 +10,16 @@
  * (config.cache), enforced by the background cache layer.
  */
 
-import { useEffect, useState } from 'react';
-import { Button, Group, Modal, NumberInput, Paper, SegmentedControl, Stack, Switch, Text } from '@mantine/core';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button, Group, NumberInput, Paper, SegmentedControl, Stack, Switch, Text } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { sendMessage } from '@/core/messaging';
 import type { CacheClearScope, CacheConfig, CacheStats, Config } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import { getLocale } from '@/paraglide/runtime.js';
 import { CACHE_TTL_DAYS, CACHE_TTL_PRESETS } from '@/services/config/cache-defaults';
+import CachePolicyConfirmation, { needsCachePreview, type PendingCacheDeletion } from './CachePolicyConfirmation';
+import ConfirmAction from './ConfirmAction';
 import SettingsSection from './SettingsSection';
 
 const CUSTOM = 'custom';
@@ -37,15 +40,21 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
   const [stats, setStats] = useState<CacheStats | null>(null);
   const [busy, setBusy] = useState<CacheClearScope | 'save' | null>(null);
   const [status, setStatus] = useState<'cleared' | 'saved' | 'error' | null>(null);
+  const [error, setError] = useState('');
+  const reportError = (e: unknown) => {
+    setError(e instanceof Error ? e.message : String(e));
+    setStatus('error');
+  };
   /** Unsaved policy edits; null = the form shows the saved policy. */
   const [draft, setDraft] = useState<Draft | null>(null);
   // "Custom" is a UI choice: a typed value that equals a preset keeps its input open.
   const [customPicked, setCustomPicked] = useState<boolean | null>(null);
   /** A save that would delete cached entries, waiting for confirmation. */
-  const [pending, setPending] = useState<{ next: CacheConfig; count: number } | null>(null);
+  const [pending, setPending] = useState<PendingCacheDeletion | null>(null);
+  const rowId = useId();
 
   useEffect(() => {
-    sendMessage('getCacheStats', undefined).then(setStats, () => setStatus('error'));
+    sendMessage('getCacheStats', undefined).then(setStats, reportError);
   }, []);
 
   const form: Draft = draft ?? saved;
@@ -55,7 +64,22 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
   const dirty =
     draft !== null &&
     (draft.enabled !== saved.enabled || days !== saved.ttlDays || draft.renewOnHit !== saved.renewOnHit);
-  const edit = (partial: Partial<Draft>) => setDraft({ ...form, ...partial });
+  const unsaved = useRef(false);
+  useEffect(() => {
+    unsaved.current = dirty;
+  }, [dirty]);
+  useEffect(
+    () => () => {
+      if (unsaved.current) {
+        notifications.show({ color: 'sand', message: m.provider_edits_discarded({ name: m.cache_title() }) });
+      }
+    },
+    []
+  );
+  const edit = (partial: Partial<Draft>) => {
+    setStatus(null);
+    setDraft({ ...form, ...partial });
+  };
   const discard = () => {
     setDraft(null);
     setCustomPicked(null);
@@ -66,16 +90,16 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
     setBusy('save');
     try {
       // Off drops every entry; a shorter lifetime drops what it expires. Say how many first.
-      if (!confirmed && (!next.enabled || next.ttlDays < saved.ttlDays)) {
+      if (!confirmed && needsCachePreview(saved, next)) {
         const count = await sendMessage('previewCachePolicy', next);
-        if (count > 0) return setPending({ next, count });
+        if (count > 0) return setPending({ enabled: next.enabled, count, onConfirm: () => void save(next, true) });
       }
       await onPatch({ cache: next });
       setStats(await sendMessage('applyCachePolicy', undefined));
       discard();
       setStatus('saved');
-    } catch {
-      setStatus('error');
+    } catch (e) {
+      reportError(e);
     } finally {
       setBusy(null);
     }
@@ -88,8 +112,8 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
     try {
       setStats(await sendMessage('clearTranslationCache', scope));
       setStatus('cleared');
-    } catch {
-      setStatus('error');
+    } catch (e) {
+      reportError(e);
     } finally {
       setBusy(null);
     }
@@ -109,8 +133,8 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
           checked={form.enabled}
           onChange={(event) => edit({ enabled: event.currentTarget.checked })}
         />
-        <Stack gap={6}>
-          <Text fw={600} size="sm" c={form.enabled ? undefined : 'dimmed'}>
+        <Stack gap={8}>
+          <Text fw={500} size="sm" c={form.enabled ? undefined : 'dimmed'}>
             {m.cache_duration()}
           </Text>
           <SegmentedControl
@@ -146,8 +170,8 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
             />
           )}
         </Stack>
-        <Stack gap={6}>
-          <Text fw={600} size="sm" c={form.enabled ? undefined : 'dimmed'}>
+        <Stack gap={8}>
+          <Text fw={500} size="sm" c={form.enabled ? undefined : 'dimmed'}>
             {m.cache_expiry()}
           </Text>
           <SegmentedControl
@@ -162,26 +186,31 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
             style={{ alignSelf: 'flex-start' }}
           />
         </Stack>
-        <Text size="sm" c="dimmed" data-testid="cache-policy-note">
+        <Text size="xs" c="dimmed" lh={1.5} data-testid="cache-policy-note">
           {note}
         </Text>
         {dirty && (
-          <Group justify="flex-end" gap="sm">
-            <Button variant="default" disabled={busy === 'save'} onClick={discard}>
-              {m.cache_discard()}
-            </Button>
-            <Button
-              loading={busy === 'save'}
-              disabled={busy !== null || (form.enabled && !daysValid)}
-              onClick={() =>
-                void save(
-                  { enabled: form.enabled, ttlDays: daysValid ? days : saved.ttlDays, renewOnHit: form.renewOnHit },
-                  false
-                )
-              }
-            >
-              {m.cache_save()}
-            </Button>
+          <Group justify="space-between" gap="sm">
+            <Text role="status" size="xs" c="dimmed">
+              {m.cache_edit_pending()}
+            </Text>
+            <Group gap="sm">
+              <Button variant="default" disabled={busy === 'save'} onClick={discard}>
+                {m.cache_discard()}
+              </Button>
+              <Button
+                loading={busy === 'save'}
+                disabled={busy !== null || (form.enabled && !daysValid)}
+                onClick={() =>
+                  void save(
+                    { enabled: form.enabled, ttlDays: daysValid ? days : saved.ttlDays, renewOnHit: form.renewOnHit },
+                    false
+                  )
+                }
+              >
+                {m.cache_save()}
+              </Button>
+            </Group>
           </Group>
         )}
       </Stack>
@@ -191,15 +220,19 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
           <Paper key={scope} withBorder radius={12} p="md">
             <Group justify="space-between" align="center" wrap="wrap" gap="sm">
               <Stack gap={2} style={{ flex: '1 1 240px', minWidth: 0 }}>
-                <Text fw={600}>{title}</Text>
-                <Text size="sm" c="dimmed">
+                <Text id={`${rowId}-${scope}`} fw={600}>
+                  {title}
+                </Text>
+                <Text size="xs" c="dimmed" lh={1.5}>
                   {desc}
                 </Text>
-                <Text size="sm" c="dimmed" data-testid={`cache-count-${scope}`}>
+                <Text size="xs" c="dimmed" lh={1.5} data-testid={`cache-count-${scope}`}>
                   {count === undefined ? '…' : m.cache_entries({ count: count.toLocaleString(getLocale()) })}
                 </Text>
               </Stack>
               <Button
+                id={`${rowId}-clear-${scope}`}
+                aria-labelledby={`${rowId}-clear-${scope} ${rowId}-${scope}`}
                 variant="light"
                 loading={busy === scope}
                 disabled={busy !== null || count === 0}
@@ -213,56 +246,24 @@ export default function CacheSettings({ config, onPatch }: CacheSettingsProps) {
       </Stack>
 
       <Group justify="flex-end">
-        <Button
-          variant="subtle"
-          color="danger"
-          loading={busy === 'all'}
+        <ConfirmAction
+          label={m.cache_clear_all()}
+          message={
+            m.cache_clear_all_confirm() +
+            (total === undefined ? '' : ' ' + m.cache_confirm_count({ count: total.toLocaleString(getLocale()) }))
+          }
           disabled={busy !== null || total === 0}
-          onClick={() => void clear('all')}
-        >
-          {m.cache_clear_all()}
-        </Button>
+          onConfirm={() => clear('all')}
+        />
       </Group>
 
       {status && (
-        <Text role="status" size="sm" c={status === 'error' ? 'red' : 'dimmed'}>
-          {status === 'error' ? m.cache_failed() : status === 'saved' ? m.cache_saved() : m.cache_cleared()}
+        <Text role="status" size="sm" c={status === 'error' ? 'danger' : 'dimmed'}>
+          {status === 'error' ? m.cache_failed({ error }) : status === 'saved' ? m.cache_saved() : m.cache_cleared()}
         </Text>
       )}
 
-      <Modal
-        opened={pending !== null}
-        onClose={() => setPending(null)}
-        title={m.cache_confirm_title()}
-        lockScroll={false}
-        closeButtonProps={{ 'aria-label': m.common_close() }}
-      >
-        {pending && (
-          <Stack gap="md">
-            <Stack gap={4}>
-              <Text size="sm">{pending.next.enabled ? m.cache_confirm_shorten() : m.cache_confirm_off()}</Text>
-              <Text size="sm" fw={600} data-testid="cache-confirm-count">
-                {m.cache_confirm_count({ count: pending.count.toLocaleString(getLocale()) })}
-              </Text>
-            </Stack>
-            <Group justify="flex-end" gap="sm">
-              <Button variant="default" onClick={() => setPending(null)}>
-                {m.common_cancel()}
-              </Button>
-              <Button
-                color="danger"
-                onClick={() => {
-                  const { next } = pending;
-                  setPending(null);
-                  void save(next, true);
-                }}
-              >
-                {m.cache_confirm_action()}
-              </Button>
-            </Group>
-          </Stack>
-        )}
-      </Modal>
+      <CachePolicyConfirmation pending={pending} onClose={() => setPending(null)} />
     </SettingsSection>
   );
 }

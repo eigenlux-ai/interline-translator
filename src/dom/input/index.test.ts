@@ -1,4 +1,7 @@
 // @vitest-environment happy-dom
+import { createElement, type ClipboardEvent as ReactClipboardEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InputTranslator } from './index';
 
@@ -8,7 +11,7 @@ vi.mock('@/services/stream/client', () => ({ translateInput: translate }));
 vi.mock('@/services/stream', () => ({ INPUT_TRANSLATION_TIMEOUT_MS: 50 }));
 
 const { injectViaMainWorld, richSnapshot } = vi.hoisted(() => ({
-  injectViaMainWorld: vi.fn(async () => 'applied' as const),
+  injectViaMainWorld: vi.fn<typeof import('./injector-bridge').injectViaMainWorld>().mockResolvedValue('applied'),
   richSnapshot: { adapter: 'ckeditor5', data: '<p>hello <strong>world</strong></p>' },
 }));
 // Stands in for the main world (a real one needs the page realm). Scoped to the
@@ -21,12 +24,18 @@ vi.mock('./injector-bridge', () => ({
 }));
 
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
+function releaseKey(target: Element, init: KeyboardEventInit) {
+  const event = new KeyboardEvent('keyup', { bubbles: true, cancelable: true, composed: true, ...init });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  return target.dispatchEvent(event);
+}
+
 function pressSpace(el: Element, init: KeyboardEventInit = {}, { trusted = true } = {}) {
   const e = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true, ...init });
   // Constructed events are untrusted by spec; the controller (rightly) ignores
   // those — mark the simulated user keystrokes as trusted.
   if (trusted) Object.defineProperty(e, 'isTrusted', { value: true });
-  el.dispatchEvent(e);
+  return el.dispatchEvent(e);
 }
 
 beforeEach(() => {
@@ -239,6 +248,7 @@ describe('InputTranslator', () => {
     expect(input.value).toBe('hello');
 
     // Cmd+Z arrives as TWO keydowns: bare Meta first, then z+meta.
+    expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button .kbd')).toBeTruthy();
     const meta = new KeyboardEvent('keydown', { key: 'Meta', metaKey: true, bubbles: true, cancelable: true });
     Object.defineProperty(meta, 'isTrusted', { value: true });
     input.dispatchEvent(meta);
@@ -253,6 +263,487 @@ describe('InputTranslator', () => {
     expect(document.querySelector('aie-omt-input-hint')).toBeNull();
     t.stop();
   });
+
+  it('keeps a newer autosaved draft restored in an input microtask', async () => {
+    const field = document.createElement('input');
+    field.value = 'original';
+    document.body.append(field);
+    field.focus();
+    field.addEventListener(
+      'input',
+      () => {
+        queueMicrotask(() => {
+          field.value = 'newer autosaved draft';
+        });
+      },
+      { once: true }
+    );
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(field);
+      await tick();
+      const undo = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+      undo?.click();
+      expect(field.value).toBe('newer autosaved draft');
+      expect(undo).toBeFalsy();
+      expect(pressSpace(field, { key: 'z', ctrlKey: true })).toBe(true);
+    } finally {
+      translator.stop();
+    }
+  });
+
+  describe('contenteditable paste', () => {
+    let el: HTMLDivElement;
+    beforeEach(() => {
+      el = document.body.appendChild(document.createElement('div'));
+      el.contentEditable = 'true';
+      el.textContent = 'original';
+      el.focus();
+      const translator = new InputTranslator({ defaultTarget: 'en' });
+      translator.start();
+      vi.useFakeTimers();
+      return () => {
+        translator.stop();
+        vi.useRealTimers();
+      };
+    });
+
+    async function pasteTranslation(handle: (text: string) => void) {
+      const paste = vi.fn((event: ClipboardEvent) => handle(event.clipboardData!.getData('text/plain')));
+      el.addEventListener('paste', paste);
+      for (let i = 0; i < 3; i++) pressSpace(el);
+      await vi.advanceTimersByTimeAsync(200);
+      return paste;
+    }
+
+    function pasteBlocks(text: string) {
+      const lines = text.split(/\r?\n/);
+      el.replaceChildren(...lines.map((line) => Object.assign(document.createElement('div'), { textContent: line })));
+    }
+
+    it.each(['\r\n', '\n'])('undoes a contenteditable paste split into blocks at %j', async (separator) => {
+      translate.mockResolvedValue(['first', 'second'].join(separator));
+      await pasteTranslation(pasteBlocks);
+      expect(el.innerText).toBe('first\nsecond');
+      document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button')?.click();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.innerText).toBe('original');
+    });
+
+    async function checkBlockUndo(paste: Awaited<ReturnType<typeof pasteTranslation>>, canUndo: boolean) {
+      expect(el.innerText).toBe('first\nsecond');
+      const saved = el.innerHTML;
+      const button = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+      button?.click();
+      await vi.advanceTimersByTimeAsync(200);
+      if (canUndo) {
+        expect(el.innerText).toBe('original');
+        expect(paste).toHaveBeenCalledTimes(2);
+      } else {
+        expect(el.innerHTML).toBe(saved);
+        expect(paste).toHaveBeenCalledOnce();
+        expect(button).toBeFalsy();
+      }
+    }
+
+    it.each(['image', 'bold', 'none'])('guards a deferred CRLF paste against a later edit (%s)', async (change) => {
+      translate.mockResolvedValue('first\r\nsecond');
+      const paste = await pasteTranslation((text) => {
+        setTimeout(() => {
+          pasteBlocks(text);
+          if (text !== 'original' && change !== 'none') {
+            setTimeout(() => {
+              if (change === 'image') el.firstElementChild!.append(document.createElement('img'));
+              else el.firstElementChild!.innerHTML = '<strong>first</strong>';
+            }, 5);
+          }
+        }, 1);
+      });
+      await checkBlockUndo(paste, change === 'none');
+    });
+
+    it.each(['image', 'bold', 'none'])('checks a block replacement in the first paste batch (%s)', async (change) => {
+      translate.mockResolvedValue('first\r\nsecond');
+      const paste = await pasteTranslation((text) => {
+        setTimeout(() => {
+          el.replaceChildren();
+          for (const line of text.split(/\r?\n/)) {
+            el.append(Object.assign(document.createElement('div'), { textContent: line }));
+          }
+          if (text === 'original' || change === 'none') return;
+          const block = document.createElement('div');
+          block.innerHTML = change === 'image' ? 'first<img src="upload.png">' : '<strong>first</strong>';
+          el.firstElementChild!.replaceWith(block);
+        }, 1);
+      });
+      await checkBlockUndo(paste, change === 'none');
+    });
+
+    it('preserves an image inserted during the DOM Undo selection wait', async () => {
+      const paste = await pasteTranslation((text) => (el.textContent = text));
+      document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+      await vi.advanceTimersByTimeAsync(60);
+      el.appendChild(document.createElement('img'));
+      await vi.advanceTimersByTimeAsync(140);
+      expect(el.querySelector('img')).toBeTruthy();
+      expect(paste).toHaveBeenCalledOnce();
+    });
+
+    it('reports a rejected contenteditable paste after a full rollback without retrying', async () => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        queueMicrotask(() => (el.textContent = 'original'));
+      });
+      expect(el.innerText).toBe('original');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail')).toBeTruthy();
+    });
+
+    it.each([30, 60])('reports a full paste rollback after %d ms without retrying', async (delay) => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        setTimeout(() => (el.textContent = 'original'), delay);
+      });
+      expect(el.innerText).toBe('original');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail')).toBeTruthy();
+    });
+
+    it.each(['synthetic', 'trusted', 'different data'])(
+      'checks a React validator rollback after insertFromPaste (%s)',
+      async (mode) => {
+        translate.mockResolvedValue('translated');
+        const container = document.body.appendChild(document.createElement('section'));
+        const root = createRoot(container);
+        const onPaste = vi.fn((event: ReactClipboardEvent<HTMLDivElement>) => {
+          event.preventDefault();
+          const data = event.clipboardData.getData('text/plain');
+          const field = event.currentTarget;
+          field.textContent = data;
+          setTimeout(() => {
+            const input = new InputEvent('input', {
+              bubbles: true,
+              inputType: 'insertFromPaste',
+              data: mode === 'different data' ? 'other' : data,
+            });
+            if (mode === 'trusted') Object.defineProperty(input, 'isTrusted', { value: true });
+            field.dispatchEvent(input);
+          }, 30);
+        });
+        try {
+          const draft = createElement(
+            'div',
+            {
+              contentEditable: true,
+              suppressContentEditableWarning: true,
+              onPaste,
+              onInput: ({ currentTarget }) => {
+                if (currentTarget.innerText.length > 8) setTimeout(() => (currentTarget.textContent = 'original'), 30);
+              },
+            },
+            'original'
+          );
+          flushSync(() => root.render(draft));
+          const field = container.firstElementChild as HTMLDivElement;
+          field.focus();
+          for (let i = 0; i < 3; i++) pressSpace(field);
+          await vi.advanceTimersByTimeAsync(145);
+          expect(field.innerText).toBe('translated');
+          expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button')).toBeTruthy();
+          await vi.advanceTimersByTimeAsync(100);
+          expect(field.innerHTML).toBe('original');
+          expect(onPaste).toHaveBeenCalledOnce();
+          const failure = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail');
+          expect(!!failure).toBe(mode === 'synthetic');
+        } finally {
+          root.unmount();
+        }
+      }
+    );
+
+    it.each([
+      ['insertText', 10],
+      ['insertText', 30],
+      ['historyUndo', 30],
+    ] as const)('does not report a rollback after %s at %d ms', async (inputType, delay) => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        setTimeout(() => {
+          el.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, inputType }));
+          el.textContent = 'original';
+          el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }));
+        }, delay);
+      });
+      expect(el.innerText).toBe('original');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+    });
+
+    it('keeps a format change made in a microtask after a contenteditable paste', async () => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        queueMicrotask(() =>
+          el.replaceChildren(Object.assign(document.createElement('strong'), { textContent: text }))
+        );
+      });
+      expect(el.querySelector('strong')?.textContent).toBe('你好');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+    });
+  });
+
+  it('keeps an edit made in a microtask after a plain contenteditable paste', async () => {
+    const el = document.body.appendChild(document.createElement('div'));
+    el.contentEditable = 'true';
+    el.textContent = 'original';
+    el.focus();
+    translate.mockResolvedValue('translated');
+    const paste = vi.fn((event: ClipboardEvent) => {
+      el.textContent = event.clipboardData!.getData('text/plain');
+      if (el.textContent === 'translated') queueMicrotask(() => el.append(' plus sync'));
+    });
+    el.addEventListener('paste', paste);
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    vi.useFakeTimers();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(el);
+      await vi.advanceTimersByTimeAsync(200);
+      const undo = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+      undo?.click();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.textContent).toBe('translated plus sync');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+      expect(undo).toBeFalsy();
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['keydown', 'keyup', 'second Enter'])('isolates trusted Undo releases across %s', async (scenario) => {
+    const field = document.body.appendChild(document.createElement('input'));
+    field.value = 'original';
+    field.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    const send = vi.fn();
+    field.addEventListener('keyup', (event) => {
+      if (event.isTrusted) send(event.code);
+    });
+    const codes = scenario === 'second Enter' ? ['Enter', 'NumpadEnter'] : ['Enter'];
+    try {
+      for (const code of codes) {
+        for (let i = 0; i < 3; i++) pressSpace(field);
+        await tick();
+        pressSpace(field, { key: 'Tab' });
+        const undo = document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!;
+        const key = { key: 'Enter', code, bubbles: true, composed: true, cancelable: true };
+        if (scenario !== 'second Enter') {
+          field.addEventListener('focus', () => field.dispatchEvent(new KeyboardEvent(scenario, key)), { once: true });
+        }
+        pressSpace(undo, key);
+        undo.click();
+        expect(field.value).toBe('original');
+        expect(document.activeElement).toBe(field);
+      }
+      for (const code of codes) releaseKey(field, { key: 'Enter', code });
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      translator.stop();
+    }
+  });
+
+  it.each(['new keydown', 'disable'])('releases Enter after the host swallowed keyup and a %s follows', async (end) => {
+    const field = document.createElement('input');
+    field.value = 'original';
+    document.body.append(field);
+    field.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    const key = { key: 'Enter', code: 'Enter', bubbles: true, composed: true, cancelable: true };
+    const swallow = (event: KeyboardEvent) => event.stopImmediatePropagation();
+    window.addEventListener('keyup', swallow, { capture: true, once: true });
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(field);
+      await tick();
+      pressSpace(field, { key: 'Tab' });
+      const undo = document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!;
+      pressSpace(undo, key);
+      undo.click();
+      expect(document.activeElement).toBe(field);
+      const send = vi.fn();
+      field.addEventListener('keyup', send);
+      releaseKey(field, key);
+      expect(send).not.toHaveBeenCalled();
+      if (end === 'disable') translator.stop();
+      else pressSpace(field, key);
+      expect(releaseKey(field, key)).toBe(true);
+      expect(send).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener('keyup', swallow, true);
+      window.dispatchEvent(new Event('blur'));
+      translator.stop();
+    }
+  });
+
+  it('restores a single-line draft after the field removes newlines from the translation', async () => {
+    const input = document.createElement('input');
+    input.value = 'original';
+    document.body.append(input);
+    input.focus();
+    translate.mockResolvedValue('first\nsecond');
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await tick();
+      expect(input.value).toBe('firstsecond');
+      document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+      expect(input.value).toBe('original');
+    } finally {
+      translator.stop();
+    }
+  });
+
+  it.each(['ctrlKey', 'metaKey'])(
+    'lets the draft handle %s+Z after dictation changes the translation',
+    async (modifier) => {
+      const input = document.createElement('textarea');
+      input.value = 'original';
+      document.body.append(input);
+      input.focus();
+      const translator = new InputTranslator({ defaultTarget: 'en' });
+      translator.start();
+      try {
+        for (let i = 0; i < 3; i++) pressSpace(input);
+        await tick();
+        expect(input.value).toBe('你好');
+        input.value = 'dictated draft';
+        input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+        const hostUndo = vi.fn();
+        input.addEventListener('keydown', hostUndo);
+        expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(true);
+        expect(hostUndo).toHaveBeenCalledOnce();
+        expect(input.value).toBe('dictated draft');
+        expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+      } finally {
+        translator.stop();
+      }
+    }
+  );
+
+  it.each(['Enter', ' '])(
+    'tabs from the draft to Undo and isolates native %j activation through key release',
+    async (key) => {
+      const input = document.createElement('input');
+      input.value = 'hello';
+      const editor = document.createElement('div');
+      document.body.append(editor);
+      // A closed editor retargets document-level key events to its host. Content
+      // scripts can still access the focused draft through the privileged API.
+      const root = editor.attachShadow({ mode: 'closed' });
+      Object.defineProperty(editor, 'openOrClosedShadowRoot', { value: root });
+      root.append(input);
+      input.focus();
+      const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+      t.start();
+      try {
+        for (let i = 0; i < 3; i++) pressSpace(input, { composed: true });
+        await tick();
+        expect(root.activeElement).toBe(input);
+        expect(input.value).toBe('你好');
+
+        pressSpace(input, { key: 'Tab', composed: true });
+        const shadow = document.querySelector('aie-omt-input-hint')!.shadowRoot!;
+        const undo = shadow.querySelector('button')!;
+        expect(shadow.activeElement).toBe(undo);
+        const pageShortcut = vi.fn();
+        const sendOnRelease = vi.fn();
+        input.addEventListener('keyup', sendOnRelease);
+        document.addEventListener('keydown', pageShortcut);
+        document.addEventListener('keyup', pageShortcut);
+        const release = (target: Element, releasedKey = key) => releaseKey(target, { key: releasedKey });
+        try {
+          expect(pressSpace(undo, { key, composed: true })).toBe(true);
+          // Replay the native click default action that happy-dom does not synthesize.
+          if (key === ' ') expect(release(undo)).toBe(true);
+          undo.click();
+          expect(root.activeElement).toBe(input);
+          if (key === 'Enter') release(input);
+          expect(sendOnRelease).not.toHaveBeenCalled();
+          expect(pageShortcut).not.toHaveBeenCalled();
+          release(input, 'Enter');
+          expect(sendOnRelease).toHaveBeenCalledOnce();
+        } finally {
+          document.removeEventListener('keydown', pageShortcut);
+          document.removeEventListener('keyup', pageShortcut);
+        }
+        expect(input.value).toBe('hello');
+        expect(root.activeElement).toBe(input);
+        expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+      } finally {
+        t.stop();
+      }
+    }
+  );
+
+  it.each(['timeout', 'scroll', 'Escape'])('releases Ctrl+Z to the draft after %s ends Undo', async (end) => {
+    vi.useFakeTimers();
+    const input = document.createElement('input');
+    input.value = 'original';
+    document.body.append(input);
+    input.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await vi.advanceTimersByTimeAsync(1);
+      const host = document.querySelector('aie-omt-input-hint')!;
+      expect(input.value).toBe('你好');
+      if (end === 'timeout') await vi.advanceTimersByTimeAsync(4500);
+      if (end === 'scroll') document.dispatchEvent(new Event('scroll'));
+      if (end === 'Escape') {
+        pressSpace(input, { key: 'Tab' });
+        const undo = host.shadowRoot!.querySelector('button')!;
+        expect(host.shadowRoot!.activeElement).toBe(undo);
+        expect(pressSpace(undo, { key: 'Escape', composed: true })).toBe(false);
+        expect(document.activeElement).toBe(input);
+      }
+      expect(host.isConnected).toBe(false);
+      input.value = 'filled by editor';
+      expect(pressSpace(input, { key: 'z', ctrlKey: true })).toBe(true);
+      expect(input.value).toBe('filled by editor');
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['filled by editor', '你好 '])(
+    'keeps an editor change to %j before the user activates Undo',
+    async (changed) => {
+      const input = document.createElement('textarea');
+      input.value = 'original';
+      document.body.append(input);
+      input.focus();
+      const translator = new InputTranslator({ defaultTarget: 'en' });
+      translator.start();
+      try {
+        for (let i = 0; i < 3; i++) pressSpace(input);
+        await tick();
+        expect(input.value).toBe('你好');
+        input.value = changed;
+        document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+        expect(input.value).toBe(changed);
+      } finally {
+        translator.stop();
+      }
+    }
+  );
 
   it('a mouse click elsewhere ends the undo window (clicking SEND instead of Enter)', async () => {
     const input = document.createElement('input');
@@ -305,6 +796,10 @@ describe('InputTranslator', () => {
     document.body.appendChild(editable);
     editable.focus();
     translate.mockResolvedValue('你好世界');
+    injectViaMainWorld.mockImplementationOnce(async (_el, _value, opts) => {
+      opts?.onModelCommit?.('你好\n世界');
+      return 'applied';
+    });
     const t = new InputTranslator({ defaultTarget: 'zh-CN' });
     t.start();
 
@@ -314,16 +809,21 @@ describe('InputTranslator', () => {
     await tick();
 
     // The translation itself still goes in as plain text, race guard armed.
-    expect(injectViaMainWorld).toHaveBeenNthCalledWith(1, editable, '你好世界', { expectedBefore: 'hello world' });
+    expect(injectViaMainWorld).toHaveBeenNthCalledWith(1, editable, '你好世界', {
+      expectedBefore: 'hello world',
+      onModelCommit: expect.any(Function),
+    });
 
-    const z = new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true, cancelable: true });
-    Object.defineProperty(z, 'isTrusted', { value: true });
-    editable.dispatchEvent(z);
+    document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
     await tick();
 
     // …and the restore carries the snapshot, so <strong> comes back. Restoring
     // `original` alone would put the draft back as one flat line of text.
-    expect(injectViaMainWorld).toHaveBeenNthCalledWith(2, editable, 'hello world', { rich: richSnapshot });
+    expect(injectViaMainWorld).toHaveBeenNthCalledWith(2, editable, 'hello world', {
+      expectedBefore: '你好\n世界',
+      undo: true,
+      rich: richSnapshot,
+    });
     t.stop();
   });
 });

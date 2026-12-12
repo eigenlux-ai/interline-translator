@@ -1,16 +1,19 @@
 /**
 * | output |
 * | --- |
-* | "Open Settings" |
+* | "Couldn’t complete “{action}”: {error}" |
 *
-* @param {Provider_Notice_Open_SettingsInputs} inputs
+* @param {Video_Subtitles_Action_FailedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
 * @returns {LocalizedString}
 */
-export const provider_notice_open_settings: ((inputs?: Provider_Notice_Open_SettingsInputs, options?: {
+export const video_subtitles_action_failed: ((inputs: Video_Subtitles_Action_FailedInputs, options?: {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Provider_Notice_Open_SettingsInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Video_Subtitles_Action_FailedInputs, {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
 }, {}>;
 export type LocalizedString = import("../runtime.js").LocalizedString;
-export type Provider_Notice_Open_SettingsInputs = {};
+export type Video_Subtitles_Action_FailedInputs = {
+    action: NonNullable<unknown>;
+    error: NonNullable<unknown>;
+};

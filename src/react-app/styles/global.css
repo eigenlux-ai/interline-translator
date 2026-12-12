@@ -49,13 +49,6 @@
   /* Theme colors come from interlineCssVariables. Static adopted sheets
      cascade after in-tree styles, so duplicating those tokens here would
      override the user's live theme. */
-
-  /* Error/destructive = the COOL `danger` ramp, not the warm brand cinnabar. One
-     declaration suffices: `danger` is a Mantine virtualColor, so
-     --mantine-color-danger-6 already resolves to the light/dark ramp per
-     [data-mantine-color-scheme]. Mantine reads --mantine-color-error for
-     <InputError>, error-state inputs, etc. */
-  --mantine-color-error: var(--mantine-color-danger-6);
 }
 
 :root:where([data-mantine-color-scheme='dark'], [data-mantine-color-scheme='dark'] *),
@@ -107,6 +100,20 @@
 .aie-omt-surface-root .mantine-Input-input:has(.mantine-PillsInputField-field:focus-visible) {
   outline: 2px solid var(--interline-focus);
   outline-offset: 2px;
+}
+
+/* Put aie-omt-video-focus on the focusable control over video. The extra class
+   takes precedence over the global ring; the dark halo backs the white outline. */
+:is(:root, .aie-omt-surface-root) .aie-omt-video-focus:focus-visible:not(.mantine-PillsInputField-field) {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mantine-Skeleton-root[data-animate]::after {
+    animation: none;
+  }
 }
 
 /* Paint our document surfaces. The shadow surface has no body element. */

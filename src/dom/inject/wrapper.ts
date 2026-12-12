@@ -15,6 +15,8 @@
  */
 
 import { DATA_OMNI, OMNI_BLOCK_TAG, OMNI_INLINE_TAG } from '@/constants';
+import { getUiLocale } from '@/i18n';
+import { m } from '@/paraglide/messages.js';
 import { isInlineTag, isShellElement } from '../filter';
 import { NEWLINE_PRESERVING, NO_CARVE_TAGS } from '../policy';
 import type { TranslationUnit } from '../traversal';
@@ -400,7 +402,9 @@ export function ensureGlossNode(
   // Whose font the translation would wear without a face: its parent's for an inside
   // gloss, the source's for the clipped sibling (mirrorTypography copies it).
   let fontHost: Element | null = null;
-  if (mode === 'inline') {
+  if (unit.before?.parentElement === unit.element) {
+    unit.element.insertBefore(node, unit.before);
+  } else if (mode === 'inline') {
     // Inline gloss appended INSIDE the source → inherits the source's type and
     // reads on the same line.
     inlineHost(unit.element).appendChild(node);
@@ -532,7 +536,8 @@ export function setPending(node: HTMLElement, tree: Document | ShadowRoot): void
   const spinner = createPetalSpinner(tree);
   spinner.setAttribute('class', PENDING_CLASS);
   spinner.setAttribute('role', 'img');
-  spinner.setAttribute('aria-label', 'translating');
+  spinner.setAttribute('aria-label', m.common_translating());
+  spinner.setAttribute('lang', getUiLocale());
   node.appendChild(spinner);
 }
 
@@ -545,7 +550,7 @@ export function setTranslatedHtml(node: HTMLElement, html: string): void {
 /** Show an error marker on a translation node (icon + message, never colour alone). */
 export function setError(node: HTMLElement, message: string): void {
   node.setAttribute(DATA_OMNI.state, 'error');
-  node.textContent = `⚠ ${message}`;
+  node.textContent = `⚠\uFE0E ${message}`;
 }
 
 /**

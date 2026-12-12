@@ -12,7 +12,7 @@ export default function AboutSettings() {
   return (
     <SettingsSection title={m.options_nav_about()} description={m.about_description()}>
       <Stack gap="xs">
-        <Title order={4}>Interline · 行间</Title>
+        <Title order={3}>Interline · 行间</Title>
         <Text size="sm">
           {m.about_version()} {browser.runtime.getManifest().version} · MIT · © 2026 Eigenlux
         </Text>
@@ -26,17 +26,17 @@ export default function AboutSettings() {
         </Group>
       </Stack>
       <Stack gap="xs">
-        <Title order={5}>{m.about_data_title()}</Title>
-        <Text size="sm" c="dimmed">
+        <Title order={3}>{m.about_data_title()}</Title>
+        <Text size="xs" c="dimmed" lh={1.5}>
           {m.about_data_description()}
         </Text>
       </Stack>
       <Stack gap="xs">
-        <Title order={5}>{m.about_licenses_title()}</Title>
-        <Text size="sm" c="dimmed">
+        <Title order={3}>{m.about_licenses_title()}</Title>
+        <Text size="xs" c="dimmed" lh={1.5}>
           {m.about_licenses_description()}
         </Text>
-        <Accordion variant="separated">
+        <Accordion radius={12} variant="separated">
           {[
             {
               name: 'Interline',

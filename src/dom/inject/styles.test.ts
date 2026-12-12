@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { EDITOR_SELECTOR } from '../policy';
 import { HAND_FACES } from './hand-face';
 import { PRESET_VISUALS, SRC_FAMILY_VAR, SRC_FONT_VAR, SRC_LINE_VAR, TRANSLATION_CSS } from './styles';
 
@@ -21,9 +22,10 @@ describe('generated preset stylesheet', () => {
   });
 
   it('dim, highlight, and blur match their shipped values', () => {
-    expect(css).toContain('[data-omni-style="dim"] { opacity: 0.6; }');
+    const content = ':not([data-omni-state="pending"], [data-omni-state="error"])';
+    expect(css).toContain(`${content}[data-omni-style="dim"] { opacity: 0.6; }`);
     expect(css).toContain('background-color: color-mix(in srgb, var(--aie-omt-accent) 16%, transparent);');
-    expect(css).toContain('[data-omni-style="blur"] { filter: blur(4px);');
+    expect(css).toContain(`${content}[data-omni-style="blur"] { filter: blur(4px);`);
     // blur reveals on hover, exactly like the swatch
     expect(css).toContain('[data-omni-style="blur"]:hover { filter: none; opacity: 1; }');
   });
@@ -65,7 +67,7 @@ describe('generated preset stylesheet', () => {
     expect(css).toContain(':host-context(html[data-omni-display="original"]) [data-omni-translated]');
     // translation-only — the collapse is GATED on :has(translation): a skipped unit keeps its text.
     expect(css).toContain(
-      'html[data-omni-display="translation"] [data-omni-walked]:has([data-omni-translated]) { font-size: 0 !important; line-height: 0 !important; }'
+      `html[data-omni-display="translation"] [data-omni-walked]:has([data-omni-translated]):not(:has(${EDITOR_SELECTOR})) { font-size: 0 !important; line-height: 0 !important; }`
     );
     // Clipped-source fallback: the translation is an afterend SIBLING, invisible to
     // :has(descendant) — those sources collapse via their stamped attribute,

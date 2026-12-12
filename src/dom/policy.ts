@@ -124,6 +124,10 @@ export const CHIP_MAX_CHARS = 40;
  *  the list here means the two predicates can never drift apart. */
 export const CONTROL_SELECTOR = 'button, input, select, textarea';
 
+/** Exclude editor roots before inspecting text or cloning any containing unit. */
+export const EDITOR_SELECTOR =
+  '[contenteditable=""], [contenteditable="true" i], [contenteditable="plaintext-only" i], .CodeMirror, .monaco-editor';
+
 /** Controls + media that must be dropped from the translation (never duplicated —
  *  a cloned radio/avatar beside the real one is the shell disease), plus the
  *  ruby ANNOTATION tags. `<rt>`/`<rp>`/`<rtc>` carry a reading of the SOURCE

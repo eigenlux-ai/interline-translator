@@ -20,7 +20,7 @@
 
 import { DATA_OMNI } from '@/constants';
 import { isAriaHidden, isCodePre, isNonContent } from './filter';
-import { DROP_FROM_GLOSS } from './policy';
+import { DROP_FROM_GLOSS, EDITOR_SELECTOR } from './policy';
 
 /**
  * Common "visually hidden" a11y utility classes: text exposed to screen readers
@@ -81,6 +81,8 @@ export function isHidden(el: Element): boolean {
  * sr-only has no visible text) and to size/key the unit by real content.
  */
 export function visibleText(el: Element): string {
+  // An editor can be inserted into an already tracked unit between scans.
+  if (el.matches(EDITOR_SELECTOR)) return '';
   let t = '';
   for (const node of Array.from(el.childNodes)) {
     if (node.nodeType === 3 /* text */) {

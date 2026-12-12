@@ -143,6 +143,15 @@ describe('cache policy', () => {
     await vi.waitFor(async () => expect(await getCached('k')).toBe('v'));
   });
 
+  it('a hit in the first 12 hours does not extend a one-day entry', async () => {
+    setCachePolicy({ enabled: true, ttlDays: 1, renewOnHit: true });
+    await putCached({ key: 'k', value: 'v', createdAt: 0, protocol: CACHE_PROTOCOL });
+    at((11 * DAY) / 24);
+    expect(await getCached('k')).toBe('v');
+    at((25 * DAY) / 24);
+    expect(await getCached('k')).toBeUndefined();
+  });
+
   it('a one-day entry still gets renewed before it expires', async () => {
     setCachePolicy({ enabled: true, ttlDays: 1, renewOnHit: true });
     await putCached({ key: 'k', value: 'v', createdAt: 0, protocol: CACHE_PROTOCOL });

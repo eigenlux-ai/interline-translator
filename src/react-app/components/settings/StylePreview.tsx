@@ -13,7 +13,7 @@
  */
 
 import type { CSSProperties } from 'react';
-import { Box, SimpleGrid, Text, UnstyledButton, useMantineContext, useMantineTheme } from '@mantine/core';
+import { SimpleGrid, Text, UnstyledButton, useMantineContext, useMantineTheme } from '@mantine/core';
 import { useSurfaceColorScheme } from '@/surface/use-color-scheme';
 import { CheckIcon } from '@/react-app/components/icons';
 import { BILINGUAL_STYLES, type BilingualStyle } from '@/data/models';
@@ -21,6 +21,7 @@ import { handFaceFor, handFaceStyle, type HandFace } from '@/dom/inject/hand-fac
 import { PRESET_ACCENT, PRESET_VISUALS } from '@/dom/inject/styles';
 import { getUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
+import cls from './StylePreview.module.css';
 
 /** Per-preset label lookup — the `Record` keeps it exhaustive when a preset is added. */
 const PRESET_LABEL: Record<BilingualStyle, () => string> = {
@@ -46,11 +47,12 @@ interface Tokens {
   accent: string;
 }
 
-/** Merge a preset's declarations into a React style object (block signature wins when it exists). */
-function presetSampleStyle(preset: BilingualStyle): CSSProperties {
-  const v = PRESET_VISUALS[preset];
-  const layout = v.block ?? v.inline; // show the block identity (bar/panel) where a preset has one
-  return { ...(v.common ?? {}), ...(layout ?? {}), ['--aie-omt-accent' as string]: PRESET_ACCENT } as CSSProperties;
+function SelectionTick({ size = 12 }: { size?: number }) {
+  return (
+    <span className={cls.tick} aria-hidden="true">
+      <CheckIcon width={size} height={size} strokeWidth={2.5} />
+    </span>
+  );
 }
 
 /** One preset swatch: name on top, a live source/translation sample below, cinnabar ring + tick when active. */
@@ -69,79 +71,80 @@ function StyleSwatch({
   compact: boolean;
   onSelect: () => void;
 }) {
-  const isBlur = preset === 'blur';
+  const label = PRESET_LABEL[preset]();
+  const visual = PRESET_VISUALS[preset];
   // The sample is in the UI language, so 'kai' previews THAT language's hand
   // (the page resolves it per target, which the UI follows by default).
   const glossFont = handFaceStyle(font === 'kai' ? handFaceFor(getUiLocale()) : null);
-  const sampleFontSize = compact ? 12 : 14;
 
   return (
     <UnstyledButton
       onClick={onSelect}
       aria-pressed={active}
-      aria-label={m.style_aria({ label: PRESET_LABEL[preset]() })}
-      data-blur-swatch={isBlur ? '' : undefined}
-      style={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: 8,
-        minHeight: compact ? 64 : 80,
-        padding: compact ? '8px' : '12px',
-        borderRadius: 8,
-        background: tokens.paper,
-        border: `1px solid ${active ? tokens.accent : tokens.hair}`,
-        boxShadow: active ? `inset 0 0 0 1px ${tokens.accent}` : 'none',
-        transition: 'border-color 120ms ease, box-shadow 120ms ease',
-        textAlign: 'start',
-        overflow: 'hidden',
-      }}
+      aria-label={m.style_aria({ label })}
+      data-preset={preset}
+      className={`${cls.choice} ${cls.swatch}`}
+      data-compact={compact || undefined}
+      style={
+        {
+          '--choice-paper': tokens.paper,
+          '--choice-hair': tokens.hair,
+          '--choice-accent': tokens.accent,
+        } as CSSProperties
+      }
     >
-      <Text
-        component="span"
-        style={{
-          fontSize: compact ? 11 : 12,
-          fontWeight: active ? 600 : 500,
-          color: active ? 'var(--interline-accent-ink)' : tokens.inkFaint,
-          lineHeight: 1.3,
-          overflowWrap: 'anywhere',
-          letterSpacing: '0.01em',
-        }}
-      >
-        {PRESET_LABEL[preset]()}
-      </Text>
+      <span className={cls.choiceHeader}>
+        <Text
+          component="span"
+          style={{
+            fontSize: 12,
+            fontWeight: active ? 600 : 500,
+            color: active ? 'var(--interline-accent-ink)' : tokens.inkFaint,
+            lineHeight: 1.3,
+            overflowWrap: 'anywhere',
+            letterSpacing: '0.01em',
+          }}
+        >
+          {label}
+        </Text>
+        {active && <SelectionTick size={compact ? 8 : 12} />}
+      </span>
 
       {/* Live sample — a faint source echo (roomy only) over the styled translation. The
           pair is localized MIRRORED: the translation sample is in the reader's own
           language (zh UI demos en→zh, en UI demos zh→en), so the swatch always
           previews what a gloss would look like for THIS user; the compact
           gloss fits the narrow ball panel. */}
-      <Box component="span" style={{ display: 'block' }}>
+      <span>
         {!compact && (
-          <Text component="span" style={{ display: 'block', fontSize: 11, color: tokens.inkFaint, lineHeight: 1.4 }}>
+          <Text component="span" style={{ display: 'block', fontSize: 12, color: tokens.inkFaint, lineHeight: 1.4 }}>
             {m.style_sample_source()}
           </Text>
         )}
-        <Box
-          component="span"
-          className="aie-omt-swatch-gloss"
-          style={{
-            display: 'block',
-            marginTop: compact ? 0 : 2,
-            ...glossFont,
-            fontSize: sampleFontSize,
-            lineHeight: 1.4,
-            color: tokens.gloss,
-            width: 'fit-content',
-            maxWidth: '100%',
-            overflowWrap: 'anywhere',
-            ...presetSampleStyle(preset),
-          }}
+        <span
+          className={cls.gloss}
+          style={
+            {
+              display: 'block',
+              marginTop: compact ? 0 : 2,
+              ...glossFont,
+              fontSize: compact ? 12 : 14,
+              lineHeight: 1.4,
+              color: tokens.gloss,
+              width: 'fit-content',
+              maxWidth: '100%',
+              overflowWrap: 'anywhere',
+              ...visual.common,
+              ...(visual.block ?? visual.inline),
+              // The preview stylesheet owns motion, including the reduced-motion override.
+              transition: undefined,
+              '--aie-omt-accent': PRESET_ACCENT,
+            } as CSSProperties
+          }
         >
           {compact ? m.style_sample_gloss_compact() : m.style_sample_gloss()}
-        </Box>
-      </Box>
+        </span>
+      </span>
     </UnstyledButton>
   );
 }
@@ -158,8 +161,7 @@ export interface StylePreviewProps {
 }
 
 /**
- * The bilingual-style picker: a grid of live swatches. `blur` reveals on hover,
- * exactly as it does on the page — the swatch is its own explanation.
+ * The bilingual-style picker: a grid of live swatches. Hover or keyboard focus reveals the blur sample.
  */
 export default function StylePreview({ value, onChange, font, compact = false, palette }: StylePreviewProps) {
   const theme = useMantineTheme();
@@ -179,28 +181,23 @@ export default function StylePreview({ value, onChange, font, compact = false, p
   };
 
   return (
-    <>
-      {/* blur-to-learn: masked by default, cleared on hover — matches the page. */}
-      <style>{`.aie-omt-swatch-gloss{transition:filter .12s ease,opacity .12s ease}
-[data-blur-swatch]:hover .aie-omt-swatch-gloss{filter:none!important;opacity:1!important}`}</style>
-      <SimpleGrid
-        cols={compact ? (/^(zh|ja|ko)/.test(getUiLocale()) ? 4 : 3) : { base: 2, xs: 4, sm: 5 }}
-        spacing={8}
-        verticalSpacing={8}
-      >
-        {BILINGUAL_STYLES.map((preset) => (
-          <StyleSwatch
-            key={preset}
-            preset={preset}
-            active={preset === value}
-            font={font}
-            tokens={tokens}
-            compact={compact}
-            onSelect={() => onChange(preset)}
-          />
-        ))}
-      </SimpleGrid>
-    </>
+    <SimpleGrid
+      cols={compact ? (/^(zh|ja|ko)/.test(getUiLocale()) ? 4 : 3) : { base: 2, xs: 4, sm: 5 }}
+      spacing={8}
+      verticalSpacing={8}
+    >
+      {BILINGUAL_STYLES.map((preset) => (
+        <StyleSwatch
+          key={preset}
+          preset={preset}
+          active={preset === value}
+          font={font}
+          tokens={tokens}
+          compact={compact}
+          onSelect={() => onChange(preset)}
+        />
+      ))}
+    </SimpleGrid>
   );
 }
 
@@ -246,48 +243,29 @@ export function FontPreview({ value, onChange }: FontPreviewProps) {
             onClick={() => onChange(opt)}
             aria-pressed={active}
             aria-label={m.style_font_aria({ label })}
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-              padding: '12px 14px',
-              borderRadius: 8,
-              background: other.paperRaised[scheme],
-              border: `1px solid ${active ? PRESET_ACCENT : other.hair[scheme]}`,
-              boxShadow: active ? `inset 0 0 0 1px ${PRESET_ACCENT}` : 'none',
-              transition: 'border-color 140ms ease, box-shadow 140ms ease',
-              textAlign: 'start',
-            }}
+            className={cls.choice}
+            style={
+              {
+                '--choice-paper': other.paperRaised[scheme],
+                '--choice-hair': other.hair[scheme],
+                '--choice-accent': PRESET_ACCENT,
+              } as CSSProperties
+            }
           >
-            <Box style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className={cls.choiceHeader}>
               <Text
                 component="span"
                 style={{
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: active ? 600 : 500,
                   color: active ? 'var(--interline-accent-ink)' : 'var(--mantine-color-text)',
-                  lineHeight: 1,
+                  lineHeight: 1.25,
                 }}
               >
                 {label}
               </Text>
-              {active && (
-                <Box
-                  style={{
-                    width: 16,
-                    height: 16,
-                    borderRadius: '50%',
-                    backgroundColor: PRESET_ACCENT,
-                    color: '#FFFDF8',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <CheckIcon width={10} height={10} strokeWidth={2.5} />
-                </Box>
-              )}
-            </Box>
+              {active && <SelectionTick />}
+            </span>
             <Text component="span" style={{ ...faceStyle, fontSize: 16, lineHeight: 1.4, color: other.gloss[scheme] }}>
               {m.style_sample_gloss()}
             </Text>
@@ -298,7 +276,6 @@ export function FontPreview({ value, onChange }: FontPreviewProps) {
                 fontSize: 12,
                 lineHeight: 1.4,
                 color: other.inkFaint[scheme],
-                opacity: 0.85,
               }}
             >
               {FACE_SAMPLE[face ?? 'italic']}

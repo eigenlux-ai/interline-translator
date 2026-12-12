@@ -26,6 +26,7 @@ import {
   Menu,
   mergeThemeOverrides,
   Modal,
+  Notification,
   Popover,
   Tooltip,
   type Direction,
@@ -39,6 +40,7 @@ import type { SurfaceColorScheme } from '@/surface/defs';
 import { SURFACE_ROOT_CLASS, Z_INDEX } from '@/constants';
 import { RTL_UI_LANGS } from '@/data/models/lang';
 import { getUiLocale, subscribeUiLocale } from '@/i18n';
+import { m } from '@/paraglide/messages.js';
 import { isCustomPrimaryColor, useGeneratedPrimaryRamp } from '../color-generation';
 import type { VisualPrimaryColor } from '../defs';
 import { interlineCssVariables, interlineTheme } from '../theme';
@@ -86,6 +88,7 @@ export interface MantineRegistryProps extends PropsWithChildren {
 export default function MantineRegistry({ colorScheme, primaryColor, children }: MantineRegistryProps) {
   const env = useSurface();
   const isShadow = env.kind === 'shadow';
+  const uiLocale = useSyncExternalStore(subscribeUiLocale, getUiLocale);
 
   // A HEX primary color is an explicit user customization → generate a one-off
   // palette and displace the brand cinnabar. A NAMED color (the default `cinnabar`,
@@ -99,6 +102,7 @@ export default function MantineRegistry({ colorScheme, primaryColor, children }:
   const { colors, baseColorIndex } = useGeneratedPrimaryRamp(primaryColor);
 
   const theme = useMemo(() => {
+    const closeLabel = m.common_close({}, { locale: uiLocale });
     const overrides: MantineThemeOverride = {
       scale: env.scale,
       ...(colors
@@ -116,6 +120,9 @@ export default function MantineRegistry({ colorScheme, primaryColor, children }:
             primaryColor: isCustomPrimaryColor(primaryColor) ? 'cinnabar' : primaryColor,
           }),
       components: {
+        Notification: Notification.extend({
+          defaultProps: { closeButtonProps: { 'aria-label': closeLabel, title: closeLabel } },
+        }),
         ...(isShadow
           ? {
               // lockScroll mutates the HOST page (react-remove-scroll sets
@@ -173,7 +180,7 @@ export default function MantineRegistry({ colorScheme, primaryColor, children }:
       };
     }
     return merged;
-  }, [env.portalTarget, env.scale, isShadow, colors, baseColorIndex, primaryColor]);
+  }, [env.portalTarget, env.scale, isShadow, colors, baseColorIndex, primaryColor, uiLocale]);
 
   // Mantine updates forceColorScheme in a passive effect. Switch both the
   // surface and its satellites during layout so they paint the same scheme.
@@ -193,7 +200,6 @@ export default function MantineRegistry({ colorScheme, primaryColor, children }:
   // provide the context ourselves and put the attribute on OUR root, next to
   // Mantine's data-mantine-color-scheme, where both the in-tree UI and every
   // portal (portalTarget is that root, or a descendant of it) inherit it.
-  const uiLocale = useSyncExternalStore(subscribeUiLocale, getUiLocale);
   const dir: Direction = RTL_UI_LANGS[uiLocale] ? 'rtl' : 'ltr';
   useLayoutEffect(() => {
     const root = env.rootElement;

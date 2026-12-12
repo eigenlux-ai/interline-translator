@@ -192,7 +192,7 @@ describe('startResponder', () => {
       text: 'THE MODEL OUTPUT',
       before: 'the source text',
     });
-    expect(await applied).toEqual({ __omni: INJECT_RES, id: 'nonce-1', status: 'applied' });
+    expect(await applied).toEqual({ __omni: INJECT_RES, id: 'nonce-1', status: 'applied', text: 'THE MODEL OUTPUT' });
 
     expect(editor.current()).toBe('THE MODEL OUTPUT');
     // The window saw the port offer and not one byte of either document.

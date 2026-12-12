@@ -25,23 +25,35 @@
  */
 
 import { getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
-import { injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
-import { squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
+import { confirmModelMiss, injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
+import { CODE_EDITOR_SELECTOR, squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export function matchesDom(el: Element, text: string, html?: string): boolean {
+  return readEditableText(el) === text && (html === undefined || el.innerHTML === html);
+}
+
+// A plain-text read of a rich editor can omit content such as ProseMirror mentions.
+export function needsDomCheck(el: Element, model?: string, rich?: RichSnapshot): boolean {
+  return model === undefined || (!rich && !el.matches(CODE_EDITOR_SELECTOR));
+}
+
 /** Set a native field's value via the prototype setter, bypassing React's tracker. */
-export function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): void {
+export function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): string {
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
   if (setter) setter.call(el, value);
   else el.value = value;
+  // Read browser normalization before host listeners can restore a different draft.
+  const committed = el.value;
   // `composed`: every native input/change is composed, and this module writes
   // into fields nested in shadow DOM (see ./active-element) — an uncomposed
   // event stops at the root and a framework listener delegated outside it never
   // learns the value changed.
   el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   el.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  return committed;
 }
 
 function selectAllContent(el: HTMLElement): void {
@@ -89,7 +101,7 @@ function dispatchPaste(el: HTMLElement, value: string, own: (event: Event) => vo
 
 /** Keep the editor's throttled selection sync, but yield the selection before
  * a user's next editing event can replace the entire draft. */
-async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal) {
+async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, verifyFallback = false) {
   const selection = el.ownerDocument.defaultView?.getSelection();
   const original = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
   const backward =
@@ -168,6 +180,7 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal) {
     selectAllContent(el);
     owned = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
     await sleep(120);
+    if (verifyFallback && !(await confirmModelMiss(el))) return null;
     const active = getDeepActiveElement();
     if (
       interrupted ||
@@ -199,11 +212,40 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal) {
   }
 }
 
-async function replaceContentEditable(el: HTMLElement, value: string, signal?: AbortSignal): Promise<boolean> {
+export interface DomSnapshot {
+  text: string;
+  html: string;
+}
+
+interface ReplaceOptions {
+  expectedBefore?: string;
+  expectedDomBefore?: string;
+  expectedHtmlBefore?: string;
+  onModelCommit?: (text: string, rich?: RichSnapshot) => void;
+  onDomCommit?: (text: string, html?: string, beforePaste?: DomSnapshot) => void;
+  domFallback?: boolean;
+  expectedRich?: RichSnapshot;
+  onModelRace?: () => void;
+  rich?: RichSnapshot;
+  signal?: AbortSignal;
+}
+
+async function replaceContentEditable(el: HTMLElement, value: string, opts: ReplaceOptions): Promise<boolean> {
+  const { signal } = opts;
   const before = el.textContent ?? '';
+  const canWrite = () =>
+    opts.expectedDomBefore === undefined || matchesDom(el, opts.expectedDomBefore, opts.expectedHtmlBefore);
+  // A block paste can convert CRLF to LF. Remember the actual representation
+  // once and require exact text and markup from then on.
+  const exact = (text: string) => text === value || text === value.replace(/\r\n/g, '\n');
+  const commit = (beforePaste?: DomSnapshot) => {
+    const text = readEditableText(el);
+    if (exact(text)) opts.onDomCommit?.(text, el.innerHTML, beforePaste);
+    return true;
+  };
   // Identity no-op: the field (minus trigger-space residue) already reads as
   // the translation — success, and nothing to write.
-  if (before === value || stripTriggerSpaces(before) === value) return true;
+  if (before === value || stripTriggerSpaces(before) === value) return commit();
 
   // 1) Simulated paste — model-managed editors route it through their model,
   //    and a synthetic paste has NO default DOM mutation, so a passing
@@ -211,20 +253,66 @@ async function replaceContentEditable(el: HTMLElement, value: string, signal?: A
   try {
     // Slate-family editors sync selection on a throttled listener (~100ms).
     // The guard restores the user's caret synchronously if they resume editing.
-    const guard = await preparePasteSelection(el, signal);
+    const guard = await preparePasteSelection(el, signal, opts.domFallback);
     if (!guard) return false;
     try {
-      if (signal?.aborted) return false;
+      if (signal?.aborted || !canWrite()) return false;
+      const beforeText = readEditableText(el);
+      const beforeHtml = el.innerHTML;
       guard.paste(value);
       const pastedSnapshot = readEditableText(el);
+      const pastedHtml = el.innerHTML;
+      const landed = replaced(el, value, before);
+      // A deferred paste can be followed by a separate edit before the timer
+      // fires. Only the first exact landing can establish an Undo baseline.
+      let first: DomSnapshot | undefined;
+      let changed = false;
+      const observer = landed
+        ? null
+        : new MutationObserver((records) => {
+            if (first) {
+              changed = true;
+              return;
+            }
+            const text = readEditableText(el);
+            if (!exact(text)) return;
+            first = { text, html: el.innerHTML };
+            // Separate block additions can form one paste. Replacing a block
+            // already added in this batch obscures the first landing.
+            const added = new Set<Node>();
+            changed = records.some((record) => {
+              if (record.target !== records[0].target) return true;
+              for (const node of record.removedNodes) if (added.has(node)) return true;
+              for (const node of record.addedNodes) added.add(node);
+              return false;
+            });
+          });
+      observer?.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
       // Async paste handlers may read Selection after their first await. Keep
       // our selection and editing guards alive until that work has settled.
-      await sleep(15);
-      if (guard.interrupted() || signal?.aborted) return false;
+      try {
+        await sleep(15);
+      } finally {
+        observer?.disconnect();
+      }
+      if (signal?.aborted) return false;
+      if (guard.interrupted()) return landed || !!first;
       const focused = getDeepActiveElement();
       if (focused !== el && !(focused && el.contains(focused))) return false;
-      if (readEditableText(el) !== pastedSnapshot && !replaced(el, value, before)) return false;
+      // Never retry a synchronous landing. A full rollback means rejection,
+      // while any other subsequent edit belongs to the host and gets no Undo.
+      const current = readEditableText(el);
+      if (landed) {
+        if (current === beforeText && el.innerHTML === beforeHtml) return false;
+        if (current !== pastedSnapshot || el.innerHTML !== pastedHtml) return true;
+        return commit({ text: beforeText, html: beforeHtml });
+      }
+      if (first) {
+        if (!changed && matchesDom(el, first.text, first.html)) opts.onDomCommit?.(first.text, first.html);
+        return true;
+      }
       if (replaced(el, value, before)) return true;
+      if (current !== pastedSnapshot) return false;
     } catch (error) {
       if (guard.interrupted() || signal?.aborted) return false;
       throw error;
@@ -241,13 +329,15 @@ async function replaceContentEditable(el: HTMLElement, value: string, signal?: A
   //    leads the chain.
   try {
     selectAllContent(el);
-    if (el.ownerDocument.execCommand('insertText', false, value) && replaced(el, value, before)) return true;
+    if (!canWrite()) return false;
+    if (el.ownerDocument.execCommand('insertText', false, value) && replaced(el, value, before)) return commit();
   } catch {
     /* execCommand unsupported here — fall through */
   }
 
   // 3) Range replacement (last resort) + input event so listeners react.
   selectAllContent(el);
+  if (!canWrite()) return false;
   const sel = el.ownerDocument.defaultView?.getSelection();
   const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
   if (range) {
@@ -258,7 +348,7 @@ async function replaceContentEditable(el: HTMLElement, value: string, signal?: A
     el.textContent = value;
   }
   el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: value }));
-  return replaced(el, value, before);
+  return replaced(el, value, before) && commit();
 }
 
 /**
@@ -267,8 +357,8 @@ async function replaceContentEditable(el: HTMLElement, value: string, signal?: A
  * `expectedBefore` (trigger-space-stripped snapshot from the same read that
  * sourced the translation) guards the native write and the main-world atomic
  * update. DOM fallback writes also recheck text and focus across their awaits.
- * `signal` invalidates pending fallback work when the feature stops. Undo omits
- * the baseline check, but still preserves edits made during an async fallback.
+ * `signal` invalidates pending fallback work when the feature stops. Undo uses the committed
+ * translation as its baseline.
  *
  * `rich` is undo's snapshot of the document as the EDITOR serialized it, so a
  * restore puts the bold/links/lists back instead of the flattened text. Only
@@ -282,31 +372,56 @@ export async function replaceEditableText(
   el: Element,
   kind: EditableKind,
   value: string,
-  opts: { expectedBefore?: string; rich?: RichSnapshot; signal?: AbortSignal } = {}
+  opts: ReplaceOptions = {}
 ): Promise<boolean> {
   if (opts.signal?.aborted) return false;
-  if (isMainWorldEditor(el)) {
-    const snapshot = readEditableText(el);
+  // Undo may have a different DOM representation from the model (virtualized editors).
+  const { expectedDomBefore } = opts;
+  const undo = expectedDomBefore !== undefined;
+  if (
+    undo &&
+    needsDomCheck(el, opts.expectedBefore, opts.expectedRich) &&
+    !matchesDom(el, expectedDomBefore, opts.expectedHtmlBefore)
+  )
+    return false;
+  const current = expectedDomBefore ?? readEditableText(el);
+  const mainWorld = isMainWorldEditor(el);
+  // Undo must verify the same kind of state that the translation committed.
+  if (undo && opts.domFallback) {
+    if (!mainWorld || kind !== 'contenteditable' || opts.expectedBefore !== undefined) return false;
+    return replaceContentEditable(el as HTMLElement, value, opts);
+  }
+  if (undo && mainWorld !== (opts.expectedBefore !== undefined)) return false;
+  if (mainWorld) {
     const outcome = await injectViaMainWorld(el, value, {
       ...(opts.expectedBefore !== undefined ? { expectedBefore: opts.expectedBefore } : {}),
       ...(opts.rich ? { rich: opts.rich } : {}),
+      ...(opts.expectedRich ? { expectedRich: opts.expectedRich } : {}),
+      ...(undo ? { undo } : {}),
+      onModelCommit: opts.onModelCommit,
     });
     if (outcome === 'applied') return true;
-    if (outcome === 'raced') return false; // user kept typing — never clobber, never fall back
+    if (outcome === 'raced') {
+      opts.onModelRace?.();
+      return false; // never clobber, never fall back
+    }
     // 'miss': a native field matching the main-world list is a hidden conduit
     // (Monaco/CM5) — writing IT would change nothing visible while reporting
-    // success, so fail honestly. Contenteditable bodies still get the chain.
-    if (kind !== 'contenteditable') return false;
-    if (opts.signal?.aborted || readEditableText(el) !== snapshot) return false;
-    return replaceContentEditable(el as HTMLElement, value, opts.signal);
-  }
-
-  if (opts.expectedBefore !== undefined && stripTriggerSpaces(readEditableText(el)) !== opts.expectedBefore)
+    // success. A model Undo needs the adapter to verify its exact baseline.
+    if (undo || kind !== 'contenteditable') return false;
+    if (opts.signal?.aborted || readEditableText(el) !== current) return false;
+  } else if (
+    !undo &&
+    opts.expectedBefore !== undefined &&
+    current !== opts.expectedBefore &&
+    stripTriggerSpaces(current) !== opts.expectedBefore
+  )
     return false;
   if (kind === 'input' || kind === 'textarea') {
     const field = el as HTMLInputElement | HTMLTextAreaElement;
-    if (field.value !== value) setNativeValue(field, value);
+    const committed = field.value === value ? value : setNativeValue(field, value);
+    opts.onDomCommit?.(committed);
     return true;
   }
-  return replaceContentEditable(el as HTMLElement, value, opts.signal);
+  return replaceContentEditable(el as HTMLElement, value, opts);
 }

@@ -122,6 +122,21 @@ describe('handleStart (single stream) — shared cache', () => {
 });
 
 describe('handleStart — error/abort semantics', () => {
+  it('delivers the unusable engine and reason on the failing selection request', async () => {
+    const config = makeConfig();
+    config.providers[0] = { ...llmProvider, draft: true, enabled: false };
+    getConfigMock.mockResolvedValue(config);
+    const client = makeClient();
+    await client.start('selection-a', req('hello'));
+    expect(client.posted).toEqual([
+      {
+        type: 'error',
+        requestId: 'selection-a',
+        message: expect.stringContaining('provider-unvalidated'),
+        providerNotice: { reason: 'unvalidated', providerId: 'oai' },
+      },
+    ]);
+  });
   it('provider error via onError → error message, nothing cached', async () => {
     scriptStream([], { error: new Error('429 rate limited') });
     const c = makeClient();

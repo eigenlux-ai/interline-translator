@@ -15,7 +15,7 @@
  * The control renders inside the shared shadow surface with isolated styles and
  * filters. State changes are communicated via the in-page messaging bridge.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -31,6 +31,7 @@ import {
   UnstyledButton,
   useMantineTheme,
 } from '@mantine/core';
+import { useReducedMotion } from '@mantine/hooks';
 import { storage } from '#imports';
 import { sendMessage } from '@/core/messaging';
 import {
@@ -39,18 +40,17 @@ import {
   requestPageTranslationState,
   requestSetPageTranslation,
 } from '@/core/page-translation-bridge';
-import { GearIcon } from '@/react-app/components/icons';
+import { CloseIcon, GearIcon } from '@/react-app/components/icons';
 import StylePreview from '@/react-app/components/settings/StylePreview';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
 import { PROJECT_PREFIX, Z_INDEX } from '@/constants';
 import { pairGlyphs, type DisplayMode } from '@/data/models';
+import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
 import { syncUiLocaleFrom } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { getBrowserTranslationTarget, translationLanguageOptions } from '@/services/config/language-defaults';
 import { getConfigService, type PublicConfig, type PublicConfigPatch } from '@/services/config/public';
 import { isSiteEnabled, resolveSiteMode, setSiteMode } from '@/services/config/site-control';
-import displayModeClasses from './DisplayMode.module.css';
-import fontChoiceClasses from './FontChoice.module.css';
 import {
   BALL,
   clamp,
@@ -62,6 +62,7 @@ import {
   type BallPlacement,
   type HoldReason,
 } from './geometry';
+import segmentClasses from './SegmentedControl.module.css';
 import { useTuck } from './use-tuck';
 
 const PANEL_W = 328;
@@ -69,11 +70,9 @@ const DRAG_THRESHOLD = 4; // px of movement that turns a pending click into a dr
 const LONG_PRESS_MS = 350; // hold this long (without moving) to enter drag mode
 /** Shared surface roles keep injected settings aligned with the options page. */
 const PANEL_PALETTE = {
-  ring: 'color-mix(in srgb, var(--mantine-color-text) 12%, transparent)',
+  ring: 'var(--interline-hair)',
   ink: 'var(--mantine-color-text)',
   inkDim: 'var(--mantine-color-dimmed)',
-  inkFaint: 'var(--mantine-color-dimmed)',
-  panelBg: 'var(--mantine-color-body)',
   shadow: 'var(--mantine-shadow-lg)',
 };
 
@@ -81,7 +80,7 @@ const PANEL_PALETTE = {
  * Seal palette: OFF = ink-wash grey, ON = seal-paste cinnabar. Absolute colours on purpose — a stamped seal is an OBJECT laid
  * on the page, not themed chrome; it does not follow the host colour scheme.
  */
-const SEAL_INK = '#78736A';
+const SEAL_INK = '#736E65';
 const SEAL_ZHU = '#A8241C';
 const SEAL_FACE = '#FAF6ED'; // Paper-white carving on the solid pad
 const SEAL_RADIUS = 8;
@@ -118,6 +117,15 @@ const placementStore = storage.defineItem<BallPlacement>(`local:${PROJECT_PREFIX
 export default function FloatingBallApp() {
   const theme = useMantineTheme();
   const g = PANEL_PALETTE;
+  const panelTitleId = useId();
+  const interleaveId = useId();
+  const alwaysSiteId = useId();
+  const mainSealRef = useRef<HTMLButtonElement>(null);
+  const settingsSealRef = useRef<HTMLButtonElement>(null);
+  const focusPanelOnMount = useRef(false);
+  const returnFocus = useRef(false);
+  const dropdownOpen = useRef(false);
+  const reducedMotion = useReducedMotion(undefined, { getInitialValueInEffect: false });
 
   // Viewport size for placement math — visualViewport, NOT window.inner*:
   // classic scrollbars (Windows, macOS "always show") live inside innerWidth
@@ -141,6 +149,30 @@ export default function FloatingBallApp() {
   const [dragging, setDragging] = useState(false);
   const [hover, setHover] = useState(false);
   const [open, setOpen] = useState(false);
+  const closePanel = useCallback((restoreFocus: boolean) => {
+    focusPanelOnMount.current = false;
+    returnFocus.current = restoreFocus;
+    dropdownOpen.current = false;
+    setOpen(false);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (open || !returnFocus.current) return;
+    returnFocus.current = false;
+    const settings = settingsSealRef.current;
+    (settings && settings.tabIndex >= 0 ? settings : mainSealRef.current)?.focus({ preventScroll: true });
+  }, [open]);
+
+  const focusPanelEntry = useCallback(
+    (button: HTMLButtonElement | null) => {
+      if (button && open && focusPanelOnMount.current) {
+        focusPanelOnMount.current = false;
+        button.focus({ preventScroll: true });
+      }
+    },
+    [open]
+  );
+
   const [panelHeight, setPanelHeight] = useState(0);
   const measurePanel = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
@@ -274,10 +306,12 @@ export default function FloatingBallApp() {
       // (unit tests) — there "the whole document" would swallow every click.
       if (root && path.includes(root)) return;
       if (surface instanceof ShadowRoot && path.includes(surface)) return;
-      setOpen(false);
+      closePanel(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape' || dropdownOpen.current) return;
+      const activeElement = surface instanceof ShadowRoot ? surface.activeElement : document.activeElement;
+      closePanel(Boolean(root?.contains(activeElement)) || focusPanelOnMount.current);
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKey, true);
@@ -285,7 +319,7 @@ export default function FloatingBallApp() {
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('keydown', onKey, true);
     };
-  }, [open]);
+  }, [open, closePanel]);
 
   // Re-anchor to the snapped edge on viewport resize.
   useEffect(() => {
@@ -333,7 +367,7 @@ export default function FloatingBallApp() {
       if (press.current?.mode !== 'pressed') return;
       press.current.mode = 'drag';
       setDragging(true);
-      setOpen(false); // don't drag a ball with its panel hanging off it
+      closePanel(false); // don't drag a ball with its panel hanging off it
     }, LONG_PRESS_MS);
   };
 
@@ -346,7 +380,7 @@ export default function FloatingBallApp() {
       if (pressTimer.current) clearTimeout(pressTimer.current);
       d.mode = 'drag';
       setDragging(true);
-      setOpen(false);
+      closePanel(false);
     }
     if (d.mode !== 'drag') return;
     dragPos.current = {
@@ -474,7 +508,6 @@ export default function FloatingBallApp() {
   const originX = BALL / 2 - panelGeometry.left;
   const originY = BALL / 2 - panelGeometry.top;
   const sideways = panelGeometry.left + panelGeometry.width <= 0 || panelGeometry.left >= BALL;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const panelTransition = {
     transitionProperty: 'transform, opacity, clip-path',
     common: { transformOrigin: `${originX}px ${originY}px` },
@@ -562,6 +595,9 @@ export default function FloatingBallApp() {
           {(motionStyle) => (
             <Paper
               ref={measurePanel}
+              className={overlays.panel}
+              role="region"
+              aria-labelledby={panelTitleId}
               data-omni-ball-panel=""
               inert={!open}
               onPointerDown={(e) => e.stopPropagation()}
@@ -570,9 +606,8 @@ export default function FloatingBallApp() {
                 ...motionStyle,
                 pointerEvents: open ? 'auto' : 'none',
                 willChange: motionStyle.transitionDuration === '0ms' ? undefined : 'transform, opacity',
-                background: g.panelBg,
                 border: `1px solid ${g.ring}`,
-                borderRadius: 16,
+                borderRadius: 'var(--mantine-radius-lg)',
                 boxShadow: g.shadow,
                 overflowX: 'hidden',
                 overflowY: 'auto',
@@ -580,26 +615,26 @@ export default function FloatingBallApp() {
               }}
             >
               {/* Header */}
-              <Group justify="space-between" align="center" px={16} pt={16} pb={4}>
-                <Text style={{ fontSize: 18, fontWeight: 600, color: g.ink }}>{m.ball_panel_title()}</Text>
-                <CloseButton onClick={() => setOpen(false)} size="sm" aria-label={m.ball_close_panel()} c={g.inkDim} />
+              <Group justify="space-between" align="center" px={16} pt={16} pb={8}>
+                <Text id={panelTitleId} style={{ fontSize: 18, fontWeight: 600, color: g.ink }}>
+                  {m.ball_page_translation()}
+                </Text>
+                <CloseButton
+                  ref={focusPanelEntry}
+                  onClick={(e) => closePanel(e.detail === 0)}
+                  size="sm"
+                  icon={<CloseIcon width={16} height={16} />}
+                  aria-label={m.ball_close_panel()}
+                  title={m.ball_close_panel()}
+                  c={g.inkDim}
+                />
               </Group>
-              <Stack gap={4} px={16} pb={16}>
+              <Stack gap={0} px={16} pb={16}>
                 {/* Card 1: Reading view */}
-                <Box
-                  py={12}
-                  style={{
-                    borderRadius: 0,
-                    backgroundColor: 'transparent',
-                    borderBottom: `1px solid ${g.ring}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                  }}
-                >
+                <Stack py={12} gap={8} style={{ borderBottom: `1px solid ${g.ring}` }}>
                   {/* Target language */}
-                  <Box style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <Text size="sm" fw={500} style={{ color: g.inkDim }}>
+                  <Group gap={8} justify="space-between" wrap="nowrap">
+                    <Text size="sm" fw={500} c="dimmed">
                       {m.ball_target()}
                     </Text>
                     <Select
@@ -608,23 +643,30 @@ export default function FloatingBallApp() {
                       value={target}
                       onChange={(v) => v && patchAndReapply((c) => ({ translate: { ...c.translate, target: v } }))}
                       allowDeselect={false}
-                      size="xs"
+                      onDropdownOpen={() => {
+                        dropdownOpen.current = true;
+                      }}
+                      onDropdownClose={() => {
+                        dropdownOpen.current = false;
+                      }}
+                      size="sm"
                       w={140}
                       comboboxProps={{ withinPortal: true }}
                       styles={{
-                        input: { color: g.ink, fontWeight: 500, fontSize: 13 },
-                        section: { color: g.inkFaint, width: 18, justifyContent: 'flex-end' },
+                        input: { color: g.ink, fontWeight: 500, fontSize: 14 },
+                        section: { color: g.inkDim, width: 18, justifyContent: 'flex-end' },
                       }}
                     />
-                  </Box>
+                  </Group>
 
                   {/* Three-state view (bilingual/translation-only/original-only) */}
-                  <Box style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <Text size="sm" fw={500} style={{ color: g.inkDim }}>
+                  <Stack gap={8}>
+                    <Text size="sm" fw={500} c="dimmed">
                       {m.display_label()}
                     </Text>
                     <SegmentedControl
-                      classNames={displayModeClasses}
+                      aria-label={m.display_label()}
+                      classNames={segmentClasses}
                       size="xs"
                       fullWidth
                       data={[
@@ -637,49 +679,31 @@ export default function FloatingBallApp() {
                         patchConfig((c) => ({ appearance: { ...c.appearance, displayMode: v as DisplayMode } }))
                       }
                     />
-                  </Box>
+                  </Stack>
 
                   {/* Paragraph interleaving */}
                   {(config.appearance.displayMode ?? 'bilingual') === 'bilingual' && (
-                    <Box
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        paddingTop: 4,
-                      }}
-                    >
-                      <Text size="sm" style={{ color: g.inkDim }}>
+                    <Group gap={8} pt={4} justify="space-between" wrap="nowrap">
+                      <Text component="label" htmlFor={interleaveId} size="sm" c="dimmed">
                         {m.interleave_label()}
                       </Text>
                       <Switch
-                        size="xs"
+                        id={interleaveId}
+                        size="sm"
                         color="cinnabar"
-                        aria-label={m.interleave_label()}
                         checked={config.appearance.paragraphInterleave ?? true}
                         onChange={(e) => {
                           const on = e.currentTarget.checked;
                           patchAndReapply((c) => ({ appearance: { ...c.appearance, paragraphInterleave: on } }));
                         }}
                       />
-                    </Box>
+                    </Group>
                   )}
-                </Box>
+                </Stack>
 
                 {/* Card 2: Translation style */}
-                <Box
-                  py={12}
-                  style={{
-                    borderRadius: 0,
-                    backgroundColor: 'transparent',
-                    borderBottom: `1px solid ${g.ring}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                  }}
-                >
-                  <Text size="sm" fw={500} style={{ color: g.inkDim }}>
+                <Stack py={12} gap={8} style={{ borderBottom: `1px solid ${g.ring}` }}>
+                  <Text size="sm" fw={500} c="dimmed">
                     {m.ball_style()}
                   </Text>
                   <StylePreview
@@ -689,20 +713,21 @@ export default function FloatingBallApp() {
                     compact
                     palette={{
                       gloss: g.ink,
-                      inkFaint: g.inkFaint,
+                      inkFaint: g.inkDim,
                       hair: g.ring,
-                      paper: 'var(--mantine-color-default)',
+                      paper: 'var(--panel-swatch-paper)',
                       accent: 'var(--interline-accent-ink)',
                     }}
                   />
                   {/* Translation font: inherit from page is the "use the site's own look" escape
                       hatch for sites whose visual identity the kai stack breaks. */}
-                  <Box style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
-                    <Text size="sm" style={{ color: g.inkDim }}>
+                  <Stack gap={8} pt={4}>
+                    <Text size="sm" c="dimmed">
                       {m.settings_font_title()}
                     </Text>
                     <SegmentedControl
-                      classNames={fontChoiceClasses}
+                      aria-label={m.settings_font_title()}
+                      classNames={segmentClasses}
                       size="xs"
                       fullWidth
                       data={[
@@ -716,29 +741,19 @@ export default function FloatingBallApp() {
                         }))
                       }
                     />
-                  </Box>
-                </Box>
+                  </Stack>
+                </Stack>
 
                 {/* Card 3: Site rules */}
-                <Box
-                  py={12}
-                  style={{
-                    borderRadius: 0,
-                    backgroundColor: 'transparent',
-                    borderBottom: `1px solid ${g.ring}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                  }}
-                >
-                  <Box style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <Text size="sm" fw={500} style={{ color: g.inkDim }}>
+                <Group py={12} gap={8} justify="space-between" wrap="nowrap">
+                  <Stack gap={2}>
+                    <Text component="label" htmlFor={alwaysSiteId} size="sm" fw={500} c="dimmed">
                       {m.ball_always_site()}
                     </Text>
                     <Text
                       size="xs"
                       c="dimmed"
+                      title={location.hostname}
                       style={{
                         fontFamily: theme.fontFamilyMonospace,
                         maxWidth: 150,
@@ -749,11 +764,11 @@ export default function FloatingBallApp() {
                     >
                       {location.hostname}
                     </Text>
-                  </Box>
+                  </Stack>
                   <Switch
-                    size="xs"
+                    id={alwaysSiteId}
+                    size="sm"
                     color="cinnabar"
-                    aria-label={m.ball_always_site()}
                     checked={alwaysOn}
                     onChange={(e) =>
                       patchConfig((c) => ({
@@ -765,14 +780,14 @@ export default function FloatingBallApp() {
                       }))
                     }
                   />
-                </Box>
+                </Group>
 
                 {/* Bottom Action buttons — stacked, full width: localized labels
                     (de "Original wiederherstellen") don't fit side by side. */}
-                <Stack pt={4} gap={6}>
+                <Stack pt={12} gap={8}>
                   <Button
                     fullWidth
-                    radius="md"
+                    radius="sm"
                     variant={active ? 'light' : 'filled'}
                     color="cinnabar"
                     size="sm"
@@ -788,7 +803,7 @@ export default function FloatingBallApp() {
                   {active && (
                     <Button
                       fullWidth
-                      radius="md"
+                      radius="sm"
                       variant="default"
                       size="sm"
                       onClick={(e) => {
@@ -806,41 +821,26 @@ export default function FloatingBallApp() {
               </Stack>
 
               {/* Footer */}
-              <Box
-                style={{
-                  padding: '12px 16px',
-                  borderTop: `1px solid ${g.ring}`,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
+              <Group
+                py={12}
+                px={16}
+                gap={0}
+                justify="space-between"
+                wrap="nowrap"
+                style={{ borderTop: `1px solid ${g.ring}` }}
               >
-                <Text
-                  style={{
-                    fontFamily: theme.fontFamilyMonospace,
-                    fontSize: 12,
-                    color: g.inkDim,
-                  }}
-                >
+                <Text ff="monospace" fz={12} c="dimmed">
                   {providerLabel}
                 </Text>
                 <UnstyledButton
                   onClick={() => void sendMessage('openOptionsPage', undefined)}
                   aria-label={m.popup_open_settings()}
-                  style={{
-                    fontSize: 12,
-                    color: 'var(--interline-accent-ink)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                  }}
+                  className={overlays.link}
                 >
-                  <GearIcon width={16} height={16} />
+                  <GearIcon width={14} height={14} />
                   {m.popup_settings()}
                 </UnstyledButton>
-              </Box>
+              </Group>
             </Paper>
           )}
         </Transition>
@@ -884,6 +884,7 @@ export default function FloatingBallApp() {
       {/* The control — a stamped seal: carved frame, gap, solid pad.
           Ink-grey at rest, seal-paste cinnabar when the page is translated. */}
       <UnstyledButton
+        ref={mainSealRef}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -902,9 +903,9 @@ export default function FloatingBallApp() {
           }
           requestSetPageTranslation(!active);
         }}
-        aria-label={active ? m.ball_action_restore() : m.ball_action_translate()}
+        aria-label={m.ball_page_translation()}
         aria-pressed={active}
-        title={active ? m.ball_active_title() : m.ball_action_translate()}
+        title={active ? m.ball_action_restore() : m.ball_action_translate()}
         style={{
           position: 'relative',
           width: BALL,
@@ -921,13 +922,15 @@ export default function FloatingBallApp() {
                     ? tuckOffset(placement.side, placement.side === 'right' ? Math.max(0, window.innerWidth - vp.w) : 0)
                     : (placement.side === 'right' ? 1 : -1) * (MARGIN + BALL)
                 }px)`
-              : hover || focusHold
+              : !reducedMotion && (hover || focusHold)
                 ? 'translateY(-1.5px)'
                 : undefined,
-          transition: tucked
-            ? 'transform 440ms cubic-bezier(0.2, 0, 0, 1)'
-            : 'transform 260ms cubic-bezier(0.32, 0.72, 0, 1)',
-          animation: stamping ? `${SEAL_PRESS} 280ms` : undefined,
+          transition: reducedMotion
+            ? 'none'
+            : tucked
+              ? 'transform 440ms cubic-bezier(0.2, 0, 0, 1)'
+              : 'transform 260ms cubic-bezier(0.32, 0.72, 0, 1)',
+          animation: stamping && !reducedMotion ? `${SEAL_PRESS} 280ms` : undefined,
         }}
       >
         {/* frame — 1.5px carved border */}
@@ -1046,7 +1049,9 @@ export default function FloatingBallApp() {
           "waiting" states read as disabled. */}
       {!open && (
         <UnstyledButton
-          onClick={() => {
+          ref={settingsSealRef}
+          onClick={(e) => {
+            focusPanelOnMount.current = e.detail === 0;
             reveal();
             setOpen(true);
             // Opening UNMOUNTS this button; a removed element fires no
@@ -1077,7 +1082,7 @@ export default function FloatingBallApp() {
             filter: `url(#${SEAL_FILTER_SM}) drop-shadow(0 1px 2px rgba(33, 28, 21, 0.22))`,
             visibility: tucked ? 'hidden' : 'visible',
             opacity: tucked ? 0 : 1,
-            transform: subHover ? 'translateY(-1px)' : undefined,
+            transform: subHover && !reducedMotion ? 'translateY(-1px)' : undefined,
             // stamp-down entrance: once the main seal visually settles (165ms into
             // its 260ms sheet-spring slide), the settings seal is pressed onto the
             // paper from above — 1.35× soft ease-in fall, 0.96 press, then a
@@ -1088,14 +1093,15 @@ export default function FloatingBallApp() {
             // the delay. Reveals only happen from foreground interaction, so
             // paused-animation background tabs can't strand it; no state rides
             // on animationend.
-            animation:
-              !tucked && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                ? `${SUB_STAMP} 240ms 165ms backwards`
-                : undefined,
+            animation: !tucked && !reducedMotion ? `${SUB_STAMP} 240ms 165ms backwards` : undefined,
             // Visibility flips WITHOUT a transition: delayed-visibility tricks
             // stall in backgrounded tabs (paused transitions never finish),
             // leaving a hidden-but-visible button.
-            transition: tucked ? 'opacity 140ms ease' : 'background 160ms ease, transform 160ms ease',
+            transition: reducedMotion
+              ? 'none'
+              : tucked
+                ? 'opacity 140ms ease'
+                : 'background 160ms ease, transform 160ms ease',
           }}
         >
           <svg

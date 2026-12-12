@@ -21,7 +21,7 @@ import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
 import { stripTriggerSpaces, type RichSnapshot } from './protocol';
-import { replaceEditableText } from './replace';
+import { matchesDom, needsDomCheck, replaceEditableText, type DomSnapshot } from './replace';
 import { parseInputCommand, SpaceTrigger, type SpaceTriggerOptions } from './triggers';
 
 /**
@@ -76,7 +76,18 @@ export class InputTranslator {
    * had one — without it a restore writes back plain text, which silently
    * destroys the bold/links/lists the draft came with.
    */
-  private lastEdit: { el: Element; kind: EditableKind; original: string; rich?: RichSnapshot } | null = null;
+  private lastEdit: {
+    el: Element;
+    kind: EditableKind;
+    original: string;
+    modelAfter?: string;
+    richAfter?: RichSnapshot;
+    domFallback: boolean;
+    domAfter: string;
+    htmlAfter?: string;
+    rich?: RichSnapshot;
+    onHostUndo: () => void;
+  } | null = null;
 
   constructor(private readonly opts: InputTranslatorOptions) {
     this.trigger = new SpaceTrigger(opts);
@@ -119,7 +130,7 @@ export class InputTranslator {
     this.trigger.reset();
     this.stopFn?.();
     this.stopFn = null;
-    this.hint.hide();
+    this.hint.dispose();
     this.lastEdit = null;
   }
 
@@ -127,17 +138,44 @@ export class InputTranslator {
     // Synthetic keydowns must not drive the trigger: a page could fabricate
     // the whole space sequence and fire a translation with no user gesture.
     if (!e.isTrusted) return;
-    // The undo window: Cmd/Ctrl+Z restores (the native stack is broken by
-    // most write paths — setNativeValue clears it, editor setData resets its
-    // own history — so within the window WE are the user's Z). Any other real
-    // keystroke ENDS the window: typing more or Enter-to-send both mean
+    // Cmd/Ctrl+Z restores DOM writes (setNativeValue clears native history).
+    // Main-world editors own their shortcut: checking the model requires
+    // an asynchronous round trip, possible only for the Undo button. A real edit
+    // ends the window: typing more or Enter-to-send both mean
     // "accepted, moved on". Bare modifiers pass through — Cmd+Z arrives as a
     // Meta keydown first, and eating the window there would kill the shortcut.
     if (this.lastEdit) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+        const { modelAfter, domFallback, el, domAfter, htmlAfter } = this.lastEdit;
+        if (!this.hint.ownsEvent(e)) {
+          if (modelAfter !== undefined || domFallback) {
+            this.lastEdit.onHostUndo();
+            return;
+          }
+          if (!matchesDom(el, domAfter, htmlAfter)) {
+            this.hint.hide();
+            return;
+          }
+        }
         e.preventDefault();
         e.stopPropagation(); // the page's own undo must not also fire
         this.restoreLast();
+        return;
+      }
+      // The hint lives at the end of the document. Tab to it directly from the
+      // translated draft, and resume the draft's tab order when leaving it.
+      const plainTab = e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey;
+      const draft = this.lastEdit.el;
+      if (this.hint.ownsEvent(e)) {
+        if (!plainTab && e.key !== 'Escape') return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (draft instanceof HTMLElement) draft.focus({ preventScroll: true });
+        if (e.shiftKey) e.preventDefault();
+      } else if (plainTab && !e.shiftKey && draft.contains(getDeepActiveElement()) && this.hint.focusUndo()) {
+        e.preventDefault();
         return;
       }
       if (!['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) {
@@ -245,11 +283,132 @@ export class InputTranslator {
         this.hint.hide();
         return;
       }
-      const applied = await replaceEditableText(el, kind, translated, { expectedBefore: baseline, signal });
+      const hostUndo = isMainWorldEditor(el);
+      let modelAfter: string | undefined;
+      let richAfter: RichSnapshot | undefined;
+      let domCommit: string | undefined;
+      let htmlAfter: string | undefined;
+      let beforePaste: DomSnapshot | undefined;
+      let raced = false;
+      const applied = await replaceEditableText(el, kind, translated, {
+        expectedBefore: baseline,
+        signal,
+        onModelCommit: (text, rich) => {
+          modelAfter = text;
+          richAfter = rich;
+        },
+        onDomCommit: (text, html, before) => {
+          domCommit = text;
+          htmlAfter = html;
+          beforePaste = before;
+        },
+        onModelRace: () => {
+          raced = true;
+        },
+      });
       if (signal.aborted) return;
-      if (applied) {
-        this.lastEdit = { el, kind, original: baseline, ...(model?.rich ? { rich: model.rich } : {}) };
-        this.hint.undo(el, () => this.restoreLast()); // brief undo affordance
+      if (raced) {
+        // The translation may already have landed. Don't claim the original was kept.
+        this.hint.hide();
+      } else if (applied) {
+        // Only a verified DOM write without an original model can use DOM Undo.
+        // An applied model write without a receipt must never take this path.
+        if (modelAfter === undefined && (model || domCommit === undefined || !matchesDom(el, domCommit, htmlAfter))) {
+          this.hint.hide();
+          return;
+        }
+        const domAfter = domCommit ?? readEditableText(el);
+        const checkDom = needsDomCheck(el, modelAfter, richAfter);
+        // Inline images and marks may be invisible in both plain-text reads.
+        if (modelAfter !== undefined && checkDom) htmlAfter = el.innerHTML;
+        const domFallback = hostUndo && modelAfter === undefined;
+        // Some hosts reject a synchronous paste on a later render. A user
+        // edit or host Undo ends that attribution even if it restores the draft.
+        const endConfirmation = () => {
+          beforePaste = undefined;
+        };
+        const confirmation = beforePaste && setTimeout(endConfirmation, 85); // 100 ms including paste settlement
+        const edit = {
+          el,
+          kind,
+          original: baseline,
+          modelAfter,
+          richAfter,
+          domFallback,
+          domAfter,
+          htmlAfter,
+          rich: model?.rich,
+          onHostUndo: () => {
+            endConfirmation();
+            if (modelAfter !== undefined) checkDraft();
+          },
+        };
+        this.lastEdit = edit;
+        // The bridge uses one request marker per element. A mutation during
+        // a read needs a fresh check once that read finishes.
+        let modelCheck: ReturnType<typeof setTimeout> | undefined;
+        let changedDuringRead = false;
+        const checkModel = async () => {
+          changedDuringRead = false;
+          const current = await readViaMainWorld(el);
+          modelCheck = undefined;
+          if (this.lastEdit !== edit) return;
+          if (
+            current?.text !== modelAfter ||
+            (richAfter && (current?.rich?.adapter !== richAfter.adapter || current.rich.data !== richAfter.data))
+          ) {
+            this.hint.hide();
+          } else if (changedDuringRead) checkDraft();
+        };
+        const checkDraft = () => {
+          if (this.lastEdit !== edit) return;
+          if (checkDom && !matchesDom(el, domAfter, htmlAfter)) {
+            if (beforePaste && matchesDom(el, beforePaste.text, beforePaste.html)) this.hint.fail(el);
+            else this.hint.hide();
+          } else if (modelAfter !== undefined) {
+            // Let host key handlers finish. Decoration text alone says
+            // nothing about a virtualized editor's document.
+            changedDuringRead = true;
+            modelCheck ??= setTimeout(checkModel, 0);
+          }
+        };
+        const onInput = (event: Event) => {
+          // A host can announce our own paste to its validator before rejecting it.
+          if (
+            beforePaste &&
+            !event.isTrusted &&
+            event instanceof InputEvent &&
+            event.inputType === 'insertFromPaste' &&
+            event.data === translated &&
+            matchesDom(el, domAfter, htmlAfter)
+          )
+            return;
+          endConfirmation();
+          if (event.type === 'input') checkDraft();
+        };
+        if (beforePaste) el.addEventListener('beforeinput', onInput);
+        el.addEventListener('input', onInput);
+        const observer =
+          kind === 'contenteditable'
+            ? new MutationObserver((records) => {
+                // Ignore root attributes, including the bridge's own request marker.
+                if (records.some((r) => r.type !== 'attributes' || r.target !== el)) checkDraft();
+              })
+            : null;
+        observer?.observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+        this.hint.undo(
+          el,
+          () => this.restoreLast(),
+          () => {
+            clearTimeout(confirmation);
+            clearTimeout(modelCheck);
+            el.removeEventListener('beforeinput', onInput);
+            el.removeEventListener('input', onInput);
+            observer?.disconnect();
+            if (this.lastEdit === edit) this.lastEdit = null;
+          },
+          !hostUndo
+        );
       } else {
         // The write didn't land (editor fought every strategy). The draft is
         // intact — say so briefly instead of vanishing the spinner wordlessly.
@@ -257,7 +416,7 @@ export class InputTranslator {
       }
     } catch {
       if (signal.aborted) return;
-      // Quietly, not silently: the user pressed the gesture — a 1.6s notice
+      // Quietly, not silently: the user pressed the gesture — a brief notice
       // ("Translation failed; original unchanged") acknowledges it without interrupting typing.
       this.hint.fail(el);
     } finally {
@@ -272,7 +431,14 @@ export class InputTranslator {
   private restoreLast(): void {
     const e = this.lastEdit;
     if (!e) return;
-    void replaceEditableText(e.el, e.kind, e.original, e.rich ? { rich: e.rich } : {});
+    void replaceEditableText(e.el, e.kind, e.original, {
+      expectedBefore: e.modelAfter,
+      expectedDomBefore: e.domAfter,
+      expectedHtmlBefore: e.htmlAfter,
+      domFallback: e.domFallback,
+      expectedRich: e.richAfter,
+      rich: e.rich,
+    });
     this.lastEdit = null;
     this.hint.hide();
   }

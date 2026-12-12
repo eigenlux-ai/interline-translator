@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { MantineProvider } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { storage } from '#imports';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { interlineTheme } from '@/react-app/managers/VisualManager/theme';
 import { m } from '@/paraglide/messages.js';
 import { defaultPublicConfig, PUBLIC_CONFIG_KEY } from '@/services/config/public';
+import { SelectionProviderError } from '@/services/stream';
 import SelectionApp from './App';
 
 /**
@@ -131,6 +134,42 @@ describe('SelectionApp', () => {
     expect(pill(baseElement)).toBeNull();
   });
 
+  it('keeps host focus when a pointer opens the card', async () => {
+    const { baseElement, container } = await mountWithSelection();
+    const outside = document.createElement('button');
+    container.appendChild(outside);
+    outside.focus();
+    const trigger = pill(baseElement)!;
+    expect(trigger.title).toBe(m.sel_translate_aria());
+    expect(fireEvent.mouseDown(trigger)).toBe(false);
+    fireEvent.click(trigger, { detail: 1 });
+    await waitFor(() => expect(handle(baseElement)).not.toBeNull());
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('names the copy action as copied only after a successful write', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    onTestFinished(() => write.mockRestore());
+    const { baseElement } = await mountWithSelection();
+    await openCard(baseElement);
+    const copy = baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_copy()}"]`)!;
+    write.mockRejectedValueOnce(new Error('denied'));
+    await act(async () => copy.click());
+    expect(copy.getAttribute('aria-label')).toBe(m.sel_copy());
+    let finish!: () => void;
+    write.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    fireEvent.click(copy);
+    expect(copy.getAttribute('aria-label')).toBe(m.sel_copy());
+    await act(async () => finish());
+    expect(copy.getAttribute('aria-label')).toBe(m.gloss_copied());
+    expect(write).toHaveBeenLastCalledWith('译文');
+  });
+
   it('does NOT dismiss on scrolls originating inside its own UI (card overflow)', async () => {
     const { baseElement } = await mountWithSelection();
     const own = pill(baseElement)!.closest('[data-omni-selection-ui]')!;
@@ -235,6 +274,103 @@ describe('SelectionApp', () => {
 
     const { streamAnnotate } = await import('@/services/stream/client');
     expect(vi.mocked(streamAnnotate)).toHaveBeenCalledOnce();
+  });
+
+  it('explains annotation errors and lets a retry recover without re-translating', async () => {
+    await storage.setItem(PUBLIC_CONFIG_KEY, { ...defaultPublicConfig(), defaultProviderKind: 'openai' });
+    const transport = await import('@/services/stream/client');
+    vi.mocked(transport.streamAnnotate).mockImplementationOnce(async function* () {
+      yield* [];
+      throw new Error('network error');
+    });
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    const notes = view.getByRole('button', { name: new RegExp(m.sel_notes()) });
+    fireEvent.click(notes);
+    expect(await view.findByText(m.error_network())).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: m.common_retry() }));
+    expect(await view.findByText(/惯用语/)).toBeTruthy();
+    expect(view.queryByText(m.error_network())).toBeNull();
+  });
+
+  it('keeps the Notes failure in the active UI language and points the collapsed arrow into an RTL line', async () => {
+    const config = { ...defaultPublicConfig(), uiLanguage: 'ar', defaultProviderKind: 'openai' } as const;
+    await storage.setItem(PUBLIC_CONFIG_KEY, config);
+    const { streamAnnotate } = await import('@/services/stream/client');
+    vi.mocked(streamAnnotate).mockImplementationOnce(async function* () {
+      yield* [];
+      throw new Error('network error');
+    });
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    const toggle = view.getByRole('button', { name: new RegExp(m.sel_notes()) });
+    expect(toggle.textContent).toContain('◂');
+    fireEvent.click(toggle);
+    const alert = await view.findByRole('alert');
+    expect(alert.textContent).toBe(m.error_network({}, { locale: 'ar' }));
+    await act(() => storage.setItem(PUBLIC_CONFIG_KEY, { ...config, uiLanguage: 'en' }));
+    await waitFor(() => expect(alert.textContent).toBe(m.error_network({}, { locale: 'en' })));
+    fireEvent.click(toggle);
+    expect(toggle.textContent).toContain('▸');
+  });
+
+  it('localizes a translation failure again when the open card changes language', async () => {
+    const config = { ...defaultPublicConfig(), uiLanguage: 'en' } as const;
+    await storage.setItem(PUBLIC_CONFIG_KEY, config);
+    const { streamTranslate } = await import('@/services/stream/client');
+    vi.mocked(streamTranslate).mockImplementationOnce(async function* () {
+      yield* [];
+      throw new Error('network error');
+    });
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    const region = view.getByRole('status');
+    expect(region.textContent).toBe(m.error_network({}, { locale: 'en' }));
+    await act(() => storage.setItem(PUBLIC_CONFIG_KEY, { ...config, uiLanguage: 'de' }));
+    const german = m.error_network({}, { locale: 'de' });
+    await waitFor(() => expect(region.textContent).toBe(german));
+    expect(view.getByRole('region').textContent).toContain(german);
+  });
+
+  it.each(['translate', 'annotate'])(
+    'lets only the first %s failure announce via the engine notice, then the card announces retries',
+    async (kind) => {
+      await storage.setItem(PUBLIC_CONFIG_KEY, { ...defaultPublicConfig(), defaultProviderKind: 'openai' });
+      const { streamTranslate, streamAnnotate } = await import('@/services/stream/client');
+      const stream = kind === 'translate' ? streamTranslate : streamAnnotate;
+      const failed = async function* () {
+        yield* [];
+        throw new SelectionProviderError('provider-unvalidated', { providerId: kind, reason: 'unvalidated' });
+      };
+      vi.mocked(stream).mockImplementationOnce(failed).mockImplementationOnce(failed);
+      const notice = vi.spyOn(notifications, 'show');
+      onTestFinished(() => {
+        notice.mockRestore();
+        notifications.clean();
+      });
+      const view = await mountWithSelection();
+      await openCard(view.baseElement);
+      if (kind === 'annotate') fireEvent.click(view.getByRole('button', { name: new RegExp(m.sel_notes()) }));
+      const retry = await view.findByRole('button', { name: m.common_retry() });
+      expect(view.getByRole('region').textContent).toContain(m.error_provider_unvalidated());
+      expect(notice).toHaveBeenCalledTimes(1);
+      expect(view.getByRole('status').textContent).not.toBe(m.error_provider_unvalidated());
+      expect(view.queryByRole('alert')).toBeNull();
+      fireEvent.click(retry);
+      await waitFor(() =>
+        expect(view.getByRole(kind === 'translate' ? 'status' : 'alert').textContent).toBe(
+          m.error_provider_unvalidated()
+        )
+      );
+      expect(notice).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('keeps the selection pill’s pressed background without scaling it', () => {
+    const overlayCss = readFileSync('src/entrypoints/float-ui.content/Overlays.module.css', 'utf8');
+    expect(overlayCss).toMatch(/\.pill:active\s*\{[^}]*background:/);
+    const pillRules = overlayCss.match(/\.pill(?::active)?\s*\{[^}]*\}/g);
+    expect(pillRules?.join(' ')).not.toMatch(/\bscale\b|\btransform\b/);
   });
 
   it('a clean stream that yields NOTHING renders Retry, not an empty card', async () => {
@@ -365,6 +501,9 @@ describe('SelectionApp', () => {
         pill(baseElement)!.click();
         await tick(40);
       });
+      const close = baseElement.querySelector(`button[aria-label="${m.common_close()}"]`);
+      expect(close).not.toBeNull();
+      expect(document.activeElement).toBe(close);
       // Every affordance in the open card is a real <button type="button"> —
       // that (not a click handler on a div) is what makes Enter/Space work and
       // keeps them in the tab order. happy-dom does not synthesize the
@@ -376,6 +515,76 @@ describe('SelectionApp', () => {
         expect(b.getAttribute('tabindex')).toBeNull(); // never removed from the tab order
       }
       expect(baseElement.textContent).toContain('译文');
+    });
+
+    it('restores a backwards page selection if focusing the pill or card collapses it', async () => {
+      const { baseElement } = await mountForKeyboard();
+      const original = window.getSelection()!;
+      const text = original.focusNode!;
+      const selection = {
+        ...original,
+        anchorNode: text,
+        anchorOffset: 9,
+        focusNode: text,
+        focusOffset: 2,
+        setBaseAndExtent: vi.fn((_anchor: Node, start: number, _focus: Node, end: number) => {
+          selection.anchorOffset = start;
+          selection.focusOffset = end;
+        }),
+      };
+      vi.stubGlobal('getSelection', () => selection);
+      const collapse = () => {
+        selection.anchorOffset = selection.focusOffset;
+      };
+      baseElement.addEventListener('focusin', collapse);
+      onTestFinished(() => baseElement.removeEventListener('focusin', collapse));
+      await act(async () => {
+        keyUp('ArrowRight', { shiftKey: true });
+        await tick(240);
+      });
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(document.activeElement).toBe(pill(baseElement));
+      expect(selection.setBaseAndExtent).toHaveBeenCalledWith(text, 9, text, 2);
+      fireEvent.click(pill(baseElement)!, { detail: 0 });
+      await waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe(m.common_close()));
+      expect(selection.anchorOffset).toBe(9);
+      expect(selection.focusOffset).toBe(2);
+    });
+
+    it('opens the card when host text shrinks before the close button takes focus', async () => {
+      const { baseElement } = await mountForKeyboard();
+      const original = window.getSelection()!;
+      const text = original.focusNode as Text;
+      const selection = {
+        ...original,
+        anchorNode: text,
+        anchorOffset: 9,
+        focusNode: text,
+        focusOffset: 2,
+        setBaseAndExtent: (_anchor: Node, start: number, _focus: Node, end: number) => {
+          // Use the DOM boundary checks for the offsets captured before the card opened.
+          const range = document.createRange();
+          range.setStart(text, start);
+          range.setEnd(text, end);
+        },
+      };
+      vi.stubGlobal('getSelection', () => selection);
+      await act(async () => {
+        keyUp('ArrowRight', { shiftKey: true });
+        await tick(240);
+      });
+      baseElement.addEventListener(
+        'focusin',
+        () => {
+          text.data = 'x';
+          selection.anchorOffset = selection.focusOffset = 0;
+        },
+        { once: true }
+      );
+      fireEvent.click(pill(baseElement)!, { detail: 0 });
+      await waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe(m.common_close()));
+      expect(baseElement.textContent).toContain('译文');
+      expect(selection.focusOffset).toBe(0);
     });
 
     it('Escape dismisses while focus is inside the surface (the shadow eats document keys)', async () => {
@@ -738,8 +947,11 @@ it('offers annotations only after the complete translation arrives', async () =>
   });
   onTestFinished(() => release());
   const { baseElement } = await mountWithSelection();
+  const status = baseElement.querySelector('[role="status"]')!;
+  expect(status.textContent).toBe('');
   await openCard(baseElement);
   expect(baseElement.textContent).toContain('First incomplete clause');
+  expect(status.textContent).toBe('');
   const findNotes = () =>
     [...baseElement.querySelectorAll('button')].find((button) => button.textContent?.includes(m.sel_notes()));
   expect(findNotes()).toBeUndefined();
@@ -749,6 +961,9 @@ it('offers annotations only after the complete translation arrives', async () =>
     await tick();
   });
   expect(findNotes()).toBeTruthy();
+  expect(baseElement.querySelectorAll('[role="status"]')).toHaveLength(1);
+  expect(status.isConnected).toBe(true);
+  expect(status.textContent).toBe(m.sel_translation_complete());
   vi.mocked(transport.streamAnnotate).mockClear();
   await act(async () => {
     findNotes()!.click();
@@ -897,13 +1112,14 @@ it('retrying an ordinary failed translation stays ordinary', async () => {
   spy.mockClear();
   spy.mockImplementationOnce(async function* () {
     yield* []; // a stream that fails before its first delta
-    throw new Error('upstream 500');
+    throw new Error('401 Unauthorized');
   });
   const { baseElement } = await mountWithSelection();
   await act(async () => {
     pill(baseElement)!.click();
     await tick(40);
   });
+  expect(baseElement.querySelector('[role="status"]')?.textContent).toBe(m.error_no_key());
   const retry = [...baseElement.querySelectorAll('button')].find((b) => b.textContent === m.common_retry())!;
   await act(async () => {
     retry.click(); // an ordinary retry needs no trusted gate (unchanged behaviour)

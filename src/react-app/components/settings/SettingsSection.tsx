@@ -21,14 +21,14 @@ export interface SettingsSectionProps {
 
 export default function SettingsSection({ title, description, action, children }: SettingsSectionProps) {
   return (
-    <Box>
+    <Box component="section">
       <Group justify="space-between" align="flex-end" gap="sm" wrap="wrap">
         <Box style={{ flex: '1 1 240px', minWidth: 0 }}>
-          <Title order={2} fz={{ base: 24, sm: 28 }} fw={600} ff="var(--mantine-font-family)" lh={1.25}>
+          <Title tabIndex={-1} order={2} fz={{ base: 24, sm: 28 }} fw={600} ff="var(--mantine-font-family)" lh={1.25}>
             {title}
           </Title>
           {description && (
-            <Text c="dimmed" size="sm" mt={4}>
+            <Text c="dimmed" size="xs" lh={1.5} mt={4}>
               {description}
             </Text>
           )}

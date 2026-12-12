@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DATA_OMNI } from '@/constants';
+import { syncUiLocale } from '@/i18n';
+import { m } from '@/paraglide/messages.js';
 import { walkAndLabel } from '../traversal';
 import { PETAL_COMET } from './petal-loader';
 import { applyDisplayMode, PENDING_CLASS, SRC_FONT_VAR } from './styles';
@@ -168,11 +170,16 @@ describe('pending spinner (three-petal spiral)', () => {
   it('injects an SVG spinner with fade-tail layers and a11y attributes', () => {
     const r = root('<h2>Hello world</h2>');
     const [u] = walkAndLabel(r, seqId);
-    const gloss = ensureGlossNode(u, 'inline');
+    syncUiLocale('fr', 'ar');
+    const gloss = ensureGlossNode(u, 'inline', 'ar');
+    syncUiLocale('en', 'en');
     const spinner = gloss.querySelector(`svg.${PENDING_CLASS}`);
     expect(spinner).not.toBeNull();
     expect(spinner!.getAttribute('role')).toBe('img');
-    expect(spinner!.getAttribute('aria-label')).toBe('translating');
+    expect(spinner!.getAttribute('aria-label')).toBe(m.common_translating({}, { locale: 'fr' }));
+    expect(spinner!.getAttribute('lang')).toBe('fr');
+    expect(gloss.getAttribute('lang')).toBe('ar');
+    expect(gloss.getAttribute('dir')).toBe('auto');
     // multiple comet layers compose the cumulative fade tail
     expect(spinner!.querySelectorAll(`.${PETAL_COMET}`).length).toBeGreaterThan(1);
   });

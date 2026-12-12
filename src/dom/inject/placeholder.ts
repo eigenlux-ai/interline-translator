@@ -14,7 +14,7 @@
  */
 
 import { isAriaHidden, isInlineChip, isNonContent, isSkippedElement } from '../filter';
-import { DROP_ATTRS_FROM_GLOSS, DROP_FROM_GLOSS, EVENT_HANDLER_ATTR } from '../policy';
+import { DROP_ATTRS_FROM_GLOSS, DROP_FROM_GLOSS, EDITOR_SELECTOR, EVENT_HANDLER_ATTR } from '../policy';
 import { isHidden, isVisuallyHidden } from '../visibility';
 
 export interface SerializedInline {
@@ -97,6 +97,8 @@ export function serializeInline(el: Element): SerializedInline {
         // cloned into the translation lost their --size context and rendered huge).
         if (isAriaHidden(elc)) continue;
         if (isSkippedElement(elc) || elc.tagName === 'BR' || isInlineChip(elc)) {
+          // A block reply editor beside a comment must never become an opaque copy.
+          if (elc.matches(EDITOR_SELECTOR)) continue;
           // Opaque: represent the whole element as one placeholder (BR line
           // break, inline <code>, a sentence chip the walk kept in-unit, etc.
           // — preserved in place, not duplicated-away), sanitized of nested

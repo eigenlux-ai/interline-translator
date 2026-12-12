@@ -66,3 +66,23 @@ it('keeps an unusable default engine visible, labelled with why', () => {
   const picker = view.getByRole('combobox', { name: m.settings_default_provider() }) as HTMLInputElement;
   expect(picker.value).toBe(`My OpenAI (${m.provider_badge_draft()})`);
 });
+
+it('links the visible switch labels and names the display and appearance groups', () => {
+  const config = defaultConfig();
+  const onPatch = vi.fn();
+  const view = render(
+    <MantineProvider env="test">
+      <GeneralSettings config={config} onPatch={onPatch} />
+    </MantineProvider>
+  );
+  const control = view.getByRole('switch', { name: m.settings_page_context_label() });
+  expect(document.getElementById(control.getAttribute('aria-describedby')!)?.textContent).toBe(
+    m.settings_page_context_desc()
+  );
+  fireEvent.click(view.getByText(m.settings_page_context_label()));
+  expect(onPatch).toHaveBeenLastCalledWith({
+    translate: { ...config.translate, pageContext: !config.translate.pageContext },
+  });
+  expect(view.getByRole('radiogroup', { name: m.display_label() })).toBeTruthy();
+  expect(view.getByRole('radiogroup', { name: m.settings_appearance_title() })).toBeTruthy();
+});

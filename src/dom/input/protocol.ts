@@ -79,8 +79,11 @@ export interface InjectRequest {
   op: InjectOp;
   /** apply: the replacement text. */
   text?: string;
-  /** apply: expected current text (trigger-space-stripped) — atomic race check. */
+  /** apply: expected model text. Only an initial translation tolerates trigger spaces. */
   before?: string;
+  /** apply: committed formatting to verify before restoring the original. */
+  expectedRich?: RichSnapshot;
+  undo?: boolean;
   /** apply: restore this rich snapshot instead of `text` (undo only). */
   rich?: RichSnapshot;
 }
@@ -89,11 +92,18 @@ export interface InjectResponse {
   __omni: typeof INJECT_RES;
   id: string;
   status: InjectStatus;
-  /** read: the editor's model text. */
+  /** The editor's model text from a read or the verification of an applied write. */
   text?: string;
-  /** read: the editor's own rich serialization, when that adapter round-trips it. */
+  /** The editor's own rich serialization at read or verified commit. */
   rich?: RichSnapshot;
 }
+
+/** Code editor models cover the full document, including text outside the viewport. */
+export const CODE_EDITOR_SELECTOR = [
+  '.cm-content', // CodeMirror 6 (content only — search panel lives outside it)
+  '.monaco-editor textarea.inputarea', // Monaco's OWN input conduit only
+  '.CodeMirror textarea', // CodeMirror 5 hidden conduit (dialog uses <input>)
+].join(',');
 
 /**
  * Editable BODIES owned by main-world-instance editors. Deliberately the
@@ -115,10 +125,8 @@ export const MAIN_WORLD_EDITOR_SELECTOR = [
   '.ck-editor__editable', // CKEditor 5
   '.ck-content',
   '.mce-content-body', // TinyMCE (inline)
-  '.cm-content', // CodeMirror 6 (content only — search panel lives outside it)
   '.ProseMirror', // ProseMirror, TipTap
-  '.monaco-editor textarea.inputarea', // Monaco's OWN input conduit only
-  '.CodeMirror textarea', // CodeMirror 5 hidden conduit (dialog uses <input>)
+  CODE_EDITOR_SELECTOR,
 ].join(',');
 
 /**
