@@ -254,6 +254,68 @@ describe('InputTranslator', () => {
     t.stop();
   });
 
+  it('keeps a newer autosaved draft restored in an input microtask', async () => {
+    const field = document.createElement('input');
+    field.value = 'original';
+    document.body.append(field);
+    field.focus();
+    field.addEventListener(
+      'input',
+      () => {
+        queueMicrotask(() => {
+          field.value = 'newer autosaved draft';
+        });
+      },
+      { once: true }
+    );
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(field);
+      await tick();
+      const undo = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+      undo?.click();
+      expect(field.value).toBe('newer autosaved draft');
+      expect(undo).toBeFalsy();
+      expect(pressSpace(field, { key: 'z', ctrlKey: true })).toBe(true);
+    } finally {
+      translator.stop();
+    }
+  });
+
+  it.each(['new keydown', 'disable'])('releases Enter after the host swallowed keyup and a %s follows', async (end) => {
+    const field = document.createElement('input');
+    field.value = 'original';
+    document.body.append(field);
+    field.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    const key = { key: 'Enter', code: 'Enter', bubbles: true, composed: true, cancelable: true };
+    const swallow = (event: KeyboardEvent) => event.stopImmediatePropagation();
+    window.addEventListener('keyup', swallow, { capture: true, once: true });
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(field);
+      await tick();
+      pressSpace(field, { key: 'Tab' });
+      const undo = document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!;
+      pressSpace(undo, key);
+      undo.click();
+      expect(document.activeElement).toBe(field);
+      const send = vi.fn();
+      field.addEventListener('keyup', send);
+      field.dispatchEvent(new KeyboardEvent('keyup', key));
+      expect(send).not.toHaveBeenCalled();
+      if (end === 'disable') translator.stop();
+      else pressSpace(field, key);
+      expect(field.dispatchEvent(new KeyboardEvent('keyup', key))).toBe(true);
+      expect(send).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener('keyup', swallow, true);
+      window.dispatchEvent(new Event('blur'));
+      translator.stop();
+    }
+  });
+
   it('restores a single-line draft after the field removes newlines from the translation', async () => {
     const input = document.createElement('input');
     input.value = 'original';
@@ -481,9 +543,7 @@ describe('InputTranslator', () => {
       onModelCommit: expect.any(Function),
     });
 
-    const z = new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true, cancelable: true });
-    Object.defineProperty(z, 'isTrusted', { value: true });
-    editable.dispatchEvent(z);
+    document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
     await tick();
 
     // …and the restore carries the snapshot, so <strong> comes back. Restoring
