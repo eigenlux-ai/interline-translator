@@ -47,6 +47,7 @@ export interface EditorHandle {
   write: (text: string) => void;
   /** Predict the model's plain-text representation before host callbacks can edit it. */
   normalize?: (text: string) => string;
+  matchesPlain?: (text: string) => boolean;
   cutHistory?: () => void;
   readRich?: () => string;
   writeRich?: (snapshot: string) => void;
@@ -321,6 +322,11 @@ function quillAdapter(el: Element): EditorHandle | null {
       typeof quill.getText === 'function' ? String(quill.getText()).replace(/\n$/, '') : (body.textContent ?? ''),
     write: (text) => quill.setText(text, 'user'), // replaces the whole document
     normalize: (text) => text.replace(/\r\n?/g, '\n').replace(/\n$/, ''),
+    // getText omits embeds and attributes added by synchronous text-change listeners.
+    matchesPlain: (text) => {
+      const ops = quill.getContents?.().ops;
+      return ops?.length === 1 && ops[0].insert === text + '\n' && !ops[0].attributes;
+    },
     cutHistory: () => quill.history?.cutoff?.(),
     // dangerouslyPasteHTML(html) replaces the whole document through the
     // clipboard matchers, so Quill re-parses its own markup into deltas — the
@@ -384,25 +390,48 @@ function ckeditor5Adapter(el: Element): EditorHandle | null {
 
 // ─────────────────────────────────── TipTap ─────────────────────────────────
 
+/** Mark the replacement itself and, only for a synchronous commit, the next boundary. */
+function isolateProseMirrorHistory(view: any, tr: any) {
+  const { state } = view;
+  if (!state.history$ && !view.closeHistory) return;
+  // Bundled prosemirror-history hosts often expose only the view.
+  const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
+  closeHistory(tr);
+  return () => {
+    // A second transaction built on stale state can roll back an async dispatch.
+    if (view.state !== state && view.state.doc === tr.doc) view.dispatch(closeHistory(view.state.tr));
+  };
+}
+
 function tiptapAdapter(el: Element): EditorHandle | null {
   // TipTap (unlike vanilla ProseMirror) attaches its Editor to the `.ProseMirror`
   // DOM node as `.editor`, so we get a real instance write here.
   const dom = el.closest('.ProseMirror, .tiptap') ?? el;
   const editor: any = (dom as any).editor ?? null;
   if (!editor?.commands || typeof editor.commands.setContent !== 'function') return null;
+  const setContent = (html: string) => {
+    const view = editor.view;
+    if (!view?.state || !editor.chain) return editor.commands.setContent(html);
+    let finish: (() => void) | undefined;
+    editor
+      .chain()
+      .setContent(html)
+      .command(({ tr }: any) => {
+        finish = isolateProseMirrorHistory(view, tr);
+        return true;
+      })
+      .run();
+    finish?.();
+  };
   return {
     // Default blockSeparator is "\n\n" — ask for "\n" to round-trip with write.
     read: () =>
       typeof editor.getText === 'function' ? String(editor.getText({ blockSeparator: '\n' })) : blockText(dom),
     // setContent parses string input as HTML — escape like CKEditor.
-    write: (text) => editor.commands.setContent(textToParagraphHtml(text)),
+    write: (text) => setContent(textToParagraphHtml(text)),
     // getHTML feeds the very setter the plain write uses, so the restore path
     // is the one TipTap itself documents for replacing a document.
-    ...richIf(
-      typeof editor.getHTML === 'function',
-      () => String(editor.getHTML() ?? ''),
-      (html) => editor.commands.setContent(html)
-    ),
+    ...richIf(typeof editor.getHTML === 'function', () => String(editor.getHTML() ?? ''), setContent),
   };
 }
 
@@ -522,12 +551,9 @@ function prosemirrorAdapter(el: Element): EditorHandle | null {
     write: (text) => {
       const { state } = view;
       const tr = state.tr.insertText(text, 0, state.doc.content.size);
-      // prosemirror-history stores closeHistory as transaction metadata.
-      // Bundled hosts commonly expose only the view, not the module helper.
-      const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
-      if (!state.history$ && !view.closeHistory) return view.dispatch(tr);
-      view.dispatch(closeHistory(tr));
-      view.dispatch(closeHistory(view.state.tr));
+      const finish = isolateProseMirrorHistory(view, tr);
+      view.dispatch(tr);
+      finish?.();
     },
   };
 }
@@ -663,6 +689,7 @@ export async function applyToEditor(
     if (now !== immediate && !deferredCommit) return { status: 'raced' };
     if (now === before) return { status: now === expected ? 'applied' : 'miss' };
     if (now !== expected) return { status: 'applied' };
+    if (!undo && handle.matchesPlain && !handle.matchesPlain(expected)) return { status: 'applied' };
     if (committedRich !== undefined) {
       if (deferredCommit || handle.readRich?.() !== committedRich) return { status: 'raced' };
       return { status: 'applied', text: now, rich: { adapter: hit.name, data: committedRich } };

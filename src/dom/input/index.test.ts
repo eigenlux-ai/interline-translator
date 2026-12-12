@@ -290,6 +290,75 @@ describe('InputTranslator', () => {
     }
   });
 
+  describe('contenteditable paste', () => {
+    let el: HTMLDivElement;
+    beforeEach(() => {
+      el = document.body.appendChild(document.createElement('div'));
+      el.contentEditable = 'true';
+      el.textContent = 'original';
+      el.focus();
+      const translator = new InputTranslator({ defaultTarget: 'en' });
+      translator.start();
+      vi.useFakeTimers();
+      return () => {
+        translator.stop();
+        vi.useRealTimers();
+      };
+    });
+
+    async function pasteTranslation(handle: (text: string) => void) {
+      const paste = vi.fn((event: ClipboardEvent) => handle(event.clipboardData!.getData('text/plain')));
+      el.addEventListener('paste', paste);
+      for (let i = 0; i < 3; i++) pressSpace(el);
+      await vi.advanceTimersByTimeAsync(200);
+      return paste;
+    }
+
+    it.each(['\r\n', '\n'])('undoes a contenteditable paste split into blocks at %j', async (separator) => {
+      translate.mockResolvedValue(['first', 'second'].join(separator));
+      await pasteTranslation((text) => {
+        const lines = text.split(/\r?\n/);
+        el.replaceChildren(...lines.map((line) => Object.assign(document.createElement('div'), { textContent: line })));
+      });
+      expect(el.innerText).toBe('first\nsecond');
+      document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button')?.click();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.innerText).toBe('original');
+    });
+
+    it('preserves an image inserted during the DOM Undo selection wait', async () => {
+      const paste = await pasteTranslation((text) => (el.textContent = text));
+      document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+      await vi.advanceTimersByTimeAsync(60);
+      el.appendChild(document.createElement('img'));
+      await vi.advanceTimersByTimeAsync(140);
+      expect(el.querySelector('img')).toBeTruthy();
+      expect(paste).toHaveBeenCalledOnce();
+    });
+
+    it('reports a rejected contenteditable paste after a full rollback without retrying', async () => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        queueMicrotask(() => (el.textContent = 'original'));
+      });
+      expect(el.innerText).toBe('original');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail')).toBeTruthy();
+    });
+
+    it('keeps a format change made in a microtask after a contenteditable paste', async () => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        queueMicrotask(() =>
+          el.replaceChildren(Object.assign(document.createElement('strong'), { textContent: text }))
+        );
+      });
+      expect(el.querySelector('strong')?.textContent).toBe('你好');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+    });
+  });
+
   it('keeps an edit made in a microtask after a plain contenteditable paste', async () => {
     const el = document.body.appendChild(document.createElement('div'));
     el.contentEditable = 'true';
@@ -420,6 +489,7 @@ describe('InputTranslator', () => {
         expect(input.value).toBe('你好');
         input.value = 'dictated draft';
         input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        expect(document.querySelector('aie-omt-input-hint')).toBeNull();
         const hostUndo = vi.fn();
         input.addEventListener('keydown', hostUndo);
         expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(true);

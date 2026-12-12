@@ -21,7 +21,7 @@ import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
 import { stripTriggerSpaces, type RichSnapshot } from './protocol';
-import { replaceEditableText } from './replace';
+import { matchesDom, replaceEditableText } from './replace';
 import { parseInputCommand, SpaceTrigger, type SpaceTriggerOptions } from './triggers';
 
 /**
@@ -84,6 +84,7 @@ export class InputTranslator {
     richAfter?: RichSnapshot;
     domFallback: boolean;
     domAfter: string;
+    htmlAfter?: string;
     rich?: RichSnapshot;
   } | null = null;
 
@@ -144,10 +145,10 @@ export class InputTranslator {
     // Meta keydown first, and eating the window there would kill the shortcut.
     if (this.lastEdit) {
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
-        const { modelAfter, domFallback, el, domAfter } = this.lastEdit;
+        const { modelAfter, domFallback, el, domAfter, htmlAfter } = this.lastEdit;
         if (!this.hint.ownsEvent(e)) {
           if (modelAfter !== undefined || domFallback) return;
-          if (readEditableText(el) !== domAfter) {
+          if (!matchesDom(el, domAfter, htmlAfter)) {
             this.hint.hide();
             return;
           }
@@ -282,6 +283,7 @@ export class InputTranslator {
       let modelAfter: string | undefined;
       let richAfter: RichSnapshot | undefined;
       let domCommit: string | undefined;
+      let htmlAfter: string | undefined;
       let raced = false;
       const applied = await replaceEditableText(el, kind, translated, {
         expectedBefore: baseline,
@@ -290,8 +292,9 @@ export class InputTranslator {
           modelAfter = text;
           richAfter = rich;
         },
-        onDomCommit: (text) => {
+        onDomCommit: (text, html) => {
           domCommit = text;
+          htmlAfter = html;
         },
         onModelRace: () => {
           raced = true;
@@ -302,20 +305,40 @@ export class InputTranslator {
         // The translation may already have landed. Don't claim the original was kept.
         this.hint.hide();
       } else if (applied) {
-        const domAfter = readEditableText(el);
         // Only a verified DOM write without an original model can use DOM Undo.
         // An applied model write without a receipt must never take this path.
-        if (modelAfter === undefined && (domAfter !== domCommit || model)) {
+        if (modelAfter === undefined && (model || domCommit === undefined || !matchesDom(el, domCommit, htmlAfter))) {
           this.hint.hide();
           return;
         }
+        const domAfter = domCommit ?? readEditableText(el);
         const domFallback = hostUndo && modelAfter === undefined;
-        const edit = { el, kind, original: baseline, modelAfter, richAfter, domFallback, domAfter, rich: model?.rich };
+        const edit = {
+          el,
+          kind,
+          original: baseline,
+          modelAfter,
+          richAfter,
+          domFallback,
+          domAfter,
+          htmlAfter,
+          rich: model?.rich,
+        };
         this.lastEdit = edit;
+        // Host history may repaint the draft without firing an input event.
+        // Keep the button when Ctrl+Z did nothing (e.g. no history plugin).
+        const checkDraft = () => {
+          if (this.lastEdit === edit && !matchesDom(el, domAfter, htmlAfter)) this.hint.hide();
+        };
+        el.addEventListener('input', checkDraft);
+        const observer = kind === 'contenteditable' ? new MutationObserver(checkDraft) : null;
+        observer?.observe(el, { childList: true, characterData: true, subtree: true });
         this.hint.undo(
           el,
           () => this.restoreLast(),
           () => {
+            el.removeEventListener('input', checkDraft);
+            observer?.disconnect();
             if (this.lastEdit === edit) this.lastEdit = null;
           },
           !hostUndo
@@ -345,6 +368,7 @@ export class InputTranslator {
     void replaceEditableText(e.el, e.kind, e.original, {
       expectedBefore: e.modelAfter,
       expectedDomBefore: e.domAfter,
+      expectedHtmlBefore: e.htmlAfter,
       domFallback: e.domFallback,
       expectedRich: e.richAfter,
       rich: e.rich,

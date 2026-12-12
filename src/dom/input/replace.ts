@@ -30,6 +30,10 @@ import { squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './proto
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export function matchesDom(el: Element, text: string, html?: string): boolean {
+  return readEditableText(el) === text && (html === undefined || el.innerHTML === html);
+}
+
 /** Set a native field's value via the prototype setter, bypassing React's tracker. */
 export function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): string {
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -203,16 +207,34 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, veri
   }
 }
 
-async function replaceContentEditable(
-  el: HTMLElement,
-  value: string,
-  signal?: AbortSignal,
-  verifyFallback = false
-): Promise<boolean> {
+interface ReplaceOptions {
+  expectedBefore?: string;
+  expectedDomBefore?: string;
+  expectedHtmlBefore?: string;
+  onModelCommit?: (text: string, rich?: RichSnapshot) => void;
+  onDomCommit?: (text: string, html?: string) => void;
+  domFallback?: boolean;
+  expectedRich?: RichSnapshot;
+  onModelRace?: () => void;
+  rich?: RichSnapshot;
+  signal?: AbortSignal;
+}
+
+async function replaceContentEditable(el: HTMLElement, value: string, opts: ReplaceOptions): Promise<boolean> {
+  const { signal } = opts;
   const before = el.textContent ?? '';
+  const canWrite = () =>
+    opts.expectedDomBefore === undefined || matchesDom(el, opts.expectedDomBefore, opts.expectedHtmlBefore);
+  // A block paste can convert CRLF to LF. Remember the actual representation
+  // once and require exact text and markup from then on.
+  const commit = () => {
+    const text = readEditableText(el);
+    if (text === value || text === value.replace(/\r\n/g, '\n')) opts.onDomCommit?.(text, el.innerHTML);
+    return true;
+  };
   // Identity no-op: the field (minus trigger-space residue) already reads as
   // the translation — success, and nothing to write.
-  if (before === value || stripTriggerSpaces(before) === value) return true;
+  if (before === value || stripTriggerSpaces(before) === value) return commit();
 
   // 1) Simulated paste — model-managed editors route it through their model,
   //    and a synthetic paste has NO default DOM mutation, so a passing
@@ -220,12 +242,15 @@ async function replaceContentEditable(
   try {
     // Slate-family editors sync selection on a throttled listener (~100ms).
     // The guard restores the user's caret synchronously if they resume editing.
-    const guard = await preparePasteSelection(el, signal, verifyFallback);
+    const guard = await preparePasteSelection(el, signal, opts.domFallback);
     if (!guard) return false;
     try {
-      if (signal?.aborted) return false;
+      if (signal?.aborted || !canWrite()) return false;
+      const beforeText = readEditableText(el);
+      const beforeHtml = el.innerHTML;
       guard.paste(value);
       const pastedSnapshot = readEditableText(el);
+      const pastedHtml = el.innerHTML;
       const landed = replaced(el, value, before);
       // Async paste handlers may read Selection after their first await. Keep
       // our selection and editing guards alive until that work has settled.
@@ -233,11 +258,16 @@ async function replaceContentEditable(
       if (guard.interrupted() || signal?.aborted) return false;
       const focused = getDeepActiveElement();
       if (focused !== el && !(focused && el.contains(focused))) return false;
-      // A successful synchronous paste ends the chain even if the host has
-      // edited it since. Only the exact translation can become an Undo baseline.
-      if (landed) return true;
-      if (readEditableText(el) !== pastedSnapshot && !replaced(el, value, before)) return false;
-      if (replaced(el, value, before)) return true;
+      // Never retry a synchronous landing. A full rollback means rejection,
+      // while any other subsequent edit belongs to the host and gets no Undo.
+      const current = readEditableText(el);
+      if (landed) {
+        if (current === beforeText && el.innerHTML === beforeHtml) return false;
+        if (current !== pastedSnapshot || el.innerHTML !== pastedHtml) return true;
+        return commit();
+      }
+      if (replaced(el, value, before)) return commit();
+      if (current !== pastedSnapshot) return false;
     } catch (error) {
       if (guard.interrupted() || signal?.aborted) return false;
       throw error;
@@ -254,13 +284,15 @@ async function replaceContentEditable(
   //    leads the chain.
   try {
     selectAllContent(el);
-    if (el.ownerDocument.execCommand('insertText', false, value) && replaced(el, value, before)) return true;
+    if (!canWrite()) return false;
+    if (el.ownerDocument.execCommand('insertText', false, value) && replaced(el, value, before)) return commit();
   } catch {
     /* execCommand unsupported here — fall through */
   }
 
   // 3) Range replacement (last resort) + input event so listeners react.
   selectAllContent(el);
+  if (!canWrite()) return false;
   const sel = el.ownerDocument.defaultView?.getSelection();
   const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
   if (range) {
@@ -271,7 +303,7 @@ async function replaceContentEditable(
     el.textContent = value;
   }
   el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: value }));
-  return replaced(el, value, before);
+  return replaced(el, value, before) && commit();
 }
 
 /**
@@ -295,28 +327,19 @@ export async function replaceEditableText(
   el: Element,
   kind: EditableKind,
   value: string,
-  opts: {
-    expectedBefore?: string;
-    expectedDomBefore?: string;
-    onModelCommit?: (text: string, rich?: RichSnapshot) => void;
-    onDomCommit?: (text: string) => void;
-    domFallback?: boolean;
-    expectedRich?: RichSnapshot;
-    onModelRace?: () => void;
-    rich?: RichSnapshot;
-    signal?: AbortSignal;
-  } = {}
+  opts: ReplaceOptions = {}
 ): Promise<boolean> {
   if (opts.signal?.aborted) return false;
-  const current = readEditableText(el);
   // Undo may have a different DOM representation from the model (virtualized editors).
-  const undo = opts.expectedDomBefore !== undefined;
-  if (undo && current !== opts.expectedDomBefore) return false;
+  const { expectedDomBefore } = opts;
+  const undo = expectedDomBefore !== undefined;
+  if (undo && !matchesDom(el, expectedDomBefore, opts.expectedHtmlBefore)) return false;
+  const current = expectedDomBefore ?? readEditableText(el);
   const mainWorld = isMainWorldEditor(el);
   // Undo must verify the same kind of state that the translation committed.
   if (undo && opts.domFallback) {
     if (!mainWorld || kind !== 'contenteditable' || opts.expectedBefore !== undefined) return false;
-    return replaceContentEditable(el as HTMLElement, value, opts.signal, true);
+    return replaceContentEditable(el as HTMLElement, value, opts);
   }
   if (undo && mainWorld !== (opts.expectedBefore !== undefined)) return false;
   if (mainWorld) {
@@ -350,7 +373,5 @@ export async function replaceEditableText(
     opts.onDomCommit?.(committed);
     return true;
   }
-  const applied = await replaceContentEditable(el as HTMLElement, value, opts.signal);
-  if (applied) opts.onDomCommit?.(value);
-  return applied;
+  return replaceContentEditable(el as HTMLElement, value, opts);
 }

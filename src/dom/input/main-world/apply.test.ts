@@ -92,6 +92,7 @@ function fakeQuill(initial: string) {
       doc = `${text}\n`;
     }),
     getText: () => doc,
+    getContents: () => ({ ops: [{ insert: doc }] }),
   };
 }
 

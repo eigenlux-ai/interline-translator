@@ -1,6 +1,8 @@
 import { history, historyKeymap, isolateHistory } from '@codemirror/commands';
 import { EditorState as CMState } from '@codemirror/state';
 import { EditorView as CMView, keymap } from '@codemirror/view';
+import { Editor } from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
 import CodeMirror from 'codemirror';
 import { history as pmHistory, undo } from 'prosemirror-history';
 import { keymap as pmKeymap } from 'prosemirror-keymap';
@@ -103,6 +105,23 @@ it('restores Quill formatting on Ctrl+Z with focus on Undo', async () => {
   expect(q.root.querySelector('strong')?.textContent).toBe('ori');
 });
 
+it('keeps recent TipTap typing on host Undo with StarterKit', async () => {
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: [StarterKit],
+    content: '<p>hello from tiptap</p>',
+  });
+  try {
+    const { view } = editor;
+    view.dispatch(view.state.tr.insertText(' beta', view.state.doc.content.size - 1));
+    await trigger(view.dom, () => editor.getText());
+    ctrlZ(view.dom);
+    expect(editor.getText()).toBe('hello from tiptap beta');
+  } finally {
+    editor.destroy();
+  }
+});
+
 function proseMirror(initial: string, exposed = true, withHistory = false) {
   const pm = new EditorView(document.body, {
     state: EditorState.create({
@@ -127,13 +146,60 @@ it('keeps recent ProseMirror typing on host Ctrl+Z', async () => {
   }
 });
 
+it.each(['update', 'apply'])('isolates ProseMirror history with deferred %s', async (phase) => {
+  const pm = proseMirror('original', true, true);
+  const errors: unknown[] = [];
+  try {
+    pm.setProps({
+      dispatchTransaction(tr) {
+        const next = phase === 'update' ? pm.state.apply(tr) : null;
+        queueMicrotask(() => {
+          try {
+            pm.updateState(next ?? pm.state.apply(tr));
+          } catch (error) {
+            errors.push(error);
+          }
+        });
+      },
+    });
+    await trigger(pm.dom, () => pm.state.doc.textContent);
+    expect(errors).toEqual([]);
+    expect(undoButton()).toBeTruthy();
+  } finally {
+    pm.destroy();
+  }
+});
+
 it('restores a verified ProseMirror paste without an exposed view', async () => {
   const pm = proseMirror('original', false);
   try {
     await trigger(pm.dom, () => pm.state.doc.textContent);
     await vi.waitFor(() => expect(undoButton()).toBeTruthy());
+    expect(undoButton()!.querySelector('.kbd')).toBeNull();
     undoButton()!.click();
     await vi.waitFor(() => expect(pm.state.doc.textContent).toBe('original'));
+  } finally {
+    pm.destroy();
+  }
+});
+
+it.each(['bold', 'image'])('preserves a ProseMirror %s added before DOM Undo', async (change) => {
+  const pm = proseMirror('original', false);
+  try {
+    await trigger(pm.dom, () => pm.state.doc.textContent);
+    const tr = pm.state.tr;
+    if (change === 'bold') tr.addMark(1, 4, schema.marks.strong.create());
+    else tr.insert(5, schema.nodes.image.create({ src: 'example.png' }));
+    pm.dispatch(tr.setMeta('addToHistory', false));
+    const saved = pm.state.doc;
+    expect(pm.dom.innerText).toBe('translated');
+    const paste = vi.fn();
+    pm.dom.addEventListener('paste', paste);
+    undoButton()!.click();
+    // Allow the selection wait and model-miss check to finish.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(pm.state.doc.toString()).toBe(saved.toString());
+    expect(paste).not.toHaveBeenCalled();
   } finally {
     pm.destroy();
   }
@@ -184,6 +250,23 @@ function cm6(initial: string, withHistory = false, deferred = false) {
     },
   };
 }
+
+it.each(['Quill', 'CodeMirror 6'])('hides Undo after host Ctrl+Z in %s', async (editor) => {
+  const cm = editor === 'CodeMirror 6' ? cm6('original', true) : null;
+  const q = cm ? null : quillEditor('original');
+  const el = cm?.el ?? q!.root;
+  const read = cm?.read ?? (() => q!.getText().trimEnd());
+  try {
+    await trigger(el, read);
+    expect(undoButton()).toBeTruthy();
+    q?.setSelection(10, 0, 'silent');
+    ctrlZ(el);
+    expect(read()).toBe('original');
+    await vi.waitFor(() => expect(undoButton()).toBeFalsy(), { timeout: 500 });
+  } finally {
+    cm?.destroy();
+  }
+});
 
 it.each(['CodeMirror 6', 'ProseMirror'])(
   'keeps a clickable Undo after Ctrl+Z in %s without history',
@@ -281,6 +364,19 @@ it('keeps a synchronous Quill text-change callback edit', async () => {
   await trigger(q.root, () => q.getText().trimEnd(), 'translated plus sync');
   const button = await clickIfOffered(q.root);
   expect(q.getText().trimEnd()).toBe('translated plus sync');
+  expect(button).toBeFalsy();
+});
+
+it.each(['bold', 'image'])('keeps a synchronous Quill %s edit in text-change', async (change) => {
+  const q = quillEditor('original');
+  q.once('text-change', () => {
+    if (change === 'bold') q.formatText(0, 3, 'bold', true, 'api');
+    else q.insertEmbed(2, 'image', 'https://example.org/x.png', 'api');
+  });
+  await trigger(q.root, () => q.getText().trimEnd());
+  const button = await clickIfOffered(q.root);
+  if (change === 'bold') expect(q.root.querySelector('strong')?.textContent).toBe('tra');
+  else expect(q.root.querySelector('img')).toBeTruthy();
   expect(button).toBeFalsy();
 });
 
