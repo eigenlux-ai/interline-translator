@@ -43,7 +43,7 @@ export class InputHint {
   private host: HTMLElement | null = null;
   private shadow: ShadowRoot | null = null;
   private undoDraft: HTMLElement | null = null;
-  private pendingRelease?: AbortController;
+  private readonly pendingReleases = new Map<string, AbortController>();
   private onUndoEnd?: () => void;
   private status: HTMLSpanElement | null = null;
   private announcementFrame: number | null = null;
@@ -226,7 +226,7 @@ export class InputHint {
    * Swap the spinner for a clickable "undo" affordance that restores the
    * original text. Auto-dismisses after {@link UNDO_MS}.
    */
-  undo(anchor: Element, onUndo: () => void, onEnd?: () => void): void {
+  undo(anchor: Element, onUndo: () => void, onEnd?: () => void, showShortcut = true): void {
     const pill = document.createElement('button');
     this.swapPill(pill);
     this.onUndoEnd = onEnd;
@@ -238,10 +238,12 @@ export class InputHint {
     arrow.textContent = '↩';
     pill.append(arrow, m.input_undo());
     // The controller handles Cmd/Ctrl+Z for DOM writes. Model editors handle their own shortcut.
-    const kbd = document.createElement('span');
-    kbd.className = 'kbd';
-    kbd.textContent = /mac/i.test(navigator.platform) ? '⌘Z' : 'Ctrl+Z';
-    pill.append(kbd);
+    if (showShortcut) {
+      const kbd = document.createElement('span');
+      kbd.className = 'kbd';
+      kbd.textContent = /mac/i.test(navigator.platform) ? '⌘Z' : 'Ctrl+Z';
+      pill.append(kbd);
+    }
     positionUnder(this.host!, anchor);
     // Keep pointer focus in the draft. Native click also covers keyboard and AT activation.
     pill.addEventListener('pointerdown', (event) => event.preventDefault());
@@ -250,23 +252,24 @@ export class InputHint {
     };
     pill.addEventListener('keydown', (event) => {
       isolateActivation(event);
-      if (event.key !== 'Enter' || event.repeat) return;
+      if (!event.isTrusted || event.key !== 'Enter' || event.repeat) return;
       // The native click removes the button on keydown. Its keyup then targets the draft.
-      this.pendingRelease?.abort();
-      const release = new AbortController();
-      this.pendingRelease = release;
       const code = event.code;
+      this.pendingReleases.get(code)?.abort();
+      const release = new AbortController();
+      this.pendingReleases.set(code, release);
+      release.signal.addEventListener('abort', () => this.pendingReleases.delete(code));
       window.addEventListener(
         'keydown',
         (down) => {
-          if (!down.repeat && down.key === 'Enter' && down.code === code) release.abort();
+          if (down.isTrusted && !down.repeat && down.key === 'Enter' && down.code === code) release.abort();
         },
         { capture: true, signal: release.signal }
       );
       window.addEventListener(
         'keyup',
         (up) => {
-          if (up.key !== 'Enter' || up.code !== code) return;
+          if (!up.isTrusted || up.key !== 'Enter' || up.code !== code) return;
           up.preventDefault();
           up.stopImmediatePropagation();
           release.abort();
@@ -285,8 +288,7 @@ export class InputHint {
   }
 
   dispose(): void {
-    this.pendingRelease?.abort();
-    this.pendingRelease = undefined;
+    for (const release of this.pendingReleases.values()) release.abort();
     this.hide();
   }
 

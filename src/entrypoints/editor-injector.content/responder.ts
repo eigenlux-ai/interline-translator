@@ -164,9 +164,10 @@ export function startResponder(): (() => void) | undefined {
       String(req.text ?? ''),
       typeof req.before === 'string' ? req.before : undefined,
       asRichSnapshot(req.rich),
-      req.undo === true
+      req.undo === true,
+      asRichSnapshot(req.expectedRich)
     )
-      .then((outcome) => reply(outcome.status, outcome.text))
+      .then((outcome) => reply(outcome.status, outcome.text, outcome.rich))
       .catch(() => reply('miss'));
   };
 

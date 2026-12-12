@@ -21,6 +21,12 @@ vi.mock('./injector-bridge', () => ({
 }));
 
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
+function releaseKey(target: Element, init: KeyboardEventInit) {
+  const event = new KeyboardEvent('keyup', { bubbles: true, cancelable: true, composed: true, ...init });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  return target.dispatchEvent(event);
+}
+
 function pressSpace(el: Element, init: KeyboardEventInit = {}, { trusted = true } = {}) {
   const e = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true, ...init });
   // Constructed events are untrusted by spec; the controller (rightly) ignores
@@ -239,6 +245,7 @@ describe('InputTranslator', () => {
     expect(input.value).toBe('hello');
 
     // Cmd+Z arrives as TWO keydowns: bare Meta first, then z+meta.
+    expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button .kbd')).toBeTruthy();
     const meta = new KeyboardEvent('keydown', { key: 'Meta', metaKey: true, bubbles: true, cancelable: true });
     Object.defineProperty(meta, 'isTrusted', { value: true });
     input.dispatchEvent(meta);
@@ -283,6 +290,69 @@ describe('InputTranslator', () => {
     }
   });
 
+  it('keeps an edit made in a microtask after a plain contenteditable paste', async () => {
+    const el = document.body.appendChild(document.createElement('div'));
+    el.contentEditable = 'true';
+    el.textContent = 'original';
+    el.focus();
+    translate.mockResolvedValue('translated');
+    const paste = vi.fn((event: ClipboardEvent) => {
+      el.textContent = event.clipboardData!.getData('text/plain');
+      if (el.textContent === 'translated') queueMicrotask(() => el.append(' plus sync'));
+    });
+    el.addEventListener('paste', paste);
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    vi.useFakeTimers();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(el);
+      await vi.advanceTimersByTimeAsync(200);
+      const undo = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+      undo?.click();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.textContent).toBe('translated plus sync');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+      expect(undo).toBeFalsy();
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['keydown', 'keyup', 'second Enter'])('isolates trusted Undo releases across %s', async (scenario) => {
+    const field = document.body.appendChild(document.createElement('input'));
+    field.value = 'original';
+    field.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    const send = vi.fn();
+    field.addEventListener('keyup', (event) => {
+      if (event.isTrusted) send(event.code);
+    });
+    const codes = scenario === 'second Enter' ? ['Enter', 'NumpadEnter'] : ['Enter'];
+    try {
+      for (const code of codes) {
+        for (let i = 0; i < 3; i++) pressSpace(field);
+        await tick();
+        pressSpace(field, { key: 'Tab' });
+        const undo = document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!;
+        const key = { key: 'Enter', code, bubbles: true, composed: true, cancelable: true };
+        if (scenario !== 'second Enter') {
+          field.addEventListener('focus', () => field.dispatchEvent(new KeyboardEvent(scenario, key)), { once: true });
+        }
+        pressSpace(undo, key);
+        undo.click();
+        expect(field.value).toBe('original');
+        expect(document.activeElement).toBe(field);
+      }
+      for (const code of codes) releaseKey(field, { key: 'Enter', code });
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      translator.stop();
+    }
+  });
+
   it.each(['new keydown', 'disable'])('releases Enter after the host swallowed keyup and a %s follows', async (end) => {
     const field = document.createElement('input');
     field.value = 'original';
@@ -303,11 +373,11 @@ describe('InputTranslator', () => {
       expect(document.activeElement).toBe(field);
       const send = vi.fn();
       field.addEventListener('keyup', send);
-      field.dispatchEvent(new KeyboardEvent('keyup', key));
+      releaseKey(field, key);
       expect(send).not.toHaveBeenCalled();
       if (end === 'disable') translator.stop();
       else pressSpace(field, key);
-      expect(field.dispatchEvent(new KeyboardEvent('keyup', key))).toBe(true);
+      expect(releaseKey(field, key)).toBe(true);
       expect(send).toHaveBeenCalledOnce();
     } finally {
       window.removeEventListener('keyup', swallow, true);
@@ -392,10 +462,7 @@ describe('InputTranslator', () => {
         input.addEventListener('keyup', sendOnRelease);
         document.addEventListener('keydown', pageShortcut);
         document.addEventListener('keyup', pageShortcut);
-        const release = (target: Element, releasedKey = key) =>
-          target.dispatchEvent(
-            new KeyboardEvent('keyup', { key: releasedKey, bubbles: true, cancelable: true, composed: true })
-          );
+        const release = (target: Element, releasedKey = key) => releaseKey(target, { key: releasedKey });
         try {
           expect(pressSpace(undo, { key, composed: true })).toBe(true);
           // Replay the native click default action that happy-dom does not synthesize.

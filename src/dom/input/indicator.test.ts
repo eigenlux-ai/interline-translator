@@ -109,12 +109,17 @@ it('passes unrelated releases and clears the pending Enter release on window blu
   hint.undo(draft, vi.fn());
   hint.focusUndo();
   const undo = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!.shadowRoot!.querySelector('button')!;
-  undo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, composed: true }));
+  const down = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, composed: true });
+  Object.defineProperty(down, 'isTrusted', { value: true });
+  undo.dispatchEvent(down);
   undo.click();
   const onRelease = vi.fn();
   draft.addEventListener('keyup', onRelease);
-  const release = (key: string, code: string) =>
-    draft.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true }));
+  const release = (key: string, code: string) => {
+    const up = new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true });
+    Object.defineProperty(up, 'isTrusted', { value: true });
+    return draft.dispatchEvent(up);
+  };
   expect(release('Shift', 'ShiftLeft')).toBe(true);
   expect(release('Enter', 'NumpadEnter')).toBe(true);
   window.dispatchEvent(new Event('blur'));

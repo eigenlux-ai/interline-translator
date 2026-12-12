@@ -81,6 +81,8 @@ export interface InjectRequest {
   text?: string;
   /** apply: expected model text. Only an initial translation tolerates trigger spaces. */
   before?: string;
+  /** apply: committed formatting to verify before restoring the original. */
+  expectedRich?: RichSnapshot;
   undo?: boolean;
   /** apply: restore this rich snapshot instead of `text` (undo only). */
   rich?: RichSnapshot;
@@ -92,7 +94,7 @@ export interface InjectResponse {
   status: InjectStatus;
   /** The editor's model text from a read or the verification of an applied write. */
   text?: string;
-  /** read: the editor's own rich serialization, when that adapter round-trips it. */
+  /** The editor's own rich serialization at read or verified commit. */
   rich?: RichSnapshot;
 }
 

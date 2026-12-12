@@ -25,7 +25,7 @@
  */
 
 import { getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
-import { injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
+import { confirmModelMiss, injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
 import { squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -92,7 +92,7 @@ function dispatchPaste(el: HTMLElement, value: string, own: (event: Event) => vo
 
 /** Keep the editor's throttled selection sync, but yield the selection before
  * a user's next editing event can replace the entire draft. */
-async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal) {
+async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, verifyFallback = false) {
   const selection = el.ownerDocument.defaultView?.getSelection();
   const original = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
   const backward =
@@ -171,6 +171,7 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal) {
     selectAllContent(el);
     owned = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
     await sleep(120);
+    if (verifyFallback && !(await confirmModelMiss(el))) return null;
     const active = getDeepActiveElement();
     if (
       interrupted ||
@@ -202,7 +203,12 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal) {
   }
 }
 
-async function replaceContentEditable(el: HTMLElement, value: string, signal?: AbortSignal): Promise<boolean> {
+async function replaceContentEditable(
+  el: HTMLElement,
+  value: string,
+  signal?: AbortSignal,
+  verifyFallback = false
+): Promise<boolean> {
   const before = el.textContent ?? '';
   // Identity no-op: the field (minus trigger-space residue) already reads as
   // the translation — success, and nothing to write.
@@ -214,18 +220,22 @@ async function replaceContentEditable(el: HTMLElement, value: string, signal?: A
   try {
     // Slate-family editors sync selection on a throttled listener (~100ms).
     // The guard restores the user's caret synchronously if they resume editing.
-    const guard = await preparePasteSelection(el, signal);
+    const guard = await preparePasteSelection(el, signal, verifyFallback);
     if (!guard) return false;
     try {
       if (signal?.aborted) return false;
       guard.paste(value);
       const pastedSnapshot = readEditableText(el);
+      const landed = replaced(el, value, before);
       // Async paste handlers may read Selection after their first await. Keep
       // our selection and editing guards alive until that work has settled.
       await sleep(15);
       if (guard.interrupted() || signal?.aborted) return false;
       const focused = getDeepActiveElement();
       if (focused !== el && !(focused && el.contains(focused))) return false;
+      // A successful synchronous paste ends the chain even if the host has
+      // edited it since. Only the exact translation can become an Undo baseline.
+      if (landed) return true;
       if (readEditableText(el) !== pastedSnapshot && !replaced(el, value, before)) return false;
       if (replaced(el, value, before)) return true;
     } catch (error) {
@@ -288,8 +298,10 @@ export async function replaceEditableText(
   opts: {
     expectedBefore?: string;
     expectedDomBefore?: string;
-    onModelCommit?: (text: string) => void;
-    onNativeCommit?: (text: string) => void;
+    onModelCommit?: (text: string, rich?: RichSnapshot) => void;
+    onDomCommit?: (text: string) => void;
+    domFallback?: boolean;
+    expectedRich?: RichSnapshot;
     onModelRace?: () => void;
     rich?: RichSnapshot;
     signal?: AbortSignal;
@@ -302,11 +314,16 @@ export async function replaceEditableText(
   if (undo && current !== opts.expectedDomBefore) return false;
   const mainWorld = isMainWorldEditor(el);
   // Undo must verify the same kind of state that the translation committed.
+  if (undo && opts.domFallback) {
+    if (!mainWorld || kind !== 'contenteditable' || opts.expectedBefore !== undefined) return false;
+    return replaceContentEditable(el as HTMLElement, value, opts.signal, true);
+  }
   if (undo && mainWorld !== (opts.expectedBefore !== undefined)) return false;
   if (mainWorld) {
     const outcome = await injectViaMainWorld(el, value, {
       ...(opts.expectedBefore !== undefined ? { expectedBefore: opts.expectedBefore } : {}),
       ...(opts.rich ? { rich: opts.rich } : {}),
+      ...(opts.expectedRich ? { expectedRich: opts.expectedRich } : {}),
       ...(undo ? { undo } : {}),
       onModelCommit: opts.onModelCommit,
     });
@@ -317,14 +334,10 @@ export async function replaceEditableText(
     }
     // 'miss': a native field matching the main-world list is a hidden conduit
     // (Monaco/CM5) — writing IT would change nothing visible while reporting
-    // success. Only initial contenteditable translations can use the DOM
-    // fallback. A model Undo needs the adapter to verify its exact baseline.
+    // success. A model Undo needs the adapter to verify its exact baseline.
     if (undo || kind !== 'contenteditable') return false;
     if (opts.signal?.aborted || readEditableText(el) !== current) return false;
-    return replaceContentEditable(el as HTMLElement, value, opts.signal);
-  }
-
-  if (
+  } else if (
     !undo &&
     opts.expectedBefore !== undefined &&
     current !== opts.expectedBefore &&
@@ -334,8 +347,10 @@ export async function replaceEditableText(
   if (kind === 'input' || kind === 'textarea') {
     const field = el as HTMLInputElement | HTMLTextAreaElement;
     const committed = field.value === value ? value : setNativeValue(field, value);
-    opts.onNativeCommit?.(committed);
+    opts.onDomCommit?.(committed);
     return true;
   }
-  return replaceContentEditable(el as HTMLElement, value, opts.signal);
+  const applied = await replaceContentEditable(el as HTMLElement, value, opts.signal);
+  if (applied) opts.onDomCommit?.(value);
+  return applied;
 }

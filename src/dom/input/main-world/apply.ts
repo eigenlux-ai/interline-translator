@@ -21,13 +21,13 @@
  *      editors that paint async (CodeMirror, Monaco) can't false-negative.
  *
  * The pure builders (`buildLexicalState`, `slateStart/End/Text`, `lexicalText`,
- * `textToParagraphHtml`) are exported for unit tests; the instance glue needs a
- * real editor and is verified in a live browser.
+ * `textToParagraphHtml`) are exported for unit tests. Editor integration tests
+ * also exercise the bridge with real editor libraries.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- page-realm editor instances are untyped by nature */
 
-import { squashWhitespace, stripTriggerSpaces, type RichSnapshot } from '../protocol';
+import { stripTriggerSpaces, type RichSnapshot } from '../protocol';
 
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -45,6 +45,9 @@ const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export interface EditorHandle {
   read: () => string;
   write: (text: string) => void;
+  /** Predict the model's plain-text representation before host callbacks can edit it. */
+  normalize?: (text: string) => string;
+  cutHistory?: () => void;
   readRich?: () => string;
   writeRich?: (snapshot: string) => void;
 }
@@ -317,6 +320,8 @@ function quillAdapter(el: Element): EditorHandle | null {
     read: () =>
       typeof quill.getText === 'function' ? String(quill.getText()).replace(/\n$/, '') : (body.textContent ?? ''),
     write: (text) => quill.setText(text, 'user'), // replaces the whole document
+    normalize: (text) => text.replace(/\r\n?/g, '\n').replace(/\n$/, ''),
+    cutHistory: () => quill.history?.cutoff?.(),
     // dangerouslyPasteHTML(html) replaces the whole document through the
     // clipboard matchers, so Quill re-parses its own markup into deltas — the
     // one HTML entry point that keeps its model in sync. `getSemanticHTML` is
@@ -452,7 +457,15 @@ function codemirrorAdapter(el: Element): EditorHandle | null {
     return {
       // Model truth — `.cm-content` textContent is only the VIRTUALIZED viewport.
       read: () => String(view.state.doc.toString()),
-      write: (text) => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } }),
+      normalize: (text) => view.state.toText?.(text).toString() ?? text,
+      write: (text) =>
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: text },
+          // A replacement never joins preceding typing. When exposed, the host's
+          // own annotation also separates the following input (identity matters).
+          userEvent: 'input.replace',
+          annotations: view.isolateHistory?.of('full'),
+        }),
     };
   }
   // CM5: the hidden textarea conduit sits inside `.CodeMirror`; the search
@@ -462,6 +475,7 @@ function codemirrorAdapter(el: Element): EditorHandle | null {
   if (cm5 && typeof cm5.setValue === 'function') {
     return {
       read: () => (typeof cm5.getValue === 'function' ? String(cm5.getValue()) : ''),
+      normalize: (text) => cm5.splitLines?.(text).join(cm5.lineSeparator()) ?? text,
       write: (text) => cm5.setValue(text),
     };
   }
@@ -485,6 +499,8 @@ function monacoAdapter(el: Element): EditorHandle | null {
   if (!ed || !model || typeof ed.executeEdits !== 'function') return null;
   return {
     read: () => (typeof model.getValue === 'function' ? String(model.getValue()) : ''),
+    normalize: (text) => text.replace(/\r\n?|\n/g, model.getEOL?.() ?? '\n'),
+    cutHistory: () => ed.pushUndoStop?.(),
     write: (text) => ed.executeEdits('interline', [{ range: model.getFullModelRange(), text }]),
   };
 }
@@ -505,7 +521,13 @@ function prosemirrorAdapter(el: Element): EditorHandle | null {
     read: () => String(view.state.doc.textBetween(0, view.state.doc.content.size, '\n')),
     write: (text) => {
       const { state } = view;
-      view.dispatch(state.tr.insertText(text, 0, state.doc.content.size));
+      const tr = state.tr.insertText(text, 0, state.doc.content.size);
+      // prosemirror-history stores closeHistory as transaction metadata.
+      // Bundled hosts commonly expose only the view, not the module helper.
+      const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
+      if (!state.history$ && !view.closeHistory) return view.dispatch(tr);
+      view.dispatch(closeHistory(tr));
+      view.dispatch(closeHistory(view.state.tr));
     },
   };
 }
@@ -570,7 +592,9 @@ export function readEditor(el: Element): EditorRead | null {
   return { text };
 }
 
-type ApplyOutcome = { status: 'applied'; text: string } | { status: 'raced' | 'miss'; text?: never };
+// Only an exact commit gets an Undo receipt. An applied write without one
+// still ends the chain, since another strategy would overwrite host edits.
+type ApplyOutcome = { status: 'applied' | 'raced' | 'miss'; text?: string; rich?: RichSnapshot };
 
 /**
  * Replace the document of the editor owning `el` with `text`.
@@ -592,7 +616,8 @@ export async function applyToEditor(
   text: string,
   expectedBefore?: string,
   rich?: RichSnapshot,
-  undo = false
+  undo = false,
+  expectedRich?: RichSnapshot
 ): Promise<ApplyOutcome> {
   const hit = resolveEditor(el);
   if (!hit) return { status: 'miss' };
@@ -601,6 +626,9 @@ export async function applyToEditor(
   let before: string;
   try {
     before = handle.read();
+    if (expectedRich && (expectedRich.adapter !== hit.name || handle.readRich?.() !== expectedRich.data)) {
+      return { status: 'raced' };
+    }
   } catch {
     return { status: 'miss' };
   }
@@ -609,39 +637,38 @@ export async function applyToEditor(
   if (expectedBefore !== undefined && before !== expectedBefore && baseline !== expectedBefore) {
     return { status: 'raced' };
   }
-  if (before === text || baseline === text) return { status: 'applied', text: before };
+  if (before === text || baseline === text) return { status: 'applied' };
 
   // Only ever back into the adapter that produced it: the payload is opaque, so
   // handing CKEditor's HTML to Lexical's state parser would corrupt the document
   // we are supposed to be rescuing.
   const snapshot = rich?.adapter === hit.name ? rich.data : undefined;
+  let expected: string;
   try {
+    expected = handle.normalize?.(text) ?? text;
+    handle.cutHistory?.();
     if (snapshot !== undefined && handle.writeRich) handle.writeRich(snapshot);
     else handle.write(text);
   } catch {
     return { status: 'miss' }; // exactly one adapter writes
   }
 
-  // Only a synchronous read can attribute editor-specific normalization to this write.
-  // A deferred commit must match the requested text exactly.
   try {
+    handle.cutHistory?.();
     const immediate = handle.read();
+    const committedRich = handle.readRich?.();
     await settle(24); // let the editor's own update cycle flush before reading back
     const now = handle.read();
-    const deferredCommit = immediate === before && now === text;
+    const deferredCommit = immediate === before && now === expected;
     if (now !== immediate && !deferredCommit) return { status: 'raced' };
-    // Whitespace-squashed containment: adapters serialize block boundaries
-    // differently than the \n's in `text` (see squashWhitespace) — an exact
-    // includes() false-misses a landed multi-line write, and the resulting
-    // 'miss' sends the bridge to the DOM chain, which then mangles the very
-    // editor that just applied cleanly.
-    const wanted = squashWhitespace(text);
-    const changed = (undo ? now : stripTriggerSpaces(now)) !== baseline;
-    if (wanted && squashWhitespace(now).includes(wanted) && changed) {
-      return { status: 'applied', text: now };
+    if (now === before) return { status: now === expected ? 'applied' : 'miss' };
+    if (now !== expected) return { status: 'applied' };
+    if (committedRich !== undefined) {
+      if (deferredCommit || handle.readRich?.() !== committedRich) return { status: 'raced' };
+      return { status: 'applied', text: now, rich: { adapter: hit.name, data: committedRich } };
     }
+    return { status: 'applied', text: now };
   } catch {
     return { status: 'raced' };
   }
-  return { status: 'miss' };
 }

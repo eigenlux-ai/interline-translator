@@ -50,7 +50,7 @@ export function isMainWorldEditor(el: Element): boolean {
 function request(
   op: InjectOp,
   el: Element | null,
-  extra: { text?: string; before?: string; undo?: boolean; rich?: RichSnapshot },
+  extra: { text?: string; before?: string; undo?: boolean; rich?: RichSnapshot; expectedRich?: RichSnapshot },
   timeoutMs: number
 ): Promise<InjectResponse | null> {
   return new Promise((resolve) => {
@@ -124,6 +124,11 @@ export async function readViaMainWorld(el: Element, timeoutMs = 600): Promise<Ed
   return { text: res.text, ...(rich ? { rich } : {}) };
 }
 
+/** A timeout cannot confirm that the DOM still has no backing model. */
+export async function confirmModelMiss(el: Element): Promise<boolean> {
+  return (await request('read', el, {}, 600))?.status === 'miss';
+}
+
 /**
  * Ask the main-world injector to replace the target editor's document.
  * `expectedBefore` (trigger-space-stripped) makes the write atomic: the
@@ -138,7 +143,8 @@ export async function injectViaMainWorld(
   opts: {
     expectedBefore?: string;
     undo?: boolean;
-    onModelCommit?: (text: string) => void;
+    onModelCommit?: (text: string, rich?: RichSnapshot) => void;
+    expectedRich?: RichSnapshot;
     rich?: RichSnapshot;
     timeoutMs?: number;
   } = {}
@@ -150,11 +156,12 @@ export async function injectViaMainWorld(
       text,
       ...(opts.expectedBefore !== undefined ? { before: opts.expectedBefore } : {}),
       ...(opts.undo ? { undo: true } : {}),
+      ...(opts.expectedRich ? { expectedRich: opts.expectedRich } : {}),
       ...(opts.rich !== undefined ? { rich: opts.rich } : {}),
     },
     opts.timeoutMs ?? 1200
   );
   const status: InjectStatus | undefined = res?.status;
-  if (status === 'applied' && typeof res?.text === 'string') opts.onModelCommit?.(res.text);
+  if (status === 'applied' && typeof res?.text === 'string') opts.onModelCommit?.(res.text, asRichSnapshot(res.rich));
   return status === 'applied' || status === 'raced' ? status : 'miss';
 }

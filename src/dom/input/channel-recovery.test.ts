@@ -268,7 +268,7 @@ it('preserves a CodeMirror 5 model-only trailing space on Undo', async () => {
   expect(
     await replaceEditableText(conduit, 'textarea', 'translated', { expectedBefore: 'original', onModelCommit })
   ).toBe(true);
-  expect(onModelCommit).toHaveBeenCalledWith('translated');
+  expect(onModelCommit).toHaveBeenCalledWith('translated', undefined);
   expect(model).toBe('translated');
   model += ' ';
   expect(

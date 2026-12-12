@@ -81,6 +81,8 @@ export class InputTranslator {
     kind: EditableKind;
     original: string;
     modelAfter?: string;
+    richAfter?: RichSnapshot;
+    domFallback: boolean;
     domAfter: string;
     rich?: RichSnapshot;
   } | null = null;
@@ -141,10 +143,14 @@ export class InputTranslator {
     // "accepted, moved on". Bare modifiers pass through — Cmd+Z arrives as a
     // Meta keydown first, and eating the window there would kill the shortcut.
     if (this.lastEdit) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-        if (this.lastEdit.modelAfter !== undefined || readEditableText(this.lastEdit.el) !== this.lastEdit.domAfter) {
-          this.hint.hide();
-          return;
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+        const { modelAfter, domFallback, el, domAfter } = this.lastEdit;
+        if (!this.hint.ownsEvent(e)) {
+          if (modelAfter !== undefined || domFallback) return;
+          if (readEditableText(el) !== domAfter) {
+            this.hint.hide();
+            return;
+          }
         }
         e.preventDefault();
         e.stopPropagation(); // the page's own undo must not also fire
@@ -272,18 +278,20 @@ export class InputTranslator {
         this.hint.hide();
         return;
       }
-      const requiresModelReceipt = isMainWorldEditor(el);
+      const hostUndo = isMainWorldEditor(el);
       let modelAfter: string | undefined;
-      let nativeAfter: string | undefined;
+      let richAfter: RichSnapshot | undefined;
+      let domCommit: string | undefined;
       let raced = false;
       const applied = await replaceEditableText(el, kind, translated, {
         expectedBefore: baseline,
         signal,
-        onModelCommit: (text) => {
+        onModelCommit: (text, rich) => {
           modelAfter = text;
+          richAfter = rich;
         },
-        onNativeCommit: (text) => {
-          nativeAfter = text;
+        onDomCommit: (text) => {
+          domCommit = text;
         },
         onModelRace: () => {
           raced = true;
@@ -295,22 +303,22 @@ export class InputTranslator {
         this.hint.hide();
       } else if (applied) {
         const domAfter = readEditableText(el);
-        // Older responders accept writes but cannot enforce an exact Undo baseline.
-        if (
-          (nativeAfter !== undefined && domAfter !== nativeAfter) ||
-          (requiresModelReceipt && modelAfter === undefined)
-        ) {
+        // Only a verified DOM write without an original model can use DOM Undo.
+        // An applied model write without a receipt must never take this path.
+        if (modelAfter === undefined && (domAfter !== domCommit || model)) {
           this.hint.hide();
           return;
         }
-        const edit = { el, kind, original: baseline, modelAfter, domAfter, rich: model?.rich };
+        const domFallback = hostUndo && modelAfter === undefined;
+        const edit = { el, kind, original: baseline, modelAfter, richAfter, domFallback, domAfter, rich: model?.rich };
         this.lastEdit = edit;
         this.hint.undo(
           el,
           () => this.restoreLast(),
           () => {
             if (this.lastEdit === edit) this.lastEdit = null;
-          }
+          },
+          !hostUndo
         );
       } else {
         // The write didn't land (editor fought every strategy). The draft is
@@ -337,6 +345,8 @@ export class InputTranslator {
     void replaceEditableText(e.el, e.kind, e.original, {
       expectedBefore: e.modelAfter,
       expectedDomBefore: e.domAfter,
+      domFallback: e.domFallback,
+      expectedRich: e.richAfter,
       rich: e.rich,
     });
     this.lastEdit = null;
