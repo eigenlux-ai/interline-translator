@@ -8,7 +8,7 @@ import { schema } from 'prosemirror-schema-basic';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import Quill from 'quill';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { startResponder } from '@/entrypoints/editor-injector.content/responder';
 import { InputTranslator } from './index';
 import { closeInjectorPort, receiveInjectorPortOffer, resetInjectorPortForTests } from './port-handshake';
@@ -298,6 +298,13 @@ it.each(['microtask', 'before click'])('keeps Quill bold formatting added after 
   if (when === 'microtask') expect(button).toBeFalsy();
 });
 
+// Monaco's ESM graph is large; a cold import under the full parallel suite can
+// exceed the default test timeout, so load it once up front.
+let monaco: typeof import('monaco-editor/esm/vs/editor/editor.api.js');
+beforeAll(async () => {
+  monaco = await import('monaco-editor/esm/vs/editor/editor.api.js');
+}, 60_000);
+
 it.each(['recent typing', 'synchronous callback edit'])('preserves Monaco %s', async (scenario) => {
   // Monaco measures text on a canvas, which happy-dom does not implement.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
@@ -306,7 +313,6 @@ it.each(['recent typing', 'synchronous callback edit'])('preserves Monaco %s', a
       { get: (t, key) => Reflect.get(t, key) ?? (() => {}) }
     ) as unknown as CanvasRenderingContext2D
   );
-  const monaco = await import('monaco-editor/esm/vs/editor/editor.api.js');
   vi.stubGlobal('monaco', monaco);
   const div = document.body.appendChild(document.createElement('div'));
   const editor = monaco.editor.create(div, {
