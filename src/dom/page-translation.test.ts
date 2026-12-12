@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import CodeMirror from 'codemirror';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DATA_OMNI } from '@/constants';
 import { PageTranslator as BasePageTranslator, type PageTranslatorOptions } from './page-translation';
@@ -454,6 +455,47 @@ describe('PageTranslator', () => {
     expect(sampled).toContain('Harbor logbook notes');
     expect(sampled).not.toContain('Confidential draft');
     pt.stop();
+  });
+
+  it('samples public prose without CodeMirror 5, other editors or opted-out subtrees', async () => {
+    const prose = 'External reading exercise '.repeat(30).trim();
+    document.body.innerHTML = `<p>${prose}</p>
+      <div class="monaco-editor"><p>MonacoDraft</p></div>
+      <div class="CodeMirror">OtherDraft</div>
+      <div translate="no">Private notes</div><div class="notranslate">Private comments</div>
+      <div contenteditable="plaintext-only">Private draft</div>`;
+    const cm = CodeMirror(document.body, { value: '', viewportMargin: Infinity });
+    cm.setValue('ConfidentialDraftAlpha');
+    expect(cm.getWrapperElement().textContent).toContain('ConfidentialDraftAlpha');
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    pt.start();
+    await waitFor(() => summarizePage.mock.calls.length > 0);
+    expect(summarizePage).toHaveBeenCalledWith(prose, 'zh-CN');
+    expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual([prose]);
+  });
+
+  it.each([true, false])('skips inline editors and preserves edits on stop (richText=%s)', async (richText) => {
+    document.body.innerHTML = `<p>Public paragraph</p>
+      <p>Project title: <span contenteditable="true">DraftBeta</span></p>
+      <p>Notes: <code><span contenteditable>NestedDraft</span></code></p>
+      <p><a contenteditable="plaintext-only">LinkDraft</a></p>`;
+    const editor = document.querySelector('[contenteditable]')!;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0, richText });
+    pt.start();
+    await waitFor(() => document.querySelector(`[${DATA_OMNI.state}="done"]`) !== null);
+    expect(document.querySelectorAll('[contenteditable]')).toHaveLength(3);
+    expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual(['Public paragraph']);
+    editor.textContent = 'RevisedDraft';
+    await tick();
+    pt.stop();
+    expect(document.querySelector('[contenteditable]')).toBe(editor);
+    expect(editor.textContent).toBe('RevisedDraft');
+    expect(JSON.stringify(translateBatch.mock.calls)).not.toContain('RevisedDraft');
   });
 
   it('a designMode document (an iframe rich-text editor) is never translated or sampled', async () => {

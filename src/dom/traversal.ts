@@ -29,7 +29,7 @@ import {
   isSkippedElement,
 } from './filter';
 import { serializeInline, type SerializedInline } from './inject/placeholder';
-import { DROP_FROM_GLOSS } from './policy';
+import { DROP_FROM_GLOSS, EDITOR_SELECTOR } from './policy';
 import { anyShadowRoot } from './shadow';
 import { isHidden, isVisuallyHidden, visibleText } from './visibility';
 
@@ -227,7 +227,9 @@ export function* walkTranslationUnits(
       // fall through — slotted light children below are rendered content too
     }
 
-    if (isLeafBlock(el, probeShadow) && !isLinkGroup(el)) {
+    // Recurse around editors before the leaf probe reads textContent. Even an
+    // opaque placeholder would otherwise clone a live, unsaved second editor.
+    if (!el.querySelector(EDITOR_SELECTOR) && isLeafBlock(el, probeShadow) && !isLinkGroup(el)) {
       // Gate on VISIBLE text: an icon-only link whose only text is sr-only is
       // skipped (no invisible translation, no brand-name mangling).
       if (hasTranslatableText(visibleText(el))) {

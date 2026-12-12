@@ -44,7 +44,7 @@ import {
 } from './inject/wrapper';
 import { onUrlChange } from './listen';
 import { getPageContext, type PageContext } from './page-context';
-import { TABLE_INTERNAL_DISPLAYS, TABLE_PARENT_TAGS } from './policy';
+import { EDITOR_SELECTOR, TABLE_INTERNAL_DISPLAYS, TABLE_PARENT_TAGS } from './policy';
 import { detectSaysSkip, scriptSaysSkip, skipPolicy, type SkipPolicy } from './skip-policy';
 import { walkTranslationUnits, type TranslationUnit } from './traversal';
 import { isHidden, isVisuallyHidden, visibleText } from './visibility';
@@ -295,10 +295,9 @@ export class PageTranslator {
     this.pageContext = getPageContext(this.root, this.contextScope, async () => {
       // Sample only when this view first needs an overview. Toggling
       // translation must not generate a new paraphrase.
-      if ((this.root.textContent ?? '').replace(/\s+/g, ' ').trim().length < 600) return '';
-      const text = sampleText(this.root as HTMLElement);
+      const text = sampleText(this.root as HTMLElement, 8000);
       if (text.length < 600) return '';
-      return getTranslationService().summarizePage(text.slice(0, 8000), this.opts.target);
+      return getTranslationService().summarizePage(text, this.opts.target);
     });
     return this.pageContext;
   }
@@ -1628,21 +1627,26 @@ function isUnchanged(translated: string, serialized: string, visible: string): b
   return v !== s && t === v; // visible-branch only when placeholders were present
 }
 
-const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
-
 /**
  * The rendered text of `root` for the page overview, without what the user is
  * writing: an editable region (or a designMode document) is a draft, never
  * page content, and must not reach the summary request.
  */
-function sampleText(root: HTMLElement): string {
+function sampleText(root: HTMLElement, limit: number): string {
   if (root.ownerDocument.designMode === 'on' || root.isContentEditable) return '';
-  let text = squash(root.innerText ?? root.textContent ?? '');
-  for (const editor of root.querySelectorAll<HTMLElement>('[contenteditable]')) {
-    const mode = editor.getAttribute('contenteditable');
-    if (mode !== '' && mode !== 'true' && mode !== 'plaintext-only') continue;
-    const draft = squash(editor.innerText ?? editor.textContent ?? '');
-    if (draft) text = squash(text.replace(draft, ' ')); // a nested editor's text is already gone
-  }
-  return text;
+  let text = '';
+  const excluded = `${EDITOR_SELECTOR}, [translate="no" i], .notranslate, textarea, script, style, noscript, template, [${DATA_OMNI.translated}]`;
+  const visit = (el: Element) => {
+    if (el.matches(excluded) || isHidden(el) || isVisuallyHidden(el)) return;
+    for (const child of el.childNodes) {
+      if (text.length >= limit) return;
+      if (child.nodeType === Node.ELEMENT_NODE) visit(child as Element);
+      else if (child.nodeType === Node.TEXT_NODE) {
+        const part = child.textContent?.replace(/\s+/g, ' ').trim();
+        if (part) text += (text ? ' ' : '') + part;
+      }
+    }
+  };
+  visit(root);
+  return text.slice(0, limit);
 }
