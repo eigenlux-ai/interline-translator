@@ -157,9 +157,11 @@ export default function OptionsApp() {
           <Text size="xs" c="dimmed">
             Interline · 行间
           </Text>
-          <Text size="xs" c="dimmed">
-            {m.options_footer_autosave()}
-          </Text>
+          {['general', 'video-subtitles', 'glossary', 'sites'].includes(active) && (
+            <Text size="xs" c="dimmed">
+              {m.options_footer_autosave()}
+            </Text>
+          )}
         </footer>
       </div>
     </div>

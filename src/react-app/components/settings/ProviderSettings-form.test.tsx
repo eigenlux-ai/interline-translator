@@ -9,6 +9,7 @@ import { DEFAULT_THEME, luminance, MantineProvider } from '@mantine/core';
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Config, ProviderConfig } from '@/data/models';
+import { syncUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { defaultConfig } from '@/services/config/schema';
 import ProviderSettings, { providerInUse, withFirstKey } from './ProviderSettings';
@@ -26,6 +27,7 @@ const controlsCss = readFileSync('src/react-app/components/settings/SettingsCont
 
 afterEach(() => {
   cleanup();
+  syncUiLocale('en', 'en');
   vi.clearAllMocks();
 });
 
@@ -60,6 +62,28 @@ function setup(provider: ProviderConfig, edit: (c: Config) => void = () => {}) {
 
 const saved = (onSave: ReturnType<typeof setup>['onSave']) =>
   onSave.mock.calls.at(-1)![0].providers.find((p) => p.id === 'oai')!;
+
+it.each(['fr', 'de'])('wraps the edit actions and their row in narrow layouts (%s)', (locale) => {
+  syncUiLocale(locale, 'en');
+  const { card } = setup(llm());
+  fireEvent.change(card().getByLabelText(m.provider_model()), { target: { value: 'new' } });
+  const actions = card().getByText(m.provider_validate_and_save()).closest('button')!.parentElement!;
+  expect(actions.style.getPropertyValue('--group-wrap')).toBe('wrap');
+  expect(actions.style.maxWidth).toBe('100%');
+  expect(actions.parentElement!.style.getPropertyValue('--group-wrap')).toBe('wrap');
+});
+
+it('exposes a localized keyboard toggle for API key visibility', async () => {
+  syncUiLocale('de', 'en');
+  const { card } = setup(llm());
+  const button = await card().findByRole('button', { pressed: false });
+  expect(button.tabIndex).toBe(0);
+  expect(button.getAttribute('aria-label')).toBe(m.provider_api_key_toggle());
+  expect(button.title).toBe(m.provider_api_key_toggle());
+  fireEvent.keyDown(button, { key: 'Enter' });
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  expect(card().getByLabelText(m.provider_api_key())).toHaveProperty('type', 'text');
+});
 
 describe('engines in use', () => {
   it('names who relies on an engine', () => {

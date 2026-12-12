@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sendMessage } from '@/core/messaging';
 import type { CacheConfig, Config } from '@/data/models';
 import { m } from '@/paraglide/messages';
-import { getLocale } from '@/paraglide/runtime';
+import { getLocale, locales } from '@/paraglide/runtime';
 import { defaultConfig } from '@/services/config/schema';
 import CacheSettings from './CacheSettings';
 
@@ -42,8 +42,9 @@ describe('cache settings', () => {
     expect(request).toHaveBeenCalledWith('getCacheStats', undefined);
     expect(view.getByTestId('cache-count-page').textContent).toBe(m.cache_entries({ count: '12' }));
     expect(view.getByTestId('cache-count-subtitle').textContent).toBe(m.cache_entries({ count: '3' }));
+    expect(view.getByRole('button', { name: `${m.cache_clear()} ${m.cache_subtitle_title()}` })).toBeTruthy();
     await act(async () => {
-      fireEvent.click(view.getAllByRole('button', { name: m.cache_clear() })[0]);
+      fireEvent.click(view.getByRole('button', { name: `${m.cache_clear()} ${m.cache_page_title()}` }));
     });
     expect(request).toHaveBeenLastCalledWith('clearTranslationCache', 'page');
     expect(view.getByTestId('cache-count-page').textContent).toBe(m.cache_entries({ count: '0' }));
@@ -91,6 +92,14 @@ describe('cache settings', () => {
     expect(vi.mocked(sendMessage).mock.calls.filter(([type]) => type === 'clearTranslationCache')).toHaveLength(1);
     expect(sendMessage).toHaveBeenLastCalledWith('clearTranslationCache', 'all');
     expect(view.getByRole('status').textContent).toBe(m.cache_failed({ error: 'Unauthorized cache request' }));
+  });
+
+  it('documents both renewal intervals in every locale', () => {
+    for (const locale of locales) {
+      const note = m.cache_note_renew({}, { locale });
+      expect(note).toContain('24');
+      expect(note).toContain('12');
+    }
   });
 
   it('describes the active expiry rule and greys out the policy when the cache is off', async () => {

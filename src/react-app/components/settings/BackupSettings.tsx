@@ -15,6 +15,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, Badge, Button, Group, Paper, Popover, Stack, Text } from '@mantine/core';
+import { sendMessage } from '@/core/messaging';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
 import { effectiveApiKey, providerRunNeedsKey, type Config } from '@/data/models';
@@ -23,6 +24,7 @@ import { migrate } from '@/services/config/migrations/v001';
 import { withoutQuery } from '@/services/config/provider-endpoint';
 import { configSchema, defaultConfig } from '@/services/config/schema';
 import { getTranslationService } from '@/services/translation/contract';
+import CachePolicyConfirmation, { needsCachePreview, type PendingCacheDeletion } from './CachePolicyConfirmation';
 import { draftValidationPatch, providerConnFingerprint } from './ProviderSettings';
 import cls from './SettingsControls.module.css';
 import SettingsSection from './SettingsSection';
@@ -239,7 +241,8 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
     setChecking(false);
   };
 
-  const persist = async (next: Config, importing: boolean) => {
+  const [pending, setPending] = useState<PendingCacheDeletion | null>(null);
+  const persist = async (next: Config, importing: boolean, confirmed = false) => {
     if (savingRef.current) return;
     savingRef.current = true;
     inspection.current++; // reset/import invalidates any older file read
@@ -248,6 +251,17 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
     setSaving(true);
     setStatus(null);
     try {
+      if (!confirmed && needsCachePreview(config.cache, next.cache)) {
+        const count = await sendMessage('previewCachePolicy', next.cache);
+        if (count > 0) {
+          setConfirmingReset(false);
+          return setPending({
+            enabled: next.cache.enabled,
+            count,
+            onConfirm: () => void persist(next, importing, true),
+          });
+        }
+      }
       await onSave(next);
       setParsedPreview(null);
       setConfirmingReset(false);
@@ -498,6 +512,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
           </Alert>
         )}
       </Stack>
+      <CachePolicyConfirmation pending={pending} onClose={() => setPending(null)} />
     </SettingsSection>
   );
 }

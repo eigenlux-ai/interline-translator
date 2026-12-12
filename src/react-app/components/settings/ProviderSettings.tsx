@@ -628,6 +628,11 @@ function ProviderCard({
             />
             <PasswordInput
               label={m.provider_api_key()}
+              visibilityToggleFocusable
+              visibilityToggleButtonProps={{
+                'aria-label': m.provider_api_key_toggle(),
+                title: m.provider_api_key_toggle(),
+              }}
               size="xs"
               placeholder="sk-…"
               value={view.apiKeys[0] ?? ''}
@@ -802,11 +807,11 @@ function ProviderCard({
                 </Button>
               </Group>
             ) : dirty ? (
-              <Group justify="space-between" align="center" gap="sm" wrap="nowrap">
+              <Group justify="space-between" align="center" gap="sm" wrap="wrap">
                 <Text size="xs" c="dimmed">
                   {m.provider_edit_pending()}
                 </Text>
-                <Group gap="xs" wrap="nowrap">
+                <Group gap="xs" wrap="wrap" maw="100%">
                   <Button size="compact-xs" variant="subtle" disabled={validating} onClick={discard}>
                     {m.provider_discard_changes()}
                   </Button>
