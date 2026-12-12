@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 — 2026-12-12
+
+- Translate content inside sub-frames, such as embedded forms and app shells. The top page still owns the on/off state, and every frame follows it.
+- Re-translate a page, a selection or video subtitles while skipping cached results, from the floating-ball panel, the selection card or the subtitle panel.
+- Add a Cache section to the settings page: see how many page and subtitle translations are stored, clear either kind, and choose whether the cache is on, how long entries last and whether use renews them. Changes that delete entries, including importing a backup or restoring defaults, show how many entries will be removed and ask first.
+- Never switch to another translation service on its own. An engine in use can no longer be deleted or switched off, and edits to a validated engine take effect only after it validates again.
+- Keep custom headers and base-URL query parameters on every provider request, and separate cache entries by custom headers.
+- Keep drafts out of page translation and page summaries: editable regions and code editors are skipped, and summaries leave out collapsed sections and pages that opt out of translation.
+- Make **Undo** after input translation safe in common editors (Quill, CodeMirror, ProseMirror, TipTap, Monaco) and plain fields. Undo restores the original only while the field still holds the inserted translation, keeps each editor's own undo history intact, and never removes later edits.
+- Refine the settings page, floating ball, selection card and subtitle controls: clearer focus rings, contrast, motion and confirmations, accessible names in all 12 languages, and controls that wrap on narrow windows.
+- Translate drafts in frames whose top page has no web address, and apply site rules of the embedding page to input translation.
+- Upgrade Mantine to 9.9.1.
+
+No new browser permissions. Existing settings and cached translations remain compatible; the cache defaults to on, 30 days, renewed on use.
+
 ## 1.2.1 — 2026-11-26
 
 - Fix a loop that made translated navigation tabs flicker as they moved into an overflow menu. On GitHub, the license tab now keeps its translation when it folds into **More** and when it returns to the tab bar.
