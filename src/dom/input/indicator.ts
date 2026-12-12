@@ -112,7 +112,7 @@ export class InputHint {
         .undo { pointer-events: auto; cursor: pointer; }
         .undo:hover, .undo:focus-visible { color: #A73522; }
         .undo:active { transform: scale(0.98); }
-        .undo:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+        .undo:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
         :host(.dark) .undo:hover, :host(.dark) .undo:focus-visible { color: #F28B76; }
         .fail { color: #A81D2D; }
         :host(.dark) .fail { color: #E97B87; }
@@ -249,7 +249,23 @@ export class InputHint {
     const isolateActivation = (event: KeyboardEvent) => {
       if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
     };
-    pill.addEventListener('keydown', isolateActivation);
+    pill.addEventListener('keydown', (event) => {
+      isolateActivation(event);
+      if (event.key !== 'Enter' || event.repeat) return;
+      // The native click removes the button on keydown. Its keyup then targets the draft.
+      const release = new AbortController();
+      window.addEventListener(
+        'keyup',
+        (up) => {
+          if (up.key !== 'Enter' || up.code !== event.code) return;
+          up.preventDefault();
+          up.stopImmediatePropagation();
+          release.abort();
+        },
+        { capture: true, signal: release.signal }
+      );
+      window.addEventListener('blur', () => release.abort(), { signal: release.signal });
+    });
     pill.addEventListener('keyup', isolateActivation);
     pill.addEventListener('click', () => {
       onUndo();

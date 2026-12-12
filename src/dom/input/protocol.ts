@@ -79,8 +79,9 @@ export interface InjectRequest {
   op: InjectOp;
   /** apply: the replacement text. */
   text?: string;
-  /** apply: expected current text (trigger-space-stripped) — atomic race check. */
+  /** apply: expected model text. Only an initial translation tolerates trigger spaces. */
   before?: string;
+  undo?: boolean;
   /** apply: restore this rich snapshot instead of `text` (undo only). */
   rich?: RichSnapshot;
 }
@@ -89,7 +90,7 @@ export interface InjectResponse {
   __omni: typeof INJECT_RES;
   id: string;
   status: InjectStatus;
-  /** read: the editor's model text. */
+  /** The editor's model text from a read or the verification of an applied write. */
   text?: string;
   /** read: the editor's own rich serialization, when that adapter round-trips it. */
   rich?: RichSnapshot;

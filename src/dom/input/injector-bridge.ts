@@ -50,7 +50,7 @@ export function isMainWorldEditor(el: Element): boolean {
 function request(
   op: InjectOp,
   el: Element | null,
-  extra: { text?: string; before?: string; rich?: RichSnapshot },
+  extra: { text?: string; before?: string; undo?: boolean; rich?: RichSnapshot },
   timeoutMs: number
 ): Promise<InjectResponse | null> {
   return new Promise((resolve) => {
@@ -135,7 +135,13 @@ export async function readViaMainWorld(el: Element, timeoutMs = 600): Promise<Ed
 export async function injectViaMainWorld(
   el: Element,
   text: string,
-  opts: { expectedBefore?: string; rich?: RichSnapshot; timeoutMs?: number } = {}
+  opts: {
+    expectedBefore?: string;
+    undo?: boolean;
+    onModelCommit?: (text: string) => void;
+    rich?: RichSnapshot;
+    timeoutMs?: number;
+  } = {}
 ): Promise<InjectOutcome> {
   const res = await request(
     'apply',
@@ -143,10 +149,12 @@ export async function injectViaMainWorld(
     {
       text,
       ...(opts.expectedBefore !== undefined ? { before: opts.expectedBefore } : {}),
+      ...(opts.undo ? { undo: true } : {}),
       ...(opts.rich !== undefined ? { rich: opts.rich } : {}),
     },
     opts.timeoutMs ?? 1200
   );
   const status: InjectStatus | undefined = res?.status;
+  if (status === 'applied' && typeof res?.text === 'string') opts.onModelCommit?.(res.text);
   return status === 'applied' || status === 'raced' ? status : 'miss';
 }

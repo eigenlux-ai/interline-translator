@@ -282,16 +282,25 @@ export async function replaceEditableText(
   el: Element,
   kind: EditableKind,
   value: string,
-  opts: { expectedBefore?: string; expectedDomBefore?: string; rich?: RichSnapshot; signal?: AbortSignal } = {}
+  opts: {
+    expectedBefore?: string;
+    expectedDomBefore?: string;
+    onModelCommit?: (text: string) => void;
+    rich?: RichSnapshot;
+    signal?: AbortSignal;
+  } = {}
 ): Promise<boolean> {
   if (opts.signal?.aborted) return false;
   const current = readEditableText(el);
   // Undo may have a different DOM representation from the model (virtualized editors).
-  if (opts.expectedDomBefore !== undefined && current !== opts.expectedDomBefore) return false;
+  const undo = opts.expectedDomBefore !== undefined;
+  if (undo && current !== opts.expectedDomBefore) return false;
   if (isMainWorldEditor(el)) {
     const outcome = await injectViaMainWorld(el, value, {
       ...(opts.expectedBefore !== undefined ? { expectedBefore: opts.expectedBefore } : {}),
       ...(opts.rich ? { rich: opts.rich } : {}),
+      ...(undo ? { undo } : {}),
+      onModelCommit: opts.onModelCommit,
     });
     if (outcome === 'applied') return true;
     if (outcome === 'raced') return false; // user kept typing — never clobber, never fall back
@@ -304,6 +313,7 @@ export async function replaceEditableText(
   }
 
   if (
+    !undo &&
     opts.expectedBefore !== undefined &&
     current !== opts.expectedBefore &&
     stripTriggerSpaces(current) !== opts.expectedBefore

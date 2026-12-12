@@ -13,7 +13,7 @@
  * users moving machines on purpose.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, Badge, Button, Group, Paper, Popover, Stack, Text } from '@mantine/core';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
@@ -114,6 +114,8 @@ export function exportableConfig(config: Config, includeApiKeys = false): Config
 
 export default function BackupSettings({ config, onSave, onOpenProviders }: BackupSettingsProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const exportWarningId = useId();
+  const resetWarningId = useId();
   /** The newest config, for async work (import inspection, validation batches). */
   const latestConfig = useRef(config);
   useEffect(() => {
@@ -302,9 +304,11 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                   {m.backup_export_keys()}
                 </Button>
               </Popover.Target>
-              <Popover.Dropdown maw={280}>
+              <Popover.Dropdown maw={280} aria-describedby={exportWarningId}>
                 <Stack gap="xs">
-                  <Text size="sm">{m.backup_export_keys_confirm_text()}</Text>
+                  <Text id={exportWarningId} size="sm">
+                    {m.backup_export_keys_confirm_text()}
+                  </Text>
                   <Group gap="xs" justify="flex-end">
                     <Button
                       data-autofocus
@@ -352,9 +356,11 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                 {m.backup_reset()}
               </Button>
             </Popover.Target>
-            <Popover.Dropdown maw={280}>
+            <Popover.Dropdown maw={280} aria-describedby={resetWarningId}>
               <Stack gap="xs">
-                <Text size="sm">{m.backup_reset_confirm_text()}</Text>
+                <Text id={resetWarningId} size="sm">
+                  {m.backup_reset_confirm_text()}
+                </Text>
                 <Group gap="xs" justify="flex-end">
                   <Button
                     data-autofocus

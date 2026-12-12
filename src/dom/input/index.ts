@@ -80,7 +80,7 @@ export class InputTranslator {
     el: Element;
     kind: EditableKind;
     original: string;
-    translated: string;
+    modelAfter: string;
     domAfter: string;
     rich?: RichSnapshot;
   } | null = null;
@@ -142,6 +142,10 @@ export class InputTranslator {
     // Meta keydown first, and eating the window there would kill the shortcut.
     if (this.lastEdit) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        if (readEditableText(this.lastEdit.el) !== this.lastEdit.domAfter) {
+          this.hint.hide();
+          return; // The draft owns the first undo after dictation, autofill, etc.
+        }
         e.preventDefault();
         e.stopPropagation(); // the page's own undo must not also fire
         this.restoreLast();
@@ -268,10 +272,17 @@ export class InputTranslator {
         this.hint.hide();
         return;
       }
-      const applied = await replaceEditableText(el, kind, translated, { expectedBefore: baseline, signal });
+      let modelAfter = translated;
+      const applied = await replaceEditableText(el, kind, translated, {
+        expectedBefore: baseline,
+        signal,
+        onModelCommit: (text) => {
+          modelAfter = text;
+        },
+      });
       if (signal.aborted) return;
       if (applied) {
-        const edit = { el, kind, original: baseline, translated, domAfter: readEditableText(el), rich: model?.rich };
+        const edit = { el, kind, original: baseline, modelAfter, domAfter: readEditableText(el), rich: model?.rich };
         this.lastEdit = edit;
         this.hint.undo(
           el,
@@ -303,7 +314,7 @@ export class InputTranslator {
     const e = this.lastEdit;
     if (!e) return;
     void replaceEditableText(e.el, e.kind, e.original, {
-      expectedBefore: e.translated,
+      expectedBefore: e.modelAfter,
       expectedDomBefore: e.domAfter,
       rich: e.rich,
     });
