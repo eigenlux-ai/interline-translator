@@ -207,12 +207,17 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, veri
   }
 }
 
+export interface DomSnapshot {
+  text: string;
+  html: string;
+}
+
 interface ReplaceOptions {
   expectedBefore?: string;
   expectedDomBefore?: string;
   expectedHtmlBefore?: string;
   onModelCommit?: (text: string, rich?: RichSnapshot) => void;
-  onDomCommit?: (text: string, html?: string) => void;
+  onDomCommit?: (text: string, html?: string, beforePaste?: DomSnapshot) => void;
   domFallback?: boolean;
   expectedRich?: RichSnapshot;
   onModelRace?: () => void;
@@ -227,9 +232,10 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
     opts.expectedDomBefore === undefined || matchesDom(el, opts.expectedDomBefore, opts.expectedHtmlBefore);
   // A block paste can convert CRLF to LF. Remember the actual representation
   // once and require exact text and markup from then on.
-  const commit = () => {
+  const exact = (text: string) => text === value || text === value.replace(/\r\n/g, '\n');
+  const commit = (beforePaste?: DomSnapshot) => {
     const text = readEditableText(el);
-    if (text === value || text === value.replace(/\r\n/g, '\n')) opts.onDomCommit?.(text, el.innerHTML);
+    if (exact(text)) opts.onDomCommit?.(text, el.innerHTML, beforePaste);
     return true;
   };
   // Identity no-op: the field (minus trigger-space residue) already reads as
@@ -252,10 +258,33 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
       const pastedSnapshot = readEditableText(el);
       const pastedHtml = el.innerHTML;
       const landed = replaced(el, value, before);
+      // A deferred paste can be followed by a separate edit before the timer
+      // fires. Only the first exact landing can establish an Undo baseline.
+      let first: DomSnapshot | undefined;
+      let changed = false;
+      const observer = landed
+        ? null
+        : new MutationObserver((records) => {
+            if (first) {
+              changed = true;
+              return;
+            }
+            const text = readEditableText(el);
+            if (!exact(text)) return;
+            first = { text, html: el.innerHTML };
+            // A batch that also edited descendants has no clear first snapshot.
+            changed = records.some((record) => record.target !== records[0].target);
+          });
+      observer?.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
       // Async paste handlers may read Selection after their first await. Keep
       // our selection and editing guards alive until that work has settled.
-      await sleep(15);
-      if (guard.interrupted() || signal?.aborted) return false;
+      try {
+        await sleep(15);
+      } finally {
+        observer?.disconnect();
+      }
+      if (signal?.aborted) return false;
+      if (guard.interrupted()) return landed || !!first;
       const focused = getDeepActiveElement();
       if (focused !== el && !(focused && el.contains(focused))) return false;
       // Never retry a synchronous landing. A full rollback means rejection,
@@ -264,9 +293,13 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
       if (landed) {
         if (current === beforeText && el.innerHTML === beforeHtml) return false;
         if (current !== pastedSnapshot || el.innerHTML !== pastedHtml) return true;
-        return commit();
+        return commit({ text: beforeText, html: beforeHtml });
       }
-      if (replaced(el, value, before)) return commit();
+      if (first) {
+        if (!changed && matchesDom(el, first.text, first.html)) opts.onDomCommit?.(first.text, first.html);
+        return true;
+      }
+      if (replaced(el, value, before)) return true;
       if (current !== pastedSnapshot) return false;
     } catch (error) {
       if (guard.interrupted() || signal?.aborted) return false;
@@ -333,7 +366,10 @@ export async function replaceEditableText(
   // Undo may have a different DOM representation from the model (virtualized editors).
   const { expectedDomBefore } = opts;
   const undo = expectedDomBefore !== undefined;
-  if (undo && !matchesDom(el, expectedDomBefore, opts.expectedHtmlBefore)) return false;
+  // A model Undo is verified atomically by the adapter. Its viewport may
+  // contain selection widgets unrelated to the document.
+  if (undo && opts.expectedBefore === undefined && !matchesDom(el, expectedDomBefore, opts.expectedHtmlBefore))
+    return false;
   const current = expectedDomBefore ?? readEditableText(el);
   const mainWorld = isMainWorldEditor(el);
   // Undo must verify the same kind of state that the translation committed.

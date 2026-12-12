@@ -314,16 +314,45 @@ describe('InputTranslator', () => {
       return paste;
     }
 
+    function pasteBlocks(text: string) {
+      const lines = text.split(/\r?\n/);
+      el.replaceChildren(...lines.map((line) => Object.assign(document.createElement('div'), { textContent: line })));
+    }
+
     it.each(['\r\n', '\n'])('undoes a contenteditable paste split into blocks at %j', async (separator) => {
       translate.mockResolvedValue(['first', 'second'].join(separator));
-      await pasteTranslation((text) => {
-        const lines = text.split(/\r?\n/);
-        el.replaceChildren(...lines.map((line) => Object.assign(document.createElement('div'), { textContent: line })));
-      });
+      await pasteTranslation(pasteBlocks);
       expect(el.innerText).toBe('first\nsecond');
       document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button')?.click();
       await vi.advanceTimersByTimeAsync(200);
       expect(el.innerText).toBe('original');
+    });
+
+    it.each(['image', 'bold', 'none'])('guards a deferred CRLF paste against a later edit (%s)', async (change) => {
+      translate.mockResolvedValue('first\r\nsecond');
+      const paste = await pasteTranslation((text) => {
+        setTimeout(() => {
+          pasteBlocks(text);
+          if (text !== 'original' && change !== 'none') {
+            setTimeout(() => {
+              if (change === 'image') el.firstElementChild!.append(document.createElement('img'));
+              else el.firstElementChild!.innerHTML = '<strong>first</strong>';
+            }, 5);
+          }
+        }, 1);
+      });
+      expect(el.innerText).toBe('first\nsecond');
+      const saved = el.innerHTML;
+      const button = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+      button?.click();
+      await vi.advanceTimersByTimeAsync(200);
+      if (change === 'none') {
+        expect(el.innerText).toBe('original');
+      } else {
+        expect(el.innerHTML).toBe(saved);
+        expect(paste).toHaveBeenCalledOnce();
+        expect(button).toBeFalsy();
+      }
     });
 
     it('preserves an image inserted during the DOM Undo selection wait', async () => {
@@ -344,6 +373,34 @@ describe('InputTranslator', () => {
       expect(el.innerText).toBe('original');
       expect(paste).toHaveBeenCalledOnce();
       expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail')).toBeTruthy();
+    });
+
+    it.each([30, 60])('reports a full paste rollback after %d ms without retrying', async (delay) => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        setTimeout(() => (el.textContent = 'original'), delay);
+      });
+      expect(el.innerText).toBe('original');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail')).toBeTruthy();
+    });
+
+    it.each([
+      ['insertText', 10],
+      ['insertText', 30],
+      ['historyUndo', 30],
+    ] as const)('does not report a rollback after %s at %d ms', async (inputType, delay) => {
+      const paste = await pasteTranslation((text) => {
+        el.textContent = text;
+        setTimeout(() => {
+          el.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, inputType }));
+          el.textContent = 'original';
+          el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }));
+        }, delay);
+      });
+      expect(el.innerText).toBe('original');
+      expect(paste).toHaveBeenCalledOnce();
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
     });
 
     it('keeps a format change made in a microtask after a contenteditable paste', async () => {

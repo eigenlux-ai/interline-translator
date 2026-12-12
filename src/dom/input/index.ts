@@ -21,7 +21,7 @@ import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
 import { stripTriggerSpaces, type RichSnapshot } from './protocol';
-import { matchesDom, replaceEditableText } from './replace';
+import { matchesDom, replaceEditableText, type DomSnapshot } from './replace';
 import { parseInputCommand, SpaceTrigger, type SpaceTriggerOptions } from './triggers';
 
 /**
@@ -86,6 +86,7 @@ export class InputTranslator {
     domAfter: string;
     htmlAfter?: string;
     rich?: RichSnapshot;
+    onHostUndo: () => void;
   } | null = null;
 
   constructor(private readonly opts: InputTranslatorOptions) {
@@ -147,7 +148,10 @@ export class InputTranslator {
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
         const { modelAfter, domFallback, el, domAfter, htmlAfter } = this.lastEdit;
         if (!this.hint.ownsEvent(e)) {
-          if (modelAfter !== undefined || domFallback) return;
+          if (modelAfter !== undefined || domFallback) {
+            this.lastEdit.onHostUndo();
+            return;
+          }
           if (!matchesDom(el, domAfter, htmlAfter)) {
             this.hint.hide();
             return;
@@ -284,6 +288,7 @@ export class InputTranslator {
       let richAfter: RichSnapshot | undefined;
       let domCommit: string | undefined;
       let htmlAfter: string | undefined;
+      let beforePaste: DomSnapshot | undefined;
       let raced = false;
       const applied = await replaceEditableText(el, kind, translated, {
         expectedBefore: baseline,
@@ -292,9 +297,10 @@ export class InputTranslator {
           modelAfter = text;
           richAfter = rich;
         },
-        onDomCommit: (text, html) => {
+        onDomCommit: (text, html, before) => {
           domCommit = text;
           htmlAfter = html;
+          beforePaste = before;
         },
         onModelRace: () => {
           raced = true;
@@ -313,6 +319,12 @@ export class InputTranslator {
         }
         const domAfter = domCommit ?? readEditableText(el);
         const domFallback = hostUndo && modelAfter === undefined;
+        // Some hosts reject a synchronous paste on a later render. A user
+        // edit or host Undo ends that attribution even if it restores the draft.
+        const endConfirmation = () => {
+          beforePaste = undefined;
+        };
+        const confirmation = beforePaste && setTimeout(endConfirmation, 85); // 100 ms including paste settlement
         const edit = {
           el,
           kind,
@@ -323,21 +335,62 @@ export class InputTranslator {
           domAfter,
           htmlAfter,
           rich: model?.rich,
+          onHostUndo: () => {
+            endConfirmation();
+            if (modelAfter !== undefined) checkDraft();
+          },
         };
         this.lastEdit = edit;
-        // Host history may repaint the draft without firing an input event.
-        // Keep the button when Ctrl+Z did nothing (e.g. no history plugin).
-        const checkDraft = () => {
-          if (this.lastEdit === edit && !matchesDom(el, domAfter, htmlAfter)) this.hint.hide();
+        // The bridge uses one request marker per element. A mutation during
+        // a read needs a fresh check once that read finishes.
+        let modelCheck: ReturnType<typeof setTimeout> | undefined;
+        let changedDuringRead = false;
+        const checkModel = async () => {
+          changedDuringRead = false;
+          const current = await readViaMainWorld(el);
+          modelCheck = undefined;
+          if (this.lastEdit !== edit) return;
+          if (
+            current?.text !== modelAfter ||
+            (richAfter && (current?.rich?.adapter !== richAfter.adapter || current.rich.data !== richAfter.data))
+          ) {
+            this.hint.hide();
+          } else if (changedDuringRead) checkDraft();
         };
-        el.addEventListener('input', checkDraft);
-        const observer = kind === 'contenteditable' ? new MutationObserver(checkDraft) : null;
-        observer?.observe(el, { childList: true, characterData: true, subtree: true });
+        const checkDraft = () => {
+          if (this.lastEdit !== edit) return;
+          if (modelAfter !== undefined) {
+            // Let host key handlers finish. Decoration text alone says
+            // nothing about a virtualized editor's document.
+            changedDuringRead = true;
+            modelCheck ??= setTimeout(checkModel, 0);
+          } else if (!matchesDom(el, domAfter, htmlAfter)) {
+            if (beforePaste && matchesDom(el, beforePaste.text, beforePaste.html)) this.hint.fail(el);
+            else this.hint.hide();
+          }
+        };
+        const onInput = () => {
+          endConfirmation();
+          checkDraft();
+        };
+        if (beforePaste) el.addEventListener('beforeinput', endConfirmation);
+        el.addEventListener('input', onInput);
+        const observer =
+          kind === 'contenteditable'
+            ? new MutationObserver((records) => {
+                // Ignore root attributes, including the bridge's own request marker.
+                if (records.some((r) => r.type !== 'attributes' || r.target !== el)) checkDraft();
+              })
+            : null;
+        observer?.observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
         this.hint.undo(
           el,
           () => this.restoreLast(),
           () => {
-            el.removeEventListener('input', checkDraft);
+            clearTimeout(confirmation);
+            clearTimeout(modelCheck);
+            el.removeEventListener('beforeinput', endConfirmation);
+            el.removeEventListener('input', onInput);
             observer?.disconnect();
             if (this.lastEdit === edit) this.lastEdit = null;
           },

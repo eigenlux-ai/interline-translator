@@ -1,6 +1,6 @@
 import { history, historyKeymap, isolateHistory } from '@codemirror/commands';
-import { EditorState as CMState } from '@codemirror/state';
-import { EditorView as CMView, keymap } from '@codemirror/view';
+import { EditorState as CMState, type Extension } from '@codemirror/state';
+import { EditorView as CMView, Decoration, keymap, WidgetType } from '@codemirror/view';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import CodeMirror from 'codemirror';
@@ -225,7 +225,7 @@ it('refuses DOM Undo when a ProseMirror view becomes readable after the paste', 
   }
 });
 
-function cm6(initial: string, withHistory = false, deferred = false) {
+function cm6(initial: string, withHistory = false, deferred = false, extra: Extension = []) {
   // happy-dom emits synchronous selectionchange inside the view update.
   const suppress = (event: Event) => event.stopImmediatePropagation();
   document.addEventListener('selectionchange', suppress, true);
@@ -236,6 +236,7 @@ function cm6(initial: string, withHistory = false, deferred = false) {
       extensions: [
         withHistory ? [history(), keymap.of(historyKeymap)] : [],
         deferred ? CMState.lineSeparator.of('\r\n') : [],
+        extra,
       ],
     }),
     dispatchTransactions: deferred ? (transactions, v) => queueMicrotask(() => v.update(transactions)) : undefined,
@@ -250,6 +251,39 @@ function cm6(initial: string, withHistory = false, deferred = false) {
     },
   };
 }
+
+it.each(['shown', 'collapsed'])('keeps Undo with a CodeMirror 6 selection counter widget (%s)', async (when) => {
+  class Counter extends WidgetType {
+    toDOM() {
+      return Object.assign(document.createElement('span'), { textContent: '3 selected' });
+    }
+  }
+  const counter = CMView.decorations.compute(['selection'], (state) => {
+    const selection = state.selection.main;
+    return selection.empty
+      ? Decoration.none
+      : Decoration.set([Decoration.widget({ widget: new Counter(), side: 1 }).range(selection.to)]);
+  });
+  const cm = cm6('original', false, false, counter);
+  try {
+    await trigger(cm.el, cm.read);
+    expect(undoButton()).toBeTruthy();
+    cm.view.dispatch({ selection: { anchor: 1, head: 4 } });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(cm.el.innerText).toContain('3 selected');
+    expect(cm.read()).toBe('translated');
+    if (when === 'collapsed') {
+      cm.view.dispatch({ selection: { anchor: 1 } });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(cm.el.textContent).toBe('translated');
+    }
+    expect(undoButton()).toBeTruthy();
+    undoButton()!.click();
+    await vi.waitFor(() => expect(cm.read()).toBe('original'));
+  } finally {
+    cm.destroy();
+  }
+});
 
 it.each(['Quill', 'CodeMirror 6'])('hides Undo after host Ctrl+Z in %s', async (editor) => {
   const cm = editor === 'CodeMirror 6' ? cm6('original', true) : null;
@@ -329,6 +363,22 @@ it.each([false, true])('keeps recent CodeMirror 6 typing on Ctrl+Z with isolateH
   }
 });
 
+it('hides Undo after CodeMirror 5 Ctrl+Z with an empty textarea', async () => {
+  const cm = CodeMirror(document.body, { value: 'original' });
+  const el = cm.getInputField();
+  try {
+    await trigger(el, () => cm.getValue());
+    expect(undoButton()).toBeTruthy();
+    expect(el.value).toBe('');
+    ctrlZ(el);
+    expect(cm.getValue()).toBe('original');
+    expect(el.value).toBe('');
+    await vi.waitFor(() => expect(undoButton()).toBeFalsy(), { timeout: 500 });
+  } finally {
+    el.blur();
+  }
+});
+
 it('keeps recent CodeMirror 5 typing on Ctrl+Z', async () => {
   const cm = CodeMirror(document.body, { value: 'draft' });
   cm.replaceRange(' today  ', { line: 0, ch: 5 }, undefined, '+input');
@@ -356,6 +406,17 @@ it('keeps a synchronous CodeMirror 5 change callback edit', async () => {
   } finally {
     el.blur();
   }
+});
+
+it.each(['bold', 'image'])('hides Undo after a Quill %s edit with unchanged text', async (change) => {
+  const q = quillEditor('original');
+  await trigger(q.root, () => q.getText().trimEnd());
+  expect(undoButton()).toBeTruthy();
+  q.setSelection(2, 0, 'silent');
+  if (change === 'bold') q.formatText(0, 3, 'bold', true, 'api');
+  else q.insertEmbed(2, 'image', 'https://example.org/x.png', 'api');
+  expect(q.getText().trimEnd()).toBe('translated');
+  await vi.waitFor(() => expect(undoButton()).toBeFalsy(), { timeout: 500 });
 });
 
 it('keeps a synchronous Quill text-change callback edit', async () => {
@@ -437,9 +498,11 @@ it.each(['recent typing', 'synchronous callback edit'])('preserves Monaco %s', a
       expect(editor.getValue()).toBe('translated plus sync');
       expect(button).toBeFalsy();
     } else {
+      expect(undoButton()).toBeTruthy();
       // The model implements undo, though Monaco omits it from ITextModel.
       if (ctrlZ(el)) await (model as typeof model & { undo(): Promise<void> }).undo();
       expect(editor.getValue()).toBe('draft today');
+      await vi.waitFor(() => expect(undoButton()).toBeFalsy(), { timeout: 500 });
     }
   } finally {
     editor.dispose();
