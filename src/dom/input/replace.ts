@@ -26,12 +26,17 @@
 
 import { getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
 import { confirmModelMiss, injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
-import { squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
+import { CODE_EDITOR_SELECTOR, squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function matchesDom(el: Element, text: string, html?: string): boolean {
   return readEditableText(el) === text && (html === undefined || el.innerHTML === html);
+}
+
+// A plain-text read of a rich editor can omit content such as ProseMirror mentions.
+export function needsDomCheck(el: Element, model?: string, rich?: RichSnapshot): boolean {
+  return model === undefined || (!rich && !el.matches(CODE_EDITOR_SELECTOR));
 }
 
 /** Set a native field's value via the prototype setter, bypassing React's tracker. */
@@ -272,8 +277,15 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
             const text = readEditableText(el);
             if (!exact(text)) return;
             first = { text, html: el.innerHTML };
-            // A batch that also edited descendants has no clear first snapshot.
-            changed = records.some((record) => record.target !== records[0].target);
+            // Separate block additions can form one paste. Replacing a block
+            // already added in this batch obscures the first landing.
+            const added = new Set<Node>();
+            changed = records.some((record) => {
+              if (record.target !== records[0].target) return true;
+              for (const node of record.removedNodes) if (added.has(node)) return true;
+              for (const node of record.addedNodes) added.add(node);
+              return false;
+            });
           });
       observer?.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
       // Async paste handlers may read Selection after their first await. Keep
@@ -366,9 +378,11 @@ export async function replaceEditableText(
   // Undo may have a different DOM representation from the model (virtualized editors).
   const { expectedDomBefore } = opts;
   const undo = expectedDomBefore !== undefined;
-  // A model Undo is verified atomically by the adapter. Its viewport may
-  // contain selection widgets unrelated to the document.
-  if (undo && opts.expectedBefore === undefined && !matchesDom(el, expectedDomBefore, opts.expectedHtmlBefore))
+  if (
+    undo &&
+    needsDomCheck(el, opts.expectedBefore, opts.expectedRich) &&
+    !matchesDom(el, expectedDomBefore, opts.expectedHtmlBefore)
+  )
     return false;
   const current = expectedDomBefore ?? readEditableText(el);
   const mainWorld = isMainWorldEditor(el);

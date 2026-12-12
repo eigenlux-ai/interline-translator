@@ -21,7 +21,7 @@ import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
 import { stripTriggerSpaces, type RichSnapshot } from './protocol';
-import { matchesDom, replaceEditableText, type DomSnapshot } from './replace';
+import { matchesDom, needsDomCheck, replaceEditableText, type DomSnapshot } from './replace';
 import { parseInputCommand, SpaceTrigger, type SpaceTriggerOptions } from './triggers';
 
 /**
@@ -318,6 +318,9 @@ export class InputTranslator {
           return;
         }
         const domAfter = domCommit ?? readEditableText(el);
+        const checkDom = needsDomCheck(el, modelAfter, richAfter);
+        // Inline images and marks may be invisible in both plain-text reads.
+        if (modelAfter !== undefined && checkDom) htmlAfter = el.innerHTML;
         const domFallback = hostUndo && modelAfter === undefined;
         // Some hosts reject a synchronous paste on a later render. A user
         // edit or host Undo ends that attribution even if it restores the draft.
@@ -359,21 +362,31 @@ export class InputTranslator {
         };
         const checkDraft = () => {
           if (this.lastEdit !== edit) return;
-          if (modelAfter !== undefined) {
+          if (checkDom && !matchesDom(el, domAfter, htmlAfter)) {
+            if (beforePaste && matchesDom(el, beforePaste.text, beforePaste.html)) this.hint.fail(el);
+            else this.hint.hide();
+          } else if (modelAfter !== undefined) {
             // Let host key handlers finish. Decoration text alone says
             // nothing about a virtualized editor's document.
             changedDuringRead = true;
             modelCheck ??= setTimeout(checkModel, 0);
-          } else if (!matchesDom(el, domAfter, htmlAfter)) {
-            if (beforePaste && matchesDom(el, beforePaste.text, beforePaste.html)) this.hint.fail(el);
-            else this.hint.hide();
           }
         };
-        const onInput = () => {
+        const onInput = (event: Event) => {
+          // A host can announce our own paste to its validator before rejecting it.
+          if (
+            beforePaste &&
+            !event.isTrusted &&
+            event instanceof InputEvent &&
+            event.inputType === 'insertFromPaste' &&
+            event.data === translated &&
+            matchesDom(el, domAfter, htmlAfter)
+          )
+            return;
           endConfirmation();
-          checkDraft();
+          if (event.type === 'input') checkDraft();
         };
-        if (beforePaste) el.addEventListener('beforeinput', endConfirmation);
+        if (beforePaste) el.addEventListener('beforeinput', onInput);
         el.addEventListener('input', onInput);
         const observer =
           kind === 'contenteditable'
@@ -389,7 +402,7 @@ export class InputTranslator {
           () => {
             clearTimeout(confirmation);
             clearTimeout(modelCheck);
-            el.removeEventListener('beforeinput', endConfirmation);
+            el.removeEventListener('beforeinput', onInput);
             el.removeEventListener('input', onInput);
             observer?.disconnect();
             if (this.lastEdit === edit) this.lastEdit = null;

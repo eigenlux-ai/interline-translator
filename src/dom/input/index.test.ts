@@ -1,4 +1,7 @@
 // @vitest-environment happy-dom
+import { createElement, type ClipboardEvent as ReactClipboardEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InputTranslator } from './index';
 
@@ -328,6 +331,22 @@ describe('InputTranslator', () => {
       expect(el.innerText).toBe('original');
     });
 
+    async function checkBlockUndo(paste: Awaited<ReturnType<typeof pasteTranslation>>, canUndo: boolean) {
+      expect(el.innerText).toBe('first\nsecond');
+      const saved = el.innerHTML;
+      const button = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
+      button?.click();
+      await vi.advanceTimersByTimeAsync(200);
+      if (canUndo) {
+        expect(el.innerText).toBe('original');
+        expect(paste).toHaveBeenCalledTimes(2);
+      } else {
+        expect(el.innerHTML).toBe(saved);
+        expect(paste).toHaveBeenCalledOnce();
+        expect(button).toBeFalsy();
+      }
+    }
+
     it.each(['image', 'bold', 'none'])('guards a deferred CRLF paste against a later edit (%s)', async (change) => {
       translate.mockResolvedValue('first\r\nsecond');
       const paste = await pasteTranslation((text) => {
@@ -341,18 +360,24 @@ describe('InputTranslator', () => {
           }
         }, 1);
       });
-      expect(el.innerText).toBe('first\nsecond');
-      const saved = el.innerHTML;
-      const button = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button');
-      button?.click();
-      await vi.advanceTimersByTimeAsync(200);
-      if (change === 'none') {
-        expect(el.innerText).toBe('original');
-      } else {
-        expect(el.innerHTML).toBe(saved);
-        expect(paste).toHaveBeenCalledOnce();
-        expect(button).toBeFalsy();
-      }
+      await checkBlockUndo(paste, change === 'none');
+    });
+
+    it.each(['image', 'bold', 'none'])('checks a block replacement in the first paste batch (%s)', async (change) => {
+      translate.mockResolvedValue('first\r\nsecond');
+      const paste = await pasteTranslation((text) => {
+        setTimeout(() => {
+          el.replaceChildren();
+          for (const line of text.split(/\r?\n/)) {
+            el.append(Object.assign(document.createElement('div'), { textContent: line }));
+          }
+          if (text === 'original' || change === 'none') return;
+          const block = document.createElement('div');
+          block.innerHTML = change === 'image' ? 'first<img src="upload.png">' : '<strong>first</strong>';
+          el.firstElementChild!.replaceWith(block);
+        }, 1);
+      });
+      await checkBlockUndo(paste, change === 'none');
     });
 
     it('preserves an image inserted during the DOM Undo selection wait', async () => {
@@ -384,6 +409,58 @@ describe('InputTranslator', () => {
       expect(paste).toHaveBeenCalledOnce();
       expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail')).toBeTruthy();
     });
+
+    it.each(['synthetic', 'trusted', 'different data'])(
+      'checks a React validator rollback after insertFromPaste (%s)',
+      async (mode) => {
+        translate.mockResolvedValue('translated');
+        const container = document.body.appendChild(document.createElement('section'));
+        const root = createRoot(container);
+        const onPaste = vi.fn((event: ReactClipboardEvent<HTMLDivElement>) => {
+          event.preventDefault();
+          const data = event.clipboardData.getData('text/plain');
+          const field = event.currentTarget;
+          field.textContent = data;
+          setTimeout(() => {
+            const input = new InputEvent('input', {
+              bubbles: true,
+              inputType: 'insertFromPaste',
+              data: mode === 'different data' ? 'other' : data,
+            });
+            if (mode === 'trusted') Object.defineProperty(input, 'isTrusted', { value: true });
+            field.dispatchEvent(input);
+          }, 30);
+        });
+        try {
+          const draft = createElement(
+            'div',
+            {
+              contentEditable: true,
+              suppressContentEditableWarning: true,
+              onPaste,
+              onInput: ({ currentTarget }) => {
+                if (currentTarget.innerText.length > 8) setTimeout(() => (currentTarget.textContent = 'original'), 30);
+              },
+            },
+            'original'
+          );
+          flushSync(() => root.render(draft));
+          const field = container.firstElementChild as HTMLDivElement;
+          field.focus();
+          for (let i = 0; i < 3; i++) pressSpace(field);
+          await vi.advanceTimersByTimeAsync(145);
+          expect(field.innerText).toBe('translated');
+          expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button')).toBeTruthy();
+          await vi.advanceTimersByTimeAsync(100);
+          expect(field.innerHTML).toBe('original');
+          expect(onPaste).toHaveBeenCalledOnce();
+          const failure = document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.fail');
+          expect(!!failure).toBe(mode === 'synthetic');
+        } finally {
+          root.unmount();
+        }
+      }
+    );
 
     it.each([
       ['insertText', 10],

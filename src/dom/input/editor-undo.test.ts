@@ -6,6 +6,7 @@ import StarterKit from '@tiptap/starter-kit';
 import CodeMirror from 'codemirror';
 import { history as pmHistory, undo } from 'prosemirror-history';
 import { keymap as pmKeymap } from 'prosemirror-keymap';
+import { Schema } from 'prosemirror-model';
 import { schema } from 'prosemirror-schema-basic';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
@@ -141,6 +142,48 @@ it('keeps recent ProseMirror typing on host Ctrl+Z', async () => {
     await trigger(pm.dom, () => pm.state.doc.textContent);
     ctrlZ(pm.dom);
     expect(pm.state.doc.textContent.trimEnd()).toBe('draft today');
+  } finally {
+    pm.destroy();
+  }
+});
+
+it.each([
+  ['mention', 'immediate'],
+  ['mention', 'delayed'],
+  ['image', 'immediate'],
+  ['image', 'delayed'],
+])('preserves a collaborative ProseMirror %s on %s Undo', async (type, timing) => {
+  const custom = new Schema({
+    nodes: schema.spec.nodes.addBefore('text', 'mention', {
+      group: 'inline',
+      inline: true,
+      atom: true,
+      attrs: { id: {} },
+      toDOM: (node) => ['span', { contenteditable: 'false' }, '@' + node.attrs.id],
+    }),
+    marks: schema.spec.marks,
+  });
+  const pm = new EditorView(document.body, {
+    state: EditorState.create({
+      doc: custom.node('doc', null, [custom.node('paragraph', null, [custom.text('original')])]),
+    }),
+  });
+  Object.assign(pm.dom, { pmView: pm });
+  try {
+    await trigger(pm.dom, () => pm.state.doc.textContent);
+    expect(undoButton()).toBeTruthy();
+    const atom =
+      type === 'mention' ? custom.node('mention', { id: 'Alice' }) : custom.node('image', { src: 'example.png' });
+    pm.dispatch(pm.state.tr.insert(6, atom).setMeta('addToHistory', false));
+    const saved = pm.state.doc;
+    expect(saved.textBetween(0, saved.content.size, '\n')).toBe('translated');
+    expect(pm.dom.innerText).toBe(type === 'mention' ? 'trans@Alicelated' : 'translated');
+    // Also exercise a click before the mutation observer can dismiss Undo.
+    if (timing === 'delayed') await new Promise((resolve) => setTimeout(resolve, 150));
+    const button = await clickIfOffered(pm.dom);
+    expect(pm.state.doc.toString()).toBe(saved.toString());
+    if (timing === 'delayed') expect(button).toBeFalsy();
+    else expect(button).toBeTruthy();
   } finally {
     pm.destroy();
   }

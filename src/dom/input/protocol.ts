@@ -98,6 +98,13 @@ export interface InjectResponse {
   rich?: RichSnapshot;
 }
 
+/** Code editor models cover the full document, including text outside the viewport. */
+export const CODE_EDITOR_SELECTOR = [
+  '.cm-content', // CodeMirror 6 (content only — search panel lives outside it)
+  '.monaco-editor textarea.inputarea', // Monaco's OWN input conduit only
+  '.CodeMirror textarea', // CodeMirror 5 hidden conduit (dialog uses <input>)
+].join(',');
+
 /**
  * Editable BODIES owned by main-world-instance editors. Deliberately the
  * content nodes, NOT the container chrome: auxiliary native inputs living in
@@ -118,10 +125,8 @@ export const MAIN_WORLD_EDITOR_SELECTOR = [
   '.ck-editor__editable', // CKEditor 5
   '.ck-content',
   '.mce-content-body', // TinyMCE (inline)
-  '.cm-content', // CodeMirror 6 (content only — search panel lives outside it)
   '.ProseMirror', // ProseMirror, TipTap
-  '.monaco-editor textarea.inputarea', // Monaco's OWN input conduit only
-  '.CodeMirror textarea', // CodeMirror 5 hidden conduit (dialog uses <input>)
+  CODE_EDITOR_SELECTOR,
 ].join(',');
 
 /**
