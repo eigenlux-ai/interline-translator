@@ -111,10 +111,8 @@ it('keeps the most recently chosen file when earlier file reading finishes late'
   expect(onSave.mock.calls[0][0].language.ui).toBe('fr');
 });
 
-it('toggles both backup confirmations and keeps a pending reset open until storage settles', async () => {
-  const write = Promise.withResolvers<void>();
-  const onSave = vi.fn(() => write.promise);
-  const view = render(
+function renderConfirmations(onSave = vi.fn()) {
+  return render(
     <MantineProvider
       env="test"
       theme={{ components: { Popover: Popover.extend({ defaultProps: { hideDetached: false } }) } }}
@@ -122,13 +120,24 @@ it('toggles both backup confirmations and keeps a pending reset open until stora
       <BackupSettings config={defaultConfig()} onSave={onSave} />
     </MantineProvider>
   );
-  for (const name of [m.backup_export_keys(), m.backup_reset()]) {
-    const trigger = view.getByRole('button', { name });
-    fireEvent.click(trigger);
-    expect(view.getByRole('dialog')).toBeTruthy();
-    fireEvent.click(trigger);
-    expect(view.queryByRole('dialog')).toBeNull();
-  }
+}
+
+it.each([
+  [m.backup_export_keys(), m.backup_export_keys_confirm_text()],
+  [m.backup_reset(), m.backup_reset_confirm_text()],
+])('describes the consequences of %s when its confirmation opens', (name, description) => {
+  const view = renderConfirmations();
+  const trigger = view.getByRole('button', { name });
+  fireEvent.click(trigger);
+  expect(view.getByRole('dialog', { description })).toBeTruthy();
+  fireEvent.click(trigger);
+  expect(view.queryByRole('dialog')).toBeNull();
+});
+
+it('keeps a pending reset open until storage settles', async () => {
+  const write = Promise.withResolvers<void>();
+  const onSave = vi.fn(() => write.promise);
+  const view = renderConfirmations(onSave);
   fireEvent.click(view.getByRole('button', { name: m.backup_reset() }));
   const dialog = view.getByRole('dialog');
   fireEvent.click(within(dialog).getByRole('button', { name: m.backup_reset_confirm() }));

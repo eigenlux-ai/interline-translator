@@ -90,7 +90,7 @@ it('clamps the translated pill to the viewport and aligns its start edge in RTL'
   hint.hide();
 });
 
-it('uses the contrast-tested hover and focus ink for Undo and its outline in both schemes', () => {
+it('draws the two-pixel Undo focus ring inside the button with the contrast-tested ink in both schemes', () => {
   const anchor = document.createElement('input');
   document.body.append(anchor);
   const hint = new InputHint();
@@ -98,6 +98,26 @@ it('uses the contrast-tested hover and focus ink for Undo and its outline in bot
   const css = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!.shadowRoot!.querySelector('style')!.textContent;
   expect(css).toMatch(/\.undo:hover, \.undo:focus-visible\s*\{\s*color: #A73522/i);
   expect(css).toMatch(/:host\(\.dark\) \.undo:hover, :host\(\.dark\) \.undo:focus-visible\s*\{\s*color: #F28B76/i);
-  expect(css).toMatch(/\.undo:focus-visible\s*\{\s*outline: 2px solid currentColor/i);
+  expect(css).toMatch(/\.undo:focus-visible\s*\{\s*outline: 2px solid currentColor;\s*outline-offset: -2px/i);
   hint.hide();
+});
+
+it('passes unrelated releases and clears the pending Enter release on window blur', () => {
+  const draft = document.createElement('input');
+  document.body.append(draft);
+  const hint = new InputHint();
+  hint.undo(draft, vi.fn());
+  hint.focusUndo();
+  const undo = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!.shadowRoot!.querySelector('button')!;
+  undo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, composed: true }));
+  undo.click();
+  const onRelease = vi.fn();
+  draft.addEventListener('keyup', onRelease);
+  const release = (key: string, code: string) =>
+    draft.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true }));
+  expect(release('Shift', 'ShiftLeft')).toBe(true);
+  expect(release('Enter', 'NumpadEnter')).toBe(true);
+  window.dispatchEvent(new Event('blur'));
+  expect(release('Enter', 'Enter')).toBe(true);
+  expect(onRelease).toHaveBeenCalledTimes(3);
 });

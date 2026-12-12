@@ -313,7 +313,9 @@ function quillAdapter(el: Element): EditorHandle | null {
     (typeof Quill?.find === 'function' ? Quill.find(container) : null) ?? (container as any)?.__quill ?? null;
   if (!quill || typeof quill.setText !== 'function') return null;
   return {
-    read: () => (typeof quill.getText === 'function' ? String(quill.getText()) : (body.textContent ?? '')),
+    // Quill terminates every document with one structural newline.
+    read: () =>
+      typeof quill.getText === 'function' ? String(quill.getText()).replace(/\n$/, '') : (body.textContent ?? ''),
     write: (text) => quill.setText(text, 'user'), // replaces the whole document
     // dangerouslyPasteHTML(html) replaces the whole document through the
     // clipboard matchers, so Quill re-parses its own markup into deltas — the
@@ -568,7 +570,7 @@ export function readEditor(el: Element): EditorRead | null {
   return { text };
 }
 
-export type ApplyOutcome = 'applied' | 'raced' | 'miss';
+type ApplyOutcome = { status: 'applied'; text: string } | { status: 'raced' | 'miss'; text?: never };
 
 /**
  * Replace the document of the editor owning `el` with `text`.
@@ -589,25 +591,25 @@ export async function applyToEditor(
   el: Element,
   text: string,
   expectedBefore?: string,
-  rich?: RichSnapshot
+  rich?: RichSnapshot,
+  undo = false
 ): Promise<ApplyOutcome> {
   const hit = resolveEditor(el);
-  if (!hit) return 'miss';
+  if (!hit) return { status: 'miss' };
   const { handle } = hit;
 
   let before: string;
   try {
     before = handle.read();
   } catch {
-    return 'miss';
+    return { status: 'miss' };
   }
 
-  const beforeStripped = stripTriggerSpaces(before);
-  if (before === text || beforeStripped === text) return 'applied'; // identity no-op
-  if (expectedBefore !== undefined && before !== expectedBefore && beforeStripped !== expectedBefore) {
-    // Quill's model includes a final newline even when the text we committed did not.
-    if (hit.name !== 'quill' || expectedBefore.endsWith('\n') || before !== expectedBefore + '\n') return 'raced';
+  const baseline = undo ? before : stripTriggerSpaces(before);
+  if (expectedBefore !== undefined && before !== expectedBefore && baseline !== expectedBefore) {
+    return { status: 'raced' };
   }
+  if (before === text || baseline === text) return { status: 'applied', text: before };
 
   // Only ever back into the adapter that produced it: the payload is opaque, so
   // handing CKEditor's HTML to Lexical's state parser would corrupt the document
@@ -617,7 +619,7 @@ export async function applyToEditor(
     if (snapshot !== undefined && handle.writeRich) handle.writeRich(snapshot);
     else handle.write(text);
   } catch {
-    return 'miss'; // exactly one adapter writes — a failed write is a miss, never a cascade
+    return { status: 'miss' }; // exactly one adapter writes
   }
 
   await settle(24); // let the editor's own update cycle flush before reading back
@@ -629,11 +631,12 @@ export async function applyToEditor(
     // 'miss' sends the bridge to the DOM chain, which then mangles the very
     // editor that just applied cleanly.
     const wanted = squashWhitespace(text);
-    if (wanted && squashWhitespace(now).includes(wanted) && stripTriggerSpaces(now) !== beforeStripped) {
-      return 'applied';
+    const changed = (undo ? now : stripTriggerSpaces(now)) !== baseline;
+    if (wanted && squashWhitespace(now).includes(wanted) && changed) {
+      return { status: 'applied', text: now };
     }
   } catch {
     /* read-back threw → treat as miss */
   }
-  return 'miss';
+  return { status: 'miss' };
 }

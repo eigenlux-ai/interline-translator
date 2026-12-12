@@ -8,7 +8,7 @@ vi.mock('@/services/stream/client', () => ({ translateInput: translate }));
 vi.mock('@/services/stream', () => ({ INPUT_TRANSLATION_TIMEOUT_MS: 50 }));
 
 const { injectViaMainWorld, richSnapshot } = vi.hoisted(() => ({
-  injectViaMainWorld: vi.fn(async () => 'applied' as const),
+  injectViaMainWorld: vi.fn<typeof import('./injector-bridge').injectViaMainWorld>().mockResolvedValue('applied'),
   richSnapshot: { adapter: 'ckeditor5', data: '<p>hello <strong>world</strong></p>' },
 }));
 // Stands in for the main world (a real one needs the page realm). Scoped to the
@@ -254,51 +254,109 @@ describe('InputTranslator', () => {
     t.stop();
   });
 
-  it.each(['Enter', ' '])('tabs from the draft to Undo and accepts native %j activation', async (key) => {
+  it('restores a single-line draft after the field removes newlines from the translation', async () => {
     const input = document.createElement('input');
-    input.value = 'hello';
-    const editor = document.createElement('div');
-    document.body.append(editor);
-    // A closed editor retargets document-level key events to its host. Content
-    // scripts can still access the focused draft through the privileged API.
-    const root = editor.attachShadow({ mode: 'closed' });
-    Object.defineProperty(editor, 'openOrClosedShadowRoot', { value: root });
-    root.append(input);
+    input.value = 'original';
+    document.body.append(input);
     input.focus();
-    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
-    t.start();
+    translate.mockResolvedValue('first\nsecond');
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
     try {
-      for (let i = 0; i < 3; i++) pressSpace(input, { composed: true });
+      for (let i = 0; i < 3; i++) pressSpace(input);
       await tick();
-      expect(root.activeElement).toBe(input);
-      expect(input.value).toBe('你好');
-
-      pressSpace(input, { key: 'Tab', composed: true });
-      const shadow = document.querySelector('aie-omt-input-hint')!.shadowRoot!;
-      const undo = shadow.querySelector('button')!;
-      expect(shadow.activeElement).toBe(undo);
-      for (const type of ['keydown', 'keyup']) {
-        const pageShortcut = vi.fn((event: Event) => event.preventDefault());
-        document.addEventListener(type, pageShortcut);
-        try {
-          const activation = new KeyboardEvent(type, { key, bubbles: true, cancelable: true, composed: true });
-          Object.defineProperty(activation, 'isTrusted', { value: true });
-          expect(undo.dispatchEvent(activation)).toBe(true);
-          expect(pageShortcut).not.toHaveBeenCalled();
-        } finally {
-          document.removeEventListener(type, pageShortcut);
-        }
-      }
-      expect(undo.isConnected).toBe(true);
-      // happy-dom doesn't synthesize a keyboard click. Dispatch the button's native default action.
-      undo.click();
-      expect(input.value).toBe('hello');
-      expect(root.activeElement).toBe(input);
-      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+      expect(input.value).toBe('firstsecond');
+      document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+      expect(input.value).toBe('original');
     } finally {
-      t.stop();
+      translator.stop();
     }
   });
+
+  it.each(['ctrlKey', 'metaKey'])(
+    'lets the draft handle %s+Z after dictation changes the translation',
+    async (modifier) => {
+      const input = document.createElement('textarea');
+      input.value = 'original';
+      document.body.append(input);
+      input.focus();
+      const translator = new InputTranslator({ defaultTarget: 'en' });
+      translator.start();
+      try {
+        for (let i = 0; i < 3; i++) pressSpace(input);
+        await tick();
+        expect(input.value).toBe('你好');
+        input.value = 'dictated draft';
+        input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        const hostUndo = vi.fn();
+        input.addEventListener('keydown', hostUndo);
+        expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(true);
+        expect(hostUndo).toHaveBeenCalledOnce();
+        expect(input.value).toBe('dictated draft');
+        expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+      } finally {
+        translator.stop();
+      }
+    }
+  );
+
+  it.each(['Enter', ' '])(
+    'tabs from the draft to Undo and isolates native %j activation through key release',
+    async (key) => {
+      const input = document.createElement('input');
+      input.value = 'hello';
+      const editor = document.createElement('div');
+      document.body.append(editor);
+      // A closed editor retargets document-level key events to its host. Content
+      // scripts can still access the focused draft through the privileged API.
+      const root = editor.attachShadow({ mode: 'closed' });
+      Object.defineProperty(editor, 'openOrClosedShadowRoot', { value: root });
+      root.append(input);
+      input.focus();
+      const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+      t.start();
+      try {
+        for (let i = 0; i < 3; i++) pressSpace(input, { composed: true });
+        await tick();
+        expect(root.activeElement).toBe(input);
+        expect(input.value).toBe('你好');
+
+        pressSpace(input, { key: 'Tab', composed: true });
+        const shadow = document.querySelector('aie-omt-input-hint')!.shadowRoot!;
+        const undo = shadow.querySelector('button')!;
+        expect(shadow.activeElement).toBe(undo);
+        const pageShortcut = vi.fn();
+        const sendOnRelease = vi.fn();
+        input.addEventListener('keyup', sendOnRelease);
+        document.addEventListener('keydown', pageShortcut);
+        document.addEventListener('keyup', pageShortcut);
+        const release = (target: Element, releasedKey = key) =>
+          target.dispatchEvent(
+            new KeyboardEvent('keyup', { key: releasedKey, bubbles: true, cancelable: true, composed: true })
+          );
+        try {
+          expect(pressSpace(undo, { key, composed: true })).toBe(true);
+          // Replay the native click default action that happy-dom does not synthesize.
+          if (key === ' ') expect(release(undo)).toBe(true);
+          undo.click();
+          expect(root.activeElement).toBe(input);
+          if (key === 'Enter') release(input);
+          expect(sendOnRelease).not.toHaveBeenCalled();
+          expect(pageShortcut).not.toHaveBeenCalled();
+          release(input, 'Enter');
+          expect(sendOnRelease).toHaveBeenCalledOnce();
+        } finally {
+          document.removeEventListener('keydown', pageShortcut);
+          document.removeEventListener('keyup', pageShortcut);
+        }
+        expect(input.value).toBe('hello');
+        expect(root.activeElement).toBe(input);
+        expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+      } finally {
+        t.stop();
+      }
+    }
+  );
 
   it.each(['timeout', 'scroll', 'Escape'])('releases Ctrl+Z to the draft after %s ends Undo', async (end) => {
     vi.useFakeTimers();
@@ -405,6 +463,10 @@ describe('InputTranslator', () => {
     document.body.appendChild(editable);
     editable.focus();
     translate.mockResolvedValue('你好世界');
+    injectViaMainWorld.mockImplementationOnce(async (_el, _value, opts) => {
+      opts?.onModelCommit?.('你好\n世界');
+      return 'applied';
+    });
     const t = new InputTranslator({ defaultTarget: 'zh-CN' });
     t.start();
 
@@ -414,7 +476,10 @@ describe('InputTranslator', () => {
     await tick();
 
     // The translation itself still goes in as plain text, race guard armed.
-    expect(injectViaMainWorld).toHaveBeenNthCalledWith(1, editable, '你好世界', { expectedBefore: 'hello world' });
+    expect(injectViaMainWorld).toHaveBeenNthCalledWith(1, editable, '你好世界', {
+      expectedBefore: 'hello world',
+      onModelCommit: expect.any(Function),
+    });
 
     const z = new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true, cancelable: true });
     Object.defineProperty(z, 'isTrusted', { value: true });
@@ -424,7 +489,8 @@ describe('InputTranslator', () => {
     // …and the restore carries the snapshot, so <strong> comes back. Restoring
     // `original` alone would put the draft back as one flat line of text.
     expect(injectViaMainWorld).toHaveBeenNthCalledWith(2, editable, 'hello world', {
-      expectedBefore: '你好世界',
+      expectedBefore: '你好\n世界',
+      undo: true,
       rich: richSnapshot,
     });
     t.stop();

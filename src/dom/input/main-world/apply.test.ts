@@ -112,7 +112,7 @@ describe('resolveEditor — Quill anchoring and instance lookup', () => {
     (container as unknown as { __quill: unknown }).__quill = fakeQuill('hello');
     const hit = resolveEditor(body);
     expect(hit?.name).toBe('quill');
-    expect(hit?.handle.read()).toBe('hello\n');
+    expect(hit?.handle.read()).toBe('hello');
   });
 
   it('does NOT claim elements outside the content body (e.g. the link-tooltip input)', () => {
@@ -218,14 +218,16 @@ describe('resolveEditor / applyToEditor — Draft.js via fiber + instance-recove
 
   it('writes through EditorState.push + onChange and verifies against the RE-RESOLVED state', async () => {
     const { body, fiber } = mountDraft('hello from draftjs');
-    await expect(applyToEditor(body, '来自Draft的你好', 'hello from draftjs')).resolves.toBe('applied');
+    await expect(applyToEditor(body, '来自Draft的你好', 'hello from draftjs')).resolves.toMatchObject({
+      status: 'applied',
+    });
     expect(fiber.memoizedProps.onChange).toHaveBeenCalledOnce();
     expect(fiber.memoizedProps.editorState.getCurrentContent().getPlainText('\n')).toBe('来自Draft的你好');
   });
 
   it('keeps multi-line structure (createFromText splits blocks on newlines)', async () => {
     const { fiber, body } = mountDraft('one');
-    await expect(applyToEditor(body, '第一段\n第二段')).resolves.toBe('applied');
+    await expect(applyToEditor(body, '第一段\n第二段')).resolves.toMatchObject({ status: 'applied' });
     expect(fiber.memoizedProps.editorState.getCurrentContent().getPlainText('\n')).toBe('第一段\n第二段');
   });
 
@@ -248,33 +250,42 @@ describe('applyToEditor — atomic apply semantics', () => {
 
   it('applies and verifies against the model', async () => {
     const { body, quill } = mountWiredQuill('hello');
-    await expect(applyToEditor(body, '你好', 'hello\n')).resolves.toBe('applied');
+    await expect(applyToEditor(body, '你好', 'hello')).resolves.toMatchObject({ status: 'applied' });
     expect(quill.setText).toHaveBeenCalledWith('你好', 'user');
   });
 
   it('accepts the committed translation as the Undo baseline despite Quill’s required final newline', async () => {
     const { body, quill } = mountWiredQuill('original');
-    await expect(applyToEditor(body, 'translated', 'original\n')).resolves.toBe('applied');
-    await expect(applyToEditor(body, 'original', 'translated')).resolves.toBe('applied');
+    await expect(applyToEditor(body, 'translated', 'original')).resolves.toEqual({
+      status: 'applied',
+      text: 'translated',
+    });
+    quill.setText('translated\n');
+    await expect(applyToEditor(body, 'original', 'translated', undefined, true)).resolves.toEqual({ status: 'raced' });
+    expect(quill.getText()).toBe('translated\n\n');
+    quill.setText('translated');
+    await expect(applyToEditor(body, 'original', 'translated', undefined, true)).resolves.toMatchObject({
+      status: 'applied',
+    });
     expect(quill.setText).toHaveBeenLastCalledWith('original', 'user');
   });
 
   it('reports an identity translation as applied WITHOUT writing (no destructive escalation)', async () => {
     const { body, quill } = mountWiredQuill('already target');
-    await expect(applyToEditor(body, 'already target\n')).resolves.toBe('applied');
+    await expect(applyToEditor(body, 'already target')).resolves.toMatchObject({ status: 'applied' });
     expect(quill.setText).not.toHaveBeenCalled();
   });
 
   it("reports 'raced' WITHOUT writing when the model drifted from expectedBefore", async () => {
     const { body, quill } = mountWiredQuill('hello\nuser kept typing');
-    await expect(applyToEditor(body, '你好', 'hello')).resolves.toBe('raced');
+    await expect(applyToEditor(body, '你好', 'hello')).resolves.toMatchObject({ status: 'raced' });
     expect(quill.setText).not.toHaveBeenCalled();
   });
 
   it("reports 'miss' when no adapter reaches an instance", async () => {
     const orphan = document.createElement('div');
     document.body.appendChild(orphan);
-    await expect(applyToEditor(orphan, '你好')).resolves.toBe('miss');
+    await expect(applyToEditor(orphan, '你好')).resolves.toMatchObject({ status: 'miss' });
   });
 });
 
@@ -296,7 +307,9 @@ describe("applyToEditor — multi-line verify tolerates the editor's block seria
 
   it('CKEditor5: a landed two-paragraph write is applied, not a cascade-triggering miss', async () => {
     const { editable, setData } = mountCk('line one line two');
-    await expect(applyToEditor(editable, '第一段\n第二段', 'line one line two')).resolves.toBe('applied');
+    await expect(applyToEditor(editable, '第一段\n第二段', 'line one line two')).resolves.toMatchObject({
+      status: 'applied',
+    });
     expect(setData).toHaveBeenCalledOnce();
     expect(editable.querySelectorAll('p')).toHaveLength(2); // structure intact — no DOM-chain fallback ran
   });
@@ -324,7 +337,7 @@ describe("applyToEditor — multi-line verify tolerates the editor's block seria
       },
     };
     (dom as unknown as { editor: unknown }).editor = editor;
-    await expect(applyToEditor(dom, '你好\n再见', 'hello there')).resolves.toBe('applied');
+    await expect(applyToEditor(dom, '你好\n再见', 'hello there')).resolves.toMatchObject({ status: 'applied' });
     expect(editor.commands.setContent).toHaveBeenCalledOnce();
   });
 });
@@ -416,10 +429,12 @@ describe('rich undo snapshots — Undo must not flatten the document', () => {
     expect(snap?.text).toBe('hello world');
     expect(snap?.rich).toEqual({ adapter: 'ckeditor5', data: '<p>hello <strong>world</strong></p>' });
 
-    await expect(applyToEditor(editable, '你好世界', snap?.text)).resolves.toBe('applied');
+    await expect(applyToEditor(editable, '你好世界', snap?.text)).resolves.toMatchObject({ status: 'applied' });
     expect(editable.innerHTML).toBe('<p>你好世界</p>'); // the translation write-back stays plain, by design
 
-    await expect(applyToEditor(editable, 'hello world', undefined, snap?.rich)).resolves.toBe('applied');
+    await expect(applyToEditor(editable, 'hello world', undefined, snap?.rich)).resolves.toMatchObject({
+      status: 'applied',
+    });
     expect(editable.innerHTML).toBe('<p>hello <strong>world</strong></p>'); // byte-exact, marks and all
   });
 
@@ -454,11 +469,11 @@ describe('rich undo snapshots — Undo must not flatten the document', () => {
     expect(snap?.text).toBe('bold draft');
     expect(snap?.rich?.adapter).toBe('lexical');
 
-    await expect(applyToEditor(dom, '加粗草稿', snap?.text)).resolves.toBe('applied');
+    await expect(applyToEditor(dom, '加粗草稿', snap?.text)).resolves.toMatchObject({ status: 'applied' });
     expect(lexicalText(state)).toBe('加粗草稿');
     expect(state.root.children[0].children[0].format).toBe(0); // plain write-back flattened it, as before
 
-    await expect(applyToEditor(dom, 'bold draft', undefined, snap?.rich)).resolves.toBe('applied');
+    await expect(applyToEditor(dom, 'bold draft', undefined, snap?.rich)).resolves.toMatchObject({ status: 'applied' });
     expect(state.root.children[0].children[0].format).toBe(1); // the bold mark is back
   });
 
@@ -486,18 +501,20 @@ describe('rich undo snapshots — Undo must not flatten the document', () => {
     expect(snap?.text).toBe('hello world');
     expect(snap?.rich).toBeUndefined(); // no reachable serializer — degrade to plain, never to broken
 
-    await expect(applyToEditor(pm, '你好世界', snap?.text)).resolves.toBe('applied');
+    await expect(applyToEditor(pm, '你好世界', snap?.text)).resolves.toMatchObject({ status: 'applied' });
     expect(doc).toBe('你好世界');
-    await expect(applyToEditor(pm, 'hello world', undefined, snap?.rich)).resolves.toBe('applied');
+    await expect(applyToEditor(pm, 'hello world', undefined, snap?.rich)).resolves.toMatchObject({ status: 'applied' });
     expect(doc).toBe('hello world');
   });
 
   it('refuses a snapshot from another adapter — a remount can swap the reachable instance', async () => {
     const editable = mountRichCk('<p>hello <strong>world</strong></p>');
-    await expect(applyToEditor(editable, '你好世界', 'hello world')).resolves.toBe('applied');
+    await expect(applyToEditor(editable, '你好世界', 'hello world')).resolves.toMatchObject({ status: 'applied' });
 
     const foreign = { adapter: 'quill', data: '<p>not ours</p>' };
-    await expect(applyToEditor(editable, 'hello world', undefined, foreign)).resolves.toBe('applied');
+    await expect(applyToEditor(editable, 'hello world', undefined, foreign)).resolves.toMatchObject({
+      status: 'applied',
+    });
     expect(editable.innerHTML).toBe('<p>hello world</p>'); // plain restore, NOT the foreign payload
   });
 });

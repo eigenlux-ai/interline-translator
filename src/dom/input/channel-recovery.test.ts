@@ -8,6 +8,7 @@ import {
   receiveInjectorPortOffer,
   resetInjectorPortForTests,
 } from './port-handshake';
+import { replaceEditableText } from './replace';
 
 let stopResponder: (() => void) | undefined;
 let stopReceiver: (() => void) | undefined;
@@ -111,6 +112,35 @@ it('can read and apply after missing the entire early receiver', async () => {
   expect(await injectViaMainWorld(editor.el, 'Translated model', { expectedBefore: editor.value() })).toBe('applied');
   expect(editor.value()).toBe('Translated model');
   expect(editor.view.dispatch).toHaveBeenCalledOnce();
+});
+
+it('preserves a CodeMirror 5 model-only trailing space on Undo', async () => {
+  const editor = document.createElement('div');
+  editor.className = 'CodeMirror';
+  const conduit = document.createElement('textarea');
+  editor.append(conduit);
+  document.body.append(editor);
+  let model = 'original  ';
+  const setValue = vi.fn((value: string) => {
+    model = value;
+  });
+  Object.assign(editor, { CodeMirror: { getValue: () => model, setValue } });
+
+  const onModelCommit = vi.fn();
+  expect(
+    await replaceEditableText(conduit, 'textarea', 'translated', { expectedBefore: 'original', onModelCommit })
+  ).toBe(true);
+  expect(onModelCommit).toHaveBeenCalledWith('translated');
+  expect(model).toBe('translated');
+  model += ' ';
+  expect(
+    await replaceEditableText(conduit, 'textarea', 'original', {
+      expectedDomBefore: conduit.value,
+      expectedBefore: 'translated',
+    })
+  ).toBe(false);
+  expect(setValue).toHaveBeenCalledTimes(1);
+  expect(model).toBe('translated ');
 });
 
 it('cancels an in-flight handshake without adopting its queued offer after teardown', async () => {
