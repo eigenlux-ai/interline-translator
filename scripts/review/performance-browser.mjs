@@ -1,7 +1,9 @@
 /** Real Chromium main-thread/frame-gap probe with a local translation endpoint.
  * Run from the repository root after building:
  * CORE_CHROME_BIN=/path/to/chrome node scripts/review/performance-browser.mjs
- * Uses only an isolated temporary browser profile; artifacts go to .cache/core-review.
+ * CORE_EXTENSION_DIR selects an unpacked build, PHASE names the perf-<phase>.json report.
+ * Uses an isolated headless profile and a local mock engine. Only visible and
+ * nearby units translate. The 400 appended paragraphs measure discovery only.
  */
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -13,32 +15,14 @@ if (!chromeBin) throw new Error('Set CORE_CHROME_BIN to a Chrome for Testing exe
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 const requests = [];
-let holdNotes = false;
-const heldNotes = [];
-const heldResponses = [];
-let responseDelay = 500;
 const server = http.createServer(async (req, res) => {
   if (req.method === 'POST') {
     let raw = '';
     for await (const c of req) raw += c;
     const b = JSON.parse(raw);
     requests.push(b);
-    if (b.temperature === 0.234) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          error: { message: 'Unsupported parameter: temperature', type: 'invalid_request_error', param: 'temperature' },
-        })
-      );
-      return;
-    }
     const text = b.messages?.at(-1)?.content || '';
-    if (holdNotes && /annotator|lexicographer/.test(b.messages?.[0]?.content || ''))
-      await new Promise((r) => {
-        heldNotes.push(r);
-        heldResponses.push(res);
-      });
-    await delay(responseDelay);
+    await delay(500);
     const content = /\[\[[a-f0-9]+#\d+\]\]/.test(text)
       ? text.replace(/(\[\[[a-f0-9]+#\d+\]\])/g, '$1译文：')
       : 'Translated result [' + b.model + '] ' + text;
@@ -109,7 +93,7 @@ const server = http.createServer(async (req, res) => {
   }
   res.setHeader('Content-Type', 'text/html');
   res.end(
-    '<!doctype html><title>Browser regression</title><style>body{font:20px sans-serif;padding:50px}textarea,div[contenteditable]{display:block;border:1px solid;width:650px;height:100px;margin:25px}</style><p id="source">This passage contains <strong>important additional words</strong> for testing translation changes.</p><p id="second">A second passage explains how readers select a different sentence.</p><textarea id="input">Original draft</textarea><div id="editor" contenteditable="true">Original editable draft</div>'
+    '<!doctype html><html lang="en"><title>Browser regression</title><style>body{font:20px sans-serif;padding:50px}</style><body></body></html>'
   );
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -120,7 +104,8 @@ await mkdir(profile, { recursive: true });
 const chrome = spawn(
   chromeBin,
   [
-    '--no-sandbox',
+    '--headless=new',
+    '--window-size=1280,900',
     '--enable-automation',
     '--remote-debugging-port=0',
     '--user-data-dir=' + profile,
@@ -157,13 +142,14 @@ try {
     if (sw) break;
     await delay(200);
   }
+  if (!sw) throw new Error('Interline service worker not found. Check CORE_EXTENSION_DIR.');
   const id = new URL(sw.url).hostname;
   const options = await page(
     client,
     (await client.call('Target.createTarget', { url: 'chrome-extension://' + id + '/options.html' })).targetId
   );
   await delay(2000);
-  let config = {
+  const config = {
     version: 4,
     language: { ui: 'en' },
     providers: [
@@ -197,15 +183,16 @@ try {
       paragraphInterleave: true,
     },
   };
-  const save = async () => {
-    await options.evaluate('chrome.storage.local.set(' + JSON.stringify({ 'aie-omt:config': config }) + ')');
-    await delay(400);
-  };
-  await save();
+  await options.evaluate('chrome.storage.local.set(' + JSON.stringify({ 'aie-omt:config': config }) + ')');
+  await delay(400);
   const tab = await page(client, (await client.call('Target.createTarget', { url: 'about:blank' })).targetId);
   await tab.call('Page.navigate', { url: 'http://127.0.0.1:' + port + '/fixture' });
-  await delay(3000);
-  const shadow = "document.querySelector('aie-omt-surface')?.shadowRoot";
+  await tab.call('Page.bringToFront');
+  const seal = "document.querySelector('aie-omt-surface')?.shadowRoot?.querySelector('button[aria-pressed]')";
+  for (let i = 0; i < 100 && !(await tab.evaluate(`!!${seal}`)); i++) await delay(100);
+  if ((await tab.evaluate(`${seal}?.getAttribute('aria-pressed')`)) !== 'false')
+    throw new Error('Expected an idle page translation button before measuring.');
+
   const results = [];
   await tab.evaluate(`(()=>{
     const main=document.createElement('main');main.id='stress';
@@ -232,36 +219,59 @@ try {
   });
   await tab.evaluate("document.querySelectorAll('.perf-control').forEach(e=>e.remove())");
   await delay(1000);
+  // Focus the seal in keyboard modality, so its first activation translates
+  // instead of just revealing the tucked control.
+  const key = async (key, windowsVirtualKeyCode) => {
+    for (const type of ['keyDown', 'keyUp'])
+      await tab.call('Input.dispatchKeyEvent', {
+        type,
+        key,
+        code: key,
+        windowsVirtualKeyCode,
+        text: type === 'keyDown' && key === 'Enter' ? '\r' : '',
+      });
+  };
+  await key('Tab', 9);
+  await tab.evaluate(`${seal}.focus({preventScroll:true})`);
+  await tab.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
+  if (!(await tab.evaluate(`${seal}.matches(':focus-visible')`)))
+    throw new Error('Translation button did not receive keyboard focus.');
   await tab.evaluate('window.perfLong=[];window.perfGaps=[]');
   const before = await metrics();
-  await tab.evaluate(shadow + "?.querySelector('button[aria-pressed]')?.focus()");
-  await delay(150);
-  await tab.evaluate(shadow + "?.querySelector('button[aria-pressed]')?.click()");
+  await key('Enter', 13);
   await delay(6000);
   const after = await metrics();
+  const progress = async () => ({
+    ...(await tab.evaluate(`({
+      walked: document.querySelectorAll('#stress [data-omni-walked]').length,
+      translated: document.querySelectorAll('#stress [data-omni-translated][data-omni-state="done"]').length,
+      maxFrameGap: Math.max(...window.perfGaps),
+      longTasks: window.perfLong,
+    })`)),
+    requests: requests.length,
+  });
+  const start = await progress();
+  if (start.walked !== 5000 || !start.translated || !start.requests)
+    throw new Error('Incomplete discovery or no completed translation during startup: ' + JSON.stringify(start));
   results.push({
     phase: 'start',
-    ...(await tab.evaluate(
-      `({longTasks:window.perfLong,maxFrameGap:Math.max(...window.perfGaps),walked:document.querySelectorAll('[data-omni-walked]').length,translated:document.querySelectorAll('[data-omni-translated]').length})`
-    )),
+    version: await options.evaluate('chrome.runtime.getManifest().version'),
+    ...start,
     metrics: Object.fromEntries(
       ['TaskDuration', 'LayoutDuration', 'RecalcStyleDuration', 'LayoutCount', 'RecalcStyleCount'].map((k) => [
         k,
         after[k] - before[k],
       ])
     ),
-    requests: requests.length,
   });
   await tab.evaluate(
     `(()=>{window.perfLong=[];window.perfGaps=[];const main=document.querySelector('#stress');for(let i=0;i<400;i++){const p=document.createElement('p');p.textContent='Additional dynamic paragraph '+i+' explains performance under incoming updates.';main.append(p);}})()`
   );
   await delay(4000);
-  results.push({
-    phase: 'dynamic',
-    ...(await tab.evaluate(
-      `({longTasks:window.perfLong,maxFrameGap:Math.max(...window.perfGaps),walked:document.querySelectorAll('[data-omni-walked]').length})`
-    )),
-  });
+  const dynamic = await progress();
+  const added = await tab.evaluate("document.querySelectorAll('#stress > p[data-omni-walked]').length");
+  if (added !== 400) throw new Error(`Discovered only ${added} of 400 appended paragraphs.`);
+  results.push({ phase: 'dynamic', ...dynamic, added });
   const beforeRewrite = await metrics();
   await tab.evaluate(`(()=>{
     window.perfLong=[];window.perfGaps=[];
@@ -271,23 +281,27 @@ try {
   })()`);
   await delay(4000);
   const afterRewrite = await metrics();
+  const rewrite = await progress();
+  const updated = await tab.evaluate(`[...document.querySelectorAll('#stress article p [data-omni-state="done"]')]
+    .filter(node => node.textContent.includes('Updated paragraph')).length`);
+  if (rewrite.walked !== 5400 || !updated || rewrite.requests <= dynamic.requests)
+    throw new Error('Incomplete discovery or no fresh translation after rewrite: ' + JSON.stringify(rewrite));
   results.push({
     phase: 'rewrite-1000',
-    ...(await tab.evaluate(
-      `({maxFrameGap:Math.max(...window.perfGaps),walked:document.querySelectorAll('[data-omni-walked]').length})`
-    )),
+    ...rewrite,
+    updated,
     metrics: Object.fromEntries(
       ['TaskDuration', 'LayoutDuration', 'RecalcStyleDuration'].map((k) => [k, afterRewrite[k] - beforeRewrite[k]])
     ),
   });
   await tab.evaluate('window.perfStop=true');
+  if (results.some((phase) => !Number.isFinite(phase.maxFrameGap))) throw new Error('Missing frame samples.');
   console.log(JSON.stringify(results, null, 2));
   await writeFile(
     '.cache/core-review/perf-' + (process.env.PHASE || 'after') + '.json',
     JSON.stringify(results, null, 2)
   );
 } finally {
-  heldNotes.forEach((r) => r());
   if (client) {
     await client.call('Browser.close').catch(() => {});
     client.close();
