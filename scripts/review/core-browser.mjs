@@ -236,13 +236,20 @@ try {
       "document.querySelector('#editor').innerText.includes('Original editable draft') && document.querySelector('#editor').innerText.endsWith('X')"
     ),
   });
+  // The DOM can change before paste settlement releases the input trigger.
+  // Wait for Undo before starting the next draft in the same editor.
+  const waitForDraft = (draft) =>
+    waitFor(() =>
+      tab.evaluate(
+        `document.querySelector('#editor').innerText === ${JSON.stringify('Translated result [review-v1] ' + draft)} &&
+         !!document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button')`
+      )
+    );
   await tab.evaluate("document.querySelector('#editor').textContent='Editable baseline draft'");
   await spaces('editor');
   results.push({
     test: 'contenteditable translation still replaces the draft when editing does not resume',
-    pass: await waitFor(() =>
-      tab.evaluate("document.querySelector('#editor').innerText.startsWith('Translated result')")
-    ),
+    pass: await waitForDraft('Editable baseline draft'),
   });
   await tab.evaluate(`(()=>{
     const editor=document.querySelector('#editor');
@@ -259,9 +266,7 @@ try {
   await spaces('editor');
   results.push({
     test: 'asynchronous paste replaces the source instead of appending',
-    pass: await waitFor(() =>
-      tab.evaluate("document.querySelector('#editor').innerText==='Translated result [review-v1] Async editable draft'")
-    ),
+    pass: await waitForDraft('Async editable draft'),
     value: await tab.evaluate("document.querySelector('#editor').innerText"),
   });
   await tab.evaluate(`(()=>{
@@ -275,11 +280,8 @@ try {
   await spaces('editor');
   results.push({
     test: 'paste handlers using native editing commands replace the source',
-    pass: await waitFor(() =>
-      tab.evaluate(
-        "document.querySelector('#editor').innerText==='Translated result [review-v1] Command editable draft'"
-      )
-    ),
+    pass: await waitForDraft('Command editable draft'),
+    value: await tab.evaluate("document.querySelector('#editor').innerText"),
   });
   // A stopped feature must leave its already-running translation unapplied.
   responseDelay = 1600;
