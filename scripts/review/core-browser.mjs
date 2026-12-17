@@ -496,8 +496,68 @@ try {
     })()`)
     ),
   });
+  // Combine real Range edits, form mutations and virtual-list removal with
+  // the site-policy stop below. Check that each translation existed first.
+  const article = 'A city on a calm and sunny afternoon.\n\nSecond paragraph.\n\nThird paragraph.';
+  await tab.evaluate(`(() => {
+    const section = document.createElement('section');
+    section.innerHTML = '<div id="article" style="white-space:pre-wrap"></div>' +
+      '<div id="comment">Public comment<form><div contenteditable>UnsentReviewDraft</div><button>Reply</button></form></div>' +
+      '<p id="pooled">A short recycled row.</p>';
+    section.firstChild.textContent = ${JSON.stringify(article)};
+    document.body.prepend(section);
+  })()`);
+  const rendered = await waitFor(() =>
+    tab.evaluate(`document.querySelectorAll('#article [data-omni-state=done]').length === 3 &&
+      !!document.querySelector('#comment > [data-omni-state=done]') &&
+      !!document.querySelector('#pooled [data-omni-state=done]')`)
+  );
+  if (rendered) {
+    await tab.evaluate(`(() => {
+      const text = document.querySelector('#article').firstChild;
+      const range = document.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 6);
+      range.surroundContents(document.createElement('mark'));
+      window.reviewRow = document.querySelector('#pooled');
+      window.reviewRow.remove();
+      window.reviewComment = document.querySelector('#comment > [data-omni-translated]');
+      document.querySelector('#comment form').insertAdjacentHTML('beforeend', '<span>Please enter more text.</span>');
+    })()`);
+  }
+  results.push({
+    test: 'validating a reply preserves the comment translation and excludes drafts',
+    reached: rendered,
+    pass:
+      rendered &&
+      (await waitFor(() =>
+        tab.evaluate(`!!document.querySelector('#comment form span [data-omni-state=done]') &&
+      window.reviewComment === document.querySelector('#comment > [data-omni-translated]')`)
+      )) &&
+      !JSON.stringify(requests).includes('UnsentReviewDraft'),
+  });
   config.siteControl.defaultMode = 'never';
   await save();
+  results.push({
+    test: 'stopping translation preserves highlighted source paragraphs',
+    reached: rendered,
+    pass:
+      rendered &&
+      (await waitFor(() =>
+        tab.evaluate(`document.querySelector('#article').textContent === ${JSON.stringify(article)} &&
+      document.querySelector('#article mark')?.textContent === 'city'`)
+      )),
+  });
+  results.push({
+    test: 'a reused row stays untranslated after stop',
+    reached: rendered,
+    pass:
+      rendered &&
+      (await tab.evaluate(`(() => {
+      document.body.append(window.reviewRow);
+      return window.reviewRow.outerHTML === '<p id="pooled">A short recycled row.</p>';
+    })()`)),
+  });
   await select('source');
   results.push({
     test: 'never selection',

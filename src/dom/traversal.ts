@@ -23,14 +23,14 @@ import {
   isInlineChip,
   isInlineElement,
   isInlineTag,
+  isNonContent,
   isOwnShadowHost,
-  isReplyForm,
   isShellElement,
   isSkippableTag,
   isSkippedElement,
 } from './filter';
 import { serializeInline, type SerializedInline } from './inject/placeholder';
-import { DROP_FROM_GLOSS, EDITOR_SELECTOR } from './policy';
+import { CONTROL_SELECTOR, DROP_FROM_GLOSS, EDITOR_SELECTOR, UNIT_BOUNDARY_SELECTOR } from './policy';
 import { anyShadowRoot } from './shadow';
 import { isHidden, isVisuallyHidden, visibleText } from './visibility';
 
@@ -41,6 +41,30 @@ export interface TranslationUnit {
   serialized: SerializedInline;
   /** Plain text (used for the cache key / plaintext fallback). */
   text: string;
+}
+
+/** Only open a separate walk for form content (questions, articles, notices).
+ * A bare reply editor with its submit control stays outside page translation.
+ * Never read draft text or let a translation count as its own source. */
+function hasFormText(parent: Element): boolean {
+  for (const node of parent.childNodes) {
+    if (node.nodeType === 3 && hasTranslatableText(node.textContent ?? '')) return true;
+    if (node.nodeType !== 1) continue;
+    const child = node as Element;
+    if (
+      child.matches(`${EDITOR_SELECTOR}, ${CONTROL_SELECTOR}, [hidden], [${DATA_OMNI.translated}]`) ||
+      isNonContent(child)
+    )
+      continue;
+    if (hasFormText(child)) return true;
+  }
+  return false;
+}
+
+export function* independentForms(el: Element): Generator<Element> {
+  for (const child of el.children) {
+    if (child.tagName === 'FORM' && (!child.querySelector(EDITOR_SELECTOR) || hasFormText(child))) yield child;
+  }
 }
 
 const makeId = (): string => randomId(); // not randomUUID — that throws on plain-http hosts
@@ -70,11 +94,11 @@ const makeId = (): string => randomId(); // not randomUUID — that throws on pl
  *     both barred from holding a control. Everything else recurses, exactly as
  *     the pre-computed-display walk did.
  */
-function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | null, hasEditor = false): boolean {
+function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | null, hasBoundary = false): boolean {
   let ownText: boolean | null = null;
   const hasOwnDirectText = () =>
     (ownText ??= Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? '').trim()));
-  if (hasEditor && !hasOwnDirectText()) return false;
+  if (hasBoundary && !hasOwnDirectText()) return false;
   // Sentence flow = this element's inline run carries prose of its own: direct
   // text, or a text-bearing TRUE-inline phrasing child. Distinguishes a chip
   // amid a sentence (X's tweetText: spans around the @mention DIV) from a grid
@@ -90,12 +114,12 @@ function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | nul
     // Keep loose comment text and its inline formatting together beside a
     // block editor or reply form. Recurse around inline editors and
     // visible wrappers before reading their text or cloning a placeholder.
-    if (hasEditor) {
-      if (child.matches(EDITOR_SELECTOR) || isReplyForm(child)) {
+    if (hasBoundary) {
+      if (child.matches(UNIT_BOUNDARY_SELECTOR)) {
         if (isInlineElement(child)) return false;
         continue;
       }
-      if (child.querySelector(EDITOR_SELECTOR)) {
+      if (child.querySelector(UNIT_BOUNDARY_SELECTOR)) {
         if (isHidden(child)) continue;
         return false;
       }
@@ -242,8 +266,8 @@ export function* walkTranslationUnits(
       // fall through — slotted light children below are rendered content too
     }
 
-    const editor = el.querySelector(EDITOR_SELECTOR);
-    if (isLeafBlock(el, probeShadow, !!editor) && !isLinkGroup(el)) {
+    const boundary = el.querySelector(UNIT_BOUNDARY_SELECTOR);
+    if (isLeafBlock(el, probeShadow, !!boundary) && !isLinkGroup(el)) {
       // Gate on VISIBLE text: an icon-only link whose only text is sr-only is
       // skipped (no invisible translation, no brand-name mangling).
       if (hasTranslatableText(visibleText(el))) {
@@ -261,7 +285,10 @@ export function* walkTranslationUnits(
           // the runs of inter-element whitespace in a deeply-nested unit.
           text: visibleText(content).replace(/\s+/g, ' ').trim(),
         };
-        // A real unit owns its inline descendants; never mint nested units.
+        // Only visit forms excluded by both visibleText and serializeInline.
+        if (boundary) {
+          for (const form of independentForms(el)) yield* walk(form);
+        }
         return;
       }
       // Light text can be empty (or punctuation-only) through several wrappers

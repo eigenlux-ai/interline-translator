@@ -14,7 +14,7 @@
 
 import { DATA_OMNI, OMNI_BLOCK_TAG, OMNI_INLINE_TAG, PROJECT_PREFIX } from '@/constants';
 import type { BilingualStyle, DisplayMode } from '@/data/models';
-import { EDITOR_SELECTOR } from '../policy';
+import { UNIT_BOUNDARY_SELECTOR } from '../policy';
 import { HAND_FACES, type HandFace } from './hand-face';
 import { buildPetalCss } from './petal-loader';
 
@@ -166,7 +166,7 @@ function buildDisplayModeCss(): string {
   const gloss = `[${DATA_OMNI.translated}]`;
   // Collapsing a comment's loose text would also zero the reply editor's
   // inherited font. Keep both texts visible in this shared container.
-  const src = `[${DATA_OMNI.walked}]:has(${gloss}):not(:has(${EDITOR_SELECTOR}))`;
+  const src = `[${DATA_OMNI.walked}]:has(${gloss}):not(:has(${UNIT_BOUNDARY_SELECTOR}))`;
   // The clipped-source fallback puts the translation OUTSIDE the source (afterend
   // sibling) — `:has(descendant translation)` can't see it, so those sources carry an
   // explicit attribute stamped at injection (wrapper.ensureGlossNode) AND the
@@ -175,7 +175,7 @@ function buildDisplayModeCss(): string {
   // retires the unit) and a bare-attribute collapse would then hide content
   // with nothing shown in its place. Gloss gone → collapse off — the failure
   // direction is always "show too much", never "vanish the text".
-  const clippedSrc = `[${DATA_OMNI.walked}][${DATA_OMNI.clipped}]:has(+ ${gloss}):not(:has(${EDITOR_SELECTOR}))`;
+  const clippedSrc = `[${DATA_OMNI.walked}][${DATA_OMNI.clipped}]:has(+ ${gloss}):not(:has(${UNIT_BOUNDARY_SELECTOR}))`;
   const collapse = 'font-size: 0 !important; line-height: 0 !important;';
   return [
     modeRules('original', gloss, 'display: none !important;'),

@@ -613,10 +613,86 @@ describe('PageTranslator', () => {
       '<div>Instructions<form><p>Read this article before answering.</p><div contenteditable>PrivateDraft</div></form></div>';
     const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
     pt.start();
-    await waitForDone();
-    expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual(['Read this article before answering.']);
+    await waitForDone(2);
+    expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual([
+      'Instructions',
+      'Read this article before answering.',
+    ]);
     expect(document.querySelector('form p')?.textContent).toContain('[t]Read this article');
     expect(JSON.stringify(translateBatch.mock.calls)).not.toContain('PrivateDraft');
+  });
+
+  it.each([false, true])(
+    'translates a labeled form separately from loose text (initially hidden=%s)',
+    async (hidden) => {
+      const question = 'What did you learn from this course?';
+      document.body.innerHTML = `<div>Feedback form<form><label for="topic">${question}</label><input id="topic"><div contenteditable>PrivateDraft</div><button>Submit response</button></form></div>`;
+      const form = document.querySelector('form')!;
+      form.hidden = hidden;
+      const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+      pt.start();
+      if (hidden) {
+        await waitForDone();
+        expect(form.previousElementSibling?.textContent).toBe('[t]Feedback form');
+        form.hidden = false;
+      }
+      await waitForDone(3);
+      expect(form.previousElementSibling?.textContent).toBe('[t]Feedback form');
+      expect(form.querySelector('label')?.textContent).toBe(question + '[t]' + question);
+      expect(form.querySelector('button')?.textContent).toBe('Submit response[t]Submit response');
+      expect(translateBatch.mock.calls.flatMap(([r]) => r.items).sort()).toEqual([
+        'Feedback form',
+        'Submit response',
+        question,
+      ]);
+      expect(JSON.stringify(translateBatch.mock.calls)).not.toContain('PrivateDraft');
+      pt.stop();
+      expect(form.querySelector('[contenteditable]')?.textContent).toBe('PrivateDraft');
+    }
+  );
+
+  it.each([false, true])('keeps the outer translation stable across form validation (labeled=%s)', async (labeled) => {
+    const text = 'A comment outside the form.';
+    document.body.innerHTML = `<div>${text}<form>${labeled ? '<label>Question</label>' : ''}<div contenteditable>PrivateDraft</div><button>Reply</button></form></div>`;
+    const form = document.querySelector('form')!;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    await waitForDone(labeled ? 3 : 1);
+    const outer = form.previousElementSibling;
+    const notice = document.createElement('span');
+    notice.textContent = 'Please enter more text.';
+    form.append(notice);
+    await waitFor(() => !!notice.querySelector(`[${DATA_OMNI.translated}]`), 2000);
+    expect(notice.textContent).toContain('[t]Please enter');
+    expect(form.previousElementSibling).toBe(outer);
+    notice.remove();
+    await tick(300);
+    expect(form.previousElementSibling).toBe(outer);
+    expect(outer?.textContent).toBe('[t]' + text);
+    const items = translateBatch.mock.calls.flatMap(([r]) => r.items);
+    expect(items.filter((s) => s === text)).toHaveLength(1);
+    expect(JSON.stringify(items)).not.toContain('PrivateDraft');
+  });
+
+  it('keeps the same source while a form swaps its editor for status text and back', async () => {
+    document.body.innerHTML = '<div>Course feedback<form><div contenteditable>PrivateDraft</div></form></div>';
+    const form = document.querySelector('form')!;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    await waitForDone();
+    const outer = form.previousElementSibling;
+    form.innerHTML = '<p>Saving changes</p>';
+    await waitForDone(2);
+    expect(form.querySelector('p')?.textContent).toBe('Saving changes[t]Saving changes');
+    expect(form.previousElementSibling).toBe(outer);
+    form.innerHTML = '<label>New answer</label><div contenteditable>NewPrivateDraft</div>';
+    await waitForDone(2);
+    expect(form.previousElementSibling).toBe(outer);
+    expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual([
+      'Course feedback',
+      'Saving changes',
+      'New answer',
+    ]);
   });
 
   it('restores split paragraphs without merging text nodes in the reply editor', async () => {
@@ -2107,6 +2183,131 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
     pt.stop();
   });
 
+  it.each(['live', 'stopped', 'detached', 'pooled'])(
+    'restores split text when a virtual list reuses a row (%s)',
+    async (phase) => {
+      const original = 'First paragraph about morning.\n\nSecond paragraph is obsolete.';
+      document.body.innerHTML = `<div ${PRE}>${original}<form><div contenteditable>Draft</div></form></div>`;
+      const row = document.querySelector('div')!;
+      const first = row.firstChild as Text;
+      const editor = row.querySelector('[contenteditable]')!;
+      const tail = document.createTextNode(' continuation');
+      editor.appendChild(tail);
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        paragraphInterleave: true,
+      });
+      pt.start();
+      await waitForDone(2);
+      const oldId = row.getAttribute(DATA_OMNI.walkId);
+      row.remove();
+      if (phase === 'detached' || phase === 'pooled') {
+        // Stop before or after MutationObserver delivers the removal.
+        if (phase === 'pooled') await tick();
+        pt.stop();
+        document.body.append(row);
+      } else {
+        await tick();
+        document.body.append(row);
+        await waitFor(() => row.getAttribute(DATA_OMNI.walkId) !== oldId);
+        await waitForDone(2);
+        expect(row.getAttribute(DATA_OMNI.walkId)).not.toBe(oldId);
+        if (phase === 'stopped') pt.stop();
+      }
+      if (phase !== 'live') expect(first.data).toBe(original);
+      // Frameworks keep the original text node and write the entire new post to it.
+      const replacement = 'Replacement post for a new day.';
+      first.data = replacement;
+      if (phase === 'live') {
+        await waitForDone();
+        expect(row.querySelector(`[${DATA_OMNI.translated}]`)?.textContent).toBe('[t]' + replacement);
+        pt.stop();
+      }
+      expect(row.firstChild).toBe(first);
+      expect(row.textContent).toBe(replacement + 'Draft continuation');
+      expect(editor.childNodes).toHaveLength(2);
+      expect(editor.lastChild).toBe(tail);
+      expect(row.hasAttribute(DATA_OMNI.split)).toBe(false);
+      expect(row.hasAttribute(DATA_OMNI.walked)).toBe(false);
+      expect(row.hasAttribute(DATA_OMNI.walkId)).toBe(false);
+    }
+  );
+
+  it.each(['stop', 'detach', 'refill'])(
+    'preserves host highlighting and every following paragraph on %s',
+    async (action) => {
+      const original = 'A city on a calm and sunny afternoon.\n\nA second paragraph.\n\nA third paragraph.';
+      document.body.innerHTML = `<div ${PRE}>${original}</div>`;
+      const row = document.querySelector('div')!;
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        paragraphInterleave: true,
+      });
+      pt.start();
+      await waitForDone(3);
+      const range = document.createRange();
+      range.setStart(row.firstChild!, 2);
+      range.setEnd(row.firstChild!, 6);
+      const mark = document.createElement('mark');
+      range.surroundContents(mark);
+      if (action === 'detach') {
+        row.remove();
+        await tick();
+      } else if (action === 'refill') {
+        row.querySelector(`[${DATA_OMNI.seg}]`)!.remove();
+        await waitForDone(3);
+      }
+      pt.stop();
+      expect(row.textContent).toBe(original);
+      expect(row.querySelector('mark')).toBe(mark);
+      expect(mark.textContent).toBe('city');
+    }
+  );
+
+  it('preserves the suffix when a host pulls the start of a paragraph into a new inline element', async () => {
+    const original = 'First paragraph about the river.\n\nSecond paragraph about the mountain.';
+    document.body.innerHTML = `<div ${PRE}>${original}</div>`;
+    const row = document.querySelector('div')!;
+    const first = row.firstChild as Text;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      paragraphInterleave: true,
+    });
+    pt.start();
+    await waitForDone(2);
+    const word = document.createElement('strong');
+    word.textContent = first.substringData(0, 5);
+    first.deleteData(0, 5);
+    first.before(word);
+    pt.stop();
+    expect(row.textContent).toBe(original);
+    expect(row.firstChild).toBe(word);
+  });
+
+  it('preserves independent edits to both sides of an interleaved break', async () => {
+    document.body.innerHTML = `<div ${PRE}>First paragraph about the river.\n\nSecond paragraph about the mountain.</div>`;
+    const row = document.querySelector('div')!;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      paragraphInterleave: true,
+    });
+    pt.start();
+    await waitForDone(2);
+    const [first, second] = Array.from(row.childNodes).filter((n): n is Text => n.nodeType === 3);
+    first.data = 'A different introduction.';
+    second.appendData(' Another detail.');
+    pt.stop();
+    expect(row.textContent).toBe('A different introduction.\n\nSecond paragraph about the mountain. Another detail.');
+  });
+
   it('host framework rewriting the first half deletes OUR untouched leftovers and retranslates clean', async () => {
     document.body.innerHTML = `<div ${PRE}>Original first paragraph\n\nOriginal second paragraph</div>`;
     const pt = new PageTranslator(document.body, {
@@ -2805,6 +3006,37 @@ describe('re-injection HTML cache (lastHtmlById) LRU cap', () => {
 });
 
 describe('detached pruning + shadow-boundary orphan sweep', () => {
+  it.each([false, true])(
+    'restores the whole detached subtree even if stop races removal (delivered=%s)',
+    async (delivered) => {
+      const row = document.createElement('section');
+      row.innerHTML =
+        '<p>Single paragraph</p>' +
+        '<p style="max-height:24px;overflow-y:hidden">This longer source clips its translation and needs an outside sibling.</p>' +
+        '<p>First long paragraph<br>Second long paragraph in a row</p>' +
+        '<div>Survey text<form><label>Question</label><div contenteditable>Draft</div><button>Next</button></form></div>';
+      const original = row.innerHTML;
+      document.body.append(row);
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        paragraphInterleave: true,
+      });
+      pt.start();
+      await waitForDone(7);
+      row.remove();
+      if (delivered) await tick();
+      pt.stop();
+      document.body.append(row);
+      expect(row.innerHTML).toBe(original);
+      pt.start();
+      await waitForDone(7);
+      pt.stop();
+      expect(row.innerHTML).toBe(original);
+    }
+  );
+
   const internals = (pt: PageTranslator) =>
     pt as unknown as {
       unitsById: Map<string, unknown>;

@@ -19,8 +19,8 @@
  */
 
 import { DATA_OMNI } from '@/constants';
-import { isAriaHidden, isCodePre, isNonContent, isReplyForm } from './filter';
-import { DROP_FROM_GLOSS, EDITOR_SELECTOR } from './policy';
+import { isAriaHidden, isCodePre, isNonContent } from './filter';
+import { DROP_FROM_GLOSS, EDITOR_SELECTOR, UNIT_BOUNDARY_SELECTOR } from './policy';
 
 /**
  * Common "visually hidden" a11y utility classes: text exposed to screen readers
@@ -106,7 +106,7 @@ export function visibleText(el: Element): string {
       if (
         isVisuallyHidden(e) ||
         isNonContent(e) ||
-        isReplyForm(e) ||
+        e.matches(UNIT_BOUNDARY_SELECTOR) ||
         isHidden(e) ||
         isCodePre(e) ||
         isAriaHidden(e) ||

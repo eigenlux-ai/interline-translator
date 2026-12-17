@@ -26,6 +26,7 @@ import { getTranslationService } from '@/services/translation/contract';
 import { inSkippedAncestry, isSkippedElement } from './filter';
 import { restoreInline, splitHtmlByBreaks } from './inject/placeholder';
 import { applyDisplayMode, ensurePresetStyles, removePresetStyles } from './inject/styles';
+import { UnitLayout, unmarkSource } from './inject/unit-layout';
 import { withViewportAnchor } from './inject/viewport-anchor';
 import {
   ensureGlossNode,
@@ -39,16 +40,15 @@ import {
   sourceBreakGroups,
   sourceClips,
   sourceNewlineRuns,
-  splitRunRewritten,
   withDisplayModeNeutralized,
   type InjectMode,
   type NewlineRun,
 } from './inject/wrapper';
 import { onUrlChange } from './listen';
 import { getPageContext, type PageContext } from './page-context';
-import { EDITOR_SELECTOR, TABLE_INTERNAL_DISPLAYS, TABLE_PARENT_TAGS } from './policy';
+import { EDITOR_SELECTOR, TABLE_INTERNAL_DISPLAYS, TABLE_PARENT_TAGS, UNIT_BOUNDARY_SELECTOR } from './policy';
 import { detectSaysSkip, scriptSaysSkip, skipPolicy, type SkipPolicy } from './skip-policy';
-import { walkTranslationUnits, type TranslationUnit } from './traversal';
+import { independentForms, walkTranslationUnits, type TranslationUnit } from './traversal';
 import { isHidden, isVisuallyHidden, visibleText } from './visibility';
 
 /** Source-text length at/below which the translation goes inline (same line) vs block (own line). */
@@ -148,7 +148,7 @@ export class PageTranslator {
   private stopUrl: (() => void) | null = null;
   private active = false;
   private readonly unitsById = new Map<string, TranslationUnit>();
-  private readonly modeById = new Map<string, InjectMode>();
+  private readonly layouts = new Map<string, UnitLayout>();
   private readonly pending = new Map<string, TranslationUnit>();
   private readonly nearby = new Set<string>();
   private readonly dispatching = new Set<string>();
@@ -175,20 +175,6 @@ export class PageTranslator {
   private readonly reinjectCount = new WeakMap<Element, { n: number; ts: number }>();
   /** Glosses WE removed on purpose (the unchanged-drop) — not host evictions. */
   private readonly selfRemovedGloss = new WeakSet<Element>();
-  /**
-   * splitText bookkeeping per unit (newline interleave), grouped BY ORIGIN
-   * text node: the retained first half (with a snapshot of its data at mint
-   * time) and the continuations minted out of it.
-   *
-   * When a host framework rewrites a split text node, it updates only the node
-   * it directly references (the retained first half). Minted continuations
-   * are tracked per origin node so that rewrites can be detected and cleaned up
-   * accurately without affecting adjacent text nodes.
-   */
-  private readonly splitNodesById = new Map<
-    string,
-    Array<{ retained: Text; snapshot: string; minted: Array<{ node: Text; snapshot: string }> }>
-  >();
   private fillRafQueued = false;
   /** Stable overview and per-text choices shared across off/on for this view. */
   private pageContext: PageContext | null = null;
@@ -357,15 +343,16 @@ export class PageTranslator {
     // host <head>, which a serialized page would carry).
     const win = this.root.ownerDocument.defaultView;
     withViewportAnchor(() => {
+      // Release by identity first, including units outside the observed trees
+      // if stop beat the removal observer. Sweep any host-cloned markup last.
+      for (const unit of this.unitsById.values()) this.releaseLayout(unit);
       removeAllGloss(this.root);
       this.shadowRoots.forEach((shadow) => removeAllGloss(shadow));
-      for (const id of this.splitNodesById.keys()) this.joinSplitText(id);
     }, win);
     removePresetStyles(this.root.ownerDocument);
     this.shadowRoots.forEach((shadow) => removePresetStyles(shadow));
     this.shadowRoots.clear();
     this.unitsById.clear();
-    this.modeById.clear();
     this.clearHtmlCache();
     this.pending.clear();
     this.nearby.clear();
@@ -387,7 +374,7 @@ export class PageTranslator {
     // fallback only where the parent layout permits it.
     if (
       unit.text.length <= INLINE_MAX_CHARS &&
-      !(unit.element.querySelector(EDITOR_SELECTOR) && sourceClips(unit.element))
+      !(unit.element.querySelector(UNIT_BOUNDARY_SELECTOR) && sourceClips(unit.element))
     )
       return 'inline';
     return this.blockSiblingIllegal(unit.element) ? 'inline' : 'block';
@@ -548,7 +535,7 @@ export class PageTranslator {
   private refillFromCache(id: string, unit: TranslationUnit): boolean {
     const html = this.peekCachedHtml(id);
     if (!html) return false;
-    const mode = this.modeById.get(id) ?? 'block';
+    const mode = this.layouts.get(id)?.mode ?? 'block';
     // A surviving gloss usually means "already there (paths raced)" — no
     // attempt burned. EXCEPT an interleaved multi-paragraph unit: the host
     // may have evicted individual SEGMENTS (or the primary — findGloss
@@ -581,11 +568,7 @@ export class PageTranslator {
       this.selfRemovedGloss.add(existing);
       existing.remove();
     }
-    this.placeTranslatedHtml(
-      unit,
-      ensureGlossNode(unit, mode, this.opts.target, this.opts.bilingualStyle, this.opts.translationFont),
-      html
-    );
+    this.placeTranslatedHtml(unit, this.glossFor(unit), html);
     return true;
   }
 
@@ -621,7 +604,7 @@ export class PageTranslator {
 
   /**
    * Drop map entries whose source element has left the document (SPA route
-   * change, virtual-list recycling). Without this `unitsById`/`modeById`/
+   * change, virtual-list recycling). Without this `unitsById`/`layouts`/
    * `lastHtmlById` only ever grow over a long session and pin detached DOM from
    * being GC'd. Keyed on `isConnected`, so a node that was MOVED (still in the
    * tree) is kept.
@@ -820,6 +803,14 @@ export class PageTranslator {
     }, win);
   }
 
+  /** One teardown for retranslation, removal, pruning and stop. The id
+   * check prevents an old owner from unmarking a newly claimed source. */
+  private releaseLayout(unit: TranslationUnit): void {
+    this.layouts.get(unit.id)?.remove();
+    this.layouts.delete(unit.id);
+    if (unit.element.getAttribute(DATA_OMNI.walkId) === unit.id) unmarkSource(unit.element);
+  }
+
   /** Drop every per-unit record (tracking, stream, fill, re-inject bookkeeping). */
   private retireUnit(id: string): void {
     // Release the IntersectionObserver target FIRST — it is the one record the
@@ -828,12 +819,13 @@ export class PageTranslator {
     // registered for the session, pinning its detached subtree and paying an
     // intersection recomputation for content that no longer exists.
     const unit = this.unitsById.get(id);
-    if (unit) this.io?.unobserve(unit.element);
+    if (unit) {
+      this.io?.unobserve(unit.element);
+      this.releaseLayout(unit);
+    }
     this.unitsById.delete(id);
     this.pending.delete(id);
     this.nearby.delete(id);
-    this.modeById.delete(id);
-    this.splitNodesById.delete(id);
     this.streamAcc.delete(id);
     this.streamBuf.delete(id);
     this.fillQueue.delete(id);
@@ -876,11 +868,8 @@ export class PageTranslator {
    */
   private rewalk(el: Element, id: string): void {
     this.retireUnit(id);
-    el.removeAttribute(DATA_OMNI.walked);
-    el.removeAttribute(DATA_OMNI.walkId);
-    // The clipped stamp belongs to the RETIRED unit's sibling gloss — the
-    // fresh walk re-stamps if (and only if) the new unit clips again.
-    el.removeAttribute(DATA_OMNI.clipped);
+    // A stale marker can also arrive on a host clone with no tracked unit.
+    if (el.getAttribute(DATA_OMNI.walkId) === id) unmarkSource(el);
     if (!inSkippedAncestry(el) && !this.sourceHidden(el)) this.scan(el);
   }
 
@@ -896,9 +885,7 @@ export class PageTranslator {
   }
 
   /**
-   * Markers surviving from a previous attachment (virtual-list node pools
-   * detach → later re-attach across mutation batches; reconcileRemovals pruned
-   * the tracking in between). Unit ids still tracked are MOVES — keep those.
+   * Host clones can carry stale markers. Keep tracked moves.
    * For the rest, drop the marks and any orphaned translation so the subtree walks
    * fresh; the cache absorbs the re-translation.
    */
@@ -909,9 +896,7 @@ export class PageTranslator {
     for (const node of marked) {
       const id = node.getAttribute(DATA_OMNI.walkId);
       if (id && this.unitsById.has(id)) continue; // tracked move, not a pool re-attach
-      node.removeAttribute(DATA_OMNI.walked);
-      node.removeAttribute(DATA_OMNI.walkId);
-      node.removeAttribute(DATA_OMNI.clipped);
+      unmarkSource(node);
     }
     if (marked.length) {
       el.querySelectorAll?.(`[${DATA_OMNI.translated}]`).forEach((gloss) => {
@@ -987,7 +972,10 @@ export class PageTranslator {
         const id = el.getAttribute(DATA_OMNI.walkId);
         if (!id) return false;
         const tracked = this.unitsById.get(id);
-        return !tracked || this.shouldRetireUnit(el, tracked);
+        if (!tracked || this.shouldRetireUnit(el, tracked)) return true;
+        // Revealing or replacing a form leaves the surrounding prose unchanged.
+        for (const form of independentForms(el)) this.scan(form);
+        return false;
       });
       const staleIds = new Set<string>();
       for (const el of changed) {
@@ -1027,24 +1015,6 @@ export class PageTranslator {
   private retranslateUnit(el: Element, staleIds: Set<string>): void {
     const id = el.getAttribute(DATA_OMNI.walkId);
     if (!id) return;
-    // The caller has already excluded no-op text commits in its read phase.
-    // Handle text rewrites for newline-interleaved units: when the host framework
-    // rewrites text, it updates the retained text node. Check whether a whole-run rewrite
-    // occurred before removing minted continuation nodes, then re-walk the clean content.
-    const groups = this.splitNodesById.get(id);
-    if (groups) {
-      for (const { retained, snapshot, minted } of groups) {
-        const stale = retained.isConnected ? splitRunRewritten(retained.data, snapshot) : true;
-        if (!stale) continue;
-        for (const { node, snapshot: mintedSnapshot } of minted) {
-          if (node.isConnected && node.data === mintedSnapshot) node.remove();
-        }
-      }
-      // Remove our separators before joining the text they still divide.
-      el.querySelectorAll(`[${DATA_OMNI.translated}][${DATA_OMNI.walkId}="${id}"]`).forEach((gloss) => gloss.remove());
-      this.joinSplitText(id);
-      el.removeAttribute(DATA_OMNI.split);
-    }
     // Retire pending fills immediately; the caller removes this batch's stale
     // glosses together before the queued scans can run.
     staleIds.add(id);
@@ -1099,10 +1069,8 @@ export class PageTranslator {
   }
 
   /**
-   * Prune tracking for genuinely-removed units and sweep the translation they left
-   * orphaned. An inline / inside gloss leaves WITH its source; only the
-   * clipped-source `afterend` SIBLING fallback survives detached. One pass over
-   * our own gloss nodes, matched against the id set by attribute (no walkId
+   * Retire by reference, then sweep the live trees for residual copies
+   * (e.g. a cloned clipped sibling), matched by attribute (no walkId
    * interpolated into a selector), so a large batch is O(glosses) not
    * O(removed × DOM).
    */
@@ -1231,9 +1199,7 @@ export class PageTranslator {
     // recalc per unit (see withDisplayModeNeutralized).
     withDisplayModeNeutralized(this.root.ownerDocument, () => {
       for (const unit of survivors) {
-        const mode = this.chooseMode(unit);
-        this.modeById.set(unit.id, mode);
-        ensureGlossNode(unit, mode, this.opts.target, this.opts.bilingualStyle, this.opts.translationFont); // pending spinner now that it's confirmed
+        this.glossFor(unit);
       }
     });
     await this.translateBatch(survivors, epoch);
@@ -1337,16 +1303,7 @@ export class PageTranslator {
       // A unit retired mid-flight (retranslated/removed) must not get an error
       // gloss conjured onto the live element under its dead walkId.
       if (!this.unitsById.has(unit.id)) return;
-      setError(
-        ensureGlossNode(
-          unit,
-          this.modeById.get(unit.id) ?? 'block',
-          this.opts.target,
-          this.opts.bilingualStyle,
-          this.opts.translationFont
-        ),
-        message
-      );
+      setError(this.glossFor(unit), message);
     });
   }
 
@@ -1390,15 +1347,30 @@ export class PageTranslator {
     else run();
   }
 
-  /** Replace the spinner with the in-progress raw text (no restore yet). */
-  private streamWrite(unit: TranslationUnit, raw: string): void {
+  /** All rendering paths share the same owner, including pending and error states. */
+  private glossFor(unit: TranslationUnit): HTMLElement {
+    let layout = this.layouts.get(unit.id);
+    if (!layout) {
+      layout = new UnitLayout(unit, this.chooseMode(unit));
+      this.layouts.set(unit.id, layout);
+    }
     const node = ensureGlossNode(
       unit,
-      this.modeById.get(unit.id) ?? 'block',
+      layout.mode,
       this.opts.target,
       this.opts.bilingualStyle,
       this.opts.translationFont
     );
+    if (layout.primary !== node) {
+      layout.primary?.remove();
+      layout.primary = node;
+    }
+    return node;
+  }
+
+  /** Replace the spinner with the in-progress raw text (no restore yet). */
+  private streamWrite(unit: TranslationUnit, raw: string): void {
+    const node = this.glossFor(unit);
     node.setAttribute(DATA_OMNI.state, 'streaming');
     // Mid-stream text still carries the protocol's salted ~n tokens — the
     // background decodes only at segDone — so sweep them at this display seam
@@ -1410,13 +1382,7 @@ export class PageTranslator {
     // One payload per fill — the unchanged-check's text and the restore's tags
     // must come from the same mode (they can't disagree if they share the object).
     const p = this.payload(unit);
-    const node = ensureGlossNode(
-      unit,
-      this.modeById.get(unit.id) ?? 'block',
-      this.opts.target,
-      this.opts.bilingualStyle,
-      this.opts.translationFont
-    );
+    const node = this.glossFor(unit);
     // The engine returns the input UNCHANGED when the text is already in the
     // target language (auto-detected zh → zh) or is untranslatable (a bare proper
     // noun / code), and EMPTY when it has nothing to offer (the batch fallback's
@@ -1427,7 +1393,7 @@ export class PageTranslator {
       // pass doesn't resurrect (and endlessly re-translate) an unchanged unit.
       this.selfRemovedGloss.add(node);
       this.dropCachedHtml(unit.id);
-      node.remove();
+      this.layouts.get(unit.id)?.remove();
       // Stamp lifetime == gloss lifetime: a clipped source whose gloss was
       // just dropped must not stay armed for the translation-only collapse (the CSS is
       // also :has-gated on the sibling gloss — this keeps the DOM honest).
@@ -1457,62 +1423,35 @@ export class PageTranslator {
    * Empty paragraphs keep their slot but render no gloss.
    */
   private placeTranslatedHtml(unit: TranslationUnit, node: HTMLElement, html: string): void {
-    this.placeLayout(unit, node, html);
+    const layout = this.layouts.get(unit.id)!;
+    for (const seg of layout.segments) this.selfRemovedGloss.add(seg);
+    layout.reset();
+    this.placeLayout(layout, node, html);
+    layout.segments = segGlosses(unit);
     // Fingerprint the finished layout on the primary: 1 primary + N segments
     // actually placed (empty paragraphs render none — the LIVE count is the
     // truth, not the theoretical split). refillFromCache compares this against
     // the live count so a full rescan passing an INTACT interleave never
     // re-places it (F3: those self-driven re-places burned the reinject quota
     // meant for hostile hosts, then rejected REAL evictions for the window).
-    node.setAttribute(DATA_OMNI.parts, String(1 + segGlosses(unit).length));
+    node.setAttribute(DATA_OMNI.parts, String(1 + layout.segments.length));
   }
 
-  private placeLayout(unit: TranslationUnit, node: HTMLElement, html: string): void {
-    // Always clear previous interleave segments first — a re-fill (retranslate,
-    // settings change) must never stack fresh segments onto stale ones. Marked
-    // as OUR removals: un-marked, the observer would treat each sweep as a
-    // host eviction and re-trigger the heal it is part of (see refillFromCache).
-    for (const seg of segGlosses(unit)) {
-      this.selfRemovedGloss.add(seg);
-      seg.remove();
-    }
+  private placeLayout(layout: UnitLayout, node: HTMLElement, html: string): void {
+    const { unit } = layout;
     const structural =
       this.opts.paragraphInterleave &&
-      this.modeById.get(unit.id) === 'block' &&
+      layout.mode === 'block' &&
       !unit.element.hasAttribute(DATA_OMNI.clipped) &&
       node.parentElement !== unit.element.parentElement; // inside the source, not the sibling fallback
-    // Heal previous splitText scars before rescanning: segments are gone, the
-    // halves are adjacent again — rejoin them to restore the text-node
-    // layout so runs are re-detected on clean structure every pass.
-    if (unit.element.hasAttribute(DATA_OMNI.split)) {
-      this.joinSplitText(unit.id);
-      unit.element.removeAttribute(DATA_OMNI.split);
-    }
-
     const groups = structural ? sourceBreakGroups(unit.element) : [];
     const runs = structural ? sourceNewlineRuns(unit.element) : [];
     // Mixed br+newline shapes interleave as NEITHER kind: a br-level
     // interleave would leave newline paragraphs buried inside one segment —
     // half-exact layouts are harder to reason about than a clean fallback.
     if (groups.length > 0 && runs.length === 0) return this.placeBr(unit, node, html, groups);
-    if (runs.length > 0 && groups.length === 0) return this.placeNl(unit, node, html, runs);
+    if (runs.length > 0 && groups.length === 0) return this.placeNl(layout, node, html, runs);
     setTranslatedHtml(node, html);
-  }
-
-  /** Rejoin only the pieces we split. Normalizing the entire unit would
-   * also merge adjacent text nodes owned by a live reply editor. */
-  private joinSplitText(id: string): void {
-    const groups = this.splitNodesById.get(id);
-    if (!groups) return;
-    for (const { retained, minted } of groups) {
-      if (retained.parentElement?.closest(EDITOR_SELECTOR)) continue;
-      for (const { node } of minted) {
-        if (retained.nextSibling !== node) break;
-        retained.appendData(node.data);
-        node.remove();
-      }
-    }
-    this.splitNodesById.delete(id);
   }
 
   /** <br>-paragraph interleave: split the translated HTML string at its own
@@ -1542,7 +1481,8 @@ export class PageTranslator {
    *  balances tags cut mid-element, so a paragraph break nested inside
    *  reproduced inline markup can never mis-slice it (the string-split hazard
    *  that once limited this to direct text children). */
-  private placeNl(unit: TranslationUnit, node: HTMLElement, html: string, runs: NewlineRun[]): void {
+  private placeNl(layout: UnitLayout, node: HTMLElement, html: string, runs: NewlineRun[]): void {
+    const { unit } = layout;
     setTranslatedHtml(node, html);
     const glossRuns = glossNewlineRuns(node);
     if (glossRuns.length !== runs.length) return; // counts mismatch — whole html already in the primary
@@ -1553,31 +1493,7 @@ export class PageTranslator {
     lead.setStart(node, 0);
     lead.setEnd(glossRuns[0].node, glossRuns[0].start);
     if (!lead.toString().trim()) return;
-    // Mint insertion anchors by splitting each source run's text node at
-    // the run START — the separator newlines stay with the FOLLOWING half,
-    // so the visual order (paragraph / gloss / blank line / next
-    // paragraph) matches the <br> layout. splitText fires
-    // childList+characterData records, but visibleText is unchanged, so
-    // retranslateUnit's no-op guard absorbs the echo. Every anchor is filed
-    // under the ORIGIN node it came out of — that grouping is what keeps the
-    // React-rewrite defence from reaching across carved spans.
-    const anchors: Text[] = [];
-    const byOrigin = new Map<Text, Array<{ node: Text; snapshot: string }>>();
-    // Right-to-left: splitting mutates offsets to the right of the cut. Two
-    // runs in the same node therefore share one origin — `run.node` is still
-    // the same object after the later split truncated it.
-    for (const run of [...runs].reverse()) {
-      const tail = run.node.splitText(run.start);
-      anchors.unshift(tail);
-      const group = byOrigin.get(run.node);
-      if (group) group.unshift({ node: tail, snapshot: tail.data });
-      else byOrigin.set(run.node, [{ node: tail, snapshot: tail.data }]);
-    }
-    this.splitNodesById.set(
-      unit.id,
-      [...byOrigin].map(([retained, minted]) => ({ retained, snapshot: retained.data, minted }))
-    );
-    unit.element.setAttribute(DATA_OMNI.split, '');
+    const anchors = layout.split(runs);
     // Carve the translation right-to-left: each pass extracts the LAST
     // remaining paragraph into a segment gloss and drops its separator
     // (the source keeps its own newlines; the gloss must not re-render them).

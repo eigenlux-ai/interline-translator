@@ -18,7 +18,7 @@ import { DATA_OMNI, OMNI_BLOCK_TAG, OMNI_INLINE_TAG } from '@/constants';
 import { getUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { isInlineTag, isShellElement } from '../filter';
-import { EDITOR_SELECTOR, NEWLINE_PRESERVING, NO_CARVE_TAGS } from '../policy';
+import { NEWLINE_PRESERVING, NO_CARVE_TAGS, UNIT_BOUNDARY_SELECTOR } from '../policy';
 import type { TranslationUnit } from '../traversal';
 import { handFaceFor } from './hand-face';
 import { createPetalSpinner } from './petal-loader';
@@ -54,7 +54,7 @@ function inlineHost(el: Element): Element {
     if (kids.length !== 1 || hasDirectText) return cur;
     const child = kids[0];
     // The source text may have disappeared since discovery, leaving only a reply box.
-    if (child.matches(EDITOR_SELECTOR) || child.querySelector(EDITOR_SELECTOR)) return cur;
+    if (child.matches(UNIT_BOUNDARY_SELECTOR) || child.querySelector(UNIT_BOUNDARY_SELECTOR)) return cur;
     if (!win?.getComputedStyle) return cur; // no layout engine → don't descend (keeps unit tests stable)
     const curIsTrack = TRACK_DISPLAYS.has(win.getComputedStyle(cur).display);
     const childDisplay = win.getComputedStyle(child).display;
@@ -192,38 +192,6 @@ export interface NewlineRun {
 export const NL_RUN_SOURCE = '[ \\t]*\\n\\s*';
 
 /**
- * Did the host REPLACE a split text node's whole run, or just edit the first
- * paragraph in place?
- *
- * Carving a pre-wrap unit splits one host text node into a RETAINED first half
- * plus MINTED continuations that hold the remaining host paragraphs. A host
- * that rewrites the run only writes to the node IT references — the retained
- * half — so the continuations become stale duplicates and must go. But a host
- * that merely appends to the first paragraph ("(edited)", a status suffix)
- * touches the same node while the continuations still hold REAL prose that
- * exists nowhere else: deleting them destroys page content permanently
- * (removed nodes survive neither normalize() nor teardown).
- *
- * Two signals separate them, and BOTH must hold for "surgical":
- *   - the new data still starts with the snapshot (an edit extends the
- *     paragraph; a rewrite replaces it), and
- *   - it introduced no new separator (a rewrite reinstates the paragraph
- *     structure the split took apart, so its text carries the breaks again;
- *     an in-place edit of one paragraph cannot grow one).
- * Snapshot-relative rather than absolute, because dropEdgeRuns can leave a
- * leading newline inside the retained half.
- *
- * Ambiguity resolves toward KEEPING host text: a misread rewrite leaves a
- * stale paragraph that the following rewalk re-translates as it stands, while
- * a misread edit would delete prose outright.
- */
-export function splitRunRewritten(current: string, snapshot: string): boolean {
-  if (!current.startsWith(snapshot)) return true;
-  const re = new RegExp(NL_RUN_SOURCE, 'g');
-  return (current.match(re)?.length ?? 0) !== (snapshot.match(re)?.length ?? 0);
-}
-
-/**
  * Drop EDGE runs — a run with no non-whitespace text on its outer side is not
  * a paragraph SEPARATOR, just trailing/leading whitespace. The batch protocol
  * trims every item, so such a run can exist on one side only (a source ending
@@ -240,15 +208,15 @@ function dropEdgeRuns(runs: NewlineRun[], root: Element): NewlineRun[] {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const t = n as Text;
     let p = t.parentElement;
-    let inGloss = false;
+    let excluded = false;
     while (p && p !== root) {
-      if (p.hasAttribute(DATA_OMNI.translated)) {
-        inGloss = true;
+      if (p.hasAttribute(DATA_OMNI.translated) || p.matches(UNIT_BOUNDARY_SELECTOR)) {
+        excluded = true;
         break;
       }
       p = p.parentElement;
     }
-    if (!inGloss) parts.push({ node: t, text: t.textContent ?? '' });
+    if (!excluded) parts.push({ node: t, text: t.textContent ?? '' });
   }
   const idx = new Map(parts.map((p, i) => [p.node, i]));
   const prose = (r: NewlineRun, side: 'before' | 'after'): boolean => {
@@ -288,6 +256,7 @@ export function sourceNewlineRuns(el: Element): NewlineRun[] {
       !NO_CARVE_TAGS.has(p.tagName.toUpperCase()) &&
       !(p as HTMLElement).isContentEditable &&
       !p.hasAttribute(DATA_OMNI.translated) &&
+      !p.matches(UNIT_BOUNDARY_SELECTOR) &&
       inlineChain(p.parentElement);
     chainOk.set(p, ok);
     return ok;
@@ -352,7 +321,7 @@ const CLIPPING_OVERFLOWS = new Set(['hidden', 'clip', 'scroll', 'auto']);
 /** Resolve the live boundary on each placement. A host may replace its
  * reply form (or add one) between discovery and a cached re-injection. */
 export function insertAtUnitEnd(el: Element, gloss: HTMLElement): void {
-  let boundary = el.querySelector(EDITOR_SELECTOR);
+  let boundary = el.querySelector(UNIT_BOUNDARY_SELECTOR);
   while (boundary && boundary.parentElement !== el) boundary = boundary.parentElement;
   el.insertBefore(gloss, boundary);
 }

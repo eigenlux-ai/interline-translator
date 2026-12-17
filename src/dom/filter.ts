@@ -21,23 +21,6 @@ import {
   SKIP_TAGS,
 } from './policy';
 
-/** Only treat control-only forms as reply boxes. A form may wrap an entire
- * article or questionnaire, which the walk must still descend into. */
-export function isReplyForm(el: Element): boolean {
-  if (el.tagName !== 'FORM' || !el.querySelector(EDITOR_SELECTOR)) return false;
-  const hasProse = (parent: Element): boolean => {
-    for (const node of parent.childNodes) {
-      if (node.nodeType === 3 && hasTranslatableText(node.textContent ?? '')) return true;
-      if (node.nodeType !== 1) continue;
-      const child = node as Element;
-      if (child.matches(`${EDITOR_SELECTOR}, ${CONTROL_SELECTOR}, label, [hidden]`) || isNonContent(child)) continue;
-      if (hasProse(child)) return true;
-    }
-    return false;
-  };
-  return !hasProse(el);
-}
-
 /** Uppercase tag name — SVG/MathML elements report a lowercase tagName (svg, math). */
 function tag(el: Element): string {
   return el.tagName.toUpperCase();

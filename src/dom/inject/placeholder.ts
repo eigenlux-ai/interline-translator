@@ -13,8 +13,8 @@
  * Pure string/DOM logic — unit-tested for the serialize→restore round-trip.
  */
 
-import { isAriaHidden, isInlineChip, isNonContent, isReplyForm, isSkippedElement } from '../filter';
-import { DROP_ATTRS_FROM_GLOSS, DROP_FROM_GLOSS, EDITOR_SELECTOR, EVENT_HANDLER_ATTR } from '../policy';
+import { isAriaHidden, isInlineChip, isNonContent, isSkippedElement } from '../filter';
+import { DROP_ATTRS_FROM_GLOSS, DROP_FROM_GLOSS, EVENT_HANDLER_ATTR, UNIT_BOUNDARY_SELECTOR } from '../policy';
 import { isHidden, isVisuallyHidden } from '../visibility';
 
 export interface SerializedInline {
@@ -86,7 +86,7 @@ export function serializeInline(el: Element): SerializedInline {
         // Code/data tags (<script>/<style>/<noscript>/<template>) are never
         // visible content — drop them, never reproduce (Reddit's inline
         // SML.load(...) loaders were leaking into the translation as raw text).
-        if (isNonContent(elc) || isReplyForm(elc)) continue;
+        if (isNonContent(elc) || elc.matches(UNIT_BOUNDARY_SELECTOR)) continue;
         // Hidden descendants (e.g. a [hidden] hovercard panel deep inside a unit):
         // walk-time pruning misses in-unit subtrees, so drop them here too —
         // otherwise a normally-invisible block gets reproduced into the translation.
@@ -97,8 +97,6 @@ export function serializeInline(el: Element): SerializedInline {
         // cloned into the translation lost their --size context and rendered huge).
         if (isAriaHidden(elc)) continue;
         if (isSkippedElement(elc) || elc.tagName === 'BR' || isInlineChip(elc)) {
-          // A block reply editor beside a comment must never become an opaque copy.
-          if (elc.matches(EDITOR_SELECTOR)) continue;
           // Opaque: represent the whole element as one placeholder (BR line
           // break, inline <code>, a sentence chip the walk kept in-unit, etc.
           // — preserved in place, not duplicated-away), sanitized of nested

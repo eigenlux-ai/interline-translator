@@ -3,8 +3,9 @@
 ## 1.3.1 — 2026-12-17
 
 - Ask before validating imported engines that use remote HTTP connections. The warning lists the servers without revealing paths or query parameters. Local loopback addresses are exempt.
-- Keep translations visible for height-limited comments and put the final translated paragraph before the reply box. Preserve translations when a reply form opens or is replaced.
-- Preserve text nodes in reply editors when turning off translation. Keep articles inside forms eligible for translation.
+- Keep translations visible for height-limited comments and put the final translated paragraph before the reply box. Preserve comment translations when a form opens, shows a validation message or is replaced.
+- Translate questions and articles inside forms independently of the surrounding text. Keep drafts out of page translation.
+- Preserve highlighted paragraphs and reply editor text nodes when turning off translation. Remove translations from recycled list rows even while they are off the page.
 - Keep keyboard focus on the controls when screen reader users open and close the translation panel.
 - Prevent duplicate input translation requests when an editor rewrites its frame. Leave spaces untouched when the browser cannot verify the frame's site.
 
