@@ -1,12 +1,12 @@
 # Chrome Web Store — Interline · 行间
 
-Last updated: 2026-12-12
+Last updated: 2026-12-17
 
 ## Release
 
-Version **1.3.0**, tag **v1.3.0**. Run `pnpm zip` to build the Chrome upload at `.output/interline-1.3.0-chrome.zip`.
+Version **1.3.1**, tag **v1.3.1**. Run `pnpm zip` to build the Chrome upload at `.output/interline-1.3.1-chrome.zip`.
 
-Page translation now reaches content inside embedded frames, and pages, selections and subtitles can be re-translated without cached results. A new Cache section shows and clears stored translations and sets how long they last; deletions are confirmed first. A chosen translation engine is never swapped for another service. Drafts in editors stay out of page translation and summaries. Undo after input translation is safer in common editors, and the settings and in-page controls get clearer focus, contrast and accessible names. No browser permissions are added. See the [changelog](../../../CHANGELOG.md) for release history.
+Interline asks for confirmation before validating imported engines that use remote HTTP connections. Translated comments stay visible in height-limited containers and appear before reply boxes. Turning off translation preserves the editor's text nodes. No new browser permissions are required. See the [changelog](../../../CHANGELOG.md) for release history.
 
 ## Listing and assets
 
@@ -48,7 +48,8 @@ Dashboard disclosures must reflect website content and authentication informatio
 
 | Version | Date       | Changes                                                                       | Status              |
 | ------- | ---------- | ----------------------------------------------------------------------------- | ------------------- |
-| 1.3.0   | 2026-12-12 | Frame translation, re-translate, cache settings, editor Undo, UI refinements  | Prepared for upload |
+| 1.3.1   | 2026-12-17 | Remote HTTP confirmation for imported engines and comment translation fixes    | Prepared for upload |
+| 1.3.0   | 2026-12-12 | Frame translation, re-translate, cache settings, editor Undo, UI refinements  | Published           |
 | 1.2.1   | 2026-11-26 | Stable translated navigation tabs, theme updates and keyboard focus fixes     | Prepared for upload |
 | 1.2.0   | 2026-11-16 | Browser-language defaults, safer backups, messaging and editor recovery fixes | Prepared for upload |
 | 1.1.1   | 2026-11-13 | Subtitle buffering, recovery, localization and surface fixes                  | Prepared for upload |

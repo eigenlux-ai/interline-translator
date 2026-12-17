@@ -2,14 +2,18 @@
 
 ## Uploads
 
-- Extension: `.output/interline-1.3.0-firefox.zip`.
-- Matching source: `.output/interline-1.3.0-sources.zip`.
-- Version: 1.3.0. Add-on ID: `interline@eigenlux.com`.
+- Extension: `.output/interline-1.3.1-firefox.zip`.
+- Matching source: `.output/interline-1.3.1-sources.zip`.
+- Version: 1.3.1. Add-on ID: `interline@eigenlux.com`.
 - Target: desktop Firefox 140 or later, using Manifest V3. Android is not declared supported.
 
 Submit updates to the [published Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/interline-%E8%A1%8C%E9%97%B4/) using this ID.
 
 Upload the extension ZIP to AMO, then attach the source ZIP when asked whether this extension uses a build process. The ZIP is unsigned; AMO signs it after submission. The source archive includes this file, the lockfile, local build plugins, generated translations and their editable message sources. It excludes credentials, local browser profiles, captures and dependencies.
+
+## Changes in 1.3.1
+
+Batch validation of imported engines now asks for confirmation before contacting remote HTTP endpoints. Loopback addresses are exempt. Comment translations stay visible in height-limited containers and appear before reply forms. Disabling translation preserves the text nodes inside reply editors. Permissions and data collection are unchanged.
 
 ## Reproduce the extension
 

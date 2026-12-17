@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.1 — 2026-12-17
+
+- Ask before validating imported engines that use remote HTTP connections. The warning lists the servers without revealing paths or query parameters. Local loopback addresses are exempt.
+- Keep translations visible for height-limited comments and put the final translated paragraph before the reply box. Preserve translations when a reply form opens or is replaced.
+- Preserve text nodes in reply editors when turning off translation. Keep articles inside forms eligible for translation.
+
+No new browser permissions or changes to stored settings.
+
 ## 1.3.0 — 2026-12-12
 
 - Translate content inside sub-frames, such as embedded forms and app shells. The top page still owns the on/off state, and every frame follows it.
