@@ -318,12 +318,30 @@ export function glossNewlineRuns(gloss: Element): NewlineRun[] {
  *  an afterend sibling there. Real-browser only — happy-dom reports '' (no clip). */
 const CLIPPING_OVERFLOWS = new Set(['hidden', 'clip', 'scroll', 'auto']);
 
-/** Resolve the live boundary on each placement. A host may replace its
- * reply form (or add one) between discovery and a cached re-injection. */
+/** A leading search form and a trailing reply form are both independent
+ * of the prose. Only boundaries AFTER the final source belong after its
+ * translation. Ignore our own nodes when repairing an existing layout. */
 export function insertAtUnitEnd(el: Element, gloss: HTMLElement): void {
-  let boundary = el.querySelector(UNIT_BOUNDARY_SELECTOR);
-  while (boundary && boundary.parentElement !== el) boundary = boundary.parentElement;
-  el.insertBefore(gloss, boundary);
+  let boundary: Element | null = null;
+  if (el.querySelector(UNIT_BOUNDARY_SELECTOR)) {
+    let foundGloss = false;
+    for (let n = el.lastChild; n; n = n.previousSibling) {
+      if (n === gloss) foundGloss = true;
+      if (n.nodeType === 1) {
+        const child = n as Element;
+        if (child.hasAttribute(DATA_OMNI.translated)) continue;
+        if (child.matches(UNIT_BOUNDARY_SELECTOR) || child.querySelector(UNIT_BOUNDARY_SELECTOR)) {
+          boundary = child;
+          continue;
+        }
+      }
+      if ((n.nodeType === 1 || n.nodeType === 3) && n.textContent?.trim()) break;
+    }
+    // Only repair a gloss already in the trailing run. The last rendered
+    // segment may belong to an earlier paragraph when the final one is empty.
+    if (gloss.parentElement === el && !foundGloss) return;
+  }
+  if (gloss.parentElement !== el || gloss.nextSibling !== boundary) el.insertBefore(gloss, boundary);
 }
 
 export function sourceClips(el: Element): boolean {

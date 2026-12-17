@@ -7,14 +7,35 @@
 import { DATA_OMNI } from '@/constants';
 import { EDITOR_SELECTOR } from '../policy';
 import type { TranslationUnit } from '../traversal';
-import { NL_RUN_SOURCE, type InjectMode, type NewlineRun } from './wrapper';
+import type { InjectMode, NewlineRun } from './wrapper';
 
 interface SplitRun {
   head: Text;
   parent: Element;
   before: ChildNode | null;
+  span: Range;
   prefix: string;
   tails: { node: Text; original: string }[];
+}
+
+/** A framework can assign .data even for a one-word correction. Treat
+ * this as a possible edit if the unchanged prefix and suffix account for
+ * at least half the shorter text (including pure insertions/deletions).
+ * This is a veto on discarding prose, never evidence of a full write. */
+function resemblesEdit(previous: string, current: string): boolean {
+  const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
+  const a = normalize(previous);
+  const b = normalize(current);
+  // Reflow alone never replaces the post. Check it before treating a
+  // multi-paragraph write as a full post that may repeat its first line.
+  if (a === b) return true;
+  if (current.trim().includes('\n')) return false;
+  const limit = Math.min(a.length, b.length);
+  let start = 0;
+  let end = 0;
+  while (start < limit && a[start] === b[start]) start++;
+  while (start + end < limit && a.at(-1 - end) === b.at(-1 - end)) end++;
+  return (start + end) * 2 >= limit;
 }
 
 /**
@@ -24,7 +45,7 @@ interface SplitRun {
  * can break it up, wrap fragments or move them elsewhere. In that case we
  * no longer own the boundaries and must leave the host's text alone.
  */
-function restoreRun(source: Element, { head, parent, before, prefix, tails }: SplitRun): void {
+function restoreRun(source: Element, { head, parent, before, span, prefix, tails }: SplitRun): void {
   if (head.parentElement !== parent || !source.contains(parent) || parent.closest(EDITOR_SELECTOR)) return;
   let previous = head;
   for (const { node } of tails) {
@@ -32,15 +53,16 @@ function restoreRun(source: Element, { head, parent, before, prefix, tails }: Sp
     previous = node;
   }
 
-  // An append to paragraph one still needs the remaining paragraphs. Only
-  // treat a direct replacement as a whole-run write if ALL continuations
-  // are unchanged. Never discard a host edit to a later paragraph.
-  const breaks = (s: string) => s.match(new RegExp(NL_RUN_SOURCE, 'g'))?.length ?? 0;
+  // A live Range follows edits. Replacing all character data collapses it
+  // at offset zero, whereas replaceData/insertData on a fragment leaves a
+  // span. A detached or moved node can relocate the Range outside the Text.
+  // Require positive evidence of a full write before dropping any suffix.
   const replaced =
+    span.endContainer === head &&
+    span.endOffset === 0 &&
     head.previousSibling === before &&
-    head.data !== prefix &&
-    (!head.data.startsWith(prefix) || breaks(head.data) !== breaks(prefix)) &&
-    tails.every(({ node, original }) => node.data === original);
+    tails.every(({ node, original }) => node.data === original) &&
+    !resemblesEdit(prefix, head.data);
   if (!replaced) head.appendData(tails.map(({ node }) => node.data).join(''));
   for (const { node } of tails) node.remove();
 }
@@ -54,6 +76,10 @@ export class UnitLayout {
     readonly unit: TranslationUnit,
     readonly mode: InjectMode
   ) {}
+
+  ownsGloss(node: Element): boolean {
+    return node === this.primary || this.segments.some((seg) => seg === node);
+  }
 
   /** Split right-to-left to keep every source offset valid, then record
    * the resulting pieces in document order, grouped by original Text. */
@@ -72,13 +98,18 @@ export class UnitLayout {
       groups.set(head, tails);
       tails.push({ node, original: node.data });
     }
-    this.splits = [...groups].map(([head, tails]) => ({
-      head,
-      parent: head.parentElement!,
-      before: head.previousSibling,
-      prefix: head.data,
-      tails: tails.reverse(),
-    }));
+    this.splits = [...groups].map(([head, tails]) => {
+      const span = head.ownerDocument.createRange();
+      span.selectNodeContents(head);
+      return {
+        head,
+        parent: head.parentElement!,
+        before: head.previousSibling,
+        span,
+        prefix: head.data,
+        tails: tails.reverse(),
+      };
+    });
     if (this.splits.length) this.unit.element.setAttribute(DATA_OMNI.split, '');
     return anchors.reverse();
   }

@@ -536,8 +536,89 @@ try {
       )) &&
       !JSON.stringify(requests).includes('UnsentReviewDraft'),
   });
+  // Live Range offsets only follow CharacterData edits in a real browser.
+  // Exercise local edits and an entire framework rewrite in the same batch.
+  const post = 'First  paragraph about the river.\n\nA second paragraph.\n\nA third paragraph.';
+  const replacement = 'Completely unrelated replacement post.';
+  await tab.evaluate(`(() => {
+    const section = document.createElement('section');
+    section.style.fontSize = '12px';
+    for (const id of ['typo', 'space', 'reflow', 'corrected', 'rewrite']) {
+      const row = document.createElement('div');
+      row.style.whiteSpace = 'pre-wrap';
+      row.id = id;
+      row.textContent = ${JSON.stringify(post)};
+      section.append(row);
+    }
+    section.insertAdjacentHTML('beforeend', '<div id="copy">A normal post in the feed.</div>' +
+      '<div id="search"><form><input></form>Search this library.<form style="display:inline"><input></form></div>');
+    document.body.prepend(section);
+  })()`);
+  const ready = await waitFor(() =>
+    tab.evaluate(`['typo', 'space', 'reflow', 'corrected', 'rewrite'].every(id =>
+    document.getElementById(id).querySelectorAll('[data-omni-state=done]').length === 3) &&
+    !!document.querySelector('#copy [data-omni-state=done]')`)
+  );
+  if (ready)
+    await tab.evaluate(`(() => {
+    // Replace most of the text while retaining the period. Only a live
+    // Range distinguishes this from a completely unrelated whole write.
+    const text = document.querySelector('#typo').firstChild;
+    text.replaceData(0, text.length - 1, 'New introduction');
+    document.querySelector('#space').firstChild.deleteData(5, 1);
+    const reflow = document.querySelector('#reflow').firstChild;
+    reflow.data = reflow.data.replace('  ', '\\n');
+    const corrected = document.querySelector('#corrected').firstChild;
+    corrected.data = corrected.data.replace('river', 'lake');
+    document.querySelector('#rewrite').firstChild.data = ${JSON.stringify(replacement)};
+    const row = document.querySelector('#copy');
+    window.previousId = row.getAttribute('data-omni-id');
+    row.replaceWith(row.cloneNode(true));
+  })()`);
+  results.push({
+    test: 'a cloned row gets an independent translation',
+    reached: ready,
+    pass:
+      ready &&
+      (await waitFor(() =>
+        tab.evaluate(`!!document.querySelector('#copy [data-omni-state=done]') &&
+      document.querySelector('#copy').getAttribute('data-omni-id') !== window.previousId`)
+      )),
+  });
+  results.push({
+    test: 'translation follows the prose between leading and inline trailing forms',
+    pass: await waitFor(() =>
+      tab.evaluate(`!!document.querySelector('#search > form + [data-omni-state=done] + form') &&
+      document.querySelector('#search [data-omni-translated]').previousSibling.textContent === 'Search this library.'`)
+    ),
+  });
+  results.push({
+    test: 'local edits preserve later paragraphs and a whole rewrite retires them',
+    reached: ready,
+    pass:
+      ready &&
+      (await waitFor(() =>
+        tab.evaluate(`document.querySelectorAll('#typo [data-omni-state=done]').length === 3 &&
+      document.querySelector('#typo [data-omni-state=done]')?.textContent.includes('New introduction.') &&
+      document.querySelector('#rewrite [data-omni-state=done]')?.textContent.includes(${JSON.stringify(replacement)}) &&
+      !document.querySelector('#rewrite').textContent.includes('second paragraph')`)
+      )),
+  });
   config.siteControl.defaultMode = 'never';
   await save();
+  results.push({
+    test: 'stop restores every paragraph after local edits including whitespace',
+    reached: ready,
+    pass:
+      ready &&
+      (await waitFor(() =>
+        tab.evaluate(`document.querySelector('#typo').textContent === ${JSON.stringify(post.replace(/^[^.]+/, 'New introduction'))} &&
+      document.querySelector('#space').textContent === ${JSON.stringify(post.replace('  ', ' '))} &&
+      document.querySelector('#reflow').textContent === ${JSON.stringify(post.replace('  ', '\n'))} &&
+      document.querySelector('#corrected').textContent === ${JSON.stringify(post.replace('river', 'lake'))} &&
+      document.querySelector('#rewrite').textContent === ${JSON.stringify(replacement)}`)
+      )),
+  });
   results.push({
     test: 'stopping translation preserves highlighted source paragraphs',
     reached: rendered,

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import CodeMirror from 'codemirror';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { DATA_OMNI } from '@/constants';
 import { PageTranslator as BasePageTranslator, type PageTranslatorOptions } from './page-translation';
 import * as skipPolicyModule from './skip-policy';
@@ -608,6 +608,60 @@ describe('PageTranslator', () => {
     }
   );
 
+  it.each(['inline', 'inline-block', 'block'])('places translations beside prose around %s forms', async (display) => {
+    const form = `<form style="display:${display}"><input placeholder="Search"></form>`;
+    const text = 'Please search the library.';
+    document.body.innerHTML = `<section>${text}${form}</section><section>${form}${text}</section>`;
+    const [after, before] = document.querySelectorAll('form');
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    await waitForDone(2);
+    expect(after.previousSibling?.textContent).toBe('[t]' + text);
+    expect(before.nextSibling?.textContent).toBe(text);
+    expect(before.nextSibling?.nextSibling?.textContent).toBe('[t]' + text);
+    expect(document.querySelectorAll('input')).toHaveLength(2);
+  });
+
+  it('moves just the final translation when a form is inserted at the end of the prose', async () => {
+    document.body.innerHTML = '<div>First paragraph about the river.<br>Second paragraph about the mountain.</div>';
+    const row = document.querySelector('div')!;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      paragraphInterleave: true,
+    });
+    pt.start();
+    await waitForDone(2);
+    const [first, last] = row.querySelectorAll(`[${DATA_OMNI.translated}]`);
+    const form = document.createElement('form');
+    form.innerHTML = '<div contenteditable>PrivateDraft</div>';
+    last.before(form);
+    await waitFor(() => form.previousSibling === last, 1200);
+    expect(form.previousSibling).toBe(last);
+    expect(first.nextSibling?.nodeName).toBe('BR');
+    expect(translateBatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the first translation anchored when the last paragraph has no translation', async () => {
+    document.body.innerHTML = '<div>First paragraph about the river.<br>Second paragraph about the mountain.</div>';
+    translateBatch.mockResolvedValueOnce({ items: ['Translated first paragraph{{0}}'], providerId: 'mock' });
+    const row = document.querySelector('div')!;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      paragraphInterleave: true,
+    });
+    pt.start();
+    await waitForDone();
+    const first = row.querySelector(`[${DATA_OMNI.translated}]`)!;
+    expect(first.nextSibling?.nodeName).toBe('BR');
+    row.insertAdjacentHTML('beforeend', '<form><label>New question</label><input></form>');
+    await waitForDone(2);
+    expect(first.nextSibling?.nodeName).toBe('BR');
+  });
+
   it('keeps independent form content translatable beside loose text', async () => {
     document.body.innerHTML =
       '<div>Instructions<form><p>Read this article before answering.</p><div contenteditable>PrivateDraft</div></form></div>';
@@ -1141,6 +1195,31 @@ describe('PageTranslator — dynamic content (reveal / text change / node pool)'
   // latency. For NEGATIVE assertions (nothing should happen) a fixed wait is
   // the point — the elapsed time IS the assertion.
   const dynamicTick = () => tick(300);
+
+  it.each(['replace', 'copy'])('tracks cloned rows independently of the original (%s)', async (action) => {
+    document.body.innerHTML = '<section><p>Original published post</p></section>';
+    const row = document.querySelector('section')!;
+    const source = row.firstElementChild!;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    await waitForDone();
+    const id = source.getAttribute(DATA_OMNI.walkId);
+    const original = source.lastChild;
+    const clone = row.cloneNode(true) as Element;
+    const copy = clone.firstElementChild!;
+    if (action === 'replace') row.replaceWith(clone);
+    else row.after(clone);
+    await waitFor(() => copy.getAttribute(DATA_OMNI.walkId) !== id, 1200);
+    await waitForDone(1, copy);
+    expect(copy.getAttribute(DATA_OMNI.walkId)).not.toBe(id);
+    expect(copy.textContent).toBe('Original published post[t]Original published post');
+    if (action === 'copy') {
+      clone.remove();
+      await tick();
+      expect(source.lastChild).toBe(original);
+      expect(source.getAttribute(DATA_OMNI.walkId)).toBe(id);
+    }
+  });
 
   it('sweeps glosses once per root for a batch rewrite, preserving unchanged translations', async () => {
     document.body.innerHTML = '<p id="stable">Stable sentence</p><div id="host"></div>';
@@ -2183,9 +2262,23 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
     pt.stop();
   });
 
+  // happy-dom's Ranges are static. Model the DOM replace-data step for
+  // full writes only. core-browser exercises the native behavior directly.
+  function trackFullWrites() {
+    const ranges = vi.spyOn(document, 'createRange');
+    onTestFinished(() => ranges.mockRestore());
+    return (text: Text, value: string) => {
+      text.data = value;
+      for (const { value: range } of ranges.mock.results) {
+        if (range?.startContainer === text && range.endContainer === text) range.collapse(true);
+      }
+    };
+  }
+
   it.each(['live', 'stopped', 'detached', 'pooled'])(
     'restores split text when a virtual list reuses a row (%s)',
     async (phase) => {
+      const write = trackFullWrites();
       const original = 'First paragraph about morning.\n\nSecond paragraph is obsolete.';
       document.body.innerHTML = `<div ${PRE}>${original}<form><div contenteditable>Draft</div></form></div>`;
       const row = document.querySelector('div')!;
@@ -2219,7 +2312,7 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
       if (phase !== 'live') expect(first.data).toBe(original);
       // Frameworks keep the original text node and write the entire new post to it.
       const replacement = 'Replacement post for a new day.';
-      first.data = replacement;
+      write(first, replacement);
       if (phase === 'live') {
         await waitForDone();
         expect(row.querySelector(`[${DATA_OMNI.translated}]`)?.textContent).toBe('[t]' + replacement);
@@ -2290,6 +2383,64 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
     expect(row.firstChild).toBe(word);
   });
 
+  it.each(['replace', 'insert', 'space', 'append'])('keeps all paragraphs after a local edit (%s)', async (edit) => {
+    const suffix = '\n\nSecond paragraph.\n\nThird paragraph.';
+    document.body.innerHTML = `<div ${PRE}>First  paragraph about the river.${suffix}</div>`;
+    const row = document.querySelector('div')!;
+    const head = row.firstChild as Text;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      paragraphInterleave: true,
+    });
+    pt.start();
+    await waitForDone(3);
+    if (edit === 'replace') head.replaceData(1, 1, 'u');
+    if (edit === 'insert') head.insertData(0, 'New ');
+    if (edit === 'space') head.deleteData(5, 1);
+    if (edit === 'append') head.appendData('\nMore details.');
+    const expected = head.data + suffix;
+    if (edit === 'replace') {
+      await waitFor(() => translateBatch.mock.calls.length > 1);
+      await waitForDone(3);
+    }
+    pt.stop();
+    expect(row.firstChild).toBe(head);
+    expect(row.textContent).toBe(expected);
+  });
+
+  it.each([
+    ['First\nparagraph about the river.', true],
+    ['First paragraph\n\nabout the river.', true],
+    ['First paragraph about the lake.', true],
+    ['Updated: First paragraph about the river.', true],
+    ['First paragraph', true],
+    ['', true],
+    ['First paragraph about the river.\n\nNew second paragraph.', false],
+    ['First paragraph about the river.\n\nSecond paragraph.', false],
+  ] as const)(
+    'handles full Text.data writes without losing or duplicating paragraphs (%j)',
+    async (value, keepTail) => {
+      const write = trackFullWrites();
+      const suffix = '\n\nSecond paragraph.';
+      document.body.innerHTML = `<div ${PRE}>First paragraph about the river.${suffix}</div>`;
+      const row = document.querySelector('div')!;
+      const head = row.firstChild as Text;
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        paragraphInterleave: true,
+      });
+      pt.start();
+      await waitForDone(2);
+      write(head, value);
+      pt.stop();
+      expect(row.textContent).toBe(value + (keepTail ? suffix : ''));
+    }
+  );
+
   it('preserves independent edits to both sides of an interleaved break', async () => {
     document.body.innerHTML = `<div ${PRE}>First paragraph about the river.\n\nSecond paragraph about the mountain.</div>`;
     const row = document.querySelector('div')!;
@@ -2309,6 +2460,7 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
   });
 
   it('host framework rewriting the first half deletes OUR untouched leftovers and retranslates clean', async () => {
+    const write = trackFullWrites();
     document.body.innerHTML = `<div ${PRE}>Original first paragraph\n\nOriginal second paragraph</div>`;
     const pt = new PageTranslator(document.body, {
       source: 'auto',
@@ -2324,7 +2476,7 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
     // the complete new tweet into it — our minted continuation is now a stale
     // duplicate.
     const firstText = [...div.childNodes].find((n) => n.nodeType === 3)!;
-    firstText.textContent = 'Replaced whole tweet text in one node';
+    write(firstText as Text, 'Replaced whole tweet text in one node');
     // characterData → retranslate debounce → rewalk → re-translate
     await waitFor(() => (div.textContent ?? '').includes('[t]Replaced whole tweet'));
     const text = div.textContent ?? '';

@@ -111,12 +111,12 @@ function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | nul
         (c) => isInlineTag(c) && isInlineElement(c) && hasTranslatableText(c.textContent ?? '')
       ));
   for (const child of Array.from(el.children)) {
-    // Keep loose comment text and its inline formatting together beside a
-    // block editor or reply form. Recurse around inline editors and
-    // visible wrappers before reading their text or cloning a placeholder.
+    // Forms have their own walk regardless of display. Recursing past an
+    // inline form here would orphan the parent's bare text. Inline editors
+    // outside a form still disqualify the containing sentence.
     if (hasBoundary) {
       if (child.matches(UNIT_BOUNDARY_SELECTOR)) {
-        if (isInlineElement(child)) return false;
+        if (child.tagName !== 'FORM' && isInlineElement(child)) return false;
         continue;
       }
       if (child.querySelector(UNIT_BOUNDARY_SELECTOR)) {

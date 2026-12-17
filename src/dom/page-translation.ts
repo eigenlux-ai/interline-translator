@@ -763,7 +763,7 @@ export class PageTranslator {
     for (const g of glosses) {
       if (g.isConnected || this.selfRemovedGloss.has(g)) continue;
       const id = g.getAttribute(DATA_OMNI.walkId);
-      if (id) ids.add(id);
+      if (id && this.layouts.get(id)?.ownsGloss(g)) ids.add(id);
     }
   }
 
@@ -895,13 +895,14 @@ export class PageTranslator {
     el.querySelectorAll?.(`[${DATA_OMNI.walked}]`).forEach((n) => marked.push(n));
     for (const node of marked) {
       const id = node.getAttribute(DATA_OMNI.walkId);
-      if (id && this.unitsById.has(id)) continue; // tracked move, not a pool re-attach
+      // cloneNode copies the id as well as the entire translated subtree.
+      if (id && this.unitsById.get(id)?.element === node) continue;
       unmarkSource(node);
     }
     if (marked.length) {
       el.querySelectorAll?.(`[${DATA_OMNI.translated}]`).forEach((gloss) => {
         const id = gloss.getAttribute(DATA_OMNI.walkId);
-        if (id && !this.unitsById.has(id)) gloss.remove();
+        if (!id || !this.layouts.get(id)?.ownsGloss(gloss)) gloss.remove();
       });
     }
   }
@@ -967,6 +968,7 @@ export class PageTranslator {
       // Compare source text for the entire batch before changing any markers
       // or glosses. Interleaving computed-style reads with retire/rewalk writes
       // forces repeated style recalculation during bulk framework updates.
+      const reposition: UnitLayout[] = [];
       const changed = retranslate.filter((el) => {
         if (!el.isConnected) return false;
         const id = el.getAttribute(DATA_OMNI.walkId);
@@ -975,8 +977,16 @@ export class PageTranslator {
         if (!tracked || this.shouldRetireUnit(el, tracked)) return true;
         // Revealing or replacing a form leaves the surrounding prose unchanged.
         for (const form of independentForms(el)) this.scan(form);
+        const layout = this.layouts.get(id);
+        if (layout && el.querySelector(UNIT_BOUNDARY_SELECTOR)) reposition.push(layout);
         return false;
       });
+      // A host can insert a form between the prose and its existing gloss.
+      // Keep the same translation and leave earlier paragraph anchors alone.
+      for (const layout of reposition) {
+        const last = layout.segments.at(-1) ?? layout.primary;
+        if (last && last.parentElement === layout.unit.element) insertAtUnitEnd(layout.unit.element, last);
+      }
       const staleIds = new Set<string>();
       for (const el of changed) {
         if (el.isConnected) this.retranslateUnit(el, staleIds);
@@ -1052,7 +1062,11 @@ export class PageTranslator {
     for (const el of walked) {
       if (el.isConnected) continue; // moved, still live — keep tracking it
       const id = el.getAttribute(DATA_OMNI.walkId);
-      if (id) ids.add(id);
+      if (!id) continue;
+      // Sweep untracked leftovers too, but a removed duplicate must never
+      // retire the live source whose id it copied.
+      const owner = this.unitsById.get(id);
+      if (!owner || owner.element === el) ids.add(id);
     }
   }
 
