@@ -404,6 +404,8 @@
   "backup_drafts_done": "Все импортированные движки проверены.",
   "backup_drafts_checked": "Успешно: {passed}. С ошибкой: {failed}.",
   "backup_drafts_validate": "Проверить сейчас ({count})",
+  "backup_http_title": "Проверить по HTTP?",
+  "backup_http_warning": "Соединения с этими серверами не зашифрованы. Ключи API, отправленные при проверке, могут быть перехвачены.",
   "backup_drafts_open_providers": "Перейти к движкам",
   "backup_drafts_check_interrupted": "Проверка не завершилась. Движки по-прежнему требуют проверки; попробуйте ещё раз."
 }

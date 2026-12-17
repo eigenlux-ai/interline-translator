@@ -14,14 +14,14 @@
  */
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, Badge, Button, Group, Paper, Popover, Stack, Text } from '@mantine/core';
+import { Alert, Badge, Button, Group, Modal, Paper, Popover, Stack, Text } from '@mantine/core';
 import { sendMessage } from '@/core/messaging';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
 import { effectiveApiKey, providerRunNeedsKey, type Config } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import { migrate } from '@/services/config/migrations/v001';
-import { withoutQuery } from '@/services/config/provider-endpoint';
+import { isUnencryptedRemoteURL, withoutQuery } from '@/services/config/provider-endpoint';
 import { configSchema, defaultConfig } from '@/services/config/schema';
 import { getTranslationService } from '@/services/translation/contract';
 import CachePolicyConfirmation, { needsCachePreview, type PendingCacheDeletion } from './CachePolicyConfirmation';
@@ -184,6 +184,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
   /** Engines the last import turned into drafts; the notice follows them live. */
   const [importedDrafts, setImportedDrafts] = useState<string[]>([]);
   const [checking, setChecking] = useState(false);
+  const [confirmingHttp, setConfirmingHttp] = useState(false);
   const [checked, setChecked] = useState<{ passed: number; failed: number } | null>(null);
   // A batch belongs to one import on a mounted page: leaving the page, a new
   // import or a reset retires it, so it never writes a stale whole config.
@@ -193,9 +194,16 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
   // A default export carries no keys, so only engines that came with what a
   // check needs are offered "validate now"; the rest need the engine page.
   const checkable = pendingDrafts.filter((p) => p.model.trim() && (effectiveApiKey(p) || !providerRunNeedsKey(p.kind)));
+  // Show only origins. Even the path or query of a gateway URL may contain credentials.
+  const httpOrigins = [
+    ...new Set(
+      checkable.flatMap(({ baseURL }) => (baseURL && isUnencryptedRemoteURL(baseURL) ? [new URL(baseURL).origin] : []))
+    ),
+  ];
 
   /** Validate the checkable drafts one by one; each result merges into the latest config. */
   const validateImported = async () => {
+    setConfirmingHttp(false);
     const run = ++batch.current;
     setChecking(true);
     setChecked(null);
@@ -247,6 +255,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
     savingRef.current = true;
     inspection.current++; // reset/import invalidates any older file read
     batch.current++; // and any validation batch of the previous import
+    setConfirmingHttp(false);
     setChecking(false);
     setSaving(true);
     setStatus(null);
@@ -498,7 +507,12 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
               )}
               <Group gap="xs">
                 {checkable.length > 0 && (
-                  <Button size="compact-sm" loading={checking} onClick={() => void validateImported()}>
+                  <Button
+                    size="compact-sm"
+                    loading={checking}
+                    disabled={saving}
+                    onClick={() => (httpOrigins.length ? setConfirmingHttp(true) : void validateImported())}
+                  >
                     {m.backup_drafts_validate({ count: checkable.length })}
                   </Button>
                 )}
@@ -513,6 +527,36 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
         )}
       </Stack>
       <CachePolicyConfirmation pending={pending} onClose={() => setPending(null)} />
+      <Modal
+        opened={confirmingHttp && httpOrigins.length > 0}
+        onClose={() => setConfirmingHttp(false)}
+        title={m.backup_http_title()}
+        lockScroll={false}
+        closeButtonProps={{ 'aria-label': m.common_close() }}
+      >
+        <Stack gap="md">
+          <Text size="sm">{m.backup_http_warning()}</Text>
+          <Stack gap={4}>
+            {httpOrigins.map((origin) => (
+              <Text key={origin} dir="ltr" size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
+                {origin}
+              </Text>
+            ))}
+          </Stack>
+          <Group justify="flex-end" gap="sm">
+            <Button data-autofocus variant="default" onClick={() => setConfirmingHttp(false)}>
+              {m.common_cancel()}
+            </Button>
+            <Button
+              color="danger"
+              disabled={!confirmingHttp || checking || saving}
+              onClick={() => void validateImported()}
+            >
+              {m.provider_validate()}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </SettingsSection>
   );
 }

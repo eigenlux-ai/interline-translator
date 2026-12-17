@@ -404,6 +404,8 @@
   "backup_drafts_done": "تم التحقق من جميع المحرّكات المستوردة.",
   "backup_drafts_checked": "نجح: {passed}. فشل: {failed}.",
   "backup_drafts_validate": "تحقّق الآن ({count})",
+  "backup_http_title": "هل تريد التحقّق عبر HTTP؟",
+  "backup_http_warning": "تستخدم هذه الخوادم اتصالات غير مشفّرة. قد يتمكّن الآخرون من قراءة مفاتيح API المُرسلة أثناء التحقّق.",
   "backup_drafts_open_providers": "الانتقال إلى المحرّكات",
   "backup_drafts_check_interrupted": "لم يكتمل الفحص. لا تزال المحرّكات بحاجة إلى التحقق؛ حاول مرة أخرى."
 }

@@ -404,6 +404,8 @@
   "backup_drafts_done": "导入的引擎均已验证。",
   "backup_drafts_checked": "通过 {passed} 个，失败 {failed} 个。",
   "backup_drafts_validate": "立即验证（{count} 个）",
+  "backup_http_title": "通过 HTTP 验证？",
+  "backup_http_warning": "以下服务器使用未加密的连接。验证时发送的 API 密钥可能被他人截获。",
   "backup_drafts_open_providers": "前往引擎设置",
   "backup_drafts_check_interrupted": "检查未完成，引擎仍待验证，请重试。"
 }

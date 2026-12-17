@@ -404,6 +404,8 @@
   "backup_drafts_done": "匯入的引擎皆已驗證。",
   "backup_drafts_checked": "通過 {passed} 個，失敗 {failed} 個。",
   "backup_drafts_validate": "立即驗證（{count} 個）",
+  "backup_http_title": "透過 HTTP 驗證？",
+  "backup_http_warning": "以下伺服器使用未加密的連線。驗證時傳送的 API 金鑰可能遭他人攔截。",
   "backup_drafts_open_providers": "前往引擎設定",
   "backup_drafts_check_interrupted": "檢查未完成，引擎仍待驗證，請重試。"
 }

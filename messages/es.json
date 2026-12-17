@@ -404,6 +404,8 @@
   "backup_drafts_done": "Todos los motores importados están validados.",
   "backup_drafts_checked": "Correctos: {passed}. Fallidos: {failed}.",
   "backup_drafts_validate": "Validar ahora ({count})",
+  "backup_http_title": "¿Validar por HTTP?",
+  "backup_http_warning": "Estos servidores usan conexiones sin cifrar. Las claves de API enviadas durante la validación podrían ser interceptadas.",
   "backup_drafts_open_providers": "Ir a Motores",
   "backup_drafts_check_interrupted": "La comprobación no terminó. Los motores siguen pendientes de validación; inténtalo de nuevo."
 }

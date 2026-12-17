@@ -30,19 +30,19 @@ function backup(): Config {
 }
 
 /** Imports a backup, then feeds every save back in as the live config. */
-async function importBackup(onOpenProviders = vi.fn()) {
+async function importBackup(onOpenProviders = vi.fn(), incoming = backup()) {
   let live = defaultConfig();
   const onSave = vi.fn(async (next: Config) => {
     live = next;
     view.rerender(ui());
   });
   const ui = () => (
-    <MantineProvider>
+    <MantineProvider env="test">
       <BackupSettings config={live} onSave={onSave} onOpenProviders={onOpenProviders} />
     </MantineProvider>
   );
   const view = render(ui());
-  const file = new File([JSON.stringify(backup())], 'b.json', { type: 'application/json' });
+  const file = new File([JSON.stringify(incoming)], 'b.json', { type: 'application/json' });
   await act(async () => {
     fireEvent.change(view.container.querySelector('input[type=file]')!, { target: { files: [file] } });
     await new Promise((r) => setTimeout(r, 30));
@@ -60,6 +60,42 @@ it('offers "validate now" only for engines that carry what a check needs', async
   expect(view.getByText(m.backup_drafts_validate({ count: 2 }))).toBeTruthy();
   fireEvent.click(view.getByText(m.backup_drafts_open_providers()));
   expect(onOpenProviders).toHaveBeenCalledOnce();
+});
+
+it('confirms remote HTTP origins before checking any engine in a mixed batch', async () => {
+  const incoming = backup();
+  const remote = incoming.providers.find((p) => p.id === 'off')!;
+  remote.baseURL = 'http://gateway.example:8080/private-path?key=private-query';
+  const { view } = await importBackup(undefined, incoming);
+  const start = () => fireEvent.click(view.getByText(m.backup_drafts_validate({ count: 2 })));
+  start();
+  expect(view.getByText(m.backup_http_warning())).toBeTruthy();
+  expect(view.getByText('http://gateway.example:8080')).toBeTruthy();
+  expect(view.baseElement.textContent).not.toMatch(/private-path|private-query/);
+  fireEvent.click(view.getByText(m.common_cancel()));
+  expect(view.queryByText(m.backup_http_warning())).toBeNull();
+  expect(validateProvider).not.toHaveBeenCalled();
+  start();
+  expect(validateProvider).not.toHaveBeenCalled();
+  validateProvider.mockResolvedValue({ ok: true });
+  await act(async () => {
+    fireEvent.click(view.getByText(m.provider_validate()));
+  });
+  expect(validateProvider.mock.calls.map(([p]) => p.id)).toEqual(['on', 'off']);
+});
+
+it('does not prompt for HTTPS, loopback or an HTTP draft excluded from validation', async () => {
+  const incoming = backup();
+  incoming.providers.find((p) => p.id === 'on')!.baseURL = 'http://127.0.0.1:11434/v1';
+  incoming.providers.find((p) => p.id === 'off')!.baseURL = 'https://gateway.example/v1';
+  incoming.providers.find((p) => p.id === 'keyless')!.baseURL = 'http://gateway.example/v1';
+  const { view } = await importBackup(undefined, incoming);
+  validateProvider.mockResolvedValue({ ok: true });
+  await act(async () => {
+    fireEvent.click(view.getByText(m.backup_drafts_validate({ count: 2 })));
+  });
+  expect(view.queryByText(m.backup_http_warning())).toBeNull();
+  expect(validateProvider.mock.calls.map(([p]) => p.id)).toEqual(['on', 'off']);
 });
 
 it('validates them, restores each backup switch, and records failures', async () => {

@@ -404,6 +404,8 @@
   "backup_drafts_done": "가져온 엔진이 모두 검증되었습니다.",
   "backup_drafts_checked": "통과 {passed}개, 실패 {failed}개.",
   "backup_drafts_validate": "지금 검증({count}개)",
+  "backup_http_title": "HTTP로 검증할까요?",
+  "backup_http_warning": "다음 서버는 암호화되지 않은 연결을 사용합니다. 검증 중 전송되는 API 키가 노출될 수 있습니다.",
   "backup_drafts_open_providers": "엔진 설정으로 이동",
   "backup_drafts_check_interrupted": "확인이 완료되지 않았습니다. 엔진은 아직 검증이 필요합니다. 다시 시도하세요."
 }

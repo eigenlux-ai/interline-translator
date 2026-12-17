@@ -404,6 +404,8 @@
   "backup_drafts_done": "Tutti i motori importati sono verificati.",
   "backup_drafts_checked": "Superati: {passed}. Non riusciti: {failed}.",
   "backup_drafts_validate": "Verifica ora ({count})",
+  "backup_http_title": "Convalidare tramite HTTP?",
+  "backup_http_warning": "Questi server usano connessioni non cifrate. Le chiavi API inviate durante la convalida potrebbero essere intercettate.",
   "backup_drafts_open_providers": "Vai ai motori",
   "backup_drafts_check_interrupted": "Il controllo non è stato completato. I motori devono ancora essere verificati; riprova."
 }

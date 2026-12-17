@@ -404,6 +404,8 @@
   "backup_drafts_done": "インポートしたエンジンはすべて検証済みです。",
   "backup_drafts_checked": "合格 {passed} 件、失敗 {failed} 件。",
   "backup_drafts_validate": "今すぐ検証（{count} 件）",
+  "backup_http_title": "HTTP で検証しますか？",
+  "backup_http_warning": "以下のサーバーとの通信は暗号化されません。検証時に送信される API キーが第三者に読み取られるおそれがあります。",
   "backup_drafts_open_providers": "エンジン設定へ",
   "backup_drafts_check_interrupted": "チェックが完了しませんでした。エンジンは未検証のままです。もう一度お試しください。"
 }

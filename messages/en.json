@@ -404,6 +404,8 @@
   "backup_drafts_done": "All imported engines are validated.",
   "backup_drafts_checked": "Passed: {passed}. Failed: {failed}.",
   "backup_drafts_validate": "Validate now ({count})",
+  "backup_http_title": "Validate over HTTP?",
+  "backup_http_warning": "These servers use unencrypted connections. Anyone on the network could read API keys sent during validation.",
   "backup_drafts_open_providers": "Go to Engines",
   "backup_drafts_check_interrupted": "The check did not finish. The engines still need validation; try again."
 }
