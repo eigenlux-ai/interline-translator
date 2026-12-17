@@ -15,7 +15,7 @@ import {
   onSetPageTranslation,
 } from '@/core/page-translation-bridge';
 import { humanizeError } from '@/react-app/error-copy';
-import { SHADOW_ATTACH_SIGNAL } from '@/constants';
+import { PROJECT_PREFIX, SHADOW_ATTACH_SIGNAL } from '@/constants';
 import { effectiveHostname, InputTranslator } from '@/dom/input';
 import { closeInjectorPort } from '@/dom/input/port-handshake';
 import { PageTranslator } from '@/dom/page-translation';
@@ -25,9 +25,12 @@ import { isInputTranslationAllowed, isSiteEnabled, shouldAutoTranslate } from '@
 import { followTopFrame } from './follow-top';
 
 const INPUT_CONTEXT_RETRIES_MS = [500, 2000];
+const PAGE_OWNER = Symbol.for(`${PROJECT_PREFIX}:page-translation-owner`);
 
 async function embeddedInputHosts(): Promise<string[]> {
-  const hostname = effectiveHostname();
+  // A readable parent doesn't prove the background can verify an inherited
+  // origin. Ask it before taking over Space in about:blank and srcdoc.
+  const hostname = location.hostname;
   try {
     const topHost = window.top?.location.hostname;
     if (hostname && topHost) return [topHost, hostname];
@@ -53,8 +56,15 @@ export default defineContentScript({
   matchAboutBlank: true,
   cssInjectionMode: 'manual',
   async main(ctx) {
+    // document.open() removes WXT's document listener but leaves the old
+    // root observer alive. Safari can then inject a second copy in this
+    // isolated world. Retire the previous owner before registering handlers.
+    const frame = window as Window & { [PAGE_OWNER]?: typeof ctx };
+    frame[PAGE_OWNER]?.abort();
+    frame[PAGE_OWNER] = ctx;
     let invalidated = false;
     ctx.onInvalidated(() => {
+      if (frame[PAGE_OWNER] === ctx) delete frame[PAGE_OWNER];
       invalidated = true;
       closeInjectorPort();
     });
@@ -272,7 +282,7 @@ export default defineContentScript({
         },
         { enabled: false }
       );
-      onMessage('pageTranslationChanged', () => void refresh());
+      ctx.onInvalidated(onMessage('pageTranslationChanged', () => void refresh()));
       ctx.onInvalidated(shutdown);
       // A frame whose site becomes allowed again asks the top once more.
       // `undefined` until the first config is known; a change observed here
@@ -331,15 +341,17 @@ export default defineContentScript({
     emitPageTranslationState(translator !== null);
 
     // Frames inside an about:blank popup cannot see its site; the background asks here.
-    onMessage('getTopSite', () => effectiveHostname() || null);
-    onMessage('togglePageTranslation', ({ data }) => (data ? start() : (stop(), false)));
-    onMessage('flipPageTranslation', () => (translator ? (stop(), false) : start()));
-    onMessage(
-      'getPageTranslationState',
-      (): PageTranslationState => ({
-        enabled: translator !== null,
-        ...(freshSince !== undefined ? { freshSince } : {}),
-      })
+    ctx.onInvalidated(onMessage('getTopSite', () => effectiveHostname() || null));
+    ctx.onInvalidated(onMessage('togglePageTranslation', ({ data }) => (data ? start() : (stop(), false))));
+    ctx.onInvalidated(onMessage('flipPageTranslation', () => (translator ? (stop(), false) : start())));
+    ctx.onInvalidated(
+      onMessage(
+        'getPageTranslationState',
+        (): PageTranslationState => ({
+          enabled: translator !== null,
+          ...(freshSince !== undefined ? { freshSince } : {}),
+        })
+      )
     );
 
     // The three-state view (bilingual/translation-only/original-only) switches LIVE on an active

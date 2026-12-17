@@ -6,6 +6,7 @@
 - Keep translations visible for height-limited comments and put the final translated paragraph before the reply box. Preserve translations when a reply form opens or is replaced.
 - Preserve text nodes in reply editors when turning off translation. Keep articles inside forms eligible for translation.
 - Keep keyboard focus on the controls when screen reader users open and close the translation panel.
+- Prevent duplicate input translation requests when an editor rewrites its frame. Leave spaces untouched when the browser cannot verify the frame's site.
 
 No new browser permissions or changes to stored settings.
 

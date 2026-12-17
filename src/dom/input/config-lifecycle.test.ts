@@ -46,7 +46,7 @@ vi.mock('@/dom/page-translation', () => ({
     setDisplayMode() {}
   },
 }));
-vi.mock('@/core/messaging', () => ({ onMessage: vi.fn(), sendMessage: async () => null }));
+vi.mock('@/core/messaging', () => ({ onMessage: () => vi.fn(), sendMessage: async () => null }));
 vi.mock('@/i18n', () => ({ syncUiLocaleFrom: vi.fn() }));
 vi.mock('@/react-app/error-copy', () => ({ humanizeError: (s: string) => s }));
 it('disabling input translation updates an already-open page', async () => {

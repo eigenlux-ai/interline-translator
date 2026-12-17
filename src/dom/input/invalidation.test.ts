@@ -30,7 +30,7 @@ vi.mock('@/dom/page-translation', () => ({
     setDisplayMode() {}
   },
 }));
-vi.mock('@/core/messaging', () => ({ onMessage: vi.fn(), sendMessage: async () => null }));
+vi.mock('@/core/messaging', () => ({ onMessage: () => vi.fn(), sendMessage: async () => null }));
 vi.mock('@/i18n', () => ({ syncUiLocaleFrom: vi.fn() }));
 vi.mock('@/react-app/error-copy', () => ({ humanizeError: (x: string) => x }));
 it('does not start translators when context was invalidated during config loading', async () => {

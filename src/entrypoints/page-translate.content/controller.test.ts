@@ -42,6 +42,7 @@ const state = vi.hoisted(() => ({
   frameAnswer: null as null | (() => Promise<unknown>),
   pages: [] as Array<{ opts: { freshSince?: () => number | undefined }; stopped: boolean }>,
   failNextStart: false,
+  activeInputs: 0,
   inputs: [] as Array<{ freshSince?: () => Promise<number | undefined> }>,
   /** Scripted getInputContext answers, consumed in order; when empty, both sites. */
   inputContexts: [] as Array<{ hosts: string[] } | null>,
@@ -61,8 +62,12 @@ vi.mock('@/dom/input', () => ({
     constructor(opts: { freshSince?: () => Promise<number | undefined> }) {
       state.inputs.push(opts);
     }
-    start() {}
-    stop() {}
+    start() {
+      state.activeInputs++;
+    }
+    stop() {
+      state.activeInputs--;
+    }
   },
 }));
 vi.mock('@/dom/page-translation', () => ({
@@ -122,6 +127,7 @@ beforeEach(() => {
   state.pages = [];
   state.failNextStart = false;
   state.inputs = [];
+  state.activeInputs = 0;
   state.inputContexts = [];
   state.config.siteControl.defaultMode = 'auto';
   emitted = [];
@@ -139,8 +145,11 @@ afterEach(() => {
  * async function returning a promise would flatten it and wait for main().
  */
 async function boot(): Promise<{ done: Promise<void> }> {
+  const controller = new AbortController();
+  cleanups.push(() => controller.abort());
   const done = (definition as unknown as { main: (ctx: unknown) => Promise<void> }).main({
-    onInvalidated: (cb: () => void) => cleanups.push(cb),
+    abort: () => controller.abort(),
+    onInvalidated: (cb: () => void) => controller.signal.addEventListener('abort', cb),
   });
   await flush();
   return { done };
@@ -434,8 +443,45 @@ describe('sub-frames', () => {
     Object.defineProperty(window, 'top', { configurable: true, get: () => ({}) });
   });
   afterEach(() => {
+    vi.unstubAllGlobals();
     if (topDescriptor) Object.defineProperty(window, 'top', topDescriptor);
     else delete (window as { top?: unknown }).top;
+  });
+
+  it('keeps one active controller across repeated injections after document.open()', async () => {
+    state.frameAnswer = async () => ({ enabled: true });
+    for (let i = 0; i < 3; i++) {
+      await boot(); // the old document lost the WXT invalidation listener
+      expect(state.activeInputs).toBe(1);
+      expect(live()).toHaveLength(1);
+    }
+    invalidate();
+    expect(state.activeInputs).toBe(0);
+    expect(live()).toHaveLength(0);
+  });
+
+  it.each(['about:blank', 'about:srcdoc'])('does not claim spaces in an unverified %s child', async (url) => {
+    Object.defineProperty(window, 'top', { configurable: true, value: { location: { hostname: 'example.test' } } });
+    vi.stubGlobal('location', new URL(url));
+    state.inputContexts = [null, null, null];
+    vi.useFakeTimers();
+    try {
+      const started = boot();
+      await vi.advanceTimersByTimeAsync(3000);
+      await started;
+      expect(state.activeInputs).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('still accepts verified inherited frames with a readable top document', async () => {
+    Object.defineProperty(window, 'top', { configurable: true, value: { location: { hostname: 'example.test' } } });
+    vi.stubGlobal('location', new URL('about:blank'));
+    state.inputContexts = [{ hosts: ['example.test'] }];
+    await boot();
+    expect(state.sent.some(([type]) => type === 'getInputContext')).toBe(true);
+    expect(state.activeInputs).toBe(1);
   });
 
   it('a failed bootstrap config read still lets the next config turn input translation on', async () => {
