@@ -213,6 +213,23 @@ it.each(['update', 'apply'])('isolates ProseMirror history with deferred %s', as
   }
 });
 
+it.each([true, false])('keeps an image added during the first ProseMirror read (exposed=%s)', async (exposed) => {
+  const pm = proseMirror('original', exposed);
+  try {
+    translate.mockClear();
+    for (let i = 0; i < 3; i++) press(pm.dom, ' ');
+    expect(pm.dom.hasAttribute(INJECT_ATTR)).toBe(true);
+    pm.dispatch(pm.state.tr.insert(5, schema.nodes.image.create({ src: 'upload.png' })));
+    const saved = pm.state.doc;
+    await vi.waitFor(() => expect(pm.dom.hasAttribute(INJECT_ATTR)).toBe(false));
+    expect(translate).not.toHaveBeenCalled();
+    expect(pm.state.doc.toJSON()).toEqual(saved.toJSON());
+    expect(undoButton()).toBeFalsy();
+  } finally {
+    pm.destroy();
+  }
+});
+
 it('restores a verified ProseMirror paste without an exposed view', async () => {
   const pm = proseMirror('original', false);
   try {
@@ -449,6 +466,30 @@ it('keeps a synchronous CodeMirror 5 change callback edit', async () => {
   } finally {
     el.blur();
   }
+});
+
+it('preserves Quill formatting added during translation and restores it on the next Undo', async () => {
+  const q = quillEditor('original');
+  const pending = Promise.withResolvers<string>();
+  translate.mockClear().mockReturnValueOnce(pending.promise);
+  q.root.focus();
+  for (let i = 0; i < 3; i++) press(q.root, ' ');
+  await vi.waitFor(() => expect(translate).toHaveBeenCalledOnce());
+  q.formatText(0, 3, 'bold', true, 'user');
+  pending.resolve('stale');
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.aie-omt-input-hint-spinner')
+    ).toBeFalsy()
+  );
+  expect(q.getText().trimEnd()).toBe('original');
+  expect(q.root.querySelector('strong')?.textContent).toBe('ori');
+  expect(undoButton()).toBeFalsy();
+
+  await trigger(q.root, () => q.getText().trimEnd());
+  undoButton()!.click();
+  await vi.waitFor(() => expect(q.getText().trimEnd()).toBe('original'));
+  expect(q.root.querySelector('strong')?.textContent).toBe('ori');
 });
 
 it.each(['bold', 'image'])('hides Undo after a Quill %s edit with unchanged text', async (change) => {

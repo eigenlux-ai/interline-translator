@@ -9,6 +9,7 @@
 - Translate cloned list rows independently and remove translations from recycled rows even while they are off the page.
 - Keep keyboard focus on the controls when screen reader users open and close the translation panel.
 - Prevent duplicate input translation requests when an editor rewrites its frame. Leave spaces untouched when the browser cannot verify the frame's site.
+- Keep new spaces, formatting and inline images added to a draft while input translation is in progress.
 
 No new browser permissions or changes to stored settings.
 

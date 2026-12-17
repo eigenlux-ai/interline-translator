@@ -287,6 +287,29 @@ try {
     pass: await waitForDraft('Command editable draft'),
     value: await tab.evaluate("document.querySelector('#editor').innerText"),
   });
+  // A pending upload may finish without changing the draft's plain text.
+  const upload = holdResponse((_, text) => text.trim() === 'Draft with upload');
+  await tab.evaluate("document.querySelector('#editor').textContent='Draft with upload'");
+  await spaces('editor');
+  const spinner =
+    "document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('.aie-omt-input-hint-spinner')";
+  const uploading = await waitFor(() => !!upload.response && tab.evaluate(`!!${spinner}`));
+  const withImage = await tab.evaluate(`(() => {
+    const editor = document.querySelector('#editor');
+    const image = document.createElement('img');
+    image.alt = 'Attached photo';
+    editor.append(image);
+    return editor.innerHTML;
+  })()`);
+  upload.release();
+  const settled = uploading && (await waitFor(() => tab.evaluate(`!${spinner}`)));
+  const afterUpload = await tab.evaluate("document.querySelector('#editor').innerHTML");
+  results.push({
+    test: 'an attachment added during translation remains in the draft',
+    reached: uploading,
+    pass: settled && afterUpload === withImage,
+    value: afterUpload,
+  });
   // A stopped feature must leave its already-running translation unapplied.
   const draft = holdResponse((_, text) => text === 'Pending disabled draft');
   await tab.evaluate('document.querySelector("#input").value="Pending disabled draft"');

@@ -20,7 +20,7 @@ import { classifyEditable, getDeepActiveElement, readEditableText, type Editable
 import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
-import { stripTriggerSpaces, type RichSnapshot } from './protocol';
+import { CODE_EDITOR_SELECTOR, stripTriggerSpaces, type RichSnapshot } from './protocol';
 import { matchesDom, needsDomCheck, replaceEditableText, type DomSnapshot } from './replace';
 import { parseInputCommand, SpaceTrigger, type SpaceTriggerOptions } from './triggers';
 
@@ -219,20 +219,22 @@ export class InputTranslator {
     this.pending = controller;
     const signal = controller.signal;
     try {
-      // Local snapshot for the race re-check. Only the trigger's OWN residue —
-      // trailing ASCII spaces (the gesture can produce nothing else) — is
-      // normalised away; a newline/tab typed while we await is real input and
-      // must abort. (An earlier `\s+$` strip silently ate those too.)
-      const localRaw = stripTriggerSpaces(readEditableText(el));
+      // The final trigger key was prevented. Any further spaces are edits,
+      // so strip the gesture only from the translation and Undo source.
+      const localRaw = readEditableText(el);
+      // Capture both before the first await. An upload can complete even
+      // while the bridge is still looking up the editor.
+      const localHtml = kind === 'contenteditable' && !el.matches(CODE_EDITOR_SELECTOR) ? el.innerHTML : undefined;
 
       // The translation source AND the undo original. Virtualized editors
       // (CodeMirror/Monaco) render only the viewport into the DOM, so the DOM
       // read is a fragment — prefer the MODEL text via the main-world injector;
       // everything else (and injector miss) uses the DOM read. The same read
       // brings back the rich snapshot undo restores from.
-      const model = isMainWorldEditor(el) ? await readViaMainWorld(el) : null;
-      if (signal.aborted) return;
-      const baseline = stripTriggerSpaces(model?.text ?? readEditableText(el));
+      const mainWorld = isMainWorldEditor(el);
+      const model = mainWorld ? await readViaMainWorld(el) : null;
+      if (signal.aborted || (mainWorld && !matchesDom(el, localRaw, localHtml))) return;
+      const baseline = stripTriggerSpaces(model?.text ?? localRaw);
       const { target, text } = parseInputCommand(baseline);
       if (!text.trim()) return;
 
@@ -267,10 +269,9 @@ export class InputTranslator {
         this.hint.fail(el);
         return;
       }
-      // Race re-check: the user typed real (non-trigger) content while we
-      // awaited → don't clobber. The main-world apply re-checks once more,
-      // atomically, right before writing (expectedBefore below).
-      if (stripTriggerSpaces(readEditableText(el)) !== localRaw) {
+      // Once we have a rich snapshot the editor can check its own document
+      // atomically, without treating decoration changes as draft edits.
+      if (isMainWorldEditor(el) !== mainWorld || !matchesDom(el, localRaw, model?.rich ? undefined : localHtml)) {
         this.hint.hide();
         return;
       }
@@ -283,7 +284,6 @@ export class InputTranslator {
         this.hint.hide();
         return;
       }
-      const hostUndo = isMainWorldEditor(el);
       let modelAfter: string | undefined;
       let richAfter: RichSnapshot | undefined;
       let domCommit: string | undefined;
@@ -292,6 +292,8 @@ export class InputTranslator {
       let raced = false;
       const applied = await replaceEditableText(el, kind, translated, {
         expectedBefore: baseline,
+        expectedRich: model?.rich,
+        expectedHtmlBefore: localHtml,
         signal,
         onModelCommit: (text, rich) => {
           modelAfter = text;
@@ -321,7 +323,7 @@ export class InputTranslator {
         const checkDom = needsDomCheck(el, modelAfter, richAfter);
         // Inline images and marks may be invisible in both plain-text reads.
         if (modelAfter !== undefined && checkDom) htmlAfter = el.innerHTML;
-        const domFallback = hostUndo && modelAfter === undefined;
+        const domFallback = mainWorld && modelAfter === undefined;
         // Some hosts reject a synchronous paste on a later render. A user
         // edit or host Undo ends that attribution even if it restores the draft.
         const endConfirmation = () => {
@@ -407,7 +409,7 @@ export class InputTranslator {
             observer?.disconnect();
             if (this.lastEdit === edit) this.lastEdit = null;
           },
-          !hostUndo
+          !mainWorld
         );
       } else {
         // The write didn't land (editor fought every strategy). The draft is

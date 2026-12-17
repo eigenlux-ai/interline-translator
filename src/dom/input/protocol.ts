@@ -81,7 +81,7 @@ export interface InjectRequest {
   text?: string;
   /** apply: expected model text. Only an initial translation tolerates trigger spaces. */
   before?: string;
-  /** apply: committed formatting to verify before restoring the original. */
+  /** apply: document to verify before translating or restoring the original. */
   expectedRich?: RichSnapshot;
   undo?: boolean;
   /** apply: restore this rich snapshot instead of `text` (undo only). */

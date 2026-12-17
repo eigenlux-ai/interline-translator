@@ -264,6 +264,42 @@ describe('InputTranslator', () => {
     t.stop();
   });
 
+  it.each([' more', '\n', ' '])(
+    'keeps %j typed while translating and can translate and undo the next draft',
+    async (suffix) => {
+      const input = document.body.appendChild(document.createElement('textarea'));
+      input.value = 'draft  ';
+      input.focus();
+      const pending = Promise.withResolvers<string>();
+      translate.mockReturnValueOnce(pending.promise);
+      const translator = new InputTranslator({ defaultTarget: 'en' });
+      translator.start();
+      vi.useFakeTimers();
+      try {
+        for (let i = 0; i < 3; i++) pressSpace(input);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(translate.mock.calls[0][0].text).toBe('draft');
+        input.value += suffix;
+        pending.resolve('stale');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(input.value).toBe('draft  ' + suffix);
+        expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+
+        input.value += 'new';
+        const next = input.value;
+        for (let i = 0; i < 3; i++) pressSpace(input);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(translate.mock.calls[1][0].text).toBe(next);
+        expect(input.value).toBe('你好');
+        expect(pressSpace(input, { key: 'z', ctrlKey: true })).toBe(false);
+        expect(input.value).toBe(next);
+      } finally {
+        translator.stop();
+        vi.useRealTimers();
+      }
+    }
+  );
+
   it('keeps a newer autosaved draft restored in an input microtask', async () => {
     const field = document.createElement('input');
     field.value = 'original';
@@ -378,6 +414,31 @@ describe('InputTranslator', () => {
         }, 1);
       });
       await checkBlockUndo(paste, change === 'none');
+    });
+
+    it.each(['request', 'selection', 'paste'])('keeps an upload completed during the %s wait', async (phase) => {
+      const pending = Promise.withResolvers<string>();
+      translate.mockReturnValueOnce(pending.promise);
+      const image = document.createElement('img');
+      const paste = vi.fn(() => {
+        if (phase === 'paste') queueMicrotask(() => el.append(image));
+      });
+      el.addEventListener('paste', paste);
+      for (let i = 0; i < 3; i++) pressSpace(el);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(translate.mock.calls[0][0].text).toBe('original');
+      if (phase === 'request') el.append(image);
+      pending.resolve('translated');
+      if (phase === 'selection') {
+        await vi.advanceTimersByTimeAsync(0);
+        expect(getSelection()?.toString()).toBe('original');
+        el.append(image);
+      }
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.querySelector('img')).toBe(image);
+      expect(el.innerText).toBe('original');
+      expect(paste).toHaveBeenCalledTimes(phase === 'paste' ? 1 : 0);
+      expect(document.querySelector('aie-omt-input-hint')?.shadowRoot?.querySelector('button')).toBeFalsy();
     });
 
     it('preserves an image inserted during the DOM Undo selection wait', async () => {
@@ -811,6 +872,7 @@ describe('InputTranslator', () => {
     // The translation itself still goes in as plain text, race guard armed.
     expect(injectViaMainWorld).toHaveBeenNthCalledWith(1, editable, '你好世界', {
       expectedBefore: 'hello world',
+      expectedRich: richSnapshot,
       onModelCommit: expect.any(Function),
     });
 
@@ -828,30 +890,47 @@ describe('InputTranslator', () => {
   });
 });
 
-it('stop propagates cancellation and prevents a late result from modifying the draft', async () => {
-  let release!: (value: string) => void;
-  translate.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        release = resolve;
-      })
-  );
-  const input = document.createElement('input');
-  input.value = 'original draft';
-  document.body.append(input);
-  input.focus();
-  const t = new InputTranslator({ defaultTarget: 'zh-CN' });
-  t.start();
-  pressSpace(input);
-  pressSpace(input);
-  pressSpace(input);
-  await tick();
-  t.stop();
-  expect((translate.mock.calls[0][1] as AbortSignal).aborted).toBe(true);
-  release('translated draft');
-  await tick();
-  expect(input.value).toBe('original draft');
-});
+it.each(['success', 'failure'])(
+  'ignores late %s from a cancelled request after restarting the same draft',
+  async (outcome) => {
+    const old = Promise.withResolvers<string>();
+    const current = Promise.withResolvers<string>();
+    translate.mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise);
+    const input = document.body.appendChild(document.createElement('input'));
+    input.value = 'original draft';
+    input.focus();
+    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+    vi.useFakeTimers();
+    try {
+      const start = async () => {
+        t.start();
+        for (let i = 0; i < 3; i++) pressSpace(input);
+        await vi.advanceTimersByTimeAsync(0);
+      };
+      await start();
+      t.stop();
+      expect(translate.mock.calls[0][1].aborted).toBe(true);
+      await start();
+      expect(translate.mock.calls.map(([req]) => req.text)).toEqual(['original draft', 'original draft']);
+      if (outcome === 'success') old.resolve('stale');
+      else old.reject(new Error('cancelled'));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(input.value).toBe('original draft');
+      const hint = () => document.querySelector('aie-omt-input-hint')?.shadowRoot;
+      expect(hint()?.querySelector('.aie-omt-input-hint-spinner')).toBeTruthy();
+
+      current.resolve('new translation');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(input.value).toBe('new translation');
+      hint()!.querySelector('button')!.click();
+      expect(input.value).toBe('original draft');
+      expect(hint()).toBeFalsy();
+    } finally {
+      t.stop();
+      vi.useRealTimers();
+    }
+  }
+);
 
 describe('InputTranslator re-translate cutoff', () => {
   const field = () => {

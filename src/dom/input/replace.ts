@@ -107,6 +107,7 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, veri
   const backward =
     !!original && selection?.anchorNode === original.endContainer && selection.anchorOffset === original.endOffset;
   const snapshot = readEditableText(el);
+  const html = el.innerHTML;
   let interrupted = false;
   let owned: Range | null = null;
   // Editors such as ProseMirror normalize a DIV-wide selection to its first
@@ -185,7 +186,7 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, veri
     if (
       interrupted ||
       signal?.aborted ||
-      readEditableText(el) !== snapshot ||
+      !matchesDom(el, snapshot, html) ||
       (active !== el && !(active && el.contains(active))) ||
       !ownsSelection()
     ) {
@@ -312,7 +313,7 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
         return true;
       }
       if (replaced(el, value, before)) return true;
-      if (current !== pastedSnapshot) return false;
+      if (current !== pastedSnapshot || el.innerHTML !== pastedHtml) return false;
     } catch (error) {
       if (guard.interrupted() || signal?.aborted) return false;
       throw error;
@@ -407,9 +408,9 @@ export async function replaceEditableText(
     }
     // 'miss': a native field matching the main-world list is a hidden conduit
     // (Monaco/CM5) — writing IT would change nothing visible while reporting
-    // success. A model Undo needs the adapter to verify its exact baseline.
-    if (undo || kind !== 'contenteditable') return false;
-    if (opts.signal?.aborted || readEditableText(el) !== current) return false;
+    // success. Only the original adapter can verify a rich document.
+    if (undo || opts.expectedRich || kind !== 'contenteditable') return false;
+    if (opts.signal?.aborted || !matchesDom(el, current, opts.expectedHtmlBefore)) return false;
   } else if (
     !undo &&
     opts.expectedBefore !== undefined &&
