@@ -60,7 +60,11 @@ export class InputHint {
    */
   private dismissOnScroll(): void {
     this.offScroll?.();
-    const onScroll = () => this.hide();
+    const onScroll = (event: Event) => {
+      // Scrolling to the caret after a long replacement moves the draft's
+      // contents, but the field anchoring Undo stays in place.
+      if (event.target !== this.undoDraft) this.hide();
+    };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     this.offScroll = () => document.removeEventListener('scroll', onScroll, { capture: true });
   }

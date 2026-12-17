@@ -71,6 +71,17 @@ it('keeps one status region, announces only the latest visible state and clears 
   expect(host.isConnected).toBe(false);
 });
 
+it('keeps Undo when the textarea scrolls to the new caret but dismisses it when the page scrolls', () => {
+  const field = document.body.appendChild(document.createElement('textarea'));
+  const hint = new InputHint();
+  const end = vi.fn();
+  hint.undo(field, vi.fn(), end);
+  field.dispatchEvent(new Event('scroll'));
+  expect(end).not.toHaveBeenCalled();
+  document.dispatchEvent(new Event('scroll'));
+  expect(end).toHaveBeenCalledOnce();
+});
+
 it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {
   const anchor = document.createElement('input');
   document.body.append(anchor);
