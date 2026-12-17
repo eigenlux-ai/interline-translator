@@ -18,7 +18,7 @@ import { DATA_OMNI, OMNI_BLOCK_TAG, OMNI_INLINE_TAG } from '@/constants';
 import { getUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { isInlineTag, isShellElement } from '../filter';
-import { NEWLINE_PRESERVING, NO_CARVE_TAGS } from '../policy';
+import { EDITOR_SELECTOR, NEWLINE_PRESERVING, NO_CARVE_TAGS } from '../policy';
 import type { TranslationUnit } from '../traversal';
 import { handFaceFor } from './hand-face';
 import { createPetalSpinner } from './petal-loader';
@@ -53,6 +53,8 @@ function inlineHost(el: Element): Element {
     const hasDirectText = Array.from(cur.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? '').trim());
     if (kids.length !== 1 || hasDirectText) return cur;
     const child = kids[0];
+    // The source text may have disappeared since discovery, leaving only a reply box.
+    if (child.matches(EDITOR_SELECTOR) || child.querySelector(EDITOR_SELECTOR)) return cur;
     if (!win?.getComputedStyle) return cur; // no layout engine → don't descend (keeps unit tests stable)
     const curIsTrack = TRACK_DISPLAYS.has(win.getComputedStyle(cur).display);
     const childDisplay = win.getComputedStyle(child).display;
@@ -347,7 +349,15 @@ export function glossNewlineRuns(gloss: Element): NewlineRun[] {
  *  an afterend sibling there. Real-browser only — happy-dom reports '' (no clip). */
 const CLIPPING_OVERFLOWS = new Set(['hidden', 'clip', 'scroll', 'auto']);
 
-function sourceClips(el: Element): boolean {
+/** Resolve the live boundary on each placement. A host may replace its
+ * reply form (or add one) between discovery and a cached re-injection. */
+export function insertAtUnitEnd(el: Element, gloss: HTMLElement): void {
+  let boundary = el.querySelector(EDITOR_SELECTOR);
+  while (boundary && boundary.parentElement !== el) boundary = boundary.parentElement;
+  el.insertBefore(gloss, boundary);
+}
+
+export function sourceClips(el: Element): boolean {
   const win = el.ownerDocument.defaultView;
   if (!win?.getComputedStyle) return false;
   const cs = win.getComputedStyle(el);
@@ -402,12 +412,10 @@ export function ensureGlossNode(
   // Whose font the translation would wear without a face: its parent's for an inside
   // gloss, the source's for the clipped sibling (mirrorTypography copies it).
   let fontHost: Element | null = null;
-  if (unit.before?.parentElement === unit.element) {
-    unit.element.insertBefore(node, unit.before);
-  } else if (mode === 'inline') {
+  if (mode === 'inline') {
     // Inline gloss appended INSIDE the source → inherits the source's type and
     // reads on the same line.
-    inlineHost(unit.element).appendChild(node);
+    insertAtUnitEnd(inlineHost(unit.element), node);
   } else if (sourceClips(unit.element)) {
     // Source clips its overflow (line-clamp / max-height) → an inside translation would
     // be hidden. Fall back to an afterend sibling; a sibling inherits from the
@@ -421,7 +429,7 @@ export function ensureGlossNode(
   } else {
     // Default: append inside the source (after its content). The translation
     // groups with the text, inheriting the source's typography and color naturally.
-    unit.element.appendChild(node);
+    insertAtUnitEnd(unit.element, node);
   }
   stampSourceMetrics(node);
   if (face) stampSourceFamily(node, fontHost ?? node.parentElement);
@@ -567,14 +575,8 @@ export function removeAllGloss(root: ParentNode): void {
   // empty and the next one re-creates the holder (ensurePetalGeometry).
   const tree = root instanceof Element ? (root.getRootNode() as ParentNode) : root;
   tree.querySelectorAll(`[${DATA_OMNI.petalDefs}]`).forEach((n) => n.remove());
-  // Heal splitText scars FIRST (glosses just left, so the halves are adjacent
-  // again): normalize() merges ONLY elements we marked — a host's own
-  // adjacent text nodes are never touched. textContent is unchanged by
-  // split+merge, so the byte-exact restore promise holds.
-  root.querySelectorAll(`[${DATA_OMNI.split}]`).forEach((el) => {
-    el.normalize();
-    el.removeAttribute(DATA_OMNI.split);
-  });
+  // PageTranslator rejoins its tracked text nodes once the glosses are gone.
+  root.querySelectorAll(`[${DATA_OMNI.split}]`).forEach((el) => el.removeAttribute(DATA_OMNI.split));
   root.querySelectorAll(`[${DATA_OMNI.walked}]`).forEach((el) => {
     el.removeAttribute(DATA_OMNI.walked);
     el.removeAttribute(DATA_OMNI.walkId);
@@ -588,10 +590,7 @@ export function removeAllGloss(root: ParentNode): void {
     root.removeAttribute(DATA_OMNI.walked);
     root.removeAttribute(DATA_OMNI.walkId);
     root.removeAttribute(DATA_OMNI.clipped);
-    if (root.hasAttribute(DATA_OMNI.split)) {
-      root.normalize();
-      root.removeAttribute(DATA_OMNI.split);
-    }
+    root.removeAttribute(DATA_OMNI.split);
     // Position-independent, matching findGloss: a node inserted between root
     // and its afterend gloss must not leak the gloss past a toggle-off. Only
     // root-level glosses are direct siblings of root, so this removes ours only.

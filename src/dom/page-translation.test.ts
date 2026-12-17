@@ -544,6 +544,100 @@ describe('PageTranslator', () => {
     expect(JSON.stringify(translateBatch.mock.calls)).not.toContain('Draft');
   });
 
+  it.each(['Short comment', 'A longer comment whose translation would be hidden by the height limit.'])(
+    'places the translation outside a clipped comment with an editor (%s)',
+    async (text) => {
+      document.body.innerHTML = `<div style="height:20px;overflow-y:hidden">${text}<div contenteditable>Draft</div></div>`;
+      const comment = document.querySelector('div')!;
+      const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+      pt.start();
+      await waitForDone();
+      expect(comment.hasAttribute(DATA_OMNI.clipped)).toBe(true);
+      expect(comment.nextElementSibling?.textContent).toBe(`[t]${text}`);
+      expect(comment.querySelector(`[${DATA_OMNI.translated}]`)).toBeNull();
+      pt.stop();
+      expect(comment.hasAttribute(DATA_OMNI.clipped)).toBe(false);
+      expect(comment.textContent).toBe(text + 'Draft');
+    }
+  );
+
+  it.each(['<br><br>', '\n\n'])('keeps the last translated paragraph before a reply editor (%j)', async (separator) => {
+    document.body.innerHTML = `<div style="white-space:pre-wrap">First paragraph about the river.${separator}Second paragraph about the mountain.<div contenteditable>Draft</div></div>`;
+    const editor = document.querySelector('[contenteditable]')!;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      paragraphInterleave: true,
+    });
+    pt.start();
+    await waitForDone(2);
+    expect(editor.previousElementSibling?.getAttribute(DATA_OMNI.seg)).toBe('1');
+    expect(editor.previousElementSibling?.textContent).toContain('Second paragraph');
+    expect(editor.nextElementSibling).toBeNull();
+    pt.stop();
+    expect(editor.textContent).toBe('Draft');
+  });
+
+  it.each([true, false])(
+    'keeps the translation before a revealed or replaced reply form (richText=%s)',
+    async (richText) => {
+      const text = 'The final comment describes the forest.';
+      const form = '<form><div contenteditable="">PrivateDraft</div><button>Send reply</button></form>';
+      document.body.innerHTML = `<div>${text}${form}</div>`;
+      const comment = document.querySelector('div')!;
+      const reply = comment.querySelector('form')!;
+      reply.hidden = true;
+      const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0, richText });
+      pt.start();
+      await waitForDone();
+      reply.hidden = false;
+      await tick(150);
+      expect(reply.previousElementSibling?.textContent).toBe('[t]' + text);
+      comment.innerHTML = text + form;
+      await waitForDone();
+      expect(comment.querySelector('form')?.previousElementSibling?.textContent).toBe('[t]' + text);
+      comment.firstChild!.textContent = 'New public comment.';
+      await waitFor(
+        () => comment.querySelector('form')?.previousElementSibling?.textContent === '[t]New public comment.',
+        3000
+      );
+      expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual([text, 'New public comment.']);
+      pt.stop();
+      expect(comment.innerHTML).toBe('New public comment.' + form);
+    }
+  );
+
+  it('keeps independent form content translatable beside loose text', async () => {
+    document.body.innerHTML =
+      '<div>Instructions<form><p>Read this article before answering.</p><div contenteditable>PrivateDraft</div></form></div>';
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    await waitForDone();
+    expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual(['Read this article before answering.']);
+    expect(document.querySelector('form p')?.textContent).toContain('[t]Read this article');
+    expect(JSON.stringify(translateBatch.mock.calls)).not.toContain('PrivateDraft');
+  });
+
+  it('restores split paragraphs without merging text nodes in the reply editor', async () => {
+    document.body.innerHTML = `<div style="white-space:pre-wrap">First paragraph about the river.\n\nSecond paragraph about the mountain.<form><div contenteditable>Draft</div></form></div>`;
+    const editor = document.querySelector('[contenteditable]')!;
+    const tail = document.createTextNode(' continuation');
+    editor.appendChild(tail);
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      paragraphInterleave: true,
+    });
+    pt.start();
+    await waitForDone(2);
+    pt.stop();
+    expect(editor.childNodes).toHaveLength(2);
+    expect(editor.lastChild).toBe(tail);
+    expect(document.querySelector('div')?.firstChild?.textContent).toContain('Second paragraph');
+  });
+
   it.each([true, false])('skips inline editors and preserves edits on stop (richText=%s)', async (richText) => {
     document.body.innerHTML = `<p>Public paragraph</p>
       <p>Project title: <span contenteditable="true">DraftBeta</span></p>
@@ -1956,7 +2050,7 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
     expect(after.nodeType).toBe(3);
     expect((after.textContent ?? '').startsWith('\n\n')).toBe(true);
     pt.stop();
-    // Byte-exact restore: normalize healed the splits, marker gone.
+    // Byte-exact restore: the split nodes have been rejoined, marker gone.
     expect(document.body.innerHTML).toBe(
       `<div ${PRE}>First tweet paragraph right here\n\nSecond paragraph of the tweet\n\nThird one closes it out</div>`
     );

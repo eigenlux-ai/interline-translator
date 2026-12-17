@@ -175,7 +175,7 @@ function buildDisplayModeCss(): string {
   // retires the unit) and a bare-attribute collapse would then hide content
   // with nothing shown in its place. Gloss gone → collapse off — the failure
   // direction is always "show too much", never "vanish the text".
-  const clippedSrc = `[${DATA_OMNI.walked}][${DATA_OMNI.clipped}]:has(+ [${DATA_OMNI.translated}])`;
+  const clippedSrc = `[${DATA_OMNI.walked}][${DATA_OMNI.clipped}]:has(+ ${gloss}):not(:has(${EDITOR_SELECTOR}))`;
   const collapse = 'font-size: 0 !important; line-height: 0 !important;';
   return [
     modeRules('original', gloss, 'display: none !important;'),

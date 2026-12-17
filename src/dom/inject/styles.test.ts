@@ -74,7 +74,7 @@ describe('generated preset stylesheet', () => {
     // re-gated on the sibling gloss actually existing (a stale stamp whose
     // gloss was dropped must never vanish the source text).
     expect(css).toContain(
-      'html[data-omni-display="translation"] [data-omni-walked][data-omni-clipped]:has(+ [data-omni-translated]) { font-size: 0 !important; line-height: 0 !important; }'
+      `html[data-omni-display="translation"] [data-omni-walked][data-omni-clipped]:has(+ [data-omni-translated]):not(:has(${EDITOR_SELECTOR})) { font-size: 0 !important; line-height: 0 !important; }`
     );
     // The gloss restores its inherited metrics from the per-node vars.
     expect(css).toContain(

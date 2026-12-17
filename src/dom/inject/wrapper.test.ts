@@ -48,6 +48,17 @@ describe('inlineHost descent (via ensureGlossNode inline)', () => {
     expect(gloss.parentElement?.tagName.toLowerCase()).toBe('div');
   });
 
+  it('keeps the gloss outside the editor when the comment disappears before insertion', () => {
+    const r = root('<div>Short comment<div style="display:block" contenteditable>Draft</div></div>');
+    document.body.replaceChildren(r);
+    const [unit] = walkAndLabel(r, seqId);
+    const editor = r.querySelector('[contenteditable]')!;
+    unit.element.firstChild!.remove();
+    const gloss = ensureGlossNode(unit, 'inline');
+    expect(editor.previousElementSibling).toBe(gloss);
+    expect(editor.textContent).toBe('Draft');
+  });
+
   it('does NOT descend into <b>/<em> (would inherit bold/italic)', () => {
     const r = root('<div><b>Important</b></div>');
     const [u] = walkAndLabel(r, seqId);

@@ -19,7 +19,7 @@
  */
 
 import { DATA_OMNI } from '@/constants';
-import { isAriaHidden, isCodePre, isNonContent } from './filter';
+import { isAriaHidden, isCodePre, isNonContent, isReplyForm } from './filter';
 import { DROP_FROM_GLOSS, EDITOR_SELECTOR } from './policy';
 
 /**
@@ -106,6 +106,7 @@ export function visibleText(el: Element): string {
       if (
         isVisuallyHidden(e) ||
         isNonContent(e) ||
+        isReplyForm(e) ||
         isHidden(e) ||
         isCodePre(e) ||
         isAriaHidden(e) ||

@@ -31,11 +31,13 @@ import {
   ensureGlossNode,
   findGloss,
   glossNewlineRuns,
+  insertAtUnitEnd,
   removeAllGloss,
   segGlosses,
   setError,
   setTranslatedHtml,
   sourceBreakGroups,
+  sourceClips,
   sourceNewlineRuns,
   splitRunRewritten,
   withDisplayModeNeutralized,
@@ -357,13 +359,13 @@ export class PageTranslator {
     withViewportAnchor(() => {
       removeAllGloss(this.root);
       this.shadowRoots.forEach((shadow) => removeAllGloss(shadow));
+      for (const id of this.splitNodesById.keys()) this.joinSplitText(id);
     }, win);
     removePresetStyles(this.root.ownerDocument);
     this.shadowRoots.forEach((shadow) => removePresetStyles(shadow));
     this.shadowRoots.clear();
     this.unitsById.clear();
     this.modeById.clear();
-    this.splitNodesById.clear();
     this.clearHtmlCache();
     this.pending.clear();
     this.nearby.clear();
@@ -381,7 +383,13 @@ export class PageTranslator {
    * safely fall back to inline rendering.
    */
   private chooseMode(unit: TranslationUnit): InjectMode {
-    if (unit.text.length <= INLINE_MAX_CHARS) return 'inline';
+    // A short comment can be clipped just like a long one. Use the sibling
+    // fallback only where the parent layout permits it.
+    if (
+      unit.text.length <= INLINE_MAX_CHARS &&
+      !(unit.element.querySelector(EDITOR_SELECTOR) && sourceClips(unit.element))
+    )
+      return 'inline';
     return this.blockSiblingIllegal(unit.element) ? 'inline' : 'block';
   }
 
@@ -1032,8 +1040,9 @@ export class PageTranslator {
           if (node.isConnected && node.data === mintedSnapshot) node.remove();
         }
       }
-      this.splitNodesById.delete(id);
-      el.normalize();
+      // Remove our separators before joining the text they still divide.
+      el.querySelectorAll(`[${DATA_OMNI.translated}][${DATA_OMNI.walkId}="${id}"]`).forEach((gloss) => gloss.remove());
+      this.joinSplitText(id);
       el.removeAttribute(DATA_OMNI.split);
     }
     // Retire pending fills immediately; the caller removes this batch's stale
@@ -1473,13 +1482,13 @@ export class PageTranslator {
       !unit.element.hasAttribute(DATA_OMNI.clipped) &&
       node.parentElement !== unit.element.parentElement; // inside the source, not the sibling fallback
     // Heal previous splitText scars before rescanning: segments are gone, the
-    // halves are adjacent again — normalize restores the pristine text-node
+    // halves are adjacent again — rejoin them to restore the text-node
     // layout so runs are re-detected on clean structure every pass.
     if (unit.element.hasAttribute(DATA_OMNI.split)) {
-      unit.element.normalize();
+      this.joinSplitText(unit.id);
       unit.element.removeAttribute(DATA_OMNI.split);
     }
-    this.splitNodesById.delete(unit.id);
+
     const groups = structural ? sourceBreakGroups(unit.element) : [];
     const runs = structural ? sourceNewlineRuns(unit.element) : [];
     // Mixed br+newline shapes interleave as NEITHER kind: a br-level
@@ -1488,6 +1497,22 @@ export class PageTranslator {
     if (groups.length > 0 && runs.length === 0) return this.placeBr(unit, node, html, groups);
     if (runs.length > 0 && groups.length === 0) return this.placeNl(unit, node, html, runs);
     setTranslatedHtml(node, html);
+  }
+
+  /** Rejoin only the pieces we split. Normalizing the entire unit would
+   * also merge adjacent text nodes owned by a live reply editor. */
+  private joinSplitText(id: string): void {
+    const groups = this.splitNodesById.get(id);
+    if (!groups) return;
+    for (const { retained, minted } of groups) {
+      if (retained.parentElement?.closest(EDITOR_SELECTOR)) continue;
+      for (const { node } of minted) {
+        if (retained.nextSibling !== node) break;
+        retained.appendData(node.data);
+        node.remove();
+      }
+    }
+    this.splitNodesById.delete(id);
   }
 
   /** <br>-paragraph interleave: split the translated HTML string at its own
@@ -1577,7 +1602,7 @@ export class PageTranslator {
         // own slot right after this loop.
         const nextAnchor = anchors[i + 1];
         if (nextAnchor) nextAnchor.parentNode?.insertBefore(seg, nextAnchor);
-        else unit.element.appendChild(seg);
+        else insertAtUnitEnd(unit.element, seg);
       }
     }
     // The primary keeps paragraph 1; move it before the first separator.
@@ -1601,7 +1626,7 @@ export class PageTranslator {
       setTranslatedHtml(seg, parts[i]);
       const anchor = anchors[i];
       if (anchor) anchor.parentNode?.insertBefore(seg, anchor);
-      else node.parentElement?.appendChild(seg); // last paragraph — unit end
+      else if (node.parentElement) insertAtUnitEnd(node.parentElement, seg);
     }
   }
 }

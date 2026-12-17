@@ -13,7 +13,7 @@
  * Pure string/DOM logic — unit-tested for the serialize→restore round-trip.
  */
 
-import { isAriaHidden, isInlineChip, isNonContent, isSkippedElement } from '../filter';
+import { isAriaHidden, isInlineChip, isNonContent, isReplyForm, isSkippedElement } from '../filter';
 import { DROP_ATTRS_FROM_GLOSS, DROP_FROM_GLOSS, EDITOR_SELECTOR, EVENT_HANDLER_ATTR } from '../policy';
 import { isHidden, isVisuallyHidden } from '../visibility';
 
@@ -86,7 +86,7 @@ export function serializeInline(el: Element): SerializedInline {
         // Code/data tags (<script>/<style>/<noscript>/<template>) are never
         // visible content — drop them, never reproduce (Reddit's inline
         // SML.load(...) loaders were leaking into the translation as raw text).
-        if (isNonContent(elc)) continue;
+        if (isNonContent(elc) || isReplyForm(elc)) continue;
         // Hidden descendants (e.g. a [hidden] hovercard panel deep inside a unit):
         // walk-time pruning misses in-unit subtrees, so drop them here too —
         // otherwise a normally-invisible block gets reproduced into the translation.

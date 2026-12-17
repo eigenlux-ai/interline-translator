@@ -24,6 +24,7 @@ import {
   isInlineElement,
   isInlineTag,
   isOwnShadowHost,
+  isReplyForm,
   isShellElement,
   isSkippableTag,
   isSkippedElement,
@@ -36,8 +37,6 @@ import { isHidden, isVisuallyHidden, visibleText } from './visibility';
 export interface TranslationUnit {
   id: string;
   element: Element;
-  /** A separate reply box following the comment, outside its inline run. */
-  before?: Element;
   /** Inline content flattened to placeholder text + tag fragments. */
   serialized: SerializedInline;
   /** Plain text (used for the cache key / plaintext fallback). */
@@ -89,10 +88,10 @@ function isLeafBlock(el: Element, probeShadow: (el: Element) => ShadowRoot | nul
       ));
   for (const child of Array.from(el.children)) {
     // Keep loose comment text and its inline formatting together beside a
-    // block editor or hidden reply form. Recurse around inline editors and
+    // block editor or reply form. Recurse around inline editors and
     // visible wrappers before reading their text or cloning a placeholder.
     if (hasEditor) {
-      if (child.matches(EDITOR_SELECTOR)) {
+      if (child.matches(EDITOR_SELECTOR) || isReplyForm(child)) {
         if (isInlineElement(child)) return false;
         continue;
       }
@@ -256,7 +255,6 @@ export function* walkTranslationUnits(
         yield {
           id,
           element: el,
-          before: editor ? Array.from(el.children).find((child) => child.contains(editor)) : undefined,
           serialized: serializeInline(content),
           // Visible text only (sr-only/hidden excluded), whitespace-collapsed so
           // the cache key and length routing reflect real content length — not
