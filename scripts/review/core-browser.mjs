@@ -21,10 +21,15 @@ const waitFor = async (check, timeout = 5000) => {
   return false;
 };
 const requests = [];
-let holdNotes = false;
-const heldNotes = [];
-const heldResponses = [];
-let responseDelay = 500;
+const isNotes = (body) => /annotator|lexicographer/.test(body.messages?.[0]?.content || '');
+// Hold one specific request until the test observes the competing action.
+// A timeout is a failed precondition, never evidence that a request started.
+let held;
+function holdResponse(matches) {
+  const { promise, resolve } = Promise.withResolvers();
+  held = { matches, promise, release: resolve };
+  return held;
+}
 const server = http.createServer(async (req, res) => {
   if (req.method === 'POST') {
     let raw = '';
@@ -41,12 +46,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const text = b.messages?.at(-1)?.content || '';
-    if (holdNotes && /annotator|lexicographer/.test(b.messages?.[0]?.content || ''))
-      await new Promise((r) => {
-        heldNotes.push(r);
-        heldResponses.push(res);
-      });
-    await delay(responseDelay);
+    if (held && !held.response && held.matches(b, text)) {
+      held.response = res;
+      await held.promise;
+      if (res.destroyed) return;
+    } else await delay(500);
     const content = /\[\[[a-f0-9]+#\d+\]\]/.test(text)
       ? text.replace(/(\[\[[a-f0-9]+#\d+\]\])/g, '$1译文：')
       : 'Translated result [' + b.model + '] ' + text;
@@ -284,20 +288,19 @@ try {
     value: await tab.evaluate("document.querySelector('#editor').innerText"),
   });
   // A stopped feature must leave its already-running translation unapplied.
-  responseDelay = 1600;
+  const draft = holdResponse((_, text) => text === 'Pending disabled draft');
   await tab.evaluate('document.querySelector("#input").value="Pending disabled draft"');
   await spaces('input');
-  await delay(100);
+  const draftStarted = await waitFor(() => !!draft.response);
   config.inputTranslation.enabled = false;
   await save();
-  await delay(1800);
+  const cancelled = draftStarted && (await waitFor(() => draft.response.destroyed));
+  draft.release();
   results.push({
     test: 'disable pending input',
-    pass: await tab.evaluate('document.querySelector("#input").value.trim()==="Pending disabled draft"'),
+    reached: draftStarted,
+    pass: cancelled && (await tab.evaluate('document.querySelector("#input").value.trim()==="Pending disabled draft"')),
   });
-  responseDelay = 500;
-  config.inputTranslation.enabled = false;
-  await save();
   await tab.evaluate('document.querySelector("#input").value="Disabled draft"');
   let n = requests.length;
   await spaces('input');
@@ -319,32 +322,39 @@ try {
   });
   // Notes from an old selection must not lock the next selection's notes.
   const clickPill = () => tab.evaluate(shadow + "?.querySelector('[data-testid=omni-selection-pill]')?.click()");
-  const clickNotes = () =>
-    tab.evaluate(
-      '[...(' + shadow + "?.querySelectorAll('button')||[])].find(b=>b.textContent.includes('Notes'))?.click()"
-    );
-  holdNotes = true;
+  const notesButton = `[...(${shadow}?.querySelectorAll('button') ?? [])].find(b => b.textContent.includes('Notes'))`;
+  const clickNotes = async () => {
+    if (!(await waitFor(() => tab.evaluate(`!!${notesButton}`)))) return false;
+    await tab.evaluate(`${notesButton}.click()`);
+    return true;
+  };
+  const notes = holdResponse(isNotes);
   await select('source');
   await clickPill();
-  await delay(1000);
-  await clickNotes();
-  await delay(250);
-  const hadHeld = heldNotes.length;
+  const notesStarted = (await clickNotes()) && (await waitFor(() => !!notes.response));
   await select('second');
   await clickPill();
-  await delay(1000);
   results.push({
     test: 'switching selection cancels silent notes',
-    reached: hadHeld > 0,
-    pass: heldResponses[0]?.destroyed === true,
+    reached: notesStarted,
+    pass: notesStarted && (await waitFor(() => notes.response.destroyed)),
   });
-  holdNotes = false;
-  heldNotes.forEach((r) => r());
-  await delay(800);
+  notes.release();
   const beforeNotes = requests.length;
-  await clickNotes();
-  await delay(800);
-  results.push({ test: 'notes after changed selection', reached: hadHeld > 0, pass: requests.length > beforeNotes });
+  const clicked = await clickNotes();
+  results.push({
+    test: 'notes after changed selection',
+    reached: notesStarted && clicked,
+    pass:
+      clicked &&
+      (await waitFor(
+        () =>
+          requests
+            .slice(beforeNotes)
+            .some((b) => isNotes(b) && b.messages.at(-1).content.includes('A second passage')) &&
+          tab.evaluate(`${notesButton}?.parentElement.textContent.includes('A second passage')`)
+      )),
+  });
   // Source removal must invalidate the paragraph's existing translation.
   await tab.evaluate(
     "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));getSelection().removeAllRanges()"
@@ -540,10 +550,34 @@ try {
   // Exercise local edits and an entire framework rewrite in the same batch.
   const post = 'First  paragraph about the river.\n\nA second paragraph.\n\nA third paragraph.';
   const replacement = 'Completely unrelated replacement post.';
+  // Compare against edits to the original unsplit post, independent of
+  // the extension's split points and its decision to rejoin text nodes.
+  const expectedPosts = {
+    typo: post.replace(/^[^.]+/, 'New introduction'),
+    space: post.replace('  ', ' '),
+    reflow: post.replace('  ', '\n'),
+    corrected: post.replace('river', 'lake'),
+    bothEnds: post.replace(/^[^.]+/, 'New introduction') + ' Another detail.',
+    rewrite: replacement,
+  };
+  const postIds = JSON.stringify(Object.keys(expectedPosts));
+  let sourceMismatch;
+  const sourcesMatch = async (afterStop) => {
+    sourceMismatch = await tab.evaluate(`(() => {
+      for (const [id, expected] of Object.entries(${JSON.stringify(expectedPosts)})) {
+        const row = document.getElementById(id).cloneNode(true);
+        const glosses = row.querySelectorAll('[data-omni-translated]');
+        glosses.forEach(g => g.remove());
+        if (row.textContent !== expected || (${afterStop} && glosses.length))
+          return { id, expected, actual: row.textContent, translations: glosses.length };
+      }
+    })()`);
+    return !sourceMismatch;
+  };
   await tab.evaluate(`(() => {
     const section = document.createElement('section');
     section.style.fontSize = '12px';
-    for (const id of ['typo', 'space', 'reflow', 'corrected', 'rewrite']) {
+    for (const id of ${postIds}) {
       const row = document.createElement('div');
       row.style.whiteSpace = 'pre-wrap';
       row.id = id;
@@ -555,7 +589,7 @@ try {
     document.body.prepend(section);
   })()`);
   const ready = await waitFor(() =>
-    tab.evaluate(`['typo', 'space', 'reflow', 'corrected', 'rewrite'].every(id =>
+    tab.evaluate(`${postIds}.every(id =>
     document.getElementById(id).querySelectorAll('[data-omni-state=done]').length === 3) &&
     !!document.querySelector('#copy [data-omni-state=done]')`)
   );
@@ -570,6 +604,9 @@ try {
     reflow.data = reflow.data.replace('  ', '\\n');
     const corrected = document.querySelector('#corrected').firstChild;
     corrected.data = corrected.data.replace('river', 'lake');
+    const [first, , last] = [...document.querySelector('#bothEnds').childNodes].filter(n => n.nodeType === Node.TEXT_NODE);
+    first.data = 'New introduction.';
+    last.appendData(' Another detail.');
     document.querySelector('#rewrite').firstChild.data = ${JSON.stringify(replacement)};
     const row = document.querySelector('#copy');
     window.previousId = row.getAttribute('data-omni-id');
@@ -597,27 +634,23 @@ try {
     reached: ready,
     pass:
       ready &&
-      (await waitFor(() =>
-        tab.evaluate(`document.querySelectorAll('#typo [data-omni-state=done]').length === 3 &&
+      (await waitFor(
+        async () =>
+          (await sourcesMatch(false)) &&
+          tab.evaluate(`document.querySelectorAll('#typo [data-omni-state=done]').length === 3 &&
       document.querySelector('#typo [data-omni-state=done]')?.textContent.includes('New introduction.') &&
-      document.querySelector('#rewrite [data-omni-state=done]')?.textContent.includes(${JSON.stringify(replacement)}) &&
-      !document.querySelector('#rewrite').textContent.includes('second paragraph')`)
+      document.querySelector('#corrected [data-omni-state=done]')?.textContent.includes('lake') &&
+      document.querySelector('#rewrite [data-omni-state=done]')?.textContent.includes(${JSON.stringify(replacement)})`)
       )),
+    sourceMismatch,
   });
   config.siteControl.defaultMode = 'never';
   await save();
   results.push({
     test: 'stop restores every paragraph after local edits including whitespace',
     reached: ready,
-    pass:
-      ready &&
-      (await waitFor(() =>
-        tab.evaluate(`document.querySelector('#typo').textContent === ${JSON.stringify(post.replace(/^[^.]+/, 'New introduction'))} &&
-      document.querySelector('#space').textContent === ${JSON.stringify(post.replace('  ', ' '))} &&
-      document.querySelector('#reflow').textContent === ${JSON.stringify(post.replace('  ', '\n'))} &&
-      document.querySelector('#corrected').textContent === ${JSON.stringify(post.replace('river', 'lake'))} &&
-      document.querySelector('#rewrite').textContent === ${JSON.stringify(replacement)}`)
-      )),
+    pass: ready && (await waitFor(() => sourcesMatch(true))),
+    sourceMismatch,
   });
   results.push({
     test: 'stopping translation preserves highlighted source paragraphs',
@@ -672,17 +705,29 @@ try {
     pass: validation?.res?.ok === false,
     response: validation,
   });
-  responseDelay = 1800;
-  const beforeJobs = requests.length;
-  const first = rpc('translate', { text: 'Unique concurrent configuration draft', source: 'en', target: 'zh-CN' });
-  await delay(250);
+  const job = { text: 'Unique concurrent configuration draft', source: 'en', target: 'zh-CN' };
+  const oldModel = holdResponse((body, text) => body.model === 'review-v1' && text === job.text);
+  const first = rpc('translate', job);
+  const firstStarted = await waitFor(() => !!oldModel.response);
   config.providers[0].model = 'review-v2';
   await save();
-  const second = rpc('translate', { text: 'Unique concurrent configuration draft', source: 'en', target: 'zh-CN' });
+  let secondFinished = false;
+  const second = rpc('translate', job).then((response) => {
+    secondFinished = true;
+    return response;
+  });
+  const completedWhilePending = await waitFor(() => secondFinished);
+  oldModel.release();
   const jobs = await Promise.all([first, second]);
+  const models = requests.filter((b) => b.messages.at(-1).content === job.text).map((b) => b.model);
   results.push({
     test: 'different model does not reuse pending job',
-    pass: requests.length - beforeJobs === 2 && jobs[1]?.res?.text.includes('review-v2'),
+    reached: firstStarted && completedWhilePending,
+    pass:
+      models.join(',') === 'review-v1,review-v2' &&
+      jobs[0]?.res?.text.includes('review-v1') &&
+      jobs[1]?.res?.text.includes('review-v2'),
+    models,
     responses: jobs,
   });
   await tab
@@ -699,7 +744,7 @@ try {
   if (!process.env.CORE_EXPECT_FAILURES && results.some((r) => r.pass !== true || r.reached === false))
     throw new Error('Browser regression failed; inspect the JSON report.');
 } finally {
-  heldNotes.forEach((r) => r());
+  held?.release();
   if (client) {
     await client.call('Browser.close').catch(() => {});
     client.close();

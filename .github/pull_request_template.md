@@ -5,6 +5,7 @@
 ## Validation
 
 <!-- List checks actually run and their results. Explain what remains unverified. Docs-only changes can use link and copy checks. See CONTRIBUTING.md for the complete CI sequence. -->
+<!-- For a recurring bug, include the shortest trigger, the assertion that caught it before the fix and the successful recovery. See “Regressions involving event order” in CONTRIBUTING.md. -->
 
 ## Screenshots
 

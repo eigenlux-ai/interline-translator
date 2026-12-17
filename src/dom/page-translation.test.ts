@@ -2441,8 +2441,10 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
     }
   );
 
-  it('preserves independent edits to both sides of an interleaved break', async () => {
-    document.body.innerHTML = `<div ${PRE}>First paragraph about the river.\n\nSecond paragraph about the mountain.</div>`;
+  it('preserves independent edits to the first and last paragraphs across an unchanged middle', async () => {
+    const write = trackFullWrites();
+    const original = 'First paragraph about the river.\n\nSecond paragraph.\n\nThird paragraph.';
+    document.body.innerHTML = `<div ${PRE}>${original}</div>`;
     const row = document.querySelector('div')!;
     const pt = new PageTranslator(document.body, {
       source: 'auto',
@@ -2451,12 +2453,14 @@ describe('Paragraph interleaving — newline paragraphs (pre-wrap hosts, v2)', (
       paragraphInterleave: true,
     });
     pt.start();
-    await waitForDone(2);
-    const [first, second] = Array.from(row.childNodes).filter((n): n is Text => n.nodeType === 3);
-    first.data = 'A different introduction.';
-    second.appendData(' Another detail.');
+    await waitForDone(3);
+    const [first, , last] = Array.from(row.childNodes).filter((n): n is Text => n.nodeType === 3);
+    // A full write collapses the live Range. Only the edit to the last
+    // paragraph distinguishes this from replacing the entire post.
+    write(first, 'A different introduction.');
+    last.appendData(' Another detail.');
     pt.stop();
-    expect(row.textContent).toBe('A different introduction.\n\nSecond paragraph about the mountain. Another detail.');
+    expect(row.textContent).toBe('A different introduction.\n\nSecond paragraph.\n\nThird paragraph. Another detail.');
   });
 
   it('host framework rewriting the first half deletes OUR untouched leftovers and retranslates clean', async () => {

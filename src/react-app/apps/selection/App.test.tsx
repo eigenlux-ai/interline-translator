@@ -58,6 +58,13 @@ function stubCaretRect(rect: Partial<DOMRect>) {
   onTestFinished(() => spy.mockRestore());
 }
 
+// Re-translation and fresh retries require a user gesture.
+function trustedClick(button: HTMLElement) {
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  button.dispatchEvent(event);
+}
+
 const mouseUp = () => document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 const keyUp = (key: string, mods: KeyboardEventInit = {}) =>
@@ -156,18 +163,109 @@ describe('SelectionApp', () => {
     write.mockRejectedValueOnce(new Error('denied'));
     await act(async () => copy.click());
     expect(copy.getAttribute('aria-label')).toBe(m.sel_copy());
-    let finish!: () => void;
-    write.mockImplementationOnce(
-      () =>
-        new Promise<void>((resolve) => {
-          finish = resolve;
-        })
-    );
+    const pending = Promise.withResolvers<void>();
+    write.mockReturnValueOnce(pending.promise);
     fireEvent.click(copy);
     expect(copy.getAttribute('aria-label')).toBe(m.sel_copy());
-    await act(async () => finish());
+    await act(async () => pending.resolve());
     expect(copy.getAttribute('aria-label')).toBe(m.gloss_copied());
     expect(write).toHaveBeenLastCalledWith('译文');
+  });
+
+  it('ignores a late copy confirmation after re-translating the same selection', async () => {
+    const { streamTranslate } = await import('@/services/stream/client');
+    const translate = vi.mocked(streamTranslate).mockClear();
+    translate.mockImplementationOnce(async function* () {
+      yield 'First result';
+    });
+    translate.mockImplementationOnce(async function* () {
+      yield 'New result';
+    });
+    const firstWrite = Promise.withResolvers<void>();
+    const write = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockReturnValueOnce(firstWrite.promise)
+      .mockResolvedValueOnce(undefined);
+    onTestFinished(() => write.mockRestore());
+    const view = await mountWithSelection();
+    fireEvent.click(pill(view.baseElement)!);
+    await view.findByText('First result');
+    const copy = () => view.getByRole('button', { name: m.sel_copy() });
+    fireEvent.click(copy());
+    expect(write).toHaveBeenCalledWith('First result');
+
+    await act(async () => trustedClick(view.getByRole('button', { name: m.sel_retranslate() })));
+    await view.findByText('New result');
+    expect(translate).toHaveBeenCalledTimes(2);
+    expect(translate.mock.calls[1][0].text).toBe(translate.mock.calls[0][0].text);
+    const currentCopy = copy();
+    await act(async () => firstWrite.resolve());
+    expect(currentCopy.isConnected).toBe(true);
+    expect(currentCopy.getAttribute('aria-label')).toBe(m.sel_copy());
+
+    await act(async () => copy().click());
+    expect(write).toHaveBeenLastCalledWith('New result');
+    expect(view.getByRole('button', { name: m.gloss_copied() })).toBeTruthy();
+  });
+
+  // A new gesture can translate exactly the same text. Deliver each old
+  // stream event while the new card is pending, successful or retryable.
+  describe.each(['pending', 'done', 'failed'])('same selection translated again (%s)', (state) => {
+    it.each(['chunk', 'end', 'failure'])('ignores a late stream %s', async (event) => {
+      const { streamTranslate } = await import('@/services/stream/client');
+      const translate = vi.mocked(streamTranslate).mockClear();
+      const old = Promise.withResolvers<void>();
+      const current = Promise.withResolvers<string>();
+      translate.mockImplementationOnce(async function* () {
+        yield 'Partial result';
+        await old.promise;
+        if (event === 'failure') throw new Error('network error');
+        if (event === 'chunk') yield ' stale continuation';
+      });
+      translate.mockImplementationOnce(async function* () {
+        yield await current.promise;
+      });
+      const view = await mountWithSelection();
+      fireEvent.click(pill(view.baseElement)!);
+      await view.findByText('Partial result');
+      mouseUp();
+      fireEvent.click(await view.findByTestId('omni-selection-pill'));
+      await view.findByText(m.common_translating());
+      expect(translate).toHaveBeenCalledTimes(2);
+      expect(translate.mock.calls[1][0].text).toBe(translate.mock.calls[0][0].text);
+      expect(translate.mock.calls[0][2]?.aborted).toBe(true);
+
+      const status = () => view.getByRole('status').textContent;
+      const retry = () => view.getByRole('button', { name: m.common_retry() });
+      const checkCard = () => {
+        if (state === 'pending') {
+          expect(view.getByText(m.common_translating())).toBeTruthy();
+          expect(status()).toBe('');
+        } else if (state === 'failed') {
+          expect(retry()).toBeTruthy();
+          expect(status()).toBe(m.error_timeout());
+        } else {
+          expect(view.getByText('Current result')).toBeTruthy();
+          expect(status()).toBe(m.sel_translation_complete());
+        }
+      };
+      if (state === 'done') await act(async () => current.resolve('Current result'));
+      if (state === 'failed') await act(async () => current.reject(new Error('timeout')));
+      checkCard();
+      await act(async () => old.resolve());
+      checkCard();
+
+      if (state === 'pending') await act(async () => current.resolve('Current result'));
+      if (state === 'failed') {
+        translate.mockImplementationOnce(async function* () {
+          yield 'Current result';
+        });
+        fireEvent.click(retry());
+        expect(translate).toHaveBeenCalledTimes(3);
+      }
+      expect(await view.findByText('Current result')).toBeTruthy();
+      expect(view.getByRole('button', { name: m.sel_copy() })).toBeTruthy();
+    });
   });
 
   it('does NOT dismiss on scrolls originating inside its own UI (card overflow)', async () => {
@@ -997,9 +1095,7 @@ it('re-translates the selection once, skipping its cached translation, only on a
 
   const now = vi.spyOn(Date, 'now').mockReturnValue(4_242);
   await act(async () => {
-    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
-    Object.defineProperty(e, 'isTrusted', { value: true });
-    button.dispatchEvent(e);
+    trustedClick(button);
     await tick(40);
   });
   now.mockRestore();
@@ -1039,9 +1135,7 @@ it('keeps keyboard focus on the re-translate button while it runs', async () => 
   const focused = () => (button.getRootNode() as Document | ShadowRoot).activeElement;
   button.focus();
   await act(async () => {
-    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
-    Object.defineProperty(e, 'isTrusted', { value: true });
-    button.dispatchEvent(e);
+    trustedClick(button);
     await tick();
   });
   // Running: the same button stays mounted, focused and inert.
@@ -1049,9 +1143,7 @@ it('keeps keyboard focus on the re-translate button while it runs', async () => 
   expect(focused()).toBe(button);
   expect(button.getAttribute('aria-disabled')).toBe('true');
   await act(async () => {
-    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
-    Object.defineProperty(e, 'isTrusted', { value: true });
-    button.dispatchEvent(e); // a second activation while busy is ignored
+    trustedClick(button); // a second activation while busy is ignored
     await tick();
   });
   expect(spy).toHaveBeenCalledTimes(2);
@@ -1068,11 +1160,6 @@ it('retrying a failed re-translate re-translates again instead of reading back t
   const { streamTranslate } = await import('@/services/stream/client');
   const spy = vi.mocked(streamTranslate);
   spy.mockClear();
-  const trusted = (el: HTMLElement) => {
-    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
-    Object.defineProperty(e, 'isTrusted', { value: true });
-    el.dispatchEvent(e);
-  };
   const { baseElement } = await mountWithSelection();
   await act(async () => {
     pill(baseElement)!.click(); // ordinary translation: served from the (old) cache
@@ -1084,7 +1171,7 @@ it('retrying a failed re-translate re-translates again instead of reading back t
   });
   const now = vi.spyOn(Date, 'now').mockReturnValue(5_000);
   await act(async () => {
-    trusted(baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!);
+    trustedClick(baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!);
     await tick(40);
   });
   now.mockReturnValue(6_000);
@@ -1097,7 +1184,7 @@ it('retrying a failed re-translate re-translates again instead of reading back t
   });
   expect(spy).toHaveBeenCalledTimes(2);
   await act(async () => {
-    trusted(retry());
+    trustedClick(retry());
     await tick(40);
   });
   now.mockRestore();

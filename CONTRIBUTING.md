@@ -149,6 +149,32 @@ pnpm audit:repro:firefox
 
 The audits check CSS variable scoping, ASCII build output and content-script gzip budgets. They do not replace behavior checks on a real page. Use the applicable cases in `test-pages/` for changes involving host styles, selections, input events or editor integration.
 
+### Regressions involving event order
+
+Start with one rule a reader can observe. For example, a late copy confirmation belongs to the translation the reader copied. Re-translating the same selection starts a new operation even when the input is identical.
+
+1. Reproduce the shortest sequence in the existing test suite. Keep the first operation pending with `Promise.withResolvers()`. Confirm both operations started and check the actual inputs.
+2. Release the old operation while the new one is waiting, after success or after failure, as applicable. Check the visible result and accessible feedback **after each step**. Include a successful retry or a fresh action so ignoring every response cannot pass.
+3. For a recurring defect, run the same test against the previous implementation or remove one relevant guard in a disposable copy. Check that it fails at the expected assertion. Restore the guard and rerun. Record the command and the observed difference in the PR.
+4. Keep the smallest cases that distinguish correct behavior from a regression. Stop once the original failure and recovery are covered. If the intended behavior is unclear, document the limitation and seek a concrete example before adding special cases.
+
+For example, removing the request identity check after `writeText` in `SelectionApp` should make the new translation incorrectly announce “Copied”. The test controls clipboard completion and checks the button label. It makes no claim about the final OS clipboard contents.
+
+```sh
+pnpm test src/react-app/apps/selection/App.test.tsx -t 'late copy|late stream'
+```
+
+Use the [browser regressions](scripts/review/core-browser.mjs) when native behavior matters. For split paragraphs, compare the page text against edits to the original unsplit post both during translation and after turning it off. A case that never reached its intended starting state is inconclusive.
+
+```sh
+pnpm build
+CORE_CHROME_BIN="/path/to/Chrome for Testing" node scripts/review/core-browser.mjs
+```
+
+The browser runner uses a temporary profile and local mock engine. It writes its results to `.cache/core-review/`. Set `CORE_EXTENSION_DIR` to test a separate unpacked build.
+
+### Reporting results
+
 In a PR, state which checks ran and what remains unverified. Explain changes to browser permissions, data transmission, retention or provider behavior explicitly. Keep [the privacy policy](./PRIVACY.md) and listing copy consistent with those changes.
 
 ## License
