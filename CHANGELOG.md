@@ -5,6 +5,7 @@
 - Ask before validating imported engines that use remote HTTP connections. The warning lists the servers without revealing paths or query parameters. Local loopback addresses are exempt.
 - Keep translations visible for height-limited comments and put the final translated paragraph before the reply box. Preserve translations when a reply form opens or is replaced.
 - Preserve text nodes in reply editors when turning off translation. Keep articles inside forms eligible for translation.
+- Keep keyboard focus on the controls when screen reader users open and close the translation panel.
 
 No new browser permissions or changes to stored settings.
 

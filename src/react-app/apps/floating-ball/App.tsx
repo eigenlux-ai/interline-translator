@@ -68,6 +68,13 @@ import { useTuck } from './use-tuck';
 const PANEL_W = 328;
 const DRAG_THRESHOLD = 4; // px of movement that turns a pending click into a drag
 const LONG_PRESS_MS = 350; // hold this long (without moving) to enter drag mode
+
+// NVDA can send Enter as a mouse click (detail 1) while the button still has
+// visible keyboard focus. Transfer that focus before the button unmounts.
+function shouldMoveFocus(event: React.MouseEvent<HTMLButtonElement>): boolean {
+  return event.detail === 0 || event.currentTarget.matches(':focus-visible');
+}
+
 /** Shared surface roles keep injected settings aligned with the options page. */
 const PANEL_PALETTE = {
   ring: 'var(--interline-hair)',
@@ -621,7 +628,7 @@ export default function FloatingBallApp() {
                 </Text>
                 <CloseButton
                   ref={focusPanelEntry}
-                  onClick={(e) => closePanel(e.detail === 0)}
+                  onClick={(e) => closePanel(shouldMoveFocus(e))}
                   size="sm"
                   icon={<CloseIcon width={16} height={16} />}
                   aria-label={m.ball_close_panel()}
@@ -1051,7 +1058,7 @@ export default function FloatingBallApp() {
         <UnstyledButton
           ref={settingsSealRef}
           onClick={(e) => {
-            focusPanelOnMount.current = e.detail === 0;
+            focusPanelOnMount.current = shouldMoveFocus(e);
             reveal();
             setOpen(true);
             // Opening UNMOUNTS this button; a removed element fires no

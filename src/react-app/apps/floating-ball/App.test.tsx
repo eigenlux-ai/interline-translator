@@ -182,6 +182,19 @@ describe('main seal — keyboard activation', () => {
 });
 
 describe('Small settings seal — the panel entry', () => {
+  it('keeps focus in the panel flow when a screen reader sends a mouse click on a keyboard-focused button', async () => {
+    const view = mountBall();
+    await act(() => tick());
+    reveal(view.baseElement);
+    const opener = subSeal(view.baseElement)!;
+    act(() => opener.focus());
+    fireEvent.click(opener, { detail: 1 });
+    const close = await view.findByRole('button', { name: m.ball_close_panel() });
+    await waitFor(() => expect(document.activeElement).toBe(close));
+    fireEvent.click(close, { detail: 1 });
+    await waitFor(() => expect(document.activeElement).toBe(subSeal(view.baseElement)));
+  });
+
   it('focuses the mounted keyboard panel and closes the language list before returning to its opener', async () => {
     const view = mountBall();
     await act(() => tick());

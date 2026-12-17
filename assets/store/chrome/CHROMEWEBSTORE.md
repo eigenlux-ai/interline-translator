@@ -6,7 +6,7 @@ Last updated: 2026-12-17
 
 Version **1.3.1**, tag **v1.3.1**. Run `pnpm zip` to build the Chrome upload at `.output/interline-1.3.1-chrome.zip`.
 
-Interline asks for confirmation before validating imported engines that use remote HTTP connections. Translated comments stay visible in height-limited containers and appear before reply boxes. Turning off translation preserves the editor's text nodes. No new browser permissions are required. See the [changelog](../../../CHANGELOG.md) for release history.
+Interline asks for confirmation before validating imported engines that use remote HTTP connections. Translated comments stay visible in height-limited containers and appear before reply boxes. Turning off translation preserves the editor's text nodes. The translation panel now keeps keyboard focus when screen reader users open and close it. No new browser permissions are required. See the [changelog](../../../CHANGELOG.md) for release history.
 
 ## Listing and assets
 

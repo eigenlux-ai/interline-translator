@@ -13,7 +13,7 @@ Upload the extension ZIP to AMO, then attach the source ZIP when asked whether t
 
 ## Changes in 1.3.1
 
-Batch validation of imported engines now asks for confirmation before contacting remote HTTP endpoints. Loopback addresses are exempt. Comment translations stay visible in height-limited containers and appear before reply forms. Disabling translation preserves the text nodes inside reply editors. Permissions and data collection are unchanged.
+Batch validation of imported engines now asks for confirmation before contacting remote HTTP endpoints. Loopback addresses are exempt. Comment translations stay visible in height-limited containers and appear before reply forms. Disabling translation preserves the text nodes inside reply editors. The translation panel now keeps keyboard focus when screen reader users open and close it. Permissions and data collection are unchanged.
 
 ## Reproduce the extension
 
