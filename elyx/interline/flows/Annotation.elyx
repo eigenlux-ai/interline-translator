@@ -1,0 +1,22 @@
+import "screens/selection/WithNotes.elyx" as libWithNotes
+import "screens/selection/NotesLoading.elyx" as libNotesLoading
+import "screens/selection/Annotation.elyx" as libAnnotation
+
+file {
+  draw-connections: .true
+}
+
+WithNotes = frame : libWithNotes.WithNotes {
+  left: 0px,
+  top: 0px
+}
+
+NotesLoading = frame : libNotesLoading.NotesLoading {
+  left: 1470px,
+  top: 0px
+}
+
+Annotation = frame : libAnnotation.Annotation {
+  left: 2940px,
+  top: 0px
+}

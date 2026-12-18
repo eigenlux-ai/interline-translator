@@ -1,0 +1,22 @@
+import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
+import "screens/reading/Translating.elyx" as libTranslating
+import "screens/reading/PageError.elyx" as libPageError
+
+file {
+  draw-connections: .true
+}
+
+QuickSettingsActive = frame : libQuickSettingsActive.QuickSettingsActive {
+  left: 0px,
+  top: 0px
+}
+
+Translating = frame : libTranslating.Translating {
+  left: 1470px,
+  top: 0px
+}
+
+PageError = frame : libPageError.PageError {
+  left: 2940px,
+  top: 0px
+}

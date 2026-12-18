@@ -1,0 +1,406 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/Glossary/Terms.elyx" as libTerms
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/Backup.elyx" as libBackup
+import "controls/buttons.elyx" as libButtons
+import "screens/options/Cache/Cached.elyx" as libCached
+import "screens/options/Styles/SavedStyle.elyx" as libSavedStyle
+import "screens/options/Backup/ResetDone.elyx" as libResetDone
+import "screens/options/Backup/ResetFailed.elyx" as libResetFailed
+
+@variants(includeCredentials, resetPreferences, removeCache, removeStyle)
+export removeGlossary = frame {
+  meta: {
+    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 240px,
+  height: 102.59px,
+  fill: color.ui.control,
+  border: color.ui.muted,
+  shadow: [
+    {
+      drop-shadow: {
+        color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
+        offset: point(0px, 1px),
+        blur-radius: 3px,
+        spread: 0px
+      }
+    },
+    {
+      drop-shadow: {
+        color: rgb(30.5882%, 22.3529%, 10.9804%, 14.1176%),
+        offset: point(0px, 8px),
+        blur-radius: 24px,
+        spread: -6px
+      }
+    },
+    {
+      drop-shadow: {
+        color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+        offset: point(0px, 3px),
+        blur-radius: 8px,
+        spread: -2px
+      }
+    }
+  ],
+  corner-radius: metric.radius.sm,
+  children: [stack, popoverArrow],
+
+  stack = frame {
+    left: 17px,
+    top: 13px,
+    width: 206px,
+    height: 76.59px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: metric.space.small
+      }
+    },
+    children: [description, row],
+
+    description = frame {
+      width: 206px,
+      height: 40.59px,
+      children: [label, label2],
+
+      label = text {
+        left: 0px,
+        top: 1.5px,
+        fill: color.ui.ink,
+        contents: "删除术语集“计算机与 AI（英译简",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: 1.18
+      }
+
+      label2 = text {
+        left: 0px,
+        top: 21.79px,
+        fill: color.ui.ink,
+        contents: "中）”及其全部 10 个条目？",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: 1.18
+      }
+    }
+
+    row = frame {
+      width: 206px,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+      padding: [0px, 0px, 0px, 62px],
+      children: [cancel, deleteSet],
+
+      cancel = frame : libButtons.compactOutlineAction {
+        width: 46px,
+        padding-left: 0px,
+        padding-right: 0px,
+        connections[0].target: libTerms.Terms,
+
+        label {
+          contents: "取消"
+        }
+      }
+
+      deleteSet = frame : libButtons.compactDestructiveAction {
+        width: 88px,
+        padding-left: 0px,
+        padding-right: 0px,
+        connections[0].target: libGlossary.Glossary,
+
+        label {
+          contents: "删除术语集"
+        }
+      }
+    }
+  }
+
+  popoverArrow = frame {
+    left: 225.55px,
+    top: -3.95px,
+    width: 9.9px,
+    height: 9.9px,
+    fill: color.ui.control,
+    border: {color: color.ui.muted, sides: [.top, .left]}
+  }
+}
+
+export includeCredentials = frame : removeGlossary {
+  meta: {
+    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
+  },
+  left: 396px,
+  top: 0px,
+  width: 280px,
+  height: 143.19px,
+
+  popoverArrow {
+    left: 4.55px
+  }
+
+  stack {
+    width: 246px,
+    height: 117.19px,
+
+    row {
+      overrides: [
+        insert(
+          includeCredentialsBackupExportKeysConfirm3,
+          after = removeGlossary.stack.row.cancel
+        ),
+        remove(removeGlossary.stack.row.deleteSet)
+      ],
+
+      cancel {
+        connections[0].target: libBackup.Backup
+      }
+
+      width: 246px,
+      padding-left: 60px
+    }
+
+    description {
+      overrides: [
+        insert(
+          includeCredentialsLabel31,
+          after = removeGlossary.stack.description.label2
+        ),
+        insert(includeCredentialsLabel42, after = includeCredentialsLabel31)
+      ],
+
+      label2 {
+        top: 21.8px,
+        contents: "钥、自定义请求头和完整的引擎地址"
+      }
+
+      width: 246px,
+      height: 81.19px,
+
+      label {
+        contents: "导出的 JSON 文件会包含明文 API 密"
+      }
+    }
+  }
+
+  includeCredentialsLabel31 = text {
+    left: 0px,
+    top: 42.09px,
+    fill: color.ui.ink,
+    contents: "（含查询参数）。仅用于在你自己的可信",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: 1.18
+  }
+
+  includeCredentialsLabel42 = text {
+    left: 0px,
+    top: 62.39px,
+    fill: color.ui.ink,
+    contents: "设备间迁移，请勿分享或上传此文件。",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: 1.18
+  }
+
+  includeCredentialsBackupExportKeysConfirm3 = frame : libButtons.compactDestructiveAction {
+    width: 130px,
+    padding-left: 0px,
+    padding-right: 0px,
+
+    label {
+      contents: "确认包含凭据导出"
+    }
+  }
+}
+
+export resetPreferences = frame : removeGlossary {
+  meta: {
+    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
+  },
+  left: 0px,
+  top: 246px,
+  width: 280px,
+  height: 122.89px,
+
+  popoverArrow {
+    left: 265.55px
+  }
+
+  stack {
+    width: 246px,
+    height: 96.89px,
+
+    row {
+      overrides: [
+        insert(
+          resetPreferencesBackupResetConfirm2,
+          after = removeGlossary.stack.row.cancel
+        ),
+        remove(removeGlossary.stack.row.deleteSet)
+      ],
+
+      cancel {
+        connections[0].target: libBackup.Backup
+      }
+
+      width: 246px,
+      padding-left: 88px
+    }
+
+    description {
+      overrides: [
+        insert(
+          resetPreferencesLabel31,
+          after = removeGlossary.stack.description.label2
+        )
+      ],
+
+      label2 {
+        top: 21.8px,
+        contents: "擎、API 密钥、网站规则、自定义风格"
+      }
+
+      width: 246px,
+      height: 60.89px,
+
+      label {
+        contents: "将重置所有设置，并清除已添加的引"
+      }
+    }
+  }
+
+  resetPreferencesLabel31 = text {
+    left: 0px,
+    top: 42.09px,
+    fill: color.ui.ink,
+    contents: "和术语表。如需保留，请先导出备份。",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: 1.18
+  }
+
+  resetPreferencesBackupResetConfirm2 = frame : libButtons.compactDestructiveAction {
+    width: 102px,
+    padding-left: 0px,
+    padding-right: 0px,
+    connections[0].label: "恢复成功",
+    connections[0].target: libResetDone.ResetDone,
+    connections[1].label: "保存失败",
+    connections[1].target: libResetFailed.ResetFailed,
+
+    label {
+      contents: "确认恢复默认"
+    }
+  }
+}
+
+export removeCache = frame : removeGlossary {
+  meta: {
+    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
+  },
+  left: 396px,
+  top: 246px,
+
+  stack {
+    row {
+      overrides: [
+        insert(
+          removeCacheCacheClearAll1,
+          after = removeGlossary.stack.row.cancel
+        ),
+        remove(removeGlossary.stack.row.deleteSet)
+      ],
+
+      cancel {
+        connections[0].target: libCached.Cached
+      }
+
+      padding-left: metric.space.wide
+    }
+
+    description {
+      label2 {
+        top: 21.8px,
+        contents: "文？ 将删除：7 条"
+      }
+
+      label {
+        contents: "删除所有已缓存的网页和字幕译"
+      }
+    }
+  }
+
+  removeCacheCacheClearAll1 = frame : libButtons.compactDestructiveAction {
+    width: 102px,
+    padding-left: 0px,
+    padding-right: 0px,
+    connections[0].target: libCache.Cache,
+
+    label {
+      contents: "清除全部缓存"
+    }
+  }
+}
+
+export removeStyle = frame : removeGlossary {
+  meta: {
+    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
+  },
+  left: 0px,
+  top: 492px,
+  fill[0].color: color.ui.onAction,
+
+  popoverArrow {
+    fill[0].color: color.ui.onAction
+  }
+
+  stack {
+    row {
+      overrides: [
+        insert(
+          removeStyleStylesDelete1,
+          after = removeGlossary.stack.row.cancel
+        ),
+        remove(removeGlossary.stack.row.deleteSet)
+      ],
+
+      cancel {
+        fill[0].color: color.ui.onAction,
+        connections[0].target: libSavedStyle.SavedStyle
+      }
+
+      padding-left: 104px
+    }
+
+    description {
+      label2 {
+        top: 21.8px,
+        contents: "翻译指令？"
+      }
+
+      label {
+        contents: "删除样式“口语自然（副本）”及其"
+      }
+    }
+  }
+
+  removeStyleStylesDelete1 = frame : libButtons.compactDestructiveAction {
+    width: 46px,
+    padding-left: 0px,
+    padding-right: 0px,
+    connections[0].target: libStyles.Styles,
+    fill[0].color: color.ui.danger
+  }
+}

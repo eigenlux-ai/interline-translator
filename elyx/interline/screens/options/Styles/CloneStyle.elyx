@@ -1,0 +1,41 @@
+import "tokens/colors.elyx" as color
+import "screens/options/Styles.elyx" as libStyles
+import "blocks/dialogs.elyx" as libDialogs
+
+export CloneStyle = frame {
+  meta: {
+    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, modalOverlay, modalInner],
+
+  instance = frame : libStyles.Styles {
+    left: 0px,
+    top: 0px
+  }
+
+  modalOverlay = frame {
+    left: 0px,
+    top: 0px,
+    width: 1434px,
+    height: 960px,
+    fill: color.ui.scrim
+  }
+
+  modalInner = frame {
+    left: 0px,
+    top: 0px,
+    width: 1434px,
+    height: 960px,
+    layout: {stack: {align-items: .center}},
+    padding: [0px, 0px, 0px, 407px],
+    children: duplicateStyle,
+
+    duplicateStyle = frame : libDialogs.duplicateStyle {}
+  }
+}

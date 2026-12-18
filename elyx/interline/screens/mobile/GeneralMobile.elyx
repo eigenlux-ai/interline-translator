@@ -1,0 +1,1780 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "blocks/navigation-mobile.elyx" as libNavigationMobile
+import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
+import "controls/segments.elyx" as libSegments
+import "controls/fields.elyx" as libFields
+import "resources/assets/selectArrows.svg" as artSelectArrows
+import "resources/assets/modelStatus.svg" as artModelStatus
+import "screens/mobile/LanguageMenuMobile.elyx" as libLanguageMenuMobile
+import "blocks/style-preview.elyx" as libStylePreview
+
+export GeneralMobile = frame {
+  meta: {
+    code: "src/react-app/components/settings/GeneralSettings.tsx#GeneralSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 2436px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationMobile.masthead {
+    left: 12px,
+    top: 20px
+  }
+
+  navFrame = frame {
+    left: 12px,
+    top: 83.4px,
+    width: 360px,
+    height: 67px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: 360px,
+      height: 67px,
+      layout: {stack: {item-gap: metric.space.tiny}},
+      overflow: .scroll,
+      padding: [metric.space.tiny, 0px, 0px, metric.space.hair],
+      children: [
+        generalTab,
+        subtitlesTab,
+        stylesTab,
+        glossaryTab,
+        providersTab,
+        sitesTab,
+        cacheTab,
+        backupTab,
+        aboutTab
+      ],
+
+      generalTab = frame : libNavigationMobile.generalItemActive {}
+
+      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
+        connections[0].target: libSubtitlesMobile.SubtitlesMobile
+      }
+
+      stylesTab = frame : libNavigationMobile.stylesItem {
+        connections[0].target: libStylesMobile.StylesMobile
+      }
+
+      glossaryTab = frame : libNavigationMobile.glossaryItem {
+        connections[0].target: libGlossaryMobile.GlossaryMobile
+      }
+
+      providersTab = frame : libNavigationMobile.providersItem {
+        connections[0].target: libProvidersMobile.ProvidersMobile
+      }
+
+      sitesTab = frame : libNavigationMobile.sitesItem {
+        connections[0].target: libSitesMobile.SitesMobile
+      }
+
+      cacheTab = frame : libNavigationMobile.cacheItem {
+        connections[0].target: libCacheMobile.CacheMobile
+      }
+
+      backupTab = frame : libNavigationMobile.backupItem {
+        connections[0].target: libBackupMobile.BackupMobile
+      }
+
+      aboutTab = frame : libNavigationMobile.aboutItem {
+        connections[0].target: libAboutMobile.AboutMobile
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 12px,
+    top: 170.4px,
+    width: 360px,
+    height: 2208.24px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.panel,
+    children: section,
+
+    section = frame {
+      left: 17px,
+      top: 25px,
+      width: 326px,
+      height: 2158.24px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 326px,
+        height: 52px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 326px,
+          height: 52px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 326px,
+            height: 30px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "通用",
+              font-size: metric.size.brand,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.17,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 326px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "设置原文与译文语言、默认翻译引擎及显示方式。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 326px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 326px,
+        height: 2073.24px,
+        layout: {stack: {direction: .column, align-items: .center}},
+        children: layoutLayer,
+
+        layoutLayer = frame {
+          width: 326px,
+          height: 2073.24px,
+          children: [column, column2],
+
+          column = frame {
+            left: 0px,
+            top: 0px,
+            width: 326px,
+            height: 1022.46px,
+            layout: {
+              stack: {
+                direction: .column,
+                align-items: .center,
+                item-gap: metric.space.xl
+              }
+            },
+            children: [section, section2, section3],
+
+            section = frame {
+              width: 326px,
+              height: 649.47px,
+              children: stack,
+
+              stack = frame {
+                left: 0px,
+                top: 0px,
+                width: 326px,
+                height: 649.47px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.md
+                  }
+                },
+                children: [
+                  title,
+                  row,
+                  settingsUiLanguage,
+                  settingsDefaultProvider,
+                  row2,
+                  row3,
+                  settingsSkipLangs
+                ],
+
+                title = frame {
+                  width: 326px,
+                  height: 22.4px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 1.5px,
+                    fill: color.ui.ink,
+                    contents: "翻译",
+                    font-size: metric.size.md,
+                    font-family: metric.family.ui,
+                    font-style: "Semibold",
+                    line-height: 1.19
+                  }
+                }
+
+                row = frame {
+                  width: 326px,
+                  height: 131.39px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: metric.space.md
+                    }
+                  },
+                  children: [settingsSourceLabel, settingsTargetLabel],
+
+                  settingsSourceLabel = frame {
+                    width: 326px,
+                    height: 57.7px,
+                    layout: {stack: {direction: .column}},
+                    children: [settingsSourceLabel, inputWrapper],
+
+                    settingsSourceLabel = frame {
+                      width: 42px,
+                      height: 21.7px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2.5px,
+                        fill: color.ui.ink,
+                        contents: "源语言",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    inputWrapper = frame : libFields.selectField {
+                      width: 326px,
+                      connections[0].target: libLanguageMenuMobile.LanguageMenuMobile
+                    }
+                  }
+
+                  settingsTargetLabel = frame {
+                    width: 326px,
+                    height: 57.7px,
+                    layout: {stack: {direction: .column}},
+                    children: [settingsTargetLabel, inputWrapper],
+
+                    settingsTargetLabel = frame {
+                      width: 56px,
+                      height: 21.7px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2.5px,
+                        fill: color.ui.ink,
+                        contents: "目标语言",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    inputWrapper = frame : libFields.selectField {
+                      width: 326px,
+
+                      value {
+                        contents: "中文 (简体)"
+                      }
+                    }
+                  }
+                }
+
+                settingsUiLanguage = frame {
+                  width: 326px,
+                  height: 83.7px,
+                  children: [
+                    settingsUiLanguage,
+                    inputWrapperDescription,
+                    inputWrapper
+                  ],
+
+                  settingsUiLanguage = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 56px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "界面语言",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  inputWrapperDescription = frame {
+                    left: 0px,
+                    top: 21.69px,
+                    width: 326px,
+                    height: 18px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2px,
+                      fill: color.ui.soft,
+                      contents: "默认使用翻译的目标语言显示界面。",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.17
+                    }
+                  }
+
+                  inputWrapper = frame : libFields.selectField {
+                    left: 0px,
+                    top: 47.69px,
+                    width: 326px,
+
+                    value {
+                      contents: "跟随目标语言"
+                    }
+                  }
+                }
+
+                settingsDefaultProvider = frame {
+                  width: 326px,
+                  height: 83.7px,
+                  children: [
+                    settingsDefaultProvider,
+                    inputWrapperDescription,
+                    inputWrapper
+                  ],
+
+                  settingsDefaultProvider = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 84px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "默认翻译引擎",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  inputWrapperDescription = frame {
+                    left: 0px,
+                    top: 21.7px,
+                    width: 326px,
+                    height: 18px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2px,
+                      fill: color.ui.soft,
+                      contents: "未另行选择引擎时，使用此引擎翻译。",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.17
+                    }
+                  }
+
+                  inputWrapper = frame : libFields.selectField {
+                    left: 0px,
+                    top: 47.7px,
+                    width: 326px,
+
+                    value {
+                      contents: "Google Translate (free)",
+                      font-family: metric.family.latin
+                    }
+                  }
+                }
+
+                row2 = frame {
+                  width: 326px,
+                  height: 92.3px,
+                  layout: {stack: {item-gap: metric.space.md}},
+                  children: [groupLayer, switch],
+
+                  groupLayer = frame {
+                    width: 272px,
+                    height: 92.3px,
+                    layout: {stack: {direction: .column, item-gap: 2.3px}},
+                    padding: [1.5px, 0px, 0px],
+                    children: [settingsPageContextLabel, description],
+
+                    settingsPageContextLabel = frame {
+                      width: 98px,
+                      height: 16.5px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 0px,
+                        fill: color.ui.ink,
+                        contents: "参考页面上下文",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    description = frame {
+                      width: 272px,
+                      height: 72px,
+                      children: [label, label2, label3, label4],
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "翻译前，将页面文本的前 8,000 个字符以内（可能",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label2 = text {
+                        left: 0px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: "包含尚未滚动到的内容）发送给 AI 引擎生成上下",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label3 = text {
+                        left: 0px,
+                        top: 38px,
+                        fill: color.ui.soft,
+                        contents: "文，帮助统一译名和术语。每页额外请求一次，仅",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label4 = text {
+                        left: 0px,
+                        top: 56px,
+                        fill: color.ui.soft,
+                        contents: "适用于 AI 引擎。",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+
+                  switch = frame {
+                    width: 38px,
+                    height: 20px,
+                    children: switchBody,
+
+                    switchBody = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 38px,
+                      height: 20px,
+                      layout: {stack: {align-items: .center}},
+                      children: switchTrack,
+
+                      switchTrack = frame : libSwitches.switchOff {}
+                    }
+                  }
+                }
+
+                row3 = frame {
+                  width: 326px,
+                  height: 56.3px,
+                  layout: {stack: {item-gap: metric.space.md}},
+                  children: [groupLayer, switch],
+
+                  groupLayer = frame {
+                    width: 272px,
+                    height: 56.3px,
+                    layout: {stack: {direction: .column, item-gap: 2.29px}},
+                    padding: [1.5px, 0px, 0px],
+                    children: [settingsRichTextLabel, description],
+
+                    settingsRichTextLabel = frame {
+                      width: 84px,
+                      height: 16.5px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 0px,
+                        fill: color.ui.ink,
+                        contents: "保留原文格式",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    description = frame {
+                      width: 272px,
+                      height: 36px,
+                      children: [label, label2],
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "在译文中保留链接、加粗和行内代码。若格式标记",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label2 = text {
+                        left: 0px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: "影响翻译质量，可关闭此项，改用纯文本译文。",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+
+                  switch = frame {
+                    width: 38px,
+                    height: 20px,
+                    children: switchBody,
+
+                    switchBody = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 38px,
+                      height: 20px,
+                      layout: {stack: {align-items: .center}},
+                      children: switchTrack,
+
+                      switchTrack = frame : libSwitches.switchOn {}
+                    }
+                  }
+                }
+
+                settingsSkipLangs = frame {
+                  width: 326px,
+                  height: 83.7px,
+                  children: [
+                    settingsSkipLangs,
+                    inputWrapperDescription,
+                    inputWrapper
+                  ],
+
+                  settingsSkipLangs = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 98px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "无需翻译的语言",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  inputWrapperDescription = frame {
+                    left: 0px,
+                    top: 21.7px,
+                    width: 326px,
+                    height: 18px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2px,
+                      fill: color.ui.soft,
+                      contents: "检测到这些语言时保留原文；目标语言始终无需翻译。",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.17
+                    }
+                  }
+
+                  inputWrapper = frame {
+                    left: 0px,
+                    top: 47.7px,
+                    width: 326px,
+                    height: metric.control.height,
+                    children: [inputInput, inputSection],
+
+                    inputInput = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 326px,
+                      height: metric.control.height,
+                      fill: color.ui.raised,
+                      border: color.ui.border,
+                      corner-radius: metric.radius.sm,
+                      overflow: .clip,
+                      children: multiSelectPillsList,
+
+                      multiSelectPillsList = frame {
+                        left: 13px,
+                        top: 6.5px,
+                        width: 278px,
+                        height: 22.4px,
+                        layout: {stack: {align-items: .center}},
+                        children: multiSelectInputField,
+
+                        multiSelectInputField = frame {
+                          width: 278px,
+                          height: 22.4px,
+                          children: value,
+
+                          value = text {
+                            left: 0px,
+                            top: 2.8px,
+                            fill: color.ui.faint,
+                            contents: "无",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Regular",
+                            line-height: 1.2
+                          }
+                        }
+                      }
+                    }
+
+                    inputSection = frame {
+                      left: 291px,
+                      top: 1px,
+                      width: 34px,
+                      height: 34px,
+                      layout: {stack: {align-items: .center}},
+                      padding: [0px, 0px, 0px, metric.space.xs],
+                      children: glyph,
+
+                      glyph = asset {
+                        width: 18px,
+                        height: 18px,
+                        fill: color.ui.soft,
+                        contents: artSelectArrows
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            section2 = frame {
+              width: 326px,
+              height: 219.59px,
+              border: {color: color.ui.rule, sides: .top},
+              children: stack,
+
+              stack = frame {
+                left: 0px,
+                top: 25px,
+                width: 326px,
+                height: 194.59px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.sm
+                  }
+                },
+                children: [row, row2],
+
+                row = frame {
+                  width: 326px,
+                  height: 76.9px,
+                  layout: {stack: {item-gap: metric.space.md}},
+                  children: [groupLayer, switch],
+
+                  groupLayer = frame {
+                    width: 272px,
+                    height: 76.9px,
+                    layout: {stack: {direction: .column, align-items: .center}},
+                    children: [title, description],
+
+                    title = frame {
+                      width: 272px,
+                      height: 22.4px,
+                      children: settingsInputTitle,
+
+                      settingsInputTitle = frame {
+                        left: 0px,
+                        top: 1.5px,
+                        width: 80px,
+                        height: 19px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 0px,
+                          fill: color.ui.ink,
+                          contents: "输入框翻译",
+                          font-size: metric.size.md,
+                          font-family: metric.family.ui,
+                          font-style: "Semibold",
+                          line-height: 1.19
+                        }
+                      }
+                    }
+
+                    description = frame {
+                      width: 272px,
+                      height: 54.5px,
+                      children: [
+                        label,
+                        label2,
+                        label3,
+                        span,
+                        label4,
+                        span2,
+                        label5,
+                        label6
+                      ],
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "在支持的输入框中写好内容后，连续按 3 次空格",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label2 = text {
+                        left: 0px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: "键，即可将原文替换为译文。",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label3 = text {
+                        left: 156px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: "以 ",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      span = frame {
+                        left: 171.38px,
+                        top: 20.5px,
+                        width: 21.68px,
+                        height: 14px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 0px,
+                          fill: color.ui.soft,
+                          contents: "/en",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.mono,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+
+                      label4 = text {
+                        left: 193.05px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: " 或 ",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      span2 = frame {
+                        left: 211.8px,
+                        top: 20.5px,
+                        width: 21.68px,
+                        height: 14px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 0px,
+                          fill: color.ui.soft,
+                          contents: "en:",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.mono,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+
+                      label5 = text {
+                        left: 233.48px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: " 开",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label6 = text {
+                        left: 0px,
+                        top: 38.5px,
+                        fill: color.ui.soft,
+                        contents: "头，可单独指定本次翻译的目标语言。",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+
+                  switch = frame {
+                    width: 38px,
+                    height: 20px,
+                    children: switchBody,
+
+                    switchBody = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 38px,
+                      height: 20px,
+                      layout: {stack: {align-items: .center}},
+                      children: switchTrack,
+
+                      switchTrack = frame : libSwitches.switchOn {}
+                    }
+                  }
+                }
+
+                row2 = frame {
+                  width: 326px,
+                  height: 105.7px,
+                  children: [settingsInputTarget, stack],
+
+                  settingsInputTarget = frame {
+                    left: 0px,
+                    top: 4px,
+                    width: 160px,
+                    height: 101.7px,
+                    children: [
+                      settingsInputTarget,
+                      inputWrapperDescription,
+                      inputWrapper
+                    ],
+
+                    settingsInputTarget = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 98px,
+                      height: 21.7px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2.5px,
+                        fill: color.ui.ink,
+                        contents: "输入内容翻译为",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    inputWrapperDescription = frame {
+                      left: 0px,
+                      top: 21.69px,
+                      width: 160px,
+                      height: 36px,
+                      children: [label, label2],
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "选择写作时使用的语言，可与",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label2 = text {
+                        left: 0px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: "阅读时的目标语言不同。",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+
+                    inputWrapper = frame : libFields.selectField {
+                      left: 0px,
+                      top: 65.69px,
+                      width: 160px,
+
+                      value {
+                        contents: "English",
+                        font-family: metric.family.latin
+                      }
+                    }
+                  }
+
+                  stack = frame {
+                    left: 176px,
+                    top: 44.8px,
+                    width: 126px,
+                    height: 60.89px,
+                    layout: {
+                      stack: {
+                        direction: .column,
+                        align-items: .center,
+                        item-gap: metric.space.xs
+                      }
+                    },
+                    children: [description, spaceCount],
+
+                    description = frame {
+                      width: 126px,
+                      height: 20.3px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 1.5px,
+                        fill: color.ui.ink,
+                        contents: "连续按空格键的次数",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    spaceCount = frame : libSegments.spaceCount {}
+                  }
+                }
+              }
+            }
+
+            section3 = frame {
+              width: 326px,
+              height: 105.4px,
+              border: {color: color.ui.rule, sides: .top},
+              children: row,
+
+              row = frame {
+                left: 0px,
+                top: 25px,
+                width: 326px,
+                height: 80.4px,
+                layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+                children: [stack, downloadModel],
+
+                stack = frame {
+                  width: 298px,
+                  height: 42.4px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: metric.space.hair
+                    }
+                  },
+                  children: [title, settingsDetectorDownloadable],
+
+                  title = frame {
+                    width: 298px,
+                    height: 22.4px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 1.5px,
+                      fill: color.ui.ink,
+                      contents: "本地语言检测",
+                      font-size: metric.size.md,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.19
+                    }
+                  }
+
+                  settingsDetectorDownloadable = frame {
+                    width: 298px,
+                    height: 18px,
+                    layout: {stack: {item-gap: metric.space.xs}},
+                    children: [glyph, description],
+
+                    glyph = asset {
+                      width: 14px,
+                      height: 14px,
+                      fill: color.ui.soft,
+                      contents: artModelStatus
+                    }
+
+                    description = frame {
+                      width: 276px,
+                      height: 18px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "下载小型本地模型，更准确地识别无需翻译的文本。",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+                }
+
+                downloadModel = frame : libButtons.compactSubtleAction {
+                  width: 74px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+
+                  label {
+                    contents: "下载模型"
+                  }
+                }
+              }
+            }
+          }
+
+          column2 = frame {
+            left: -8px,
+            top: 1054.46px,
+            width: 342px,
+            height: 1018.78px,
+            layout: {stack: {direction: .column, align-items: .center}},
+            fill: color.ui.reading,
+            corner-radius: metric.radius.panel,
+            padding: [metric.space.md, 0px, 0px],
+            children: section,
+
+            section = frame {
+              width: 310px,
+              height: 986.78px,
+              children: stack,
+
+              stack = frame {
+                left: 0px,
+                top: 0px,
+                width: 310px,
+                height: 986.78px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.md
+                  }
+                },
+                children: [preview, stack, stack2, row, stack3],
+
+                preview = frame {
+                  width: 310px,
+                  height: 586.31px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: metric.space.xs
+                    }
+                  },
+                  children: [groupLayer, simpleGrid],
+
+                  groupLayer = frame {
+                    width: 310px,
+                    height: 56.3px,
+                    layout: {stack: {direction: .column, align-items: .center}},
+                    children: [description, description2],
+
+                    description = frame {
+                      width: 310px,
+                      height: 20.3px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 1.5px,
+                        fill: color.ui.ink,
+                        contents: "译文样式",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    description2 = frame {
+                      width: 310px,
+                      height: 36px,
+                      children: [label, label2],
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "选择译文在页面中的显示样式。默认融入原页面，点击下",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+
+                      label2 = text {
+                        left: 0px,
+                        top: 20px,
+                        fill: color.ui.soft,
+                        contents: "方预览即可应用。",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+
+                  simpleGrid = frame {
+                    width: 310px,
+                    height: 522.02px,
+                    children: [
+                      blendSample,
+                      dimSample,
+                      underlineSample,
+                      dashedSample,
+                      dottedSample,
+                      wavySample,
+                      highlightSample,
+                      blockquoteSample,
+                      cardSample,
+                      blurSample
+                    ],
+
+                    blendSample = frame : libStylePreview.mobileBlendSample {
+                      left: 0px,
+                      top: 0px
+                    }
+
+                    dimSample = frame : libStylePreview.mobileDimSample {
+                      left: 159px,
+                      top: 0px
+                    }
+
+                    underlineSample = frame : libStylePreview.mobileUnderlineSample {
+                      left: 0px,
+                      top: 96.39px
+                    }
+
+                    dashedSample = frame : libStylePreview.mobileDashedSample {
+                      left: 159px,
+                      top: 96.39px
+                    }
+
+                    dottedSample = frame : libStylePreview.mobileDottedSample {
+                      left: 0px,
+                      top: 192.37px
+                    }
+
+                    wavySample = frame : libStylePreview.mobileWavySample {
+                      left: 159px,
+                      top: 192.37px
+                    }
+
+                    highlightSample = frame : libStylePreview.mobileHighlightSample {
+                      left: 0px,
+                      top: 288.36px
+                    }
+
+                    blockquoteSample = frame : libStylePreview.mobileBlockquoteSample {
+                      left: 159px,
+                      top: 288.36px
+                    }
+
+                    cardSample = frame : libStylePreview.mobileCardSample {
+                      left: 0px,
+                      top: 403.93px
+                    }
+
+                    blurSample = frame : libStylePreview.mobileBlurSample {
+                      left: 159px,
+                      top: 403.93px
+                    }
+                  }
+                }
+
+                stack = frame {
+                  width: 310px,
+                  height: 166.19px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: metric.space.xs
+                    }
+                  },
+                  children: [description, simpleGrid],
+
+                  description = frame {
+                    width: 310px,
+                    height: 20.3px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 1.5px,
+                      fill: color.ui.ink,
+                      contents: "译文字体",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  simpleGrid = frame {
+                    width: 310px,
+                    height: 137.89px,
+                    layout: {
+                      stack: {align-items: .center, item-gap: metric.space.sm}
+                    },
+                    children: [choice, choice2],
+
+                    choice = frame : libStylePreview.mobileKaiPreview {}
+
+                    choice2 = frame : libStylePreview.mobileInheritPreview {}
+                  }
+                }
+
+                stack2 = frame {
+                  width: 310px,
+                  height: 65.99px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: metric.space.xs
+                    }
+                  },
+                  children: [description, displayLabel],
+
+                  description = frame {
+                    width: 310px,
+                    height: 20.3px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 1.5px,
+                      fill: color.ui.ink,
+                      contents: "显示",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  displayLabel = frame {
+                    width: 310px,
+                    height: 37.7px,
+                    fill: color.ui.track,
+                    border: color.ui.trackBorder,
+                    corner-radius: metric.radius.md,
+                    overflow: .clip,
+                    children: [
+                      segmentedControlIndicator,
+                      segmentedControlControl,
+                      segmentedControlControl2,
+                      segmentedControlControl3
+                    ],
+
+                    segmentedControlIndicator = frame {
+                      left: 5px,
+                      top: 5.04px,
+                      width: 100px,
+                      height: 27.91px,
+                      fill: color.ui.selected,
+                      shadow: [
+                        {
+                          drop-shadow: {
+                            color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+                            offset: point(0px, 1px),
+                            blur-radius: 2px,
+                            spread: 0px
+                          }
+                        },
+                        {
+                          drop-shadow: {
+                            color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+                            offset: point(0px, 1px),
+                            blur-radius: 3px,
+                            spread: 0px
+                          }
+                        }
+                      ],
+                      corner-radius: 5px
+                    }
+
+                    segmentedControlControl = frame {
+                      left: 5px,
+                      top: 5px,
+                      width: 100px,
+                      height: 27.7px,
+                      children: displayBilingual,
+
+                      displayBilingual = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 100px,
+                        height: 27.7px,
+                        corner-radius: 5px,
+                        overflow: .clip,
+                        children: segmentedControlInnerLabel,
+
+                        segmentedControlInnerLabel = frame {
+                          left: 22px,
+                          top: 5.5px,
+                          width: 56px,
+                          height: 16.5px,
+                          children: label,
+
+                          label = text {
+                            left: 0px,
+                            top: 0px,
+                            fill: color.ui.accentInk,
+                            contents: "双语对照",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Semibold",
+                            line-height: 1.18
+                          }
+                        }
+                      }
+                    }
+
+                    segmentedControlControl2 = frame {
+                      left: 105px,
+                      top: 5px,
+                      width: 100px,
+                      height: 27.7px,
+                      children: displayTranslation,
+
+                      displayTranslation = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 100px,
+                        height: 27.7px,
+                        corner-radius: 5px,
+                        overflow: .clip,
+                        children: segmentedControlInnerLabel,
+
+                        segmentedControlInnerLabel = frame {
+                          left: 29px,
+                          top: 5.5px,
+                          width: 42px,
+                          height: 16.5px,
+                          children: label,
+
+                          label = text {
+                            left: 0px,
+                            top: 0px,
+                            fill: color.ui.gloss,
+                            contents: "仅译文",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Semibold",
+                            line-height: 1.18
+                          }
+                        }
+                      }
+                    }
+
+                    segmentedControlControl3 = frame {
+                      left: 205px,
+                      top: 5px,
+                      width: 100px,
+                      height: 27.7px,
+                      children: displayOriginal,
+
+                      displayOriginal = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 100px,
+                        height: 27.7px,
+                        corner-radius: 5px,
+                        overflow: .clip,
+                        children: segmentedControlInnerLabel,
+
+                        segmentedControlInnerLabel = frame {
+                          left: 29px,
+                          top: 5.5px,
+                          width: 42px,
+                          height: 16.5px,
+                          children: label,
+
+                          label = text {
+                            left: 0px,
+                            top: 0px,
+                            fill: color.ui.gloss,
+                            contents: "仅原文",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Semibold",
+                            line-height: 1.18
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+
+                row = frame {
+                  width: 310px,
+                  height: 38.3px,
+                  layout: {stack: {item-gap: metric.space.lg}},
+                  children: [groupLayer, switch],
+
+                  groupLayer = frame {
+                    width: 252px,
+                    height: 38.3px,
+                    layout: {stack: {direction: .column, item-gap: 2.3px}},
+                    padding: [1.5px, 0px, 0px],
+                    children: [interleaveLabel, description],
+
+                    interleaveLabel = frame {
+                      width: 56px,
+                      height: 16.5px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 0px,
+                        fill: color.ui.ink,
+                        contents: "逐段对照",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    description = frame {
+                      width: 252px,
+                      height: 18px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "多段落内容逐段插入译文，原文与译文相邻对照",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+
+                  switch = frame {
+                    width: 38px,
+                    height: 20px,
+                    children: switchBody,
+
+                    switchBody = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 38px,
+                      height: 20px,
+                      layout: {stack: {align-items: .center}},
+                      children: switchTrack,
+
+                      switchTrack = frame : libSwitches.switchOn {}
+                    }
+                  }
+                }
+
+                stack3 = frame {
+                  width: 310px,
+                  height: 65.99px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: metric.space.xs
+                    }
+                  },
+                  children: [description, settingsAppearanceTitle],
+
+                  description = frame {
+                    width: 310px,
+                    height: 20.3px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 1.5px,
+                      fill: color.ui.ink,
+                      contents: "外观",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  settingsAppearanceTitle = frame {
+                    width: 310px,
+                    height: 37.7px,
+                    fill: color.ui.track,
+                    border: color.ui.trackBorder,
+                    corner-radius: metric.radius.md,
+                    overflow: .clip,
+                    children: [
+                      segmentedControlIndicator,
+                      segmentedControlControl,
+                      segmentedControlControl2,
+                      segmentedControlControl3
+                    ],
+
+                    segmentedControlIndicator = frame {
+                      left: 205px,
+                      top: 5.04px,
+                      width: 100px,
+                      height: 27.91px,
+                      fill: color.ui.selected,
+                      shadow: [
+                        {
+                          drop-shadow: {
+                            color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+                            offset: point(0px, 1px),
+                            blur-radius: 2px,
+                            spread: 0px
+                          }
+                        },
+                        {
+                          drop-shadow: {
+                            color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+                            offset: point(0px, 1px),
+                            blur-radius: 3px,
+                            spread: 0px
+                          }
+                        }
+                      ],
+                      corner-radius: 5px
+                    }
+
+                    segmentedControlControl = frame {
+                      left: 5px,
+                      top: 5px,
+                      width: 100px,
+                      height: 27.7px,
+                      children: settingsAppearanceLight,
+
+                      settingsAppearanceLight = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 100px,
+                        height: 27.7px,
+                        corner-radius: 5px,
+                        overflow: .clip,
+                        children: segmentedControlInnerLabel,
+
+                        segmentedControlInnerLabel = frame {
+                          left: 36px,
+                          top: 5.5px,
+                          width: 28px,
+                          height: 16.5px,
+                          children: label,
+
+                          label = text {
+                            left: 0px,
+                            top: 0px,
+                            fill: color.ui.gloss,
+                            contents: "浅色",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Semibold",
+                            line-height: 1.18
+                          }
+                        }
+                      }
+                    }
+
+                    segmentedControlControl2 = frame {
+                      left: 105px,
+                      top: 5px,
+                      width: 100px,
+                      height: 27.7px,
+                      children: settingsAppearanceDark,
+
+                      settingsAppearanceDark = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 100px,
+                        height: 27.7px,
+                        corner-radius: 5px,
+                        overflow: .clip,
+                        children: segmentedControlInnerLabel,
+
+                        segmentedControlInnerLabel = frame {
+                          left: 36px,
+                          top: 5.5px,
+                          width: 28px,
+                          height: 16.5px,
+                          children: label,
+
+                          label = text {
+                            left: 0px,
+                            top: 0px,
+                            fill: color.ui.gloss,
+                            contents: "深色",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Semibold",
+                            line-height: 1.18
+                          }
+                        }
+                      }
+                    }
+
+                    segmentedControlControl3 = frame {
+                      left: 205px,
+                      top: 5px,
+                      width: 100px,
+                      height: 27.7px,
+                      children: settingsAppearanceAuto,
+
+                      settingsAppearanceAuto = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 100px,
+                        height: 27.7px,
+                        corner-radius: 5px,
+                        overflow: .clip,
+                        children: segmentedControlInnerLabel,
+
+                        segmentedControlInnerLabel = frame {
+                          left: 22px,
+                          top: 5.5px,
+                          width: 56px,
+                          height: 16.5px,
+                          children: label,
+
+                          label = text {
+                            left: 0px,
+                            top: 0px,
+                            fill: color.ui.accentInk,
+                            contents: "跟随系统",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Semibold",
+                            line-height: 1.18
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationMobile.automaticSave {
+    left: 197.91px,
+    top: 2398.64px
+  }
+}

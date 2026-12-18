@@ -1,0 +1,3429 @@
+import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
+import "screens/reading/Reading.elyx" as libReading
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
+import "screens/reading/QuickSettings.elyx" as libQuickSettings
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/Subtitles.elyx" as libSubtitles
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Providers.elyx" as libProviders
+import "screens/options/Sites.elyx" as libSites
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/Backup.elyx" as libBackup
+import "screens/options/About.elyx" as libAbout
+import "screens/options/About/License.elyx" as libLicense
+import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
+import "screens/options/Glossary/Terms.elyx" as libTerms
+import "screens/options/Glossary/Presets.elyx" as libPresets
+import "screens/options/Glossary/DeleteSet.elyx" as libDeleteSet
+import "screens/options/Glossary/TermSearch.elyx" as libTermSearch
+import "screens/options/Glossary/NoTerms.elyx" as libNoTerms
+import "screens/options/Cache/Cached.elyx" as libCached
+import "screens/options/Cache/EditCache.elyx" as libEditCache
+import "screens/options/Cache/CacheWarning.elyx" as libCacheWarning
+import "screens/options/Styles/SavedStyle.elyx" as libSavedStyle
+import "screens/options/Styles/CloneStyle.elyx" as libCloneStyle
+import "screens/options/Styles/NewStyle.elyx" as libNewStyle
+import "screens/options/Styles/EditStyle.elyx" as libEditStyle
+import "screens/options/Styles/DeleteStyle.elyx" as libDeleteStyle
+import "screens/options/Backup/Imported.elyx" as libImported
+import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
+import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
+import "screens/options/Backup/ImportDone.elyx" as libImportDone
+import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
+import "screens/options/Backup/HttpWarning.elyx" as libHttpWarning
+import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
+import "screens/options/Providers/TestFailure.elyx" as libTestFailure
+import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
+import "screens/options/Providers/EngineDraft.elyx" as libEngineDraft
+import "screens/options/Providers/Parameters.elyx" as libParameters
+import "screens/options/Providers/Compatible.elyx" as libCompatible
+import "screens/options/Providers/CompatibleParameters.elyx" as libCompatibleParameters
+import "screens/options/Providers/ImportedParameters.elyx" as libImportedParameters
+import "screens/options/Cache/CacheSaved.elyx" as libCacheSaved
+import "screens/options/Cache/CacheFailed.elyx" as libCacheFailed
+import "screens/options/Cache/ClearCache.elyx" as libClearCache
+import "screens/options/Backup/ResetDone.elyx" as libResetDone
+import "screens/options/Backup/ResetFailed.elyx" as libResetFailed
+import "screens/options/Backup/DraftPreview.elyx" as libDraftPreview
+import "screens/options/Backup/InvalidBackup.elyx" as libInvalidBackup
+import "screens/options/Cache/CachePolicy.elyx" as libCachePolicy
+import "screens/options/Sites/SiteRule.elyx" as libSiteRule
+import "screens/options/Glossary/EmptySet.elyx" as libEmptySet
+import "screens/options/Styles/Expert.elyx" as libExpert
+import "screens/options/Subtitles/Advanced.elyx" as libAdvanced
+import "screens/options/Subtitles/SubtitleReset.elyx" as libSubtitleReset
+import "screens/options/General/Languages.elyx" as libLanguages
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "screens/options/General/EnglishInputLanguages.elyx" as libEnglishInputLanguages
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "screens/options/General/InputLanguages.elyx" as libInputLanguages
+import "screens/reading/TranslationOnly.elyx" as libTranslationOnly
+import "screens/reading/OriginalOnly.elyx" as libOriginalOnly
+import "screens/reading/Translating.elyx" as libTranslating
+import "screens/reading/PageError.elyx" as libPageError
+import "screens/reading/ReadOriginal.elyx" as libReadOriginal
+import "screens/reading/ReadTranslation.elyx" as libReadTranslation
+import "screens/selection/Selected.elyx" as libSelected
+import "screens/selection/WithNotes.elyx" as libWithNotes
+import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
+import "screens/selection/SelectionCard.elyx" as libSelectionCard
+import "screens/selection/SelectionError.elyx" as libSelectionError
+import "screens/selection/Pinned.elyx" as libPinned
+import "screens/selection/NotesLoading.elyx" as libNotesLoading
+import "screens/selection/Annotation.elyx" as libAnnotation
+import "screens/reading/Launcher.elyx" as libLauncher
+import "screens/selection/ProviderNotice.elyx" as libProviderNotice
+import "screens/input/Writing.elyx" as libWriting
+import "screens/input/WritingPending.elyx" as libWritingPending
+import "screens/input/Written.elyx" as libWritten
+import "screens/input/WriteError.elyx" as libWriteError
+import "screens/player/PlayerOff.elyx" as libPlayerOff
+import "screens/player/Playing.elyx" as libPlaying
+import "screens/player/Slow.elyx" as libSlow
+import "screens/player/PlayerPanel.elyx" as libPlayerPanel
+import "screens/player/TranslatedCaptions.elyx" as libTranslatedCaptions
+import "screens/player/OriginalCaptions.elyx" as libOriginalCaptions
+import "screens/player/PlayerLoading.elyx" as libPlayerLoading
+import "screens/player/FailedCaptions.elyx" as libFailedCaptions
+import "screens/player/Buffering.elyx" as libBuffering
+import "screens/player/Buffered.elyx" as libBuffered
+import "screens/player/Stalled.elyx" as libStalled
+import "screens/player/PlayerUnavailable.elyx" as libPlayerUnavailable
+import "screens/player/NoCaptions.elyx" as libNoCaptions
+import "screens/website/Website.elyx" as libWebsite
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
+import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
+import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
+import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
+import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
+import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
+import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
+import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
+import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
+import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
+import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
+import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
+import "screens/options/Providers/EnabledEngine.elyx" as libEnabledEngine
+import "screens/options/Providers/EditEngine.elyx" as libEditEngine
+import "screens/options/Providers/LocalParameters.elyx" as libLocalParameters
+import "screens/options/General/TabletSettings.elyx" as libTabletSettings
+import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
+import "screens/options/Styles/TabletStyles.elyx" as libTabletStyles
+import "screens/options/Glossary/TabletGlossary.elyx" as libTabletGlossary
+import "screens/options/Providers/TabletProviders.elyx" as libTabletProviders
+import "screens/options/Sites/TabletSites.elyx" as libTabletSites
+import "screens/options/Cache/TabletCache.elyx" as libTabletCache
+import "screens/options/Backup/TabletBackup.elyx" as libTabletBackup
+import "screens/options/About/TabletAbout.elyx" as libTabletAbout
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
+import "screens/mobile/ResetPromptMobile.elyx" as libResetPromptMobile
+import "screens/mobile/ResetDoneMobile.elyx" as libResetDoneMobile
+import "screens/mobile/CacheDraftMobile.elyx" as libCacheDraftMobile
+import "screens/mobile/CacheSavedMobile.elyx" as libCacheSavedMobile
+import "screens/mobile/SiteRuleMobile.elyx" as libSiteRuleMobile
+import "screens/mobile/EnginePickerMobile.elyx" as libEnginePickerMobile
+import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
+import "screens/mobile/ParametersMobile.elyx" as libParametersMobile
+import "screens/mobile/GlossaryPresetsMobile.elyx" as libGlossaryPresetsMobile
+import "screens/mobile/TermsMobile.elyx" as libTermsMobile
+import "screens/mobile/CreateStyleMobile.elyx" as libCreateStyleMobile
+import "screens/mobile/RequestsMobile.elyx" as libRequestsMobile
+import "screens/mobile/LanguageMenuMobile.elyx" as libLanguageMenuMobile
+import "DesignSystem.elyx" as design
+
+export directory = frame {
+  left: 0px,
+  top: 0px,
+  width: 4720px,
+  height: 2016px,
+  fill: color.ui.raised,
+  corner-radius: metric.radius.lg,
+  children: [
+    brand,
+    count,
+    section0x0,
+    openReading,
+    openLauncher,
+    openQuickSettings,
+    openTranslating,
+    openQuickSettingsActive,
+    openPageError,
+    openBilingual,
+    openOriginalOnly,
+    openReadOriginal,
+    openTranslationOnly,
+    openReadTranslation,
+    section0x1,
+    openSelected,
+    openSelectionCard,
+    openSelectionLoading,
+    openSelectionError,
+    openPinned,
+    openWithNotes,
+    openNotesLoading,
+    openAnnotation,
+    openProviderNotice,
+    section0x2,
+    openWriting,
+    openWritingPending,
+    openWritten,
+    openWriteError,
+    section1x0,
+    openPlayerOff,
+    openPlayerLoading,
+    openPlaying,
+    openPlayerPanel,
+    openTranslatedCaptions,
+    openOriginalCaptions,
+    openNoCaptions,
+    openFailedCaptions,
+    openPlayerUnavailable,
+    openSlow,
+    openBuffering,
+    openBuffered,
+    openStalled,
+    section1x1,
+    openWebsite,
+    openWebsiteSelection,
+    openWebsiteWriting,
+    openWebsiteFAQ,
+    openWebsiteEnglish,
+    openWebsiteEnglishSelection,
+    openWebsiteEnglishWriting,
+    openWebsiteEnglishFAQ,
+    section1x2,
+    openWebsiteMobile,
+    openWebsiteMobileSelection,
+    openWebsiteMobileWriting,
+    openWebsiteMobileFAQ,
+    openWebsiteMobileEnglish,
+    openWebsiteMobileEnglishSelection,
+    openWebsiteMobileEnglishWriting,
+    openWebsiteMobileEnglishFAQ,
+    section2x0,
+    openGeneral,
+    openSubtitles,
+    openStyles,
+    openGlossary,
+    openProviders,
+    openSites,
+    openCache,
+    openBackup,
+    openAbout,
+    section2x1,
+    openLanguages,
+    openInputLanguages,
+    openAdvanced,
+    openSubtitleReset,
+    section2x2,
+    openNewStyle,
+    openCloneStyle,
+    openSavedStyle,
+    openExpert,
+    openEditStyle,
+    openDeleteStyle,
+    section2x3,
+    openPresets,
+    openEmptySet,
+    openTerms,
+    openTermSearch,
+    openNoTerms,
+    openDeleteSet,
+    section3x0,
+    openEngineMenu,
+    openEngineDraft,
+    openParameters,
+    openCompatible,
+    openCompatibleParameters,
+    openEnabledEngine,
+    openEditEngine,
+    openLocalParameters,
+    openImportedEngine,
+    openImportedParameters,
+    openTestFailure,
+    section3x1,
+    openSiteRule,
+    openCachePolicy,
+    openCached,
+    openEditCache,
+    openClearCache,
+    openCacheWarning,
+    openCacheSaved,
+    openCacheFailed,
+    section3x2,
+    openExportWarning,
+    openInvalidBackup,
+    openDraftPreview,
+    openImportPreview,
+    openHttpWarning,
+    openImported,
+    openImportDone,
+    openImportFailed,
+    openResetWarning,
+    openResetDone,
+    openResetFailed,
+    section4x0,
+    openTabletSettings,
+    openTabletSubtitles,
+    openTabletStyles,
+    openTabletGlossary,
+    openTabletProviders,
+    openTabletSites,
+    openTabletCache,
+    openTabletBackup,
+    openTabletAbout,
+    section4x1,
+    openEnglishSettings,
+    openEnglishSubtitles,
+    openEnglishStyles,
+    openEnglishGlossary,
+    openEnglishProviders,
+    openEnglishSites,
+    openEnglishCache,
+    openEnglishBackup,
+    openEnglishAbout,
+    openEnglishInputLanguages,
+    section4x2,
+    openLicense,
+    section5x0,
+    openGeneralMobile,
+    openSubtitlesMobile,
+    openStylesMobile,
+    openGlossaryMobile,
+    openProvidersMobile,
+    openSitesMobile,
+    openCacheMobile,
+    openBackupMobile,
+    openAboutMobile,
+    section5x1,
+    openLanguageMenuMobile,
+    openRequestsMobile,
+    openCreateStyleMobile,
+    openGlossaryPresetsMobile,
+    openTermsMobile,
+    openEnginePickerMobile,
+    openEngineDraftMobile,
+    openParametersMobile,
+    openSiteRuleMobile,
+    openCacheDraftMobile,
+    openCacheSavedMobile,
+    openResetPromptMobile,
+    openResetDoneMobile,
+    openOpenLicenseMobile,
+    designSystem
+  ],
+
+  brand = text {
+    left: 64px,
+    top: 46px,
+    fill: color.ui.ink,
+    contents: "行间  Interline",
+    font-size: 66,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  count = text {
+    left: 4130px,
+    top: 70px,
+    fill: color.ui.soft,
+    contents: "151 个页面与状态",
+    font-size: 40,
+    font-family: metric.family.ui,
+    font-style: "Regular"
+  }
+
+  section0x0 = text {
+    left: 64px,
+    top: 188px,
+    fill: color.ui.accentInk,
+    contents: "阅读与翻译",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openReading = frame {
+    left: 64px,
+    top: 254px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libReading.Reading},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Reading",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openLauncher = frame {
+    left: 64px,
+    top: 303px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libLauncher.Launcher},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Launcher",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openQuickSettings = frame {
+    left: 64px,
+    top: 352px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libQuickSettings.QuickSettings},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "QuickSettings",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTranslating = frame {
+    left: 64px,
+    top: 401px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTranslating.Translating},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Translating",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openQuickSettingsActive = frame {
+    left: 64px,
+    top: 450px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libQuickSettingsActive.QuickSettingsActive},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "QuickSettingsActive",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openPageError = frame {
+    left: 64px,
+    top: 499px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPageError.PageError},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "PageError",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openBilingual = frame {
+    left: 64px,
+    top: 548px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libBilingual.Bilingual},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Bilingual",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openOriginalOnly = frame {
+    left: 64px,
+    top: 597px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libOriginalOnly.OriginalOnly},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "OriginalOnly",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openReadOriginal = frame {
+    left: 64px,
+    top: 646px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libReadOriginal.ReadOriginal},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ReadOriginal",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTranslationOnly = frame {
+    left: 64px,
+    top: 695px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTranslationOnly.TranslationOnly},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TranslationOnly",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openReadTranslation = frame {
+    left: 64px,
+    top: 744px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libReadTranslation.ReadTranslation},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ReadTranslation",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section0x1 = text {
+    left: 64px,
+    top: 831px,
+    fill: color.ui.accentInk,
+    contents: "划词与注释",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openSelected = frame {
+    left: 64px,
+    top: 897px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSelected.Selected},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Selected",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSelectionCard = frame {
+    left: 64px,
+    top: 946px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSelectionCard.SelectionCard},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SelectionCard",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSelectionLoading = frame {
+    left: 64px,
+    top: 995px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSelectionLoading.SelectionLoading},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SelectionLoading",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSelectionError = frame {
+    left: 64px,
+    top: 1044px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSelectionError.SelectionError},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SelectionError",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openPinned = frame {
+    left: 64px,
+    top: 1093px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPinned.Pinned},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Pinned",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWithNotes = frame {
+    left: 64px,
+    top: 1142px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWithNotes.WithNotes},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WithNotes",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openNotesLoading = frame {
+    left: 64px,
+    top: 1191px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libNotesLoading.NotesLoading},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "NotesLoading",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openAnnotation = frame {
+    left: 64px,
+    top: 1240px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libAnnotation.Annotation},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Annotation",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openProviderNotice = frame {
+    left: 64px,
+    top: 1289px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libProviderNotice.ProviderNotice},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ProviderNotice",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section0x2 = text {
+    left: 64px,
+    top: 1376px,
+    fill: color.ui.accentInk,
+    contents: "输入框",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openWriting = frame {
+    left: 64px,
+    top: 1442px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWriting.Writing},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Writing",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWritingPending = frame {
+    left: 64px,
+    top: 1491px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWritingPending.WritingPending},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WritingPending",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWritten = frame {
+    left: 64px,
+    top: 1540px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWritten.Written},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Written",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWriteError = frame {
+    left: 64px,
+    top: 1589px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWriteError.WriteError},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WriteError",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section1x0 = text {
+    left: 832px,
+    top: 188px,
+    fill: color.ui.accentInk,
+    contents: "视频字幕",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openPlayerOff = frame {
+    left: 832px,
+    top: 254px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPlayerOff.PlayerOff},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "PlayerOff",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openPlayerLoading = frame {
+    left: 832px,
+    top: 303px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPlayerLoading.PlayerLoading},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "PlayerLoading",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openPlaying = frame {
+    left: 832px,
+    top: 352px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPlaying.Playing},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Playing",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openPlayerPanel = frame {
+    left: 832px,
+    top: 401px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPlayerPanel.PlayerPanel},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "PlayerPanel",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTranslatedCaptions = frame {
+    left: 832px,
+    top: 450px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTranslatedCaptions.TranslatedCaptions},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TranslatedCaptions",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openOriginalCaptions = frame {
+    left: 832px,
+    top: 499px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libOriginalCaptions.OriginalCaptions},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "OriginalCaptions",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openNoCaptions = frame {
+    left: 832px,
+    top: 548px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libNoCaptions.NoCaptions},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "NoCaptions",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openFailedCaptions = frame {
+    left: 832px,
+    top: 597px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libFailedCaptions.FailedCaptions},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "FailedCaptions",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openPlayerUnavailable = frame {
+    left: 832px,
+    top: 646px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPlayerUnavailable.PlayerUnavailable},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "PlayerUnavailable",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSlow = frame {
+    left: 832px,
+    top: 695px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSlow.Slow},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Slow",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openBuffering = frame {
+    left: 832px,
+    top: 744px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libBuffering.Buffering},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Buffering",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openBuffered = frame {
+    left: 832px,
+    top: 793px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libBuffered.Buffered},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Buffered",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openStalled = frame {
+    left: 832px,
+    top: 842px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libStalled.Stalled},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Stalled",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section1x1 = text {
+    left: 832px,
+    top: 929px,
+    fill: color.ui.accentInk,
+    contents: "官网 · 桌面",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openWebsite = frame {
+    left: 832px,
+    top: 995px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsite.Website},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Website",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteSelection = frame {
+    left: 832px,
+    top: 1044px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteSelection.WebsiteSelection},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteSelection",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteWriting = frame {
+    left: 832px,
+    top: 1093px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteWriting.WebsiteWriting},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteWriting",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteFAQ = frame {
+    left: 832px,
+    top: 1142px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteFAQ.WebsiteFAQ},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteFAQ",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteEnglish = frame {
+    left: 832px,
+    top: 1191px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteEnglish.WebsiteEnglish},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteEnglish",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteEnglishSelection = frame {
+    left: 832px,
+    top: 1240px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteEnglishSelection.WebsiteEnglishSelection},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteEnglishSelection",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteEnglishWriting = frame {
+    left: 832px,
+    top: 1289px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteEnglishWriting.WebsiteEnglishWriting},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteEnglishWriting",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteEnglishFAQ = frame {
+    left: 832px,
+    top: 1338px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteEnglishFAQ.WebsiteEnglishFAQ},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteEnglishFAQ",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section1x2 = text {
+    left: 832px,
+    top: 1425px,
+    fill: color.ui.accentInk,
+    contents: "官网 · 窄屏",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openWebsiteMobile = frame {
+    left: 832px,
+    top: 1491px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteMobile.WebsiteMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteMobileSelection = frame {
+    left: 832px,
+    top: 1540px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteMobileSelection.WebsiteMobileSelection},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileSelection",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteMobileWriting = frame {
+    left: 832px,
+    top: 1589px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteMobileWriting.WebsiteMobileWriting},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileWriting",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteMobileFAQ = frame {
+    left: 832px,
+    top: 1638px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteMobileFAQ.WebsiteMobileFAQ},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileFAQ",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteMobileEnglish = frame {
+    left: 832px,
+    top: 1687px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteMobileEnglish.WebsiteMobileEnglish},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileEnglish",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteMobileEnglishSelection = frame {
+    left: 832px,
+    top: 1736px,
+    width: 732px,
+    height: 49px,
+    connections: {
+      target: libWebsiteMobileEnglishSelection.WebsiteMobileEnglishSelection
+    },
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileEnglishSelection",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteMobileEnglishWriting = frame {
+    left: 832px,
+    top: 1785px,
+    width: 732px,
+    height: 49px,
+    connections: {
+      target: libWebsiteMobileEnglishWriting.WebsiteMobileEnglishWriting
+    },
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileEnglishWriting",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openWebsiteMobileEnglishFAQ = frame {
+    left: 832px,
+    top: 1834px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libWebsiteMobileEnglishFAQ.WebsiteMobileEnglishFAQ},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileEnglishFAQ",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section2x0 = text {
+    left: 1600px,
+    top: 188px,
+    fill: color.ui.accentInk,
+    contents: "设置 · 1440 px",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openGeneral = frame {
+    left: 1600px,
+    top: 254px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libGeneral.General},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "通用   General",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSubtitles = frame {
+    left: 1600px,
+    top: 303px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSubtitles.Subtitles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "视频字幕   Subtitles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openStyles = frame {
+    left: 1600px,
+    top: 352px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libStyles.Styles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "翻译风格   Styles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openGlossary = frame {
+    left: 1600px,
+    top: 401px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libGlossary.Glossary},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "术语表   Glossary",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openProviders = frame {
+    left: 1600px,
+    top: 450px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libProviders.Providers},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "引擎   Providers",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSites = frame {
+    left: 1600px,
+    top: 499px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSites.Sites},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "站点   Sites",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCache = frame {
+    left: 1600px,
+    top: 548px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCache.Cache},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "缓存   Cache",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openBackup = frame {
+    left: 1600px,
+    top: 597px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libBackup.Backup},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "备份   Backup",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openAbout = frame {
+    left: 1600px,
+    top: 646px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libAbout.About},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "关于   About",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section2x1 = text {
+    left: 1600px,
+    top: 733px,
+    fill: color.ui.accentInk,
+    contents: "语言与字幕",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openLanguages = frame {
+    left: 1600px,
+    top: 799px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libLanguages.Languages},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Languages",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openInputLanguages = frame {
+    left: 1600px,
+    top: 848px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libInputLanguages.InputLanguages},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "InputLanguages",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openAdvanced = frame {
+    left: 1600px,
+    top: 897px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libAdvanced.Advanced},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Advanced",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSubtitleReset = frame {
+    left: 1600px,
+    top: 946px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSubtitleReset.SubtitleReset},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SubtitleReset",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section2x2 = text {
+    left: 1600px,
+    top: 1033px,
+    fill: color.ui.accentInk,
+    contents: "翻译风格",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openNewStyle = frame {
+    left: 1600px,
+    top: 1099px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libNewStyle.NewStyle},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "NewStyle",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCloneStyle = frame {
+    left: 1600px,
+    top: 1148px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCloneStyle.CloneStyle},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CloneStyle",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSavedStyle = frame {
+    left: 1600px,
+    top: 1197px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSavedStyle.SavedStyle},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SavedStyle",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openExpert = frame {
+    left: 1600px,
+    top: 1246px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libExpert.Expert},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Expert",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEditStyle = frame {
+    left: 1600px,
+    top: 1295px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEditStyle.EditStyle},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EditStyle",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openDeleteStyle = frame {
+    left: 1600px,
+    top: 1344px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libDeleteStyle.DeleteStyle},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "DeleteStyle",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section2x3 = text {
+    left: 1600px,
+    top: 1431px,
+    fill: color.ui.accentInk,
+    contents: "术语表",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openPresets = frame {
+    left: 1600px,
+    top: 1497px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libPresets.Presets},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Presets",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEmptySet = frame {
+    left: 1600px,
+    top: 1546px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEmptySet.EmptySet},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EmptySet",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTerms = frame {
+    left: 1600px,
+    top: 1595px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTerms.Terms},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Terms",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTermSearch = frame {
+    left: 1600px,
+    top: 1644px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTermSearch.TermSearch},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TermSearch",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openNoTerms = frame {
+    left: 1600px,
+    top: 1693px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libNoTerms.NoTerms},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "NoTerms",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openDeleteSet = frame {
+    left: 1600px,
+    top: 1742px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libDeleteSet.DeleteSet},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "DeleteSet",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section3x0 = text {
+    left: 2368px,
+    top: 188px,
+    fill: color.ui.accentInk,
+    contents: "引擎",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openEngineMenu = frame {
+    left: 2368px,
+    top: 254px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEngineMenu.EngineMenu},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EngineMenu",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEngineDraft = frame {
+    left: 2368px,
+    top: 303px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEngineDraft.EngineDraft},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EngineDraft",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openParameters = frame {
+    left: 2368px,
+    top: 352px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libParameters.Parameters},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Parameters",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCompatible = frame {
+    left: 2368px,
+    top: 401px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCompatible.Compatible},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Compatible",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCompatibleParameters = frame {
+    left: 2368px,
+    top: 450px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCompatibleParameters.CompatibleParameters},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CompatibleParameters",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnabledEngine = frame {
+    left: 2368px,
+    top: 499px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnabledEngine.EnabledEngine},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnabledEngine",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEditEngine = frame {
+    left: 2368px,
+    top: 548px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEditEngine.EditEngine},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EditEngine",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openLocalParameters = frame {
+    left: 2368px,
+    top: 597px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libLocalParameters.LocalParameters},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "LocalParameters",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openImportedEngine = frame {
+    left: 2368px,
+    top: 646px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libImportedEngine.ImportedEngine},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ImportedEngine",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openImportedParameters = frame {
+    left: 2368px,
+    top: 695px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libImportedParameters.ImportedParameters},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ImportedParameters",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTestFailure = frame {
+    left: 2368px,
+    top: 744px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTestFailure.TestFailure},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TestFailure",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section3x1 = text {
+    left: 2368px,
+    top: 831px,
+    fill: color.ui.accentInk,
+    contents: "站点与缓存",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openSiteRule = frame {
+    left: 2368px,
+    top: 897px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSiteRule.SiteRule},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SiteRule",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCachePolicy = frame {
+    left: 2368px,
+    top: 946px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCachePolicy.CachePolicy},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CachePolicy",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCached = frame {
+    left: 2368px,
+    top: 995px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCached.Cached},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Cached",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEditCache = frame {
+    left: 2368px,
+    top: 1044px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEditCache.EditCache},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EditCache",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openClearCache = frame {
+    left: 2368px,
+    top: 1093px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libClearCache.ClearCache},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ClearCache",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheWarning = frame {
+    left: 2368px,
+    top: 1142px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheWarning.CacheWarning},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheWarning",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheSaved = frame {
+    left: 2368px,
+    top: 1191px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheSaved.CacheSaved},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheSaved",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheFailed = frame {
+    left: 2368px,
+    top: 1240px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheFailed.CacheFailed},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheFailed",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section3x2 = text {
+    left: 2368px,
+    top: 1327px,
+    fill: color.ui.accentInk,
+    contents: "备份与重置",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openExportWarning = frame {
+    left: 2368px,
+    top: 1393px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libExportWarning.ExportWarning},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ExportWarning",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openInvalidBackup = frame {
+    left: 2368px,
+    top: 1442px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libInvalidBackup.InvalidBackup},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "InvalidBackup",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openDraftPreview = frame {
+    left: 2368px,
+    top: 1491px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libDraftPreview.DraftPreview},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "DraftPreview",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openImportPreview = frame {
+    left: 2368px,
+    top: 1540px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libImportPreview.ImportPreview},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ImportPreview",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openHttpWarning = frame {
+    left: 2368px,
+    top: 1589px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libHttpWarning.HttpWarning},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "HttpWarning",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openImported = frame {
+    left: 2368px,
+    top: 1638px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libImported.Imported},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "Imported",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openImportDone = frame {
+    left: 2368px,
+    top: 1687px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libImportDone.ImportDone},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ImportDone",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openImportFailed = frame {
+    left: 2368px,
+    top: 1736px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libImportFailed.ImportFailed},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ImportFailed",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openResetWarning = frame {
+    left: 2368px,
+    top: 1785px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libResetWarning.ResetWarning},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ResetWarning",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openResetDone = frame {
+    left: 2368px,
+    top: 1834px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libResetDone.ResetDone},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ResetDone",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openResetFailed = frame {
+    left: 2368px,
+    top: 1883px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libResetFailed.ResetFailed},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ResetFailed",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section4x0 = text {
+    left: 3136px,
+    top: 188px,
+    fill: color.ui.accentInk,
+    contents: "设置 · 1024 px",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openTabletSettings = frame {
+    left: 3136px,
+    top: 254px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletSettings.TabletSettings},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletSettings",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletSubtitles = frame {
+    left: 3136px,
+    top: 303px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletSubtitles.TabletSubtitles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletSubtitles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletStyles = frame {
+    left: 3136px,
+    top: 352px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletStyles.TabletStyles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletStyles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletGlossary = frame {
+    left: 3136px,
+    top: 401px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletGlossary.TabletGlossary},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletGlossary",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletProviders = frame {
+    left: 3136px,
+    top: 450px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletProviders.TabletProviders},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletProviders",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletSites = frame {
+    left: 3136px,
+    top: 499px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletSites.TabletSites},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletSites",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletCache = frame {
+    left: 3136px,
+    top: 548px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletCache.TabletCache},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletCache",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletBackup = frame {
+    left: 3136px,
+    top: 597px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletBackup.TabletBackup},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletBackup",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTabletAbout = frame {
+    left: 3136px,
+    top: 646px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTabletAbout.TabletAbout},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TabletAbout",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section4x1 = text {
+    left: 3136px,
+    top: 733px,
+    fill: color.ui.accentInk,
+    contents: "Settings · English",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openEnglishSettings = frame {
+    left: 3136px,
+    top: 799px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishSettings.EnglishSettings},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishSettings",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishSubtitles = frame {
+    left: 3136px,
+    top: 848px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishSubtitles.EnglishSubtitles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishSubtitles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishStyles = frame {
+    left: 3136px,
+    top: 897px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishStyles.EnglishStyles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishStyles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishGlossary = frame {
+    left: 3136px,
+    top: 946px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishGlossary.EnglishGlossary},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishGlossary",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishProviders = frame {
+    left: 3136px,
+    top: 995px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishProviders.EnglishProviders},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishProviders",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishSites = frame {
+    left: 3136px,
+    top: 1044px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishSites.EnglishSites},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishSites",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishCache = frame {
+    left: 3136px,
+    top: 1093px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishCache.EnglishCache},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishCache",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishBackup = frame {
+    left: 3136px,
+    top: 1142px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishBackup.EnglishBackup},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishBackup",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishAbout = frame {
+    left: 3136px,
+    top: 1191px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishAbout.EnglishAbout},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishAbout",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnglishInputLanguages = frame {
+    left: 3136px,
+    top: 1240px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnglishInputLanguages.EnglishInputLanguages},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnglishInputLanguages",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section4x2 = text {
+    left: 3136px,
+    top: 1327px,
+    fill: color.ui.accentInk,
+    contents: "关于与许可",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openLicense = frame {
+    left: 3136px,
+    top: 1393px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libLicense.License},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "License",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section5x0 = text {
+    left: 3904px,
+    top: 188px,
+    fill: color.ui.accentInk,
+    contents: "设置 · 390 px",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openGeneralMobile = frame {
+    left: 3904px,
+    top: 254px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libGeneralMobile.GeneralMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "GeneralMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSubtitlesMobile = frame {
+    left: 3904px,
+    top: 303px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSubtitlesMobile.SubtitlesMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SubtitlesMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openStylesMobile = frame {
+    left: 3904px,
+    top: 352px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libStylesMobile.StylesMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "StylesMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openGlossaryMobile = frame {
+    left: 3904px,
+    top: 401px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libGlossaryMobile.GlossaryMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "GlossaryMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openProvidersMobile = frame {
+    left: 3904px,
+    top: 450px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libProvidersMobile.ProvidersMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ProvidersMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSitesMobile = frame {
+    left: 3904px,
+    top: 499px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSitesMobile.SitesMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SitesMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheMobile = frame {
+    left: 3904px,
+    top: 548px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheMobile.CacheMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openBackupMobile = frame {
+    left: 3904px,
+    top: 597px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libBackupMobile.BackupMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "BackupMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openAboutMobile = frame {
+    left: 3904px,
+    top: 646px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libAboutMobile.AboutMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "AboutMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section5x1 = text {
+    left: 3904px,
+    top: 733px,
+    fill: color.ui.accentInk,
+    contents: "窄屏 · 二级页面",
+    font-size: 38,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openLanguageMenuMobile = frame {
+    left: 3904px,
+    top: 799px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libLanguageMenuMobile.LanguageMenuMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "LanguageMenuMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openRequestsMobile = frame {
+    left: 3904px,
+    top: 848px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libRequestsMobile.RequestsMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "RequestsMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCreateStyleMobile = frame {
+    left: 3904px,
+    top: 897px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCreateStyleMobile.CreateStyleMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CreateStyleMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openGlossaryPresetsMobile = frame {
+    left: 3904px,
+    top: 946px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libGlossaryPresetsMobile.GlossaryPresetsMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "GlossaryPresetsMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTermsMobile = frame {
+    left: 3904px,
+    top: 995px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTermsMobile.TermsMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TermsMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEnginePickerMobile = frame {
+    left: 3904px,
+    top: 1044px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEnginePickerMobile.EnginePickerMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EnginePickerMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEngineDraftMobile = frame {
+    left: 3904px,
+    top: 1093px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEngineDraftMobile.EngineDraftMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EngineDraftMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openParametersMobile = frame {
+    left: 3904px,
+    top: 1142px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libParametersMobile.ParametersMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ParametersMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSiteRuleMobile = frame {
+    left: 3904px,
+    top: 1191px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSiteRuleMobile.SiteRuleMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SiteRuleMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheDraftMobile = frame {
+    left: 3904px,
+    top: 1240px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheDraftMobile.CacheDraftMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheDraftMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheSavedMobile = frame {
+    left: 3904px,
+    top: 1289px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheSavedMobile.CacheSavedMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheSavedMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openResetPromptMobile = frame {
+    left: 3904px,
+    top: 1338px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libResetPromptMobile.ResetPromptMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ResetPromptMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openResetDoneMobile = frame {
+    left: 3904px,
+    top: 1387px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libResetDoneMobile.ResetDoneMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ResetDoneMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openOpenLicenseMobile = frame {
+    left: 3904px,
+    top: 1436px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libOpenLicenseMobile.OpenLicenseMobile},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "OpenLicenseMobile",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  designSystem = frame {
+    left: 700px,
+    top: 67px,
+    width: 520px,
+    height: 64px,
+    connections: {target: design.Controls},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.accentInk,
+      contents: "DesignSystem.elyx",
+      font-size: 40,
+      font-family: metric.family.ui,
+      font-style: "Medium"
+    }
+  }
+}

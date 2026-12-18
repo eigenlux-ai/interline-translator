@@ -1,0 +1,36 @@
+import "screens/player/Slow.elyx" as libSlow
+import "screens/player/Playing.elyx" as libPlaying
+import "screens/player/PlayerPanel.elyx" as libPlayerPanel
+import "screens/player/Buffering.elyx" as libBuffering
+import "screens/player/Buffered.elyx" as libBuffered
+import "screens/player/Stalled.elyx" as libStalled
+
+Slow = frame : libSlow.Slow {
+  left: 0px,
+  top: 0px
+}
+
+Buffering = frame : libBuffering.Buffering {
+  left: 1470px,
+  top: 0px
+}
+
+Buffered = frame : libBuffered.Buffered {
+  left: 2940px,
+  top: 0px
+}
+
+PlayerPanel = frame : libPlayerPanel.PlayerPanel {
+  left: 0px,
+  top: 960px
+}
+
+Stalled = frame : libStalled.Stalled {
+  left: 1470px,
+  top: 960px
+}
+
+Playing = frame : libPlaying.Playing {
+  left: 2940px,
+  top: 960px
+}

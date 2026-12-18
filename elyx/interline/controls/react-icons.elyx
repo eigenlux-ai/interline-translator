@@ -1,0 +1,927 @@
+import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
+import "tokens/palette.elyx" as palette
+import "../../../src/react-app/components/icons.tsx" as icons
+
+export reactIcons = frame {
+  meta: {code: "src/react-app/components/icons.tsx"},
+  left: 0px,
+  top: 0px,
+  width: 1210px,
+  height: 696px,
+  fill: color.primary.white,
+  corner-radius: metric.radius.sheet,
+  children: [
+    title,
+    swapIcon,
+    gearIcon,
+    copyIcon,
+    checkIcon,
+    chevronIcon,
+    engineIcon,
+    globeIcon,
+    archiveIcon,
+    brushIcon,
+    bookIcon,
+    sparklesIcon,
+    translateIcon,
+    searchIcon,
+    trashIcon,
+    plusIcon,
+    slidersIcon,
+    checkCircleIcon,
+    alertCircleIcon,
+    infoCircleIcon,
+    captionsIcon,
+    externalLinkIcon,
+    pinIcon,
+    volumeIcon,
+    refreshIcon,
+    closeIcon,
+    eyeIcon,
+    eyeOffIcon,
+    keyIcon,
+    databaseIcon,
+    lockOpenIcon
+  ],
+
+  title = text {
+    left: 36px,
+    top: 26px,
+    fill: palette.sand.shade9,
+    contents: "React · icons.tsx",
+    font-size: 24,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  swapIcon = frame {
+    left: 34px,
+    top: 92px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.SwapIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "SwapIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  gearIcon = frame {
+    left: 226px,
+    top: 92px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.GearIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "GearIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  copyIcon = frame {
+    left: 418px,
+    top: 92px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.CopyIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "CopyIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  checkIcon = frame {
+    left: 610px,
+    top: 92px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.CheckIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "CheckIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  chevronIcon = frame {
+    left: 802px,
+    top: 92px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.ChevronIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "ChevronIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  engineIcon = frame {
+    left: 994px,
+    top: 92px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.EngineIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "EngineIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  globeIcon = frame {
+    left: 34px,
+    top: 210px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.GlobeIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "GlobeIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  archiveIcon = frame {
+    left: 226px,
+    top: 210px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.ArchiveIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "ArchiveIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  brushIcon = frame {
+    left: 418px,
+    top: 210px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.BrushIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "BrushIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  bookIcon = frame {
+    left: 610px,
+    top: 210px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.BookIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "BookIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  sparklesIcon = frame {
+    left: 802px,
+    top: 210px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.SparklesIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "SparklesIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  translateIcon = frame {
+    left: 994px,
+    top: 210px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.TranslateIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "TranslateIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  searchIcon = frame {
+    left: 34px,
+    top: 328px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.SearchIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "SearchIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  trashIcon = frame {
+    left: 226px,
+    top: 328px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.TrashIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "TrashIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  plusIcon = frame {
+    left: 418px,
+    top: 328px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.PlusIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "PlusIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  slidersIcon = frame {
+    left: 610px,
+    top: 328px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.SlidersIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "SlidersIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  checkCircleIcon = frame {
+    left: 802px,
+    top: 328px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.CheckCircleIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "CheckCircleIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  alertCircleIcon = frame {
+    left: 994px,
+    top: 328px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.AlertCircleIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "AlertCircleIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  infoCircleIcon = frame {
+    left: 34px,
+    top: 446px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.InfoCircleIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "InfoCircleIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  captionsIcon = frame {
+    left: 226px,
+    top: 446px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.CaptionsIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "CaptionsIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  externalLinkIcon = frame {
+    left: 418px,
+    top: 446px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.ExternalLinkIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "ExternalLinkIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  pinIcon = frame {
+    left: 610px,
+    top: 446px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.PinIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "PinIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  volumeIcon = frame {
+    left: 802px,
+    top: 446px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.VolumeIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "VolumeIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  refreshIcon = frame {
+    left: 994px,
+    top: 446px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.RefreshIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "RefreshIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  closeIcon = frame {
+    left: 34px,
+    top: 564px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.CloseIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "CloseIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  eyeIcon = frame {
+    left: 226px,
+    top: 564px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.EyeIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "EyeIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  eyeOffIcon = frame {
+    left: 418px,
+    top: 564px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.EyeOffIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "EyeOffIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  keyIcon = frame {
+    left: 610px,
+    top: 564px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.KeyIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "KeyIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  databaseIcon = frame {
+    left: 802px,
+    top: 564px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.DatabaseIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "DatabaseIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+
+  lockOpenIcon = frame {
+    left: 994px,
+    top: 564px,
+    width: 188px,
+    height: 108px,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: metric.space.sm
+      }
+    },
+    children: [glyph, caption],
+
+    glyph = frame : icons.LockOpenIcon {
+      props: {height: 28, width: 28},
+      width: 28px,
+      height: 28px
+    }
+
+    caption = text {
+      fill: palette.sand.shade7,
+      contents: "LockOpenIcon",
+      font-size: metric.size.sm,
+      font-family: metric.family.mono
+    }
+  }
+}

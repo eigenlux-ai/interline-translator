@@ -1,0 +1,503 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "controls/fields.elyx" as libFields
+import "resources/assets/plus.svg" as artPlus
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "blocks/navigation-english.elyx" as libNavigationEnglish
+
+export EnglishSites = frame {
+  meta: {
+    code: "src/react-app/components/settings/SiteSettings.tsx#SiteSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationEnglish.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 176.2px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [tab, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9],
+
+      tab = frame : libNavigationEnglish.generalItem {
+        connections[0].target: libEnglishSettings.EnglishSettings
+      }
+
+      tab2 = frame : libNavigationEnglish.subtitlesItem {
+        connections[0].target: libEnglishSubtitles.EnglishSubtitles
+      }
+
+      tab3 = frame : libNavigationEnglish.stylesItem {
+        connections[0].target: libEnglishStyles.EnglishStyles
+      }
+
+      tab4 = frame : libNavigationEnglish.glossaryItem {
+        connections[0].target: libEnglishGlossary.EnglishGlossary
+      }
+
+      tab5 = frame : libNavigationEnglish.providersItem {
+        connections[0].target: libEnglishProviders.EnglishProviders
+      }
+
+      tab6 = frame : libNavigationEnglish.sitesItemActive {}
+
+      tab7 = frame : libNavigationEnglish.cacheItem {
+        connections[0].target: libEnglishCache.EnglishCache
+      }
+
+      tab8 = frame : libNavigationEnglish.backupItem {
+        connections[0].target: libEnglishBackup.EnglishBackup
+      }
+
+      tab9 = frame : libNavigationEnglish.aboutItem {
+        connections[0].target: libEnglishAbout.EnglishAbout
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 265.98px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 1044px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 1044px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "Site control",
+              font-size: metric.size.heading,
+              font-family: metric.family.latin,
+              font-style: "Bold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Choose a default translation behavior and add rules for individual sites.",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 175.98px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [stack, stack2],
+
+        stack = frame {
+          width: 1044px,
+          height: 65.99px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.xs
+            }
+          },
+          children: [description, defaultForAllSites],
+
+          description = frame {
+            width: 1044px,
+            height: 20.3px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1.5px,
+              fill: color.ui.ink,
+              contents: "Default for all sites",
+              font-size: metric.size.sm,
+              font-family: metric.family.latin,
+              font-style: "Medium",
+              line-height: 1.18
+            }
+          }
+
+          defaultForAllSites = frame {
+            width: 1044px,
+            height: 37.7px,
+            fill: color.ui.track,
+            border: color.ui.trackBorder,
+            corner-radius: metric.radius.md,
+            overflow: .clip,
+            children: [
+              segmentedControlIndicator,
+              segmentedControlControl,
+              segmentedControlControl2,
+              segmentedControlControl3
+            ],
+
+            segmentedControlIndicator = frame {
+              left: 5px,
+              top: 5.04px,
+              width: 344.66px,
+              height: 27.91px,
+              fill: color.ui.selected,
+              shadow: [
+                {
+                  drop-shadow: {
+                    color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+                    offset: point(0px, 1px),
+                    blur-radius: 2px,
+                    spread: 0px
+                  }
+                },
+                {
+                  drop-shadow: {
+                    color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+                    offset: point(0px, 1px),
+                    blur-radius: 3px,
+                    spread: 0px
+                  }
+                }
+              ],
+              corner-radius: 5px
+            }
+
+            segmentedControlControl = frame {
+              left: 5px,
+              top: 5px,
+              width: 344.66px,
+              height: 27.7px,
+              children: manual,
+
+              manual = frame {
+                left: 0px,
+                top: 0px,
+                width: 344.66px,
+                height: 27.7px,
+                corner-radius: 5px,
+                overflow: .clip,
+                children: segmentedControlInnerLabel,
+
+                segmentedControlInnerLabel = frame {
+                  left: 147.88px,
+                  top: 5.5px,
+                  width: 48.89px,
+                  height: 16.5px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 0px,
+                    fill: color.ui.accentInk,
+                    contents: "Manual",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.latin,
+                    font-style: "Bold",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+
+            segmentedControlControl2 = frame {
+              left: 349.66px,
+              top: 5px,
+              width: 344.67px,
+              height: 27.7px,
+              children: always,
+
+              always = frame {
+                left: 0px,
+                top: 0px,
+                width: 344.67px,
+                height: 27.7px,
+                corner-radius: 5px,
+                overflow: .clip,
+                children: segmentedControlInnerLabel,
+
+                segmentedControlInnerLabel = frame {
+                  left: 148.43px,
+                  top: 5.5px,
+                  width: 47.81px,
+                  height: 16.5px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 0px,
+                    fill: color.ui.gloss,
+                    contents: "Always",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.latin,
+                    font-style: "Bold",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+
+            segmentedControlControl3 = frame {
+              left: 694.34px,
+              top: 5px,
+              width: 344.66px,
+              height: 27.7px,
+              children: never,
+
+              never = frame {
+                left: 0px,
+                top: 0px,
+                width: 344.66px,
+                height: 27.7px,
+                corner-radius: 5px,
+                overflow: .clip,
+                children: segmentedControlInnerLabel,
+
+                segmentedControlInnerLabel = frame {
+                  left: 152.45px,
+                  top: 5.5px,
+                  width: 39.76px,
+                  height: 16.5px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 0px,
+                    fill: color.ui.gloss,
+                    contents: "Never",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.latin,
+                    font-style: "Bold",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        stack2 = frame {
+          width: 1044px,
+          height: 85.99px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.xs
+            }
+          },
+          children: [description, row],
+
+          description = frame {
+            width: 1044px,
+            height: 20.3px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1.5px,
+              fill: color.ui.ink,
+              contents: "Per-site rules",
+              font-size: metric.size.sm,
+              font-family: metric.family.latin,
+              font-style: "Medium",
+              line-height: 1.18
+            }
+          }
+
+          row = frame {
+            width: 1044px,
+            height: 57.7px,
+            children: [sitePattern, addRule],
+
+            sitePattern = frame {
+              left: 0px,
+              top: 0px,
+              width: 923.4px,
+              height: 57.7px,
+              layout: {stack: {direction: .column}},
+              children: [sitePattern, inputWrapper],
+
+              sitePattern = frame {
+                width: 77.54px,
+                height: 21.7px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 2.5px,
+                  fill: color.ui.ink,
+                  contents: "Site pattern",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.latin,
+                  font-style: "Medium",
+                  line-height: 1.18
+                }
+              }
+
+              inputWrapper = frame {
+                width: 923.4px,
+                height: metric.control.height,
+                children: inputInput,
+
+                inputInput = frame : libFields.textField {
+                  left: 0px,
+                  top: 0px,
+                  width: 923.4px
+                }
+              }
+            }
+
+            addRule = frame {
+              left: 933.4px,
+              top: 21.69px,
+              width: 110.6px,
+              height: 36px,
+              fill: color.ui.disabled,
+              corner-radius: metric.radius.sm,
+              overflow: .clip,
+              children: buttonInner,
+
+              buttonInner = frame {
+                left: 13px,
+                top: 1px,
+                width: 78.6px,
+                height: 34px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                children: [buttonSection, buttonLabel],
+
+                buttonSection = frame {
+                  width: 12px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: glyph,
+
+                  glyph = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: color.ui.faint,
+                    contents: artPlus
+                  }
+                }
+
+                buttonLabel = frame {
+                  width: 56.6px,
+                  height: 34px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 8.5px,
+                    fill: color.ui.faint,
+                    contents: "Add rule",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.latin,
+                    font-style: "Bold",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationEnglish.automaticSave {
+    left: 32px,
+    top: 846px
+  }
+}

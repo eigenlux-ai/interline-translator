@@ -1,0 +1,26 @@
+import "tokens/colors.elyx" as color
+import "screens/options/Cache/Cached.elyx" as libCached
+import "blocks/confirmations.elyx" as libConfirmations
+
+export ClearCache = frame {
+  meta: {
+    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, removeCache],
+
+  instance = frame : libCached.Cached {
+    left: 0px,
+    top: 0px
+  }
+
+  removeCache = frame : libConfirmations.removeCache {
+    left: 1129px,
+    top: 678.08px
+  }
+}

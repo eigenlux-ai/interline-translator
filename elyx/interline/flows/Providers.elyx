@@ -1,0 +1,72 @@
+import "screens/options/Providers.elyx" as libProviders
+import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
+import "screens/options/Providers/TestFailure.elyx" as libTestFailure
+import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
+import "screens/options/Providers/EngineDraft.elyx" as libEngineDraft
+import "screens/options/Providers/Parameters.elyx" as libParameters
+import "screens/options/Providers/Compatible.elyx" as libCompatible
+import "screens/options/Providers/CompatibleParameters.elyx" as libCompatibleParameters
+import "screens/options/Providers/ImportedParameters.elyx" as libImportedParameters
+import "screens/options/Providers/EnabledEngine.elyx" as libEnabledEngine
+import "screens/options/Providers/EditEngine.elyx" as libEditEngine
+import "screens/options/Providers/LocalParameters.elyx" as libLocalParameters
+
+Providers = frame : libProviders.Providers {
+  left: 0px,
+  top: 0px
+}
+
+EngineMenu = frame : libEngineMenu.EngineMenu {
+  left: 1690px,
+  top: 0px
+}
+
+EnabledEngine = frame : libEnabledEngine.EnabledEngine {
+  left: 3380px,
+  top: 0px
+}
+
+EngineDraft = frame : libEngineDraft.EngineDraft {
+  left: 0px,
+  top: 1185px
+}
+
+Parameters = frame : libParameters.Parameters {
+  left: 1690px,
+  top: 1185px
+}
+
+TestFailure = frame : libTestFailure.TestFailure {
+  left: 3380px,
+  top: 1185px
+}
+
+Compatible = frame : libCompatible.Compatible {
+  left: 0px,
+  top: 2432px
+}
+
+CompatibleParameters = frame : libCompatibleParameters.CompatibleParameters {
+  left: 1690px,
+  top: 2432px
+}
+
+EditEngine = frame : libEditEngine.EditEngine {
+  left: 0px,
+  top: 3705px
+}
+
+LocalParameters = frame : libLocalParameters.LocalParameters {
+  left: 1690px,
+  top: 3705px
+}
+
+ImportedEngine = frame : libImportedEngine.ImportedEngine {
+  left: 0px,
+  top: 4890px
+}
+
+ImportedParameters = frame : libImportedParameters.ImportedParameters {
+  left: 1690px,
+  top: 4890px
+}

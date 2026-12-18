@@ -1,0 +1,2111 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "blocks/navigation-mobile.elyx" as libNavigationMobile
+import "resources/assets/numberInputControl.svg" as artNumberInputControl
+import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
+import "resources/assets/plus.svg" as artPlus
+import "controls/fields.elyx" as libFields
+import "resources/assets/trash.svg" as artTrash
+import "resources/assets/search.svg" as artSearch
+
+export TermsMobile = frame {
+  meta: {
+    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 1631px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationMobile.masthead {
+    left: 12px,
+    top: 20px
+  }
+
+  navFrame = frame {
+    left: 12px,
+    top: 83.4px,
+    width: 360px,
+    height: 67px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: 360px,
+      height: 67px,
+      overflow: .scroll,
+      children: [
+        generalTab,
+        subtitlesTab,
+        stylesTab,
+        glossaryTab,
+        providersTab,
+        sitesTab,
+        cacheTab,
+        backupTab,
+        aboutTab
+      ],
+
+      generalTab = frame : libNavigationMobile.generalItem {
+        left: -175px,
+        top: 4px,
+        connections[0].target: libGeneralMobile.GeneralMobile
+      }
+
+      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
+        left: -91px,
+        top: 4px,
+        connections[0].target: libSubtitlesMobile.SubtitlesMobile
+      }
+
+      stylesTab = frame : libNavigationMobile.stylesItem {
+        left: 21px,
+        top: 4px,
+        connections[0].target: libStylesMobile.StylesMobile
+      }
+
+      glossaryTab = frame : libNavigationMobile.glossaryItemCountActive {
+        left: 133px,
+        top: 4px
+      }
+
+      providersTab = frame : libNavigationMobile.providersItem {
+        left: 248.56px,
+        top: 4px,
+        connections[0].target: libProvidersMobile.ProvidersMobile
+      }
+
+      sitesTab = frame : libNavigationMobile.sitesItem {
+        left: 350.13px,
+        top: 4px,
+        connections[0].target: libSitesMobile.SitesMobile
+      }
+
+      cacheTab = frame : libNavigationMobile.cacheItem {
+        left: 434.13px,
+        top: 4px,
+        connections[0].target: libCacheMobile.CacheMobile
+      }
+
+      backupTab = frame : libNavigationMobile.backupItem {
+        left: 518.13px,
+        top: 4px,
+        connections[0].target: libBackupMobile.BackupMobile
+      }
+
+      aboutTab = frame : libNavigationMobile.aboutItem {
+        left: 602.13px,
+        top: 4px,
+        connections[0].target: libAboutMobile.AboutMobile
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 12px,
+    top: 170.4px,
+    width: 360px,
+    height: 1402.76px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.panel,
+    children: section,
+
+    section = frame {
+      left: 17px,
+      top: 25px,
+      width: 326px,
+      height: 1352.76px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 326px,
+        height: 88px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 326px,
+          height: 88px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 326px,
+            height: 30px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "术语表",
+              font-size: metric.size.brand,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.17,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 326px,
+            height: 54px,
+            children: [label, label2, label3],
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "为术语指定译法。只有在原文中匹配到的条目才会加入 AI 提",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+
+            label2 = text {
+              left: 0px,
+              top: 20px,
+              fill: color.ui.soft,
+              contents: "示词，未使用的条目不增加 token 用量。每个术语集可限定",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+
+            label3 = text {
+              left: 0px,
+              top: 38px,
+              fill: color.ui.soft,
+              contents: "适用网站，匹配方式与网站规则相同。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 326px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 326px,
+        height: 1231.76px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [row, accordion],
+
+        row = frame {
+          width: 326px,
+          height: 149.7px,
+          children: [
+            glossarySetNameLabel,
+            createSet,
+            glossaryPresets,
+            glossaryImport
+          ],
+
+          glossarySetNameLabel = frame {
+            left: 0px,
+            top: 0px,
+            width: 326px,
+            height: 57.7px,
+            layout: {stack: {direction: .column}},
+            children: [glossarySetNameLabel, inputWrapper],
+
+            glossarySetNameLabel = frame {
+              width: 70px,
+              height: 21.7px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2.5px,
+                fill: color.ui.ink,
+                contents: "术语集名称",
+                font-size: metric.size.sm,
+                font-family: metric.family.ui,
+                font-style: "Medium",
+                line-height: 1.18
+              }
+            }
+
+            inputWrapper = frame {
+              width: 326px,
+              height: metric.control.height,
+              children: inputInput,
+
+              inputInput = frame : libFields.textField {
+                left: 0px,
+                top: 0px,
+                width: 326px,
+
+                value {
+                  contents: "例如：AI 术语集、建筑术语集",
+                  font-family: metric.family.ui
+                }
+              }
+            }
+          }
+
+          createSet = frame {
+            left: 0px,
+            top: 67.69px,
+            width: 124px,
+            height: 36px,
+            fill: color.ui.disabled,
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            children: buttonInner,
+
+            buttonInner = frame {
+              left: 13px,
+              top: 1px,
+              width: 92px,
+              height: 34px,
+              layout: {
+                stack: {align-items: .center, item-gap: metric.space.small}
+              },
+              children: [buttonSection, buttonLabel],
+
+              buttonSection = frame {
+                width: 12px,
+                height: 12px,
+                layout: {stack: {align-items: .center}},
+                children: glyph,
+
+                glyph = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: color.ui.faint,
+                  contents: artPlus
+                }
+              }
+
+              buttonLabel = frame {
+                width: 70px,
+                height: 34px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 8.5px,
+                  fill: color.ui.faint,
+                  contents: "新建术语集",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Semibold",
+                  line-height: 1.18
+                }
+              }
+            }
+          }
+
+          glossaryPresets = frame : libButtons.outlineAction {
+            left: 134px,
+            top: 67.69px,
+            width: 192px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "预设术语集（英译简中）"
+            }
+          }
+
+          glossaryImport = frame : libButtons.outlineAction {
+            left: 0px,
+            top: 113.69px,
+            width: 108px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "导入术语集"
+            }
+          }
+        }
+
+        accordion = frame {
+          width: 326px,
+          height: 1058.06px,
+          children: accordionItem,
+
+          accordionItem = frame {
+            left: 0px,
+            top: 0px,
+            width: 326px,
+            height: 1058.06px,
+            layout: {stack: {direction: .column, align-items: .center}},
+            fill: color.ui.raised,
+            border: color.ui.rule,
+            corner-radius: metric.radius.panel,
+            padding: [1px, 0px, 0px],
+            children: [row, accordionPanel],
+
+            row = frame {
+              width: 324px,
+              height: 44.3px,
+              layout: {stack: {align-items: .center}},
+              children: [accordionControl, switch],
+
+              accordionControl = frame {
+                width: 270px,
+                height: 44.3px,
+                children: [accordionChevron, accordionLabel],
+
+                accordionChevron = frame {
+                  left: 238px,
+                  top: 14.15px,
+                  width: 16px,
+                  height: 16px,
+                  layout: {stack: {align-items: .center}},
+                  children: glyph,
+
+                  glyph = asset {
+                    width: metric.control.icon,
+                    height: metric.control.icon,
+                    fill: color.ui.previewInk,
+                    contents: artNumberInputControl
+                  }
+                }
+
+                accordionLabel = frame {
+                  left: 16px,
+                  top: 0px,
+                  width: 222px,
+                  height: 44.3px,
+                  children: span,
+
+                  span = frame {
+                    left: 0px,
+                    top: 12px,
+                    width: 222px,
+                    height: 20.3px,
+                    layout: {
+                      stack: {align-items: .center, item-gap: metric.space.sm}
+                    },
+                    children: [span, span2],
+
+                    span = frame {
+                      width: 194.88px,
+                      height: 20.3px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 1.5px,
+                        fill: color.ui.previewInk,
+                        contents: "计算机与 AI（英译简中）",
+                        font-size: metric.size.sm,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.18
+                      }
+                    }
+
+                    span2 = frame {
+                      width: 15.12px,
+                      height: 18px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "10",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.latin,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+                }
+              }
+
+              switch = frame {
+                width: 38px,
+                height: 20px,
+                children: switchBody,
+
+                switchBody = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 38px,
+                  height: 20px,
+                  layout: {stack: {align-items: .center}},
+                  children: switchTrack,
+
+                  switchTrack = frame : libSwitches.switchOn {}
+                }
+              }
+            }
+
+            accordionPanel = frame {
+              width: 324px,
+              height: 1011.77px,
+              children: accordionContent,
+
+              accordionContent = frame {
+                left: 0px,
+                top: 0px,
+                width: 324px,
+                height: 1011.77px,
+                children: stack,
+
+                stack = frame {
+                  left: 16px,
+                  top: 5px,
+                  width: 292px,
+                  height: 990.77px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: metric.space.sm
+                    }
+                  },
+                  children: [
+                    row,
+                    row2,
+                    glossarySearchLabel,
+                    tableScrollContainerScrollContainer
+                  ],
+
+                  row = frame {
+                    width: 292px,
+                    height: 193.09px,
+                    children: [
+                      glossarySetNameLabel,
+                      glossaryPatternLabel,
+                      exportSet,
+                      deleteSet
+                    ],
+
+                    glossarySetNameLabel = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 292px,
+                      height: 57.7px,
+                      layout: {stack: {direction: .column}},
+                      children: [glossarySetNameLabel, inputWrapper],
+
+                      glossarySetNameLabel = frame {
+                        width: 70px,
+                        height: 21.7px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 2.5px,
+                          fill: color.ui.ink,
+                          contents: "术语集名称",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Medium",
+                          line-height: 1.18
+                        }
+                      }
+
+                      inputWrapper = frame {
+                        width: 292px,
+                        height: metric.control.height,
+                        children: inputInput,
+
+                        inputInput = frame : libFields.textField {
+                          left: 0px,
+                          top: 0px,
+                          width: 292px,
+
+                          value {
+                            fill[0].color: color.ui.ink,
+                            contents: "计算机与 AI（英译简中）",
+                            font-family: metric.family.ui
+                          }
+                        }
+                      }
+                    }
+
+                    glossaryPatternLabel = frame {
+                      left: 0px,
+                      top: 67.7px,
+                      width: 216px,
+                      height: 79.39px,
+                      layout: {
+                        stack: {direction: .column, align-items: .center}
+                      },
+                      children: [glossaryPatternLabel, inputWrapper],
+
+                      glossaryPatternLabel = frame {
+                        width: 216px,
+                        height: 43.39px,
+                        children: [label, label2],
+
+                        label = text {
+                          left: 0px,
+                          top: 2.5px,
+                          fill: color.ui.ink,
+                          contents: "网站匹配规则（可选，留空适用于",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Medium",
+                          line-height: 1.18
+                        }
+
+                        label2 = text {
+                          left: 0px,
+                          top: 24.19px,
+                          fill: color.ui.ink,
+                          contents: "所有网站）",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Medium",
+                          line-height: 1.18
+                        }
+                      }
+
+                      inputWrapper = frame {
+                        width: 216px,
+                        height: metric.control.height,
+                        children: inputInput,
+
+                        inputInput = frame : libFields.textField {
+                          left: 0px,
+                          top: 0px,
+                          width: 216px
+                        }
+                      }
+                    }
+
+                    exportSet = frame : libButtons.subtleAction {
+                      left: 226px,
+                      top: 111.09px,
+                      width: 66px,
+                      padding-left: 0px,
+                      padding-right: 0px,
+
+                      label {
+                        contents: "导出"
+                      }
+                    }
+
+                    deleteSet = frame : libButtons.subtleAction {
+                      left: 0px,
+                      top: 157.09px,
+                      width: 108px,
+                      padding-left: 0px,
+                      padding-right: 0px,
+
+                      label {
+                        fill[0].color: color.ui.dangerText,
+                        contents: "删除术语集"
+                      }
+                    }
+                  }
+
+                  row2 = frame {
+                    width: 292px,
+                    height: 125.39px,
+                    children: [
+                      glossarySourceLabel,
+                      glossaryTargetLabel,
+                      glossaryNoteLabel,
+                      glossaryAdd
+                    ],
+
+                    glossarySourceLabel = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 141px,
+                      height: 57.7px,
+                      layout: {stack: {direction: .column}},
+                      children: [glossarySourceLabel, inputWrapper],
+
+                      glossarySourceLabel = frame {
+                        width: 28px,
+                        height: 21.7px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 2.5px,
+                          fill: color.ui.ink,
+                          contents: "术语",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Medium",
+                          line-height: 1.18
+                        }
+                      }
+
+                      inputWrapper = frame {
+                        width: 141px,
+                        height: metric.control.height,
+                        children: inputInput,
+
+                        inputInput = frame : libFields.textField {
+                          left: 0px,
+                          top: 0px,
+                          width: 141px,
+
+                          value {
+                            contents: "Pod"
+                          }
+                        }
+                      }
+                    }
+
+                    glossaryTargetLabel = frame {
+                      left: 151px,
+                      top: 0px,
+                      width: 141px,
+                      height: 57.7px,
+                      layout: {stack: {direction: .column}},
+                      children: [glossaryTargetLabel, inputWrapper],
+
+                      glossaryTargetLabel = frame {
+                        width: 56px,
+                        height: 21.7px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 2.5px,
+                          fill: color.ui.ink,
+                          contents: "固定译法",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Medium",
+                          line-height: 1.18
+                        }
+                      }
+
+                      inputWrapper = frame {
+                        width: 141px,
+                        height: metric.control.height,
+                        children: inputInput,
+
+                        inputInput = frame : libFields.textField {
+                          left: 0px,
+                          top: 0px,
+                          width: 141px,
+
+                          value {
+                            contents: "容器组",
+                            font-family: metric.family.ui
+                          }
+                        }
+                      }
+                    }
+
+                    glossaryNoteLabel = frame {
+                      left: 0px,
+                      top: 67.69px,
+                      width: 172px,
+                      height: 57.7px,
+                      layout: {stack: {direction: .column}},
+                      children: [glossaryNoteLabel, inputWrapper],
+
+                      glossaryNoteLabel = frame {
+                        width: 84px,
+                        height: 21.7px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 2.5px,
+                          fill: color.ui.ink,
+                          contents: "备注（可选）",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Medium",
+                          line-height: 1.18
+                        }
+                      }
+
+                      inputWrapper = frame {
+                        width: 172px,
+                        height: metric.control.height,
+                        children: inputInput,
+
+                        inputInput = frame {
+                          left: 0px,
+                          top: 0px,
+                          width: 172px,
+                          height: metric.control.height,
+                          fill: color.ui.control,
+                          border: color.ui.border,
+                          corner-radius: metric.radius.sm
+                        }
+                      }
+                    }
+
+                    glossaryAdd = frame {
+                      left: 182px,
+                      top: 89.39px,
+                      width: 110px,
+                      height: 36px,
+                      fill: color.ui.disabled,
+                      corner-radius: metric.radius.sm,
+                      overflow: .clip,
+                      children: buttonInner,
+
+                      buttonInner = frame {
+                        left: 13px,
+                        top: 1px,
+                        width: 78px,
+                        height: 34px,
+                        layout: {
+                          stack: {
+                            align-items: .center,
+                            item-gap: metric.space.small
+                          }
+                        },
+                        children: [buttonSection, buttonLabel],
+
+                        buttonSection = frame {
+                          width: 12px,
+                          height: 12px,
+                          layout: {stack: {align-items: .center}},
+                          children: glyph,
+
+                          glyph = asset {
+                            width: 12px,
+                            height: 12px,
+                            fill: color.ui.faint,
+                            contents: artPlus
+                          }
+                        }
+
+                        buttonLabel = frame {
+                          width: 56px,
+                          height: 34px,
+                          children: label,
+
+                          label = text {
+                            left: 0px,
+                            top: 8.5px,
+                            fill: color.ui.faint,
+                            contents: "添加术语",
+                            font-size: metric.size.sm,
+                            font-family: metric.family.ui,
+                            font-style: "Semibold",
+                            line-height: 1.18
+                          }
+                        }
+                      }
+                    }
+                  }
+
+                  glossarySearchLabel = frame {
+                    width: 292px,
+                    height: 48.59px,
+                    layout: {stack: {direction: .column}},
+                    children: [glossarySearchLabel, inputWrapper],
+
+                    glossarySearchLabel = frame {
+                      width: 24px,
+                      height: 18.59px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.ink,
+                        contents: "搜索",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.ui,
+                        font-style: "Medium",
+                        line-height: 1.17
+                      }
+                    }
+
+                    inputWrapper = frame {
+                      width: 292px,
+                      height: 30px,
+                      children: [inputSection, inputInput],
+
+                      inputSection = frame {
+                        left: 1px,
+                        top: 1px,
+                        width: 28px,
+                        height: 28px,
+                        layout: {stack: {align-items: .center}},
+                        padding: [0px, 0px, 0px, metric.space.xs],
+                        children: glyph,
+
+                        glyph = asset {
+                          width: 12px,
+                          height: 12px,
+                          fill: color.ui.soft,
+                          contents: artSearch
+                        }
+                      }
+
+                      inputInput = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 292px,
+                        height: 30px,
+                        fill: color.ui.control,
+                        border: color.ui.border,
+                        corner-radius: metric.radius.sm,
+                        children: value,
+
+                        value = text {
+                          left: 29px,
+                          top: 7.8px,
+                          fill: color.ui.faint,
+                          contents: "搜索术语或译法…",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.2
+                        }
+                      }
+                    }
+                  }
+
+                  tableScrollContainerScrollContainer = frame {
+                    width: 292px,
+                    height: 587.7px,
+                    overflow: .scroll,
+                    children: scrollAreaViewport,
+
+                    scrollAreaViewport = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 292px,
+                      height: 587.7px,
+                      children: scrollAreaContent,
+
+                      scrollAreaContent = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 292px,
+                        height: 575.7px,
+                        children: tableScrollContainerScrollContainerInner,
+
+                        tableScrollContainerScrollContainerInner = frame {
+                          left: 0px,
+                          top: 0px,
+                          width: 480px,
+                          height: 575.7px,
+                          children: tableTable,
+
+                          tableTable = frame {
+                            left: 0px,
+                            top: 0px,
+                            width: 480px,
+                            height: 575.7px,
+                            layout: {
+                              stack: {direction: .column, align-items: .center}
+                            },
+                            children: [tableThead, tableTbody],
+
+                            tableThead = frame {
+                              width: 480px,
+                              height: 46.2px,
+                              children: tableTr,
+
+                              tableTr = frame {
+                                left: 0px,
+                                top: 0px,
+                                width: 480px,
+                                height: 46.2px,
+                                layout: {stack: {align-items: .center}},
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTh, tableTh2, tableTh3],
+
+                                tableTh = frame {
+                                  width: 170.04px,
+                                  height: 46.2px,
+                                  children: label,
+
+                                  label = text {
+                                    left: 10px,
+                                    top: 14.5px,
+                                    fill: color.ui.ink,
+                                    contents: "术语",
+                                    font-size: metric.size.sm,
+                                    font-family: metric.family.ui,
+                                    font-style: "Semibold",
+                                    line-height: 1.18
+                                  }
+                                }
+
+                                tableTh2 = frame {
+                                  width: 121.52px,
+                                  height: 46.2px,
+                                  children: label,
+
+                                  label = text {
+                                    left: 10px,
+                                    top: 14.5px,
+                                    fill: color.ui.ink,
+                                    contents: "固定译法",
+                                    font-size: metric.size.sm,
+                                    font-family: metric.family.ui,
+                                    font-style: "Semibold",
+                                    line-height: 1.18
+                                  }
+                                }
+
+                                tableTh3 = frame {
+                                  width: 140.44px,
+                                  height: 46.2px,
+                                  children: label,
+
+                                  label = text {
+                                    left: 10px,
+                                    top: 14.5px,
+                                    fill: color.ui.ink,
+                                    contents: "备注（可选）",
+                                    font-size: metric.size.sm,
+                                    font-family: metric.family.ui,
+                                    font-style: "Semibold",
+                                    line-height: 1.18
+                                  }
+                                }
+                              }
+                            }
+
+                            tableTbody = frame {
+                              width: 480px,
+                              height: 529.5px,
+                              layout: {
+                                stack: {
+                                  direction: .column,
+                                  align-items: .center
+                                }
+                              },
+                              children: [
+                                tableTr,
+                                tableTr2,
+                                tableTr3,
+                                tableTr4,
+                                tableTr5,
+                                tableTr6,
+                                tableTr7,
+                                tableTr8,
+                                tableTr9,
+                                tableTr10
+                              ],
+
+                              tableTr = frame {
+                                width: 480px,
+                                height: 53px,
+                                layout: {stack: {align-items: .center}},
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [
+                                  tableTd,
+                                  tableTd2,
+                                  tableTd3,
+                                  tableTd4
+                                ],
+
+                                tableTd = frame {
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Token",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "标记 / 词元",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  width: 140.44px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 17.5px,
+                                    width: 120.44px,
+                                    height: 18px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 2px,
+                                      fill: color.ui.soft,
+                                      contents: "LLM 计量单位",
+                                      font-size: metric.size.xs,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.17
+                                    }
+                                  }
+                                }
+
+                                tableTd4 = frame {
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeToken,
+
+                                  removeToken = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr2 = frame {
+                                width: 480px,
+                                height: 53px,
+                                layout: {stack: {align-items: .center}},
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [
+                                  tableTd,
+                                  tableTd2,
+                                  tableTd3,
+                                  tableTd4
+                                ],
+
+                                tableTd = frame {
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Prompt",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "提示词",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  width: 140.44px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 17.5px,
+                                    width: 120.44px,
+                                    height: 18px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 2px,
+                                      fill: color.ui.soft,
+                                      contents: "指令",
+                                      font-size: metric.size.xs,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.17
+                                    }
+                                  }
+                                }
+
+                                tableTd4 = frame {
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removePrompt,
+
+                                  removePrompt = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr3 = frame {
+                                width: 480px,
+                                height: 53px,
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Context window",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "上下文窗口",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeContextWindow,
+
+                                  removeContextWindow = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr4 = frame {
+                                width: 480px,
+                                height: 53px,
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Hallucination",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "幻觉",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeHallucination,
+
+                                  removeHallucination = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr5 = frame {
+                                width: 480px,
+                                height: 53px,
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Embedding",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "嵌入向量",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeEmbedding,
+
+                                  removeEmbedding = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr6 = frame {
+                                width: 480px,
+                                height: 53px,
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Fine-tuning",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "微调",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeFineTuning,
+
+                                  removeFineTuning = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr7 = frame {
+                                width: 480px,
+                                height: 53px,
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Zero-shot",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "零样本",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeZeroShot,
+
+                                  removeZeroShot = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr8 = frame {
+                                width: 480px,
+                                height: 53px,
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Few-shot",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "少样本",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeFewShot,
+
+                                  removeFewShot = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr9 = frame {
+                                width: 480px,
+                                height: 53px,
+                                border: {color: color.ui.rule, sides: .bottom},
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Inference",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 53px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "推理",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 53px,
+                                  children: removeInference,
+
+                                  removeInference = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+
+                              tableTr10 = frame {
+                                width: 480px,
+                                height: 52.5px,
+                                children: [tableTd, tableTd2, tableTd3],
+
+                                tableTd = frame {
+                                  left: 0px,
+                                  top: 0px,
+                                  width: 170.04px,
+                                  height: 52.5px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 150.04px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "Throughput",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.latin,
+                                      font-style: "Medium",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd2 = frame {
+                                  left: 170.04px,
+                                  top: 0px,
+                                  width: 121.52px,
+                                  height: 52.5px,
+                                  children: description,
+
+                                  description = frame {
+                                    left: 10px,
+                                    top: 16.35px,
+                                    width: 101.52px,
+                                    height: 20.3px,
+                                    children: label,
+
+                                    label = text {
+                                      left: 0px,
+                                      top: 1.5px,
+                                      fill: color.ui.ink,
+                                      contents: "吞吐量",
+                                      font-size: metric.size.sm,
+                                      font-family: metric.family.ui,
+                                      font-style: "Regular",
+                                      line-height: 1.18
+                                    }
+                                  }
+                                }
+
+                                tableTd3 = frame {
+                                  left: 432px,
+                                  top: 0px,
+                                  width: 48px,
+                                  height: 52.5px,
+                                  children: removeThroughput,
+
+                                  removeThroughput = frame {
+                                    left: 10px,
+                                    top: 12.5px,
+                                    width: 28px,
+                                    height: 28px,
+                                    layout: {stack: {align-items: .center}},
+                                    corner-radius: metric.radius.sm,
+                                    overflow: .clip,
+                                    padding: [0px, 0px, 0px, 1px],
+                                    children: actionIconIcon,
+
+                                    actionIconIcon = frame {
+                                      width: 26px,
+                                      height: 26px,
+                                      layout: {stack: {align-items: .center}},
+                                      padding: [
+                                        0px,
+                                        0px,
+                                        0px,
+                                        metric.space.compact
+                                      ],
+                                      children: glyph,
+
+                                      glyph = asset {
+                                        width: 14px,
+                                        height: 14px,
+                                        fill: color.ui.dangerText,
+                                        contents: artTrash
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationMobile.automaticSave {
+    left: 197.91px,
+    top: 1593.16px
+  }
+}

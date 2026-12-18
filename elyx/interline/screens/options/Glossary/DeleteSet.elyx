@@ -1,0 +1,26 @@
+import "tokens/colors.elyx" as color
+import "screens/options/Glossary/Terms.elyx" as libTerms
+import "blocks/confirmations.elyx" as libConfirmations
+
+export DeleteSet = frame {
+  meta: {
+    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 1156px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, removeGlossary],
+
+  instance = frame : libTerms.Terms {
+    left: 0px,
+    top: 0px
+  }
+
+  removeGlossary = frame : libConfirmations.removeGlossary {
+    left: 1112px,
+    top: 356.19px
+  }
+}

@@ -1,0 +1,36 @@
+import "screens/reading/OriginalOnly.elyx" as libOriginalOnly
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
+import "screens/reading/TranslationOnly.elyx" as libTranslationOnly
+import "screens/reading/ReadOriginal.elyx" as libReadOriginal
+import "screens/reading/ReadTranslation.elyx" as libReadTranslation
+
+OriginalOnly = frame : libOriginalOnly.OriginalOnly {
+  left: 0px,
+  top: 0px
+}
+
+QuickSettingsActive = frame : libQuickSettingsActive.QuickSettingsActive {
+  left: 1370px,
+  top: 0px
+}
+
+TranslationOnly = frame : libTranslationOnly.TranslationOnly {
+  left: 2740px,
+  top: 0px
+}
+
+ReadOriginal = frame : libReadOriginal.ReadOriginal {
+  left: 0px,
+  top: 1185px
+}
+
+Bilingual = frame : libBilingual.Bilingual {
+  left: 1370px,
+  top: 1185px
+}
+
+ReadTranslation = frame : libReadTranslation.ReadTranslation {
+  left: 2740px,
+  top: 1185px
+}

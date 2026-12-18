@@ -1,0 +1,78 @@
+import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
+import "screens/options/Backup.elyx" as libBackup
+import "screens/options/Backup/Imported.elyx" as libImported
+import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
+import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
+import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
+import "screens/options/Backup/ImportDone.elyx" as libImportDone
+import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
+import "screens/options/Backup/HttpWarning.elyx" as libHttpWarning
+import "screens/options/Backup/ResetDone.elyx" as libResetDone
+import "screens/options/Backup/ResetFailed.elyx" as libResetFailed
+import "screens/options/Backup/DraftPreview.elyx" as libDraftPreview
+import "screens/options/Backup/InvalidBackup.elyx" as libInvalidBackup
+
+ExportWarning = frame : libExportWarning.ExportWarning {
+  left: 0px,
+  top: 0px
+}
+
+Backup = frame : libBackup.Backup {
+  left: 1690px,
+  top: 0px
+}
+
+ResetWarning = frame : libResetWarning.ResetWarning {
+  left: 3380px,
+  top: 0px
+}
+
+InvalidBackup = frame : libInvalidBackup.InvalidBackup {
+  left: 0px,
+  top: 1185px
+}
+
+DraftPreview = frame : libDraftPreview.DraftPreview {
+  left: 1690px,
+  top: 1185px
+}
+
+ImportPreview = frame : libImportPreview.ImportPreview {
+  left: 3380px,
+  top: 1185px
+}
+
+HttpWarning = frame : libHttpWarning.HttpWarning {
+  left: 0px,
+  top: 2370px
+}
+
+Imported = frame : libImported.Imported {
+  left: 1690px,
+  top: 2370px
+}
+
+ImportedEngine = frame : libImportedEngine.ImportedEngine {
+  left: 3380px,
+  top: 2370px
+}
+
+ImportDone = frame : libImportDone.ImportDone {
+  left: 0px,
+  top: 3555px
+}
+
+ImportFailed = frame : libImportFailed.ImportFailed {
+  left: 1690px,
+  top: 3555px
+}
+
+ResetDone = frame : libResetDone.ResetDone {
+  left: 3380px,
+  top: 3555px
+}
+
+ResetFailed = frame : libResetFailed.ResetFailed {
+  left: 5070px,
+  top: 3555px
+}

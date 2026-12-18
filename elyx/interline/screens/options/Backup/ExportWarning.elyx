@@ -1,0 +1,26 @@
+import "tokens/colors.elyx" as color
+import "screens/options/Backup.elyx" as libBackup
+import "blocks/confirmations.elyx" as libConfirmations
+
+export ExportWarning = frame {
+  meta: {
+    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, includeCredentials],
+
+  instance = frame : libBackup.Backup {
+    left: 0px,
+    top: 0px
+  }
+
+  includeCredentials = frame : libConfirmations.includeCredentials {
+    left: 429px,
+    top: 202.5px
+  }
+}

@@ -1,0 +1,154 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "controls/buttons.elyx" as libButtons
+import "screens/mobile/ResetDoneMobile.elyx" as libResetDoneMobile
+
+export ResetPromptMobile = frame {
+  meta: {
+    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 844px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, popoverDropdown],
+
+  instance = frame : libBackupMobile.BackupMobile {
+    left: 0px,
+    top: 0px
+  }
+
+  popoverDropdown = frame {
+    left: 29px,
+    top: 443.9px,
+    width: 280px,
+    height: 122.89px,
+    fill: color.ui.raised,
+    border: color.ui.muted,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
+          offset: point(0px, 1px),
+          blur-radius: 3px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(30.5882%, 22.3529%, 10.9804%, 14.1176%),
+          offset: point(0px, 8px),
+          blur-radius: 24px,
+          spread: -6px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+          offset: point(0px, 3px),
+          blur-radius: 8px,
+          spread: -2px
+        }
+      }
+    ],
+    corner-radius: metric.radius.sm,
+    children: [stack, popoverArrow],
+
+    stack = frame {
+      left: 17px,
+      top: 13px,
+      width: 246px,
+      height: 96.89px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.small
+        }
+      },
+      children: [description, row],
+
+      description = frame {
+        width: 246px,
+        height: 60.89px,
+        children: [label, label2, label3],
+
+        label = text {
+          left: 0px,
+          top: 1.5px,
+          fill: color.ui.ink,
+          contents: "将重置所有设置，并清除已添加的引",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label2 = text {
+          left: 0px,
+          top: 21.8px,
+          fill: color.ui.ink,
+          contents: "擎、API 密钥、网站规则、自定义风格",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label3 = text {
+          left: 0px,
+          top: 42.09px,
+          fill: color.ui.ink,
+          contents: "和术语表。如需保留，请先导出备份。",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+
+      row = frame {
+        width: 246px,
+        height: .auto,
+        layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+        padding: [0px, 0px, 0px, 88px],
+        children: [cancel, backupResetConfirm],
+
+        cancel = frame : libButtons.compactOutlineAction {
+          width: 46px,
+          padding-left: 0px,
+          padding-right: 0px,
+          connections[0].target: libBackupMobile.BackupMobile,
+
+          label {
+            contents: "取消"
+          }
+        }
+
+        backupResetConfirm = frame : libButtons.compactDestructiveAction {
+          width: 102px,
+          padding-left: 0px,
+          padding-right: 0px,
+          connections[0].target: libResetDoneMobile.ResetDoneMobile,
+          fill[0].color: color.ui.danger,
+
+          label {
+            contents: "确认恢复默认"
+          }
+        }
+      }
+    }
+
+    popoverArrow = frame {
+      left: 4.55px,
+      top: -3.95px,
+      width: 9.9px,
+      height: 9.9px,
+      fill: color.ui.raised,
+      border: {color: color.ui.muted, sides: [.top, .left]}
+    }
+  }
+}

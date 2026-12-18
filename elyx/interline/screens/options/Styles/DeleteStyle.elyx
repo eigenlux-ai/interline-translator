@@ -1,0 +1,26 @@
+import "tokens/colors.elyx" as color
+import "screens/options/Styles/SavedStyle.elyx" as libSavedStyle
+import "blocks/confirmations.elyx" as libConfirmations
+
+export DeleteStyle = frame {
+  meta: {
+    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, removeStyle],
+
+  instance = frame : libSavedStyle.SavedStyle {
+    left: 0px,
+    top: 0px
+  }
+
+  removeStyle = frame : libConfirmations.removeStyle {
+    left: 584px,
+    top: 556px
+  }
+}

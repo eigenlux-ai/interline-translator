@@ -1,0 +1,210 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "resources/assets/petalLoader.svg" as artPetalLoader
+import "screens/input/Writing.elyx" as libWriting
+
+export translating = frame {
+  meta: {code: "src/dom/input/indicator.ts#InputHint"},
+  left: 0px,
+  top: 0px,
+  width: 99px,
+  height: 29.5px,
+  children: pill,
+
+  pill = frame {
+    left: 0px,
+    top: 0px,
+    width: 99px,
+    height: 29.5px,
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    fill: color.ui.glass,
+    border: rgb(13.7255%, 10.9804%, 8.2353%, 14.1176%),
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(13.3333%, 13.3333%, 6.6667%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(12.9412%, 9.8039%, 9.8039%, 12.1569%),
+          offset: point(0px, 4px),
+          blur-radius: 12px,
+          spread: -4px
+        }
+      }
+    ],
+    filter: {type: .background-blur, radius: 12px},
+    corner-radius: 8px,
+    padding: [0px, 0px, 0px, 13px],
+    children: [glyph, span],
+
+    glyph = asset {
+      width: 13px,
+      height: 13px,
+      fill: color.ui.seal,
+      contents: artPetalLoader
+    }
+
+    span = frame {
+      width: 52px,
+      height: 19.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.hintInk,
+        contents: "翻译中…",
+        font-size: metric.size.caption,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.42
+      }
+    }
+  }
+}
+
+export undoTranslation = frame {
+  meta: {code: "src/dom/input/indicator.ts#InputHint"},
+  left: 0px,
+  top: 105px,
+  width: 131.45px,
+  height: 29.5px,
+  children: pill,
+
+  pill = frame {
+    left: 0px,
+    top: 0px,
+    width: 131.45px,
+    height: 29.5px,
+    fill: color.ui.glass,
+    border: rgb(13.7255%, 10.9804%, 8.2353%, 14.1176%),
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(13.3333%, 13.3333%, 6.6667%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(12.9412%, 9.8039%, 9.8039%, 12.1569%),
+          offset: point(0px, 4px),
+          blur-radius: 12px,
+          spread: -4px
+        }
+      }
+    ],
+    filter: {type: .background-blur, radius: 12px},
+    corner-radius: 8px,
+    connections: {target: libWriting.Writing},
+    children: [span, label, kbd],
+
+    span = frame {
+      left: 13px,
+      top: 5px,
+      width: 13px,
+      height: 19.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.hintInk,
+        contents: "↩",
+        font-size: metric.size.caption,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.42
+      }
+    }
+
+    label = text {
+      left: 34px,
+      top: 5.5px,
+      fill: color.ui.hintInk,
+      contents: "还原原文",
+      font-size: metric.size.caption,
+      font-family: metric.family.kai,
+      font-style: "Regular",
+      line-height: 1.42
+    }
+
+    kbd = frame {
+      left: 94px,
+      top: 5.35px,
+      width: 24.45px,
+      height: 18.8px,
+      border: color.ui.hintInk,
+      corner-radius: metric.radius.xs,
+      children: label,
+
+      label = text {
+        left: 5px,
+        top: 2px,
+        fill: color.ui.hintInk,
+        contents: "⌘Z",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+  }
+}
+
+export failedTranslation = frame {
+  meta: {code: "src/dom/input/indicator.ts#InputHint"},
+  left: 0px,
+  top: 210px,
+  width: 169px,
+  height: 29.5px,
+  children: pill,
+
+  pill = frame {
+    left: 0px,
+    top: 0px,
+    width: 169px,
+    height: 29.5px,
+    fill: color.ui.glass,
+    border: rgb(13.7255%, 10.9804%, 8.2353%, 14.1176%),
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(13.3333%, 13.3333%, 6.6667%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(12.9412%, 9.8039%, 9.8039%, 12.1569%),
+          offset: point(0px, 4px),
+          blur-radius: 12px,
+          spread: -4px
+        }
+      }
+    ],
+    filter: {type: .background-blur, radius: 12px},
+    corner-radius: 8px,
+    children: label,
+
+    label = text {
+      left: 13px,
+      top: 5.5px,
+      fill: color.ui.errorInk,
+      contents: "翻译失败，已保留原文。",
+      font-size: metric.size.caption,
+      font-family: metric.family.kai,
+      font-style: "Regular",
+      line-height: 1.42
+    }
+  }
+}

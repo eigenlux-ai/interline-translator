@@ -1,0 +1,229 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
+
+export EnginePickerMobile = frame {
+  meta: {
+    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 864px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, openAIAnthropicGoogle],
+
+  instance = frame : libProvidersMobile.ProvidersMobile {
+    left: 0px,
+    top: 0px
+  }
+
+  openAIAnthropicGoogle = frame {
+    left: 5px,
+    top: 315.4px,
+    width: 392.37px,
+    height: 220.14px,
+    layout: {stack: {direction: .column, align-items: .center}},
+    fill: color.ui.raised,
+    border: color.ui.muted,
+    corner-radius: metric.radius.sm,
+    padding: [5px, 0px, 0px],
+    children: [
+      openAI,
+      anthropic,
+      googleGemini,
+      openRouter,
+      openAICompatibleOl,
+      anthropicCompatible
+    ],
+
+    openAI = frame {
+      width: 382.37px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      connections: {target: libEngineDraftMobile.EngineDraftMobile},
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 358.37px,
+        height: 21.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "OpenAI",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+
+    anthropic = frame {
+      width: 382.37px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 358.37px,
+        height: 21.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "Anthropic",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+
+    googleGemini = frame {
+      width: 382.37px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 358.37px,
+        height: 21.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "Google Gemini",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+
+    openRouter = frame {
+      width: 382.37px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 358.37px,
+        height: 21.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "OpenRouter",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+
+    openAICompatibleOl = frame {
+      width: 382.37px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 358.37px,
+        height: 21.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "OpenAI-compatible (Ollama/custom)",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+
+    anthropicCompatible = frame {
+      width: 382.37px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      children: [menuItemLabel, menuItemSection],
+
+      menuItemLabel = frame {
+        width: 269.12px,
+        height: 21.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "Anthropic-compatible (Kimi/GLM/custom)",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+
+      menuItemSection = frame {
+        width: 79.25px,
+        height: 18px,
+        layout: {stack: {align-items: .center}},
+        children: badge,
+
+        badge = frame {
+          width: 79.25px,
+          height: 18px,
+          fill: color.ui.disabled,
+          corner-radius: metric.radius.pill,
+          overflow: .clip,
+          children: badgeLabel,
+
+          badgeLabel = frame {
+            left: 9px,
+            top: 1px,
+            width: 61.25px,
+            height: 16px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "第三方服务",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.17,
+              letter-spacing: 2.08%
+            }
+          }
+        }
+      }
+    }
+  }
+}

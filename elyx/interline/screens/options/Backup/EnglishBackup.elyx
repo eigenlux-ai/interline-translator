@@ -1,0 +1,330 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "resources/assets/archive.svg" as artArchive
+import "controls/buttons.elyx" as libButtons
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "blocks/navigation-english.elyx" as libNavigationEnglish
+
+export EnglishBackup = frame {
+  meta: {
+    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationEnglish.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 176.2px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [tab, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9],
+
+      tab = frame : libNavigationEnglish.generalItem {
+        connections[0].target: libEnglishSettings.EnglishSettings
+      }
+
+      tab2 = frame : libNavigationEnglish.subtitlesItem {
+        connections[0].target: libEnglishSubtitles.EnglishSubtitles
+      }
+
+      tab3 = frame : libNavigationEnglish.stylesItem {
+        connections[0].target: libEnglishStyles.EnglishStyles
+      }
+
+      tab4 = frame : libNavigationEnglish.glossaryItem {
+        connections[0].target: libEnglishGlossary.EnglishGlossary
+      }
+
+      tab5 = frame : libNavigationEnglish.providersItem {
+        connections[0].target: libEnglishProviders.EnglishProviders
+      }
+
+      tab6 = frame : libNavigationEnglish.sitesItem {
+        connections[0].target: libEnglishSites.EnglishSites
+      }
+
+      tab7 = frame : libNavigationEnglish.cacheItem {
+        connections[0].target: libEnglishCache.EnglishCache
+      }
+
+      tab8 = frame : libNavigationEnglish.backupItemActive {}
+
+      tab9 = frame : libNavigationEnglish.aboutItem {
+        connections[0].target: libEnglishAbout.EnglishAbout
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 270.3px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 1044px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 1044px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "Backup & reset",
+              font-size: metric.size.heading,
+              font-family: metric.family.latin,
+              font-style: "Bold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Export your settings to a JSON file — API keys, custom headers and engine address query parameters are left out by default — or restore from one.",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 180.3px,
+        layout: {stack: {direction: .column, align-items: .center}},
+        children: stack,
+
+        stack = frame {
+          width: 1044px,
+          height: 180.3px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.md
+            }
+          },
+          children: [row, chooseAJSONBackup],
+
+          row = frame {
+            width: 1044px,
+            height: .auto,
+            layout: {stack: {align-items: .center, item-gap: 423.61px}},
+            children: [row, restoreDefaults],
+
+            row = frame {
+              width: 471.61px,
+              height: .auto,
+              layout: {
+                stack: {align-items: .center, item-gap: metric.space.small}
+              },
+              children: [exportConfig, exportWithCredentia, importConfig],
+
+              exportConfig = frame : libButtons.lightAction {
+                width: 128.59px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "Export config",
+                  font-family: metric.family.latin,
+                  font-style: "Bold"
+                }
+              }
+
+              exportWithCredentia = frame : libButtons.subtleAction {
+                width: 193.89px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "Export with credentials",
+                  font-family: metric.family.latin,
+                  font-style: "Bold"
+                }
+              }
+
+              importConfig = frame : libButtons.outlineAction {
+                width: 129.13px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "Import config",
+                  font-family: metric.family.latin,
+                  font-style: "Bold"
+                }
+              }
+            }
+
+            restoreDefaults = frame : libButtons.subtleAction {
+              width: 148.78px,
+              padding-left: 0px,
+              padding-right: 0px,
+
+              label {
+                fill[0].color: color.ui.dangerText,
+                contents: "Restore defaults",
+                font-family: metric.family.latin,
+                font-style: "Bold"
+              }
+            }
+          }
+
+          chooseAJSONBackup = frame {
+            width: 1044px,
+            height: 128.3px,
+            fill: color.ui.paper,
+            border: {color: color.ui.border, dash: [4px, 3px]},
+            corner-radius: metric.radius.panel,
+            children: stack,
+
+            stack = frame {
+              left: 25px,
+              top: 25px,
+              width: 994px,
+              height: 78.3px,
+              layout: {
+                stack: {
+                  direction: .column,
+                  align-items: .center,
+                  item-gap: metric.space.xs
+                }
+              },
+              children: [glyph, description, description2],
+
+              glyph = asset {
+                width: 24px,
+                height: 24px,
+                fill: color.ui.soft,
+                contents: artArchive
+              }
+
+              description = frame {
+                width: 257.02px,
+                height: 20.3px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 1.5px,
+                  fill: color.ui.ink,
+                  contents: "Choose a JSON backup or drop it here",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.latin,
+                  font-style: "Bold",
+                  line-height: 1.18
+                }
+              }
+
+              description2 = frame {
+                width: 430.91px,
+                height: 18px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 2px,
+                  fill: color.ui.soft,
+                  contents: "Supports interline-config.json backups from older versions or other devices.",
+                  font-size: metric.size.xs,
+                  font-family: metric.family.latin,
+                  font-style: "Regular",
+                  line-height: 1.17
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationEnglish.signature {
+    left: 32px,
+    top: 870px
+  }
+}

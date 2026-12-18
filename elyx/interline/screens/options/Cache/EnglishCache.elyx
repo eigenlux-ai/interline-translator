@@ -1,0 +1,877 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "blocks/navigation-english.elyx" as libNavigationEnglish
+
+export EnglishCache = frame {
+  meta: {
+    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationEnglish.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 176.2px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [tab, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9],
+
+      tab = frame : libNavigationEnglish.generalItem {
+        connections[0].target: libEnglishSettings.EnglishSettings
+      }
+
+      tab2 = frame : libNavigationEnglish.subtitlesItem {
+        connections[0].target: libEnglishSubtitles.EnglishSubtitles
+      }
+
+      tab3 = frame : libNavigationEnglish.stylesItem {
+        connections[0].target: libEnglishStyles.EnglishStyles
+      }
+
+      tab4 = frame : libNavigationEnglish.glossaryItem {
+        connections[0].target: libEnglishGlossary.EnglishGlossary
+      }
+
+      tab5 = frame : libNavigationEnglish.providersItem {
+        connections[0].target: libEnglishProviders.EnglishProviders
+      }
+
+      tab6 = frame : libNavigationEnglish.sitesItem {
+        connections[0].target: libEnglishSites.EnglishSites
+      }
+
+      tab7 = frame : libNavigationEnglish.cacheItemActive {}
+
+      tab8 = frame : libNavigationEnglish.backupItem {
+        connections[0].target: libEnglishBackup.EnglishBackup
+      }
+
+      tab9 = frame : libNavigationEnglish.aboutItem {
+        connections[0].target: libEnglishAbout.EnglishAbout
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 601.58px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 1044px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 1044px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "Translation cache",
+              font-size: metric.size.heading,
+              font-family: metric.family.latin,
+              font-style: "Bold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Translations are stored locally so revisited pages appear instantly without using quota again. Clear them here if a translation turns out poorly.",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 511.58px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [stack, stack2, row],
+
+        stack = frame {
+          width: 1044px,
+          height: 217.98px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.md
+            }
+          },
+          children: [switch, stack, stack2, cachePolicyNote],
+
+          switch = frame {
+            width: 1044px,
+            height: 20px,
+            children: enableTranslationCa,
+
+            enableTranslationCa = frame {
+              left: 0px,
+              top: 0px,
+              width: 1044px,
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              children: [switchTrack, switchLabelWrapper],
+
+              switchTrack = frame : libSwitches.switchOn {}
+
+              switchLabelWrapper = frame {
+                width: 170.16px,
+                height: 20px,
+                layout: {stack: {direction: .column, align-items: .center}},
+                children: switchLabel,
+
+                switchLabel = frame {
+                  width: 170.16px,
+                  height: 20px,
+                  children: label,
+
+                  label = text {
+                    left: 12px,
+                    top: 1.5px,
+                    fill: color.ui.ink,
+                    contents: "Enable translation cache",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.latin,
+                    font-style: "Regular",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+          }
+
+          stack = frame {
+            width: 1044px,
+            height: 65.99px,
+            layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+            children: [description, cacheDuration],
+
+            description = frame {
+              width: 1044px,
+              height: 20.3px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 1.5px,
+                fill: color.ui.ink,
+                contents: "Cache duration",
+                font-size: metric.size.sm,
+                font-family: metric.family.latin,
+                font-style: "Medium",
+                line-height: 1.18
+              }
+            }
+
+            cacheDuration = frame {
+              width: 364.42px,
+              height: 37.7px,
+              fill: color.ui.track,
+              border: color.ui.trackBorder,
+              corner-radius: metric.radius.md,
+              overflow: .clip,
+              children: [
+                segmentedControlIndicator,
+                segmentedControlControl,
+                segmentedControlControl2,
+                segmentedControlControl3,
+                segmentedControlControl4,
+                segmentedControlControl5
+              ],
+
+              segmentedControlIndicator = frame {
+                left: 139.51px,
+                top: 5.04px,
+                width: 73.47px,
+                height: 27.91px,
+                fill: color.ui.selected,
+                shadow: [
+                  {
+                    drop-shadow: {
+                      color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+                      offset: point(0px, 1px),
+                      blur-radius: 2px,
+                      spread: 0px
+                    }
+                  },
+                  {
+                    drop-shadow: {
+                      color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+                      offset: point(0px, 1px),
+                      blur-radius: 3px,
+                      spread: 0px
+                    }
+                  }
+                ],
+                corner-radius: 5px
+              }
+
+              segmentedControlControl = frame {
+                left: 5px,
+                top: 5px,
+                width: 63.55px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 63.55px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 43.55px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "7 days",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl2 = frame {
+                left: 68.55px,
+                top: 5px,
+                width: 71.12px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 71.12px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 51.12px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "15 days",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl3 = frame {
+                left: 139.67px,
+                top: 5px,
+                width: 73.55px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 73.55px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 53.55px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.accentInk,
+                      contents: "30 days",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl4 = frame {
+                left: 213.23px,
+                top: 5px,
+                width: 73.79px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 73.79px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 53.79px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "90 days",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl5 = frame {
+                left: 287.02px,
+                top: 5px,
+                width: 72.41px,
+                height: 27.7px,
+                children: custom,
+
+                custom = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 72.41px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 52.41px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "Custom",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          stack2 = frame {
+            width: 1044px,
+            height: 65.99px,
+            layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+            children: [description, expiry],
+
+            description = frame {
+              width: 1044px,
+              height: 20.3px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 1.5px,
+                fill: color.ui.ink,
+                contents: "Expiry",
+                font-size: metric.size.sm,
+                font-family: metric.family.latin,
+                font-style: "Medium",
+                line-height: 1.18
+              }
+            }
+
+            expiry = frame {
+              width: 233.26px,
+              height: 37.7px,
+              fill: color.ui.track,
+              border: color.ui.trackBorder,
+              corner-radius: metric.radius.md,
+              overflow: .clip,
+              children: [
+                segmentedControlIndicator,
+                segmentedControlControl,
+                segmentedControlControl2
+              ],
+
+              segmentedControlIndicator = frame {
+                left: 4.99px,
+                top: 5.04px,
+                width: 113.05px,
+                height: 27.91px,
+                fill: color.ui.selected,
+                shadow: [
+                  {
+                    drop-shadow: {
+                      color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+                      offset: point(0px, 1px),
+                      blur-radius: 2px,
+                      spread: 0px
+                    }
+                  },
+                  {
+                    drop-shadow: {
+                      color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+                      offset: point(0px, 1px),
+                      blur-radius: 3px,
+                      spread: 0px
+                    }
+                  }
+                ],
+                corner-radius: 5px
+              }
+
+              segmentedControlControl = frame {
+                left: 5px,
+                top: 5px,
+                width: 113.19px,
+                height: 27.7px,
+                children: renewOnUse,
+
+                renewOnUse = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 113.19px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 93.19px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.accentInk,
+                      contents: "Renew on use",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl2 = frame {
+                left: 118.19px,
+                top: 5px,
+                width: 110.07px,
+                height: 27.7px,
+                children: fixedLifetime,
+
+                fixedLifetime = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 110.07px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 90.07px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "Fixed lifetime",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          cachePolicyNote = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Using an entry renews it only if more than 24 hours have passed since it was saved or last renewed (12 hours for a one-day duration).",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+
+        stack2 = frame {
+          width: 1044px,
+          height: 209.59px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.sm
+            }
+          },
+          children: [panel, panel2],
+
+          panel = frame {
+            width: 1044px,
+            height: 98.8px,
+            fill: color.ui.paper,
+            border: color.ui.rule,
+            corner-radius: metric.radius.panel,
+            children: row,
+
+            row = frame {
+              left: 17px,
+              top: 17px,
+              width: 1010px,
+              height: 64.8px,
+              layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
+              children: [stack, clear],
+
+              stack = frame {
+                width: 924.37px,
+                height: 64.8px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.hair
+                  }
+                },
+                children: [description, description2, cacheCountPage],
+
+                description = frame {
+                  width: 924.37px,
+                  height: 24.8px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2.5px,
+                    fill: color.ui.ink,
+                    contents: "Web pages",
+                    font-size: metric.size.md,
+                    font-family: metric.family.latin,
+                    font-style: "Bold",
+                    line-height: 1.19
+                  }
+                }
+
+                description2 = frame {
+                  width: 924.37px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "Results from page, selection, and input translation.",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.latin,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+
+                cacheCountPage = frame {
+                  width: 924.37px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "Entries: 0",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.latin,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+              }
+
+              clear = frame : libButtons.disabledAction {
+                width: 73.63px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "Clear",
+                  font-family: metric.family.latin,
+                  font-style: "Bold"
+                }
+              }
+            }
+          }
+
+          panel2 = frame {
+            width: 1044px,
+            height: 98.8px,
+            fill: color.ui.paper,
+            border: color.ui.rule,
+            corner-radius: metric.radius.panel,
+            children: row,
+
+            row = frame {
+              left: 17px,
+              top: 17px,
+              width: 1010px,
+              height: 64.8px,
+              layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
+              children: [stack, clear],
+
+              stack = frame {
+                width: 924.37px,
+                height: 64.8px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.hair
+                  }
+                },
+                children: [description, description2, cacheCountSubtitle],
+
+                description = frame {
+                  width: 924.37px,
+                  height: 24.8px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2.5px,
+                    fill: color.ui.ink,
+                    contents: "Video subtitles",
+                    font-size: metric.size.md,
+                    font-family: metric.family.latin,
+                    font-style: "Bold",
+                    line-height: 1.19
+                  }
+                }
+
+                description2 = frame {
+                  width: 924.37px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "Translated video subtitles.",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.latin,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+
+                cacheCountSubtitle = frame {
+                  width: 924.37px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "Entries: 0",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.latin,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+              }
+
+              clear = frame : libButtons.disabledAction {
+                width: 73.63px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "Clear",
+                  font-family: metric.family.latin,
+                  font-style: "Bold"
+                }
+              }
+            }
+          }
+        }
+
+        row = frame {
+          width: 1044px,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 0px, 0px, 951.31px],
+          children: clearAll,
+
+          clearAll = frame : libButtons.disabledAction {
+            width: 92.69px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "Clear all",
+              font-family: metric.family.latin,
+              font-style: "Bold"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationEnglish.signature {
+    left: 32px,
+    top: 870px
+  }
+}

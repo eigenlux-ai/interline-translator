@@ -1,0 +1,3072 @@
+import "tokens/colors.elyx" as color
+import "tokens/palette.elyx" as palette
+import "tokens/metrics.elyx" as metric
+import "controls/buttons.elyx" as actions
+import "controls/fields.elyx" as fields
+import "resources/assets/selectArrows.svg" as symbolSelectArrows
+import "controls/switches.elyx" as choices
+import "controls/segments.elyx" as modes
+import "controls/seal.elyx" as seals
+import "blocks/style-preview.elyx" as preview
+import "resources/assets/check.svg" as symbolCheck
+import "blocks/input.elyx" as inputHint
+import "resources/assets/petalLoader.svg" as symbolPetalLoader
+import "resources/assets/volume.svg" as symbolVolume
+import "resources/assets/copy.svg" as symbolCopy
+import "resources/assets/close.svg" as symbolClose
+import "resources/assets/refresh.svg" as symbolRefresh
+import "resources/assets/pin.svg" as symbolPin
+import "resources/assets/sparkles.svg" as symbolSparkles
+import "resources/assets/gear.svg" as symbolGear
+import "resources/assets/captions.svg" as symbolCaptions
+import "resources/assets/brush.svg" as symbolBrush
+import "resources/assets/book.svg" as symbolBook
+import "resources/assets/engine.svg" as symbolEngine
+import "resources/assets/globe.svg" as symbolGlobe
+import "resources/assets/database.svg" as symbolDatabase
+import "resources/assets/archive.svg" as symbolArchive
+import "resources/assets/infoCircle.svg" as symbolInfoCircle
+import "resources/assets/plus.svg" as symbolPlus
+import "resources/assets/trash.svg" as symbolTrash
+import "resources/assets/search.svg" as symbolSearch
+import "resources/assets/chevron.svg" as symbolChevron
+import "resources/assets/checkCircle.svg" as symbolCheckCircle
+import "resources/assets/icon.png" as artwork
+import "tokens/website.elyx" as site
+import "controls/react-icons.elyx" as library
+
+WebsiteColors = frame {
+  meta: {code: "website/style.css"},
+  left: 1200px,
+  top: 1017px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.md}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [page, surface, section, ink, muted, accent, closing],
+
+  page = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [colorSample, nameTag],
+
+    colorSample = frame {
+      width: 64px,
+      height: 24px,
+      fill: site.brand.page,
+      border: color.ui.hair,
+      corner-radius: metric.radius.xs
+    }
+
+    nameTag = text {
+      fill: color.ui.soft,
+      contents: "page",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+  }
+
+  surface = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [colorSample, nameTag],
+
+    colorSample = frame {
+      width: 64px,
+      height: 24px,
+      fill: site.brand.surface,
+      border: color.ui.hair,
+      corner-radius: metric.radius.xs
+    }
+
+    nameTag = text {
+      fill: color.ui.soft,
+      contents: "surface",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+  }
+
+  section = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [colorSample, nameTag],
+
+    colorSample = frame {
+      width: 64px,
+      height: 24px,
+      fill: site.brand.section,
+      border: color.ui.hair,
+      corner-radius: metric.radius.xs
+    }
+
+    nameTag = text {
+      fill: color.ui.soft,
+      contents: "section",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+  }
+
+  ink = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [colorSample, nameTag],
+
+    colorSample = frame {
+      width: 64px,
+      height: 24px,
+      fill: site.brand.ink,
+      border: color.ui.hair,
+      corner-radius: metric.radius.xs
+    }
+
+    nameTag = text {
+      fill: color.ui.soft,
+      contents: "ink",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+  }
+
+  muted = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [colorSample, nameTag],
+
+    colorSample = frame {
+      width: 64px,
+      height: 24px,
+      fill: site.brand.muted,
+      border: color.ui.hair,
+      corner-radius: metric.radius.xs
+    }
+
+    nameTag = text {
+      fill: color.ui.soft,
+      contents: "muted",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+  }
+
+  accent = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [colorSample, nameTag],
+
+    colorSample = frame {
+      width: 64px,
+      height: 24px,
+      fill: site.brand.accent,
+      border: color.ui.hair,
+      corner-radius: metric.radius.xs
+    }
+
+    nameTag = text {
+      fill: color.ui.soft,
+      contents: "accent",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+  }
+
+  closing = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [colorSample, nameTag],
+
+    colorSample = frame {
+      width: 64px,
+      height: 24px,
+      fill: site.brand.closing,
+      border: color.ui.hair,
+      corner-radius: metric.radius.xs
+    }
+
+    nameTag = text {
+      fill: color.ui.soft,
+      contents: "closing",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+  }
+}
+
+SemanticColors = frame {
+  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: 26px}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [lightAndDarkSurfaces, typography, brand, feedback],
+
+  lightAndDarkSurfaces = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.control}},
+    children: [paper, raised, reading, selection, track],
+
+    paper = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.paper,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "paper",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    raised = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.raised,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "raised",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    reading = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.reading,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "reading",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    selection = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.selection,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "selection",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    track = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.track,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "track",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+
+  typography = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.control}},
+    children: [ink, soft, faint, gloss, border],
+
+    ink = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.ink,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "ink",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    soft = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.soft,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "soft",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    faint = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.faint,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "faint",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    gloss = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.gloss,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "gloss",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    border = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.border,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "border",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+
+  brand = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.control}},
+    children: [action, actionHover, accentInk, accentLight, focus],
+
+    action = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.action,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "action",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    actionHover = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.actionHover,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "actionHover",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    accentInk = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.accentInk,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "accentInk",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    accentLight = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.accentLight,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "accentLight",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    focus = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.focus,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "focus",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+
+  feedback = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.control}},
+    children: [danger, dangerFill, dangerText, disabled, switchOff],
+
+    danger = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.danger,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "danger",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    dangerFill = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.dangerFill,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "dangerFill",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    dangerText = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.dangerText,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "dangerText",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    disabled = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.disabled,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "disabled",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    switchOff = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 108px,
+        height: 58px,
+        fill: color.ui.switchOff,
+        border: color.ui.hair,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "switchOff",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+TypeScale = frame {
+  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
+  left: 828px,
+  top: 0px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.lg}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [identity, heading, title, body, caption, source, gloss, mono],
+
+  identity = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
+    children: [logo, chinese, english],
+
+    logo = asset {
+      width: 36px,
+      height: 36px,
+      contents: artwork
+    }
+
+    chinese = text {
+      fill: color.ui.accentInk,
+      contents: "行间",
+      font-size: metric.size.heading,
+      font-family: metric.family.song,
+      font-style: "Regular"
+    }
+
+    english = text {
+      fill: color.ui.ink,
+      contents: "Interline",
+      font-size: metric.size.brand,
+      font-family: metric.family.brand,
+      font-style: "Bold"
+    }
+  }
+
+  heading = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [tokenLabel, title],
+
+    tokenLabel = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 155px,
+      layout: {stack: {align-items: .center}},
+      children: label,
+
+      label = text {
+        fill: color.ui.soft,
+        contents: "heading  28 / 35",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    title = text {
+      fill: color.ui.ink,
+      contents: "翻译引擎",
+      font-size: metric.size.heading,
+      font-family: metric.family.ui,
+      font-style: "Semibold",
+      line-height: metric.leading.heading
+    }
+  }
+
+  title = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [tokenLabel, title],
+
+    tokenLabel = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 155px,
+      layout: {stack: {align-items: .center}},
+      children: label,
+
+      label = text {
+        fill: color.ui.soft,
+        contents: "title    16 / 22",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    title = text {
+      fill: color.ui.ink,
+      contents: "输入框翻译",
+      font-size: metric.size.md,
+      font-family: metric.family.ui,
+      font-style: "Semibold",
+      line-height: metric.leading.label
+    }
+  }
+
+  body = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [tokenLabel, body],
+
+    tokenLabel = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 155px,
+      layout: {stack: {align-items: .center}},
+      children: label,
+
+      label = text {
+        fill: color.ui.soft,
+        contents: "body     14 / 21",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    body = text {
+      fill: color.ui.ink,
+      contents: "无需翻译的语言",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Medium",
+      line-height: metric.leading.body
+    }
+  }
+
+  caption = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [tokenLabel, caption],
+
+    tokenLabel = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 155px,
+      layout: {stack: {align-items: .center}},
+      children: label,
+
+      label = text {
+        fill: color.ui.soft,
+        contents: "caption  12 / 18",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    caption = text {
+      fill: color.ui.soft,
+      contents: "更改自动保存",
+      font-size: metric.size.xs,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.body
+    }
+  }
+
+  source = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [tokenLabel, source],
+
+    tokenLabel = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 155px,
+      layout: {stack: {align-items: .center}},
+      children: label,
+
+      label = text {
+        fill: color.ui.soft,
+        contents: "source   18 / 30",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    source = text {
+      fill: color.ui.ink,
+      contents: "A slower way to read",
+      font-size: metric.size.lg,
+      font-family: metric.family.brand,
+      font-style: "Regular",
+      line-height: metric.leading.reading
+    }
+  }
+
+  gloss = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [tokenLabel, translation],
+
+    tokenLabel = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 155px,
+      layout: {stack: {align-items: .center}},
+      children: label,
+
+      label = text {
+        fill: color.ui.soft,
+        contents: "gloss    18 / 30",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    translation = text {
+      fill: color.ui.gloss,
+      contents: "落霞与孤鹜齐飞，秋水共长天一色。",
+      font-size: metric.size.lg,
+      font-family: metric.family.kai,
+      font-style: "Regular",
+      line-height: metric.leading.reading
+    }
+  }
+
+  mono = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [tokenLabel, engine],
+
+    tokenLabel = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 155px,
+      layout: {stack: {align-items: .center}},
+      children: label,
+
+      label = text {
+        fill: color.ui.soft,
+        contents: "mono     12 / 18",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    engine = text {
+      fill: color.ui.soft,
+      contents: "Google Translate (free)",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular",
+      line-height: metric.leading.body
+    }
+  }
+}
+
+export Controls = frame {
+  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
+  left: 1692px,
+  top: 0px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [
+    actionTypes,
+    actionStates,
+    options,
+    exampleFields,
+    fieldStates,
+    displayModes,
+    appearance,
+    retention
+  ],
+
+  actionTypes = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.xl}},
+    children: [primary, light, outline, subtle, destructive],
+
+    primary = frame : actions.primaryAction {}
+
+    light = frame : actions.lightAction {}
+
+    outline = frame : actions.outlineAction {}
+
+    subtle = frame : actions.subtleAction {}
+
+    destructive = frame : actions.destructiveAction {}
+  }
+
+  actionStates = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.page}},
+    children: [primary, hovered, focused, disabled],
+
+    primary = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame : actions.primaryAction {}
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "primary",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    hovered = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame : actions.hoveredAction {}
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "hovered",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    focused = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame : actions.focusedAction {}
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "focused",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    disabled = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame : actions.disabledAction {}
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "disabled",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+
+  options = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.xl}},
+    children: [switchOff, switchOn, disabledOff, disabledOn, radioOff, radioOn],
+
+    switchOff = frame : choices.switchOff {}
+
+    switchOn = frame : choices.switchOn {}
+
+    disabledOff = frame : choices.disabledOff {}
+
+    disabledOn = frame : choices.disabledOn {}
+
+    radioOff = frame : choices.radioOff {}
+
+    radioOn = frame : choices.radioOn {}
+  }
+
+  exampleFields = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.lg}},
+    children: [language, pattern],
+
+    language = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+      children: [label, field],
+
+      label = text {
+        fill: color.ui.ink,
+        contents: "源语言",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium"
+      }
+
+      field = frame : fields.selectField {}
+    }
+
+    pattern = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+      children: [label, field],
+
+      label = text {
+        fill: color.ui.ink,
+        contents: "网站匹配规则",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium"
+      }
+
+      field = frame : fields.textField {}
+    }
+  }
+
+  fieldStates = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.lg}},
+    children: [focus, error],
+
+    focus = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame : fields.activeField {}
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "focus",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    error = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame : fields.invalidField {}
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "error",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+
+  displayModes = frame : modes.displayMode {}
+
+  appearance = frame : modes.appearance {}
+
+  retention = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [duration, renewal],
+
+    duration = frame : modes.retention {}
+
+    renewal = frame : modes.expiration {}
+  }
+}
+
+ColorRamps = frame {
+  meta: {code: "src/react-app/managers/VisualManager/color-ramps.ts"},
+  left: 0px,
+  top: 588px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.md}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [
+    cinnabarLight,
+    cinnabarDark,
+    sand,
+    charcoal,
+    dangerLight,
+    dangerDark
+  ],
+
+  cinnabarLight = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+    children: [rampName, swatches],
+
+    rampName = text {
+      fill: color.ui.soft,
+      contents: "cinnabarLight",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+
+    swatches = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+      children: [
+        shade0,
+        shade1,
+        shade2,
+        shade3,
+        shade4,
+        shade5,
+        shade6,
+        shade7,
+        shade8,
+        shade9
+      ],
+
+      shade0 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade0,
+        corner-radius: metric.radius.xs
+      }
+
+      shade1 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade1,
+        corner-radius: metric.radius.xs
+      }
+
+      shade2 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade2,
+        corner-radius: metric.radius.xs
+      }
+
+      shade3 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade3,
+        corner-radius: metric.radius.xs
+      }
+
+      shade4 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade4,
+        corner-radius: metric.radius.xs
+      }
+
+      shade5 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade5,
+        corner-radius: metric.radius.xs
+      }
+
+      shade6 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade6,
+        corner-radius: metric.radius.xs
+      }
+
+      shade7 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade7,
+        corner-radius: metric.radius.xs
+      }
+
+      shade8 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade8,
+        corner-radius: metric.radius.xs
+      }
+
+      shade9 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarLight.shade9,
+        corner-radius: metric.radius.xs
+      }
+    }
+  }
+
+  cinnabarDark = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+    children: [rampName, swatches],
+
+    rampName = text {
+      fill: color.ui.soft,
+      contents: "cinnabarDark",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+
+    swatches = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+      children: [
+        shade0,
+        shade1,
+        shade2,
+        shade3,
+        shade4,
+        shade5,
+        shade6,
+        shade7,
+        shade8,
+        shade9
+      ],
+
+      shade0 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade0,
+        corner-radius: metric.radius.xs
+      }
+
+      shade1 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade1,
+        corner-radius: metric.radius.xs
+      }
+
+      shade2 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade2,
+        corner-radius: metric.radius.xs
+      }
+
+      shade3 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade3,
+        corner-radius: metric.radius.xs
+      }
+
+      shade4 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade4,
+        corner-radius: metric.radius.xs
+      }
+
+      shade5 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade5,
+        corner-radius: metric.radius.xs
+      }
+
+      shade6 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade6,
+        corner-radius: metric.radius.xs
+      }
+
+      shade7 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade7,
+        corner-radius: metric.radius.xs
+      }
+
+      shade8 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade8,
+        corner-radius: metric.radius.xs
+      }
+
+      shade9 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.cinnabarDark.shade9,
+        corner-radius: metric.radius.xs
+      }
+    }
+  }
+
+  sand = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+    children: [rampName, swatches],
+
+    rampName = text {
+      fill: color.ui.soft,
+      contents: "sand",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+
+    swatches = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+      children: [
+        shade0,
+        shade1,
+        shade2,
+        shade3,
+        shade4,
+        shade5,
+        shade6,
+        shade7,
+        shade8,
+        shade9
+      ],
+
+      shade0 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade0,
+        corner-radius: metric.radius.xs
+      }
+
+      shade1 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade1,
+        corner-radius: metric.radius.xs
+      }
+
+      shade2 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade2,
+        corner-radius: metric.radius.xs
+      }
+
+      shade3 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade3,
+        corner-radius: metric.radius.xs
+      }
+
+      shade4 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade4,
+        corner-radius: metric.radius.xs
+      }
+
+      shade5 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade5,
+        corner-radius: metric.radius.xs
+      }
+
+      shade6 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade6,
+        corner-radius: metric.radius.xs
+      }
+
+      shade7 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade7,
+        corner-radius: metric.radius.xs
+      }
+
+      shade8 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade8,
+        corner-radius: metric.radius.xs
+      }
+
+      shade9 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.sand.shade9,
+        corner-radius: metric.radius.xs
+      }
+    }
+  }
+
+  charcoal = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+    children: [rampName, swatches],
+
+    rampName = text {
+      fill: color.ui.soft,
+      contents: "charcoal",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+
+    swatches = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+      children: [
+        shade0,
+        shade1,
+        shade2,
+        shade3,
+        shade4,
+        shade5,
+        shade6,
+        shade7,
+        shade8,
+        shade9
+      ],
+
+      shade0 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade0,
+        corner-radius: metric.radius.xs
+      }
+
+      shade1 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade1,
+        corner-radius: metric.radius.xs
+      }
+
+      shade2 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade2,
+        corner-radius: metric.radius.xs
+      }
+
+      shade3 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade3,
+        corner-radius: metric.radius.xs
+      }
+
+      shade4 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade4,
+        corner-radius: metric.radius.xs
+      }
+
+      shade5 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade5,
+        corner-radius: metric.radius.xs
+      }
+
+      shade6 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade6,
+        corner-radius: metric.radius.xs
+      }
+
+      shade7 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade7,
+        corner-radius: metric.radius.xs
+      }
+
+      shade8 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade8,
+        corner-radius: metric.radius.xs
+      }
+
+      shade9 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.charcoal.shade9,
+        corner-radius: metric.radius.xs
+      }
+    }
+  }
+
+  dangerLight = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+    children: [rampName, swatches],
+
+    rampName = text {
+      fill: color.ui.soft,
+      contents: "dangerLight",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+
+    swatches = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+      children: [
+        shade0,
+        shade1,
+        shade2,
+        shade3,
+        shade4,
+        shade5,
+        shade6,
+        shade7,
+        shade8,
+        shade9
+      ],
+
+      shade0 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade0,
+        corner-radius: metric.radius.xs
+      }
+
+      shade1 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade1,
+        corner-radius: metric.radius.xs
+      }
+
+      shade2 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade2,
+        corner-radius: metric.radius.xs
+      }
+
+      shade3 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade3,
+        corner-radius: metric.radius.xs
+      }
+
+      shade4 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade4,
+        corner-radius: metric.radius.xs
+      }
+
+      shade5 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade5,
+        corner-radius: metric.radius.xs
+      }
+
+      shade6 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade6,
+        corner-radius: metric.radius.xs
+      }
+
+      shade7 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade7,
+        corner-radius: metric.radius.xs
+      }
+
+      shade8 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade8,
+        corner-radius: metric.radius.xs
+      }
+
+      shade9 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerLight.shade9,
+        corner-radius: metric.radius.xs
+      }
+    }
+  }
+
+  dangerDark = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+    children: [rampName, swatches],
+
+    rampName = text {
+      fill: color.ui.soft,
+      contents: "dangerDark",
+      font-size: metric.size.xs,
+      font-family: metric.family.mono,
+      font-style: "Regular"
+    }
+
+    swatches = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+      children: [
+        shade0,
+        shade1,
+        shade2,
+        shade3,
+        shade4,
+        shade5,
+        shade6,
+        shade7,
+        shade8,
+        shade9
+      ],
+
+      shade0 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade0,
+        corner-radius: metric.radius.xs
+      }
+
+      shade1 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade1,
+        corner-radius: metric.radius.xs
+      }
+
+      shade2 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade2,
+        corner-radius: metric.radius.xs
+      }
+
+      shade3 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade3,
+        corner-radius: metric.radius.xs
+      }
+
+      shade4 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade4,
+        corner-radius: metric.radius.xs
+      }
+
+      shade5 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade5,
+        corner-radius: metric.radius.xs
+      }
+
+      shade6 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade6,
+        corner-radius: metric.radius.xs
+      }
+
+      shade7 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade7,
+        corner-radius: metric.radius.xs
+      }
+
+      shade8 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade8,
+        corner-radius: metric.radius.xs
+      }
+
+      shade9 = frame {
+        width: 56px,
+        height: 42px,
+        fill: palette.dangerDark.shade9,
+        corner-radius: metric.radius.xs
+      }
+    }
+  }
+}
+
+SpacingRadiusElevation = frame {
+  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
+  left: 828px,
+  top: 548px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.page}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [radii, spaces, elevation],
+
+  radii = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
+    children: [xs, sm, md, panel, lg, sheet, xl],
+
+    xs = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 80px,
+        height: 56px,
+        fill: color.ui.selection,
+        border: color.ui.border,
+        corner-radius: metric.radius.xs
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "xs 4",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    sm = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 80px,
+        height: 56px,
+        fill: color.ui.selection,
+        border: color.ui.border,
+        corner-radius: metric.radius.sm
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "sm 6",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    md = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 80px,
+        height: 56px,
+        fill: color.ui.selection,
+        border: color.ui.border,
+        corner-radius: metric.radius.md
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "md 9",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    panel = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 80px,
+        height: 56px,
+        fill: color.ui.selection,
+        border: color.ui.border,
+        corner-radius: metric.radius.panel
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "panel 12",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    lg = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 80px,
+        height: 56px,
+        fill: color.ui.selection,
+        border: color.ui.border,
+        corner-radius: metric.radius.lg
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "lg 14",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    sheet = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 80px,
+        height: 56px,
+        fill: color.ui.selection,
+        border: color.ui.border,
+        corner-radius: metric.radius.sheet
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "sheet 16",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    xl = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 80px,
+        height: 56px,
+        fill: color.ui.selection,
+        border: color.ui.border,
+        corner-radius: metric.radius.xl
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "xl 20",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+
+  spaces = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    children: [
+      tiny,
+      compact,
+      xs,
+      small,
+      sm,
+      control,
+      md,
+      lg,
+      xl,
+      page,
+      column,
+      wide
+    ],
+
+    tiny = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.tiny,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "4px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    compact = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.compact,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "6px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    xs = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.xs,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "8px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    small = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.small,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "10px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    sm = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.sm,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "12px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    control = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.control,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "14px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    md = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.md,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "16px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    lg = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.lg,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "20px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    xl = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.xl,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "24px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    page = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.page,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "32px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    column = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.column,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "36px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    wide = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: metric.space.wide,
+        height: 28px,
+        fill: color.ui.accentInk,
+        corner-radius: 1px
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "48px",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+
+  elevation = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.xl}},
+    children: [xs, sm, md, lg, xl],
+
+    xs = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 100px,
+        height: 58px,
+        fill: color.ui.raised,
+        shadow: [
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 4%),
+              offset: point(0px, 1px),
+              blur-radius: 2px,
+              spread: 0px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 6%),
+              offset: point(0px, 1px),
+              blur-radius: 3px,
+              spread: 0px
+            }
+          }
+        ],
+        corner-radius: metric.radius.md
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "xs",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    sm = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 100px,
+        height: 58px,
+        fill: color.ui.raised,
+        shadow: [
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 5%),
+              offset: point(0px, 1px),
+              blur-radius: 2px,
+              spread: 0px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 8%),
+              offset: point(0px, 4px),
+              blur-radius: 12px,
+              spread: -2px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 4%),
+              offset: point(0px, 2px),
+              blur-radius: 6px,
+              spread: -1px
+            }
+          }
+        ],
+        corner-radius: metric.radius.md
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "sm",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    md = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 100px,
+        height: 58px,
+        fill: color.ui.raised,
+        shadow: [
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 5%),
+              offset: point(0px, 1px),
+              blur-radius: 3px,
+              spread: 0px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 14%),
+              offset: point(0px, 8px),
+              blur-radius: 24px,
+              spread: -6px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 6%),
+              offset: point(0px, 3px),
+              blur-radius: 8px,
+              spread: -2px
+            }
+          }
+        ],
+        corner-radius: metric.radius.md
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "md",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    lg = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 100px,
+        height: 58px,
+        fill: color.ui.raised,
+        shadow: [
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 5%),
+              offset: point(0px, 2px),
+              blur-radius: 4px,
+              spread: 0px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 18%),
+              offset: point(0px, 16px),
+              blur-radius: 36px,
+              spread: -8px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 8%),
+              offset: point(0px, 4px),
+              blur-radius: 12px,
+              spread: -2px
+            }
+          }
+        ],
+        corner-radius: metric.radius.md
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "lg",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+
+    xl = frame {
+      width: .auto,
+      height: .auto,
+      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      children: [example, tokenLabel],
+
+      example = frame {
+        width: 100px,
+        height: 58px,
+        fill: color.ui.raised,
+        shadow: [
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 6%),
+              offset: point(0px, 4px),
+              blur-radius: 8px,
+              spread: 0px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 24%),
+              offset: point(0px, 24px),
+              blur-radius: 52px,
+              spread: -12px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(31.7647%, 21.5686%, 12.1569%, 10%),
+              offset: point(0px, 6px),
+              blur-radius: 16px,
+              spread: -4px
+            }
+          }
+        ],
+        corner-radius: metric.radius.md
+      }
+
+      tokenLabel = text {
+        fill: color.ui.soft,
+        contents: "xl",
+        font-size: metric.size.xs,
+        font-family: metric.family.mono,
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+Glyphs = frame {
+  meta: {code: "src/react-app/components/icons.tsx"},
+  left: 0px,
+  top: 1240px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.page}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [row0, row8, row16],
+
+  row0 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 25px}},
+    children: [gear, captions, brush, book, engine, globe, database, archive],
+
+    gear = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolGear
+      }
+    }
+
+    captions = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolCaptions
+      }
+    }
+
+    brush = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolBrush
+      }
+    }
+
+    book = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolBook
+      }
+    }
+
+    engine = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolEngine
+      }
+    }
+
+    globe = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolGlobe
+      }
+    }
+
+    database = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolDatabase
+      }
+    }
+
+    archive = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolArchive
+      }
+    }
+  }
+
+  row8 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 25px}},
+    children: [infoCircle, copy, volume, pin, refresh, close, check, search],
+
+    infoCircle = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolInfoCircle
+      }
+    }
+
+    copy = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolCopy
+      }
+    }
+
+    volume = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolVolume
+      }
+    }
+
+    pin = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolPin
+      }
+    }
+
+    refresh = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolRefresh
+      }
+    }
+
+    close = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolClose
+      }
+    }
+
+    check = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolCheck
+      }
+    }
+
+    search = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolSearch
+      }
+    }
+  }
+
+  row16 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 25px}},
+    children: [
+      plus,
+      trash,
+      selectArrows,
+      sparkles,
+      checkCircle,
+      chevron,
+      petalLoader
+    ],
+
+    plus = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolPlus
+      }
+    }
+
+    trash = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolTrash
+      }
+    }
+
+    selectArrows = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolSelectArrows
+      }
+    }
+
+    sparkles = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolSparkles
+      }
+    }
+
+    checkCircle = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolCheckCircle
+      }
+    }
+
+    chevron = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolChevron
+      }
+    }
+
+    petalLoader = frame {
+      width: .auto,
+      height: .auto,
+      min-width: 40px,
+      layout: {stack: {align-items: .center}},
+      children: glyph,
+
+      glyph = asset {
+        width: 20px,
+        height: 20px,
+        fill: color.ui.ink,
+        contents: symbolPetalLoader
+      }
+    }
+  }
+}
+
+TranslationStyles = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 1692px,
+  top: 745px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.control}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [
+    appearance1,
+    appearance2,
+    appearance3,
+    appearance4,
+    appearance5,
+    appearance6
+  ],
+
+  appearance1 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: metric.space.control}},
+    children: [blendSample, dimSample],
+
+    blendSample = frame : preview.blendSample {}
+
+    dimSample = frame : preview.dimSample {}
+  }
+
+  appearance2 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: metric.space.control}},
+    children: [underlineSample, dashedSample],
+
+    underlineSample = frame : preview.underlineSample {}
+
+    dashedSample = frame : preview.dashedSample {}
+  }
+
+  appearance3 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: metric.space.control}},
+    children: [dottedSample, wavySample],
+
+    dottedSample = frame : preview.dottedSample {}
+
+    wavySample = frame : preview.wavySample {}
+  }
+
+  appearance4 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: metric.space.control}},
+    children: [highlightSample, blockquoteSample],
+
+    highlightSample = frame : preview.highlightSample {}
+
+    blockquoteSample = frame : preview.blockquoteSample {}
+  }
+
+  appearance5 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: metric.space.control}},
+    children: [cardSample, blurSample],
+
+    cardSample = frame : preview.cardSample {}
+
+    blurSample = frame : preview.blurSample {}
+  }
+
+  appearance6 = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: metric.space.control}},
+    children: [kaiPreview, inheritPreview],
+
+    kaiPreview = frame : preview.kaiPreview {}
+
+    inheritPreview = frame : preview.inheritPreview {}
+  }
+}
+
+InputAndLauncher = frame {
+  meta: {code: "src/dom/input/indicator.ts#InputHint"},
+  left: 828px,
+  top: 1017px,
+  width: .auto,
+  height: .auto,
+  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+  fill: color.ui.raised,
+  border: color.ui.rule,
+  corner-radius: metric.radius.sheet,
+  padding: metric.space.page,
+  children: [sealStates, triggerCount, translation, undo, failure],
+
+  sealStates = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: 26px}},
+    children: [idleSeal, activeSeal, panelTrigger],
+
+    idleSeal = frame : seals.idleSeal {}
+
+    activeSeal = frame : seals.activeSeal {}
+
+    panelTrigger = frame : seals.panelTrigger {}
+  }
+
+  triggerCount = frame : modes.spaceCount {}
+
+  translation = frame : inputHint.translating {}
+
+  undo = frame : inputHint.undoTranslation {}
+
+  failure = frame : inputHint.failedTranslation {}
+}
+
+ReactIcons = frame : library.reactIcons {
+  left: 0px,
+  top: 1680px
+}

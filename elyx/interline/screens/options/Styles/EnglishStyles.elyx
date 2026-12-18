@@ -1,0 +1,974 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "controls/buttons.elyx" as libButtons
+import "controls/fields.elyx" as libFields
+import "resources/assets/plus.svg" as artPlus
+import "controls/switches.elyx" as libSwitches
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "blocks/navigation-english.elyx" as libNavigationEnglish
+
+export EnglishStyles = frame {
+  meta: {
+    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationEnglish.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 176.2px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [tab, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9],
+
+      tab = frame : libNavigationEnglish.generalItem {
+        connections[0].target: libEnglishSettings.EnglishSettings
+      }
+
+      tab2 = frame : libNavigationEnglish.subtitlesItem {
+        connections[0].target: libEnglishSubtitles.EnglishSubtitles
+      }
+
+      tab3 = frame : libNavigationEnglish.stylesItemActive {}
+
+      tab4 = frame : libNavigationEnglish.glossaryItem {
+        connections[0].target: libEnglishGlossary.EnglishGlossary
+      }
+
+      tab5 = frame : libNavigationEnglish.providersItem {
+        connections[0].target: libEnglishProviders.EnglishProviders
+      }
+
+      tab6 = frame : libNavigationEnglish.sitesItem {
+        connections[0].target: libEnglishSites.EnglishSites
+      }
+
+      tab7 = frame : libNavigationEnglish.cacheItem {
+        connections[0].target: libEnglishCache.EnglishCache
+      }
+
+      tab8 = frame : libNavigationEnglish.backupItem {
+        connections[0].target: libEnglishBackup.EnglishBackup
+      }
+
+      tab9 = frame : libNavigationEnglish.aboutItem {
+        connections[0].target: libEnglishAbout.EnglishAbout
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 675.99px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 1044px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 1044px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "Translation styles",
+              font-size: metric.size.heading,
+              font-family: metric.family.latin,
+              font-style: "Bold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Shape tone, register, and word choice with natural language — the active style applies to page, selection, and input translation alike.",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 585.99px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [faithfulTranslateWit, row, stack, stack2],
+
+        faithfulTranslateWit = frame {
+          width: 1044px,
+          height: 315px,
+          children: faithfulTranslateWit,
+
+          faithfulTranslateWit = frame {
+            left: 0px,
+            top: 0px,
+            width: 1044px,
+            height: 315px,
+            children: styleGrid,
+
+            styleGrid = frame {
+              left: 0px,
+              top: 0px,
+              width: 1044px,
+              height: 315px,
+              children: [styleRow, styleRow2, styleRow3, styleRow4, styleRow5],
+
+              styleRow = frame {
+                left: 0px,
+                top: 0px,
+                width: 1044px,
+                height: 85px,
+                layout: {stack: {align-items: .center}},
+                fill: color.ui.selection,
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: radio,
+
+                radio = frame {
+                  width: 1010px,
+                  height: 51px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 1010px,
+                    height: 51px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOn {}
+
+                    radioLabelWrapper = frame {
+                      width: 324.05px,
+                      height: 51px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [faithful, radioDescription],
+
+                      faithful = frame {
+                        width: 324.05px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "Faithful",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 324.05px,
+                        height: 18px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "Translate without additional style instructions (default).",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              styleRow2 = frame {
+                left: 0px,
+                top: 97px,
+                width: 516px,
+                height: 103px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 389.84px,
+                  height: 69px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 389.84px,
+                    height: 69px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 369.84px,
+                      height: 69px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [colloquial, radioDescription],
+
+                      colloquial = frame {
+                        width: 369.84px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "Colloquial",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 369.84px,
+                        height: 36px,
+                        children: [label, label2],
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "Natural, conversational wording and short sentences, without ",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+
+                        label2 = text {
+                          left: 12px,
+                          top: 20px,
+                          fill: color.ui.soft,
+                          contents: "stiff literal translations.",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 82.16px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+
+                  label {
+                    contents: "Duplicate",
+                    font-family: metric.family.latin,
+                    font-style: "Bold"
+                  }
+                }
+              }
+
+              styleRow3 = frame {
+                left: 528px,
+                top: 97px,
+                width: 516px,
+                height: 103px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 389.84px,
+                  height: 69px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 389.84px,
+                    height: 69px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 369.84px,
+                      height: 69px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [academic, radioDescription],
+
+                      academic = frame {
+                        width: 369.84px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "Academic",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 369.84px,
+                        height: 36px,
+                        children: [label, label2],
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "Formal language and precise terminology, preserving the ",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+
+                        label2 = text {
+                          left: 12px,
+                          top: 20px,
+                          fill: color.ui.soft,
+                          contents: "original qualifications and uncertainty.",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 82.16px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+
+                  label {
+                    contents: "Duplicate",
+                    font-family: metric.family.latin,
+                    font-style: "Bold"
+                  }
+                }
+              }
+
+              styleRow4 = frame {
+                left: 0px,
+                top: 212px,
+                width: 516px,
+                height: 103px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 389.84px,
+                  height: 69px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 389.84px,
+                    height: 69px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 369.84px,
+                      height: 69px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [technical, radioDescription],
+
+                      technical = frame {
+                        width: 369.84px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "Technical",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 369.84px,
+                        height: 36px,
+                        children: [label, label2],
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "Keep API names and identifiers unchanged, use clear ",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+
+                        label2 = text {
+                          left: 12px,
+                          top: 20px,
+                          fill: color.ui.soft,
+                          contents: "instructions, and maintain consistent terminology.",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 82.16px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+
+                  label {
+                    contents: "Duplicate",
+                    font-family: metric.family.latin,
+                    font-style: "Bold"
+                  }
+                }
+              }
+
+              styleRow5 = frame {
+                left: 528px,
+                top: 212px,
+                width: 516px,
+                height: 103px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 389.84px,
+                  height: 69px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 389.84px,
+                    height: 69px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 369.84px,
+                      height: 69px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [literary, radioDescription],
+
+                      literary = frame {
+                        width: 369.84px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "Literary",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 369.84px,
+                        height: 36px,
+                        children: [label, label2],
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "Preserve the original voice, rhythm, and imagery with flexible ",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+
+                        label2 = text {
+                          left: 12px,
+                          top: 20px,
+                          fill: color.ui.soft,
+                          contents: "phrasing.",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 82.16px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+
+                  label {
+                    contents: "Duplicate",
+                    font-family: metric.family.latin,
+                    font-style: "Bold"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        row = frame {
+          width: 1044px,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          children: newStyle,
+
+          newStyle = frame : libButtons.lightAction {
+            width: 104.23px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "New style",
+              font-family: metric.family.latin,
+              font-style: "Bold"
+            }
+          }
+        }
+
+        stack = frame {
+          width: 1044px,
+          height: 111.99px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.xs
+            }
+          },
+          children: [description, description2, row],
+
+          description = frame {
+            width: 1044px,
+            height: 20.3px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1.5px,
+              fill: color.ui.ink,
+              contents: "Per-site style rules",
+              font-size: metric.size.sm,
+              font-family: metric.family.latin,
+              font-style: "Medium",
+              line-height: 1.18
+            }
+          }
+
+          description2 = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Assign styles to specific sites. The longest matching site pattern takes priority; otherwise, your default style applies.",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+
+          row = frame {
+            width: 1044px,
+            height: 57.7px,
+            children: [sitePattern, translationStyles, addRule],
+
+            sitePattern = frame {
+              left: 0px,
+              top: 0px,
+              width: 753.4px,
+              height: 57.7px,
+              layout: {stack: {direction: .column}},
+              children: [sitePattern, inputWrapper],
+
+              sitePattern = frame {
+                width: 77.54px,
+                height: 21.7px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 2.5px,
+                  fill: color.ui.ink,
+                  contents: "Site pattern",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.latin,
+                  font-style: "Medium",
+                  line-height: 1.18
+                }
+              }
+
+              inputWrapper = frame {
+                width: 753.4px,
+                height: metric.control.height,
+                children: inputInput,
+
+                inputInput = frame : libFields.textField {
+                  left: 0px,
+                  top: 0px,
+                  width: 753.4px
+                }
+              }
+            }
+
+            translationStyles = frame {
+              left: 763.4px,
+              top: 0px,
+              width: 160px,
+              height: 57.7px,
+              layout: {stack: {direction: .column}},
+              children: [translationStyles, inputWrapper],
+
+              translationStyles = frame {
+                width: 115.95px,
+                height: 21.7px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 2.5px,
+                  fill: color.ui.ink,
+                  contents: "Translation styles",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.latin,
+                  font-style: "Medium",
+                  line-height: 1.18
+                }
+              }
+
+              inputWrapper = frame : libFields.selectField {
+                width: 160px,
+
+                value {
+                  contents: "Colloquial",
+                  font-family: metric.family.latin
+                }
+              }
+            }
+
+            addRule = frame {
+              left: 933.4px,
+              top: 21.69px,
+              width: 110.6px,
+              height: 36px,
+              fill: color.ui.disabled,
+              corner-radius: metric.radius.sm,
+              overflow: .clip,
+              children: buttonInner,
+
+              buttonInner = frame {
+                left: 13px,
+                top: 1px,
+                width: 78.6px,
+                height: 34px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                children: [buttonSection, buttonLabel],
+
+                buttonSection = frame {
+                  width: 12px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: glyph,
+
+                  glyph = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: color.ui.faint,
+                    contents: artPlus
+                  }
+                }
+
+                buttonLabel = frame {
+                  width: 56.6px,
+                  height: 34px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 8.5px,
+                    fill: color.ui.faint,
+                    contents: "Add rule",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.latin,
+                    font-style: "Bold",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        stack2 = frame {
+          width: 1044px,
+          height: 51px,
+          layout: {stack: {direction: .column, align-items: .center}},
+          children: stack,
+
+          stack = frame {
+            width: 1044px,
+            height: 51px,
+            layout: {stack: {direction: .column, align-items: .center}},
+            children: switch,
+
+            switch = frame {
+              width: 1044px,
+              height: 51px,
+              children: expertModeCustomize,
+
+              expertModeCustomize = frame {
+                left: 0px,
+                top: 0px,
+                width: 1044px,
+                height: 51px,
+                layout: {stack: {}},
+                children: [switchTrack, switchLabelWrapper],
+
+                switchTrack = frame : libSwitches.switchOff {}
+
+                switchLabelWrapper = frame {
+                  width: 975.54px,
+                  height: 51px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: 5px
+                    }
+                  },
+                  children: [switchLabel, switchDescription],
+
+                  switchLabel = frame {
+                    width: 975.54px,
+                    height: 20px,
+                    children: label,
+
+                    label = text {
+                      left: 12px,
+                      top: 1.5px,
+                      fill: color.ui.ink,
+                      contents: "Expert mode",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+
+                  switchDescription = frame {
+                    width: 975.54px,
+                    height: 18px,
+                    children: label,
+
+                    label = text {
+                      left: 12px,
+                      top: 2px,
+                      fill: color.ui.soft,
+                      contents: "Customize the full prompt templates, for example by adding translation examples. Custom templates replace the style instructions for the corresponding translation mode.",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationEnglish.signature {
+    left: 32px,
+    top: 870px
+  }
+}

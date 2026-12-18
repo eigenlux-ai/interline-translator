@@ -1,0 +1,1337 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "resources/assets/gear.svg" as artGear
+import "resources/assets/captions.svg" as artCaptions
+import "resources/assets/brush.svg" as artBrush
+import "resources/assets/book.svg" as artBook
+import "resources/assets/engine.svg" as artEngine
+import "resources/assets/globe.svg" as artGlobe
+import "resources/assets/database.svg" as artDatabase
+import "resources/assets/archive.svg" as artArchive
+import "resources/assets/infoCircle.svg" as artInfoCircle
+
+export masthead = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 0px,
+  top: 0px,
+  width: metric.control.rail,
+  height: 121.8px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.sm}
+  },
+  padding: [metric.space.sm, 0px, 0px],
+  children: [wordmark, tagline],
+
+  wordmark = frame {
+    width: 200px,
+    height: 43.4px,
+    children: [gloss, brand],
+
+    gloss = frame {
+      left: 0px,
+      top: 0px,
+      width: 56px,
+      height: 43.4px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 5.5px,
+        fill: color.ui.accentInk,
+        contents: "行间",
+        font-size: metric.size.heading,
+        font-family: metric.family.song,
+        font-style: "Regular",
+        line-height: 1.12
+      }
+    }
+
+    brand = frame {
+      left: 66px,
+      top: 4.5px,
+      width: 110.03px,
+      height: 37.2px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 4.5px,
+        fill: color.ui.ink,
+        contents: "Interline",
+        font-size: metric.size.brand,
+        font-family: metric.family.brand,
+        font-style: "Bold",
+        line-height: 1.15
+      }
+    }
+  }
+
+  tagline = frame {
+    width: 200px,
+    height: 22.4px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2.5px,
+      fill: color.ui.soft,
+      contents: "为阅读而生的 AI 翻译 · 设置",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.18
+    }
+  }
+}
+
+export automaticSave = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 0px,
+  top: 220px,
+  width: metric.control.rail,
+  height: 82px,
+  layout: {
+    stack: {
+      direction: .column,
+      align-items: .center,
+      item-gap: metric.space.compact
+    }
+  },
+  padding: [metric.space.page, 0px, 0px],
+  children: [description, description2],
+
+  description = frame {
+    width: 196px,
+    height: 18px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "Interline · 行间",
+      font-size: metric.size.xs,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+
+  description2 = frame {
+    width: 196px,
+    height: 18px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "更改自动保存",
+      font-size: metric.size.xs,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+export signature = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 0px,
+  top: 390px,
+  width: metric.control.rail,
+  height: 58px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  padding: [metric.space.page, 0px, 0px],
+  children: description,
+
+  description = frame {
+    width: 196px,
+    height: 18px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "Interline · 行间",
+      font-size: metric.size.xs,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+@variants(generalItemActive)
+export generalItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 0px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artGear
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 58.31px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "通用",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 58.31px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "语言 · 外观",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export generalItemActive = frame : generalItem {
+  left: 660px,
+  top: 0px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(subtitlesItemActive)
+export subtitlesItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 114px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artCaptions
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 58.31px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "视频字幕",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 58.31px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "播放 · 翻译",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export subtitlesItemActive = frame : subtitlesItem {
+  left: 660px,
+  top: 114px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(stylesItemActive, stylesItemCount, stylesItemCountActive)
+export stylesItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 228px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artBrush
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 60px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "翻译风格",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 60px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "语气与文风",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export stylesItemActive = frame : stylesItem {
+  left: 660px,
+  top: 228px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(glossaryItemActive, glossaryItemCount, glossaryItemCountActive)
+export glossaryItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 342px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artBook
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 48px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "术语表",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 48px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "固定译法",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export glossaryItemActive = frame : glossaryItem {
+  left: 660px,
+  top: 342px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(providersItemActive)
+export providersItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 456px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artEngine
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center, item-gap: 90.13px}},
+    children: [navLabel, navCount],
+
+    navLabel = frame {
+      width: 70.31px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "引擎",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 70.31px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "服务商 · 密钥",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+
+    navCount = frame {
+      width: 7.56px,
+      height: 18.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 2px,
+        fill: color.ui.soft,
+        contents: "1",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+  }
+}
+
+export providersItemActive = frame : providersItem {
+  left: 660px,
+  top: 456px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(sitesItemActive, sitesItemCount, sitesItemCountActive)
+export sitesItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 570px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artGlobe
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 72px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "站点",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 72px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "网站专属规则",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export sitesItemActive = frame : sitesItem {
+  left: 660px,
+  top: 570px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(cacheItemActive)
+export cacheItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 684px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artDatabase
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 60px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "缓存",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 60px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "已缓存译文",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export cacheItemActive = frame : cacheItem {
+  left: 660px,
+  top: 684px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(backupItemActive)
+export backupItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 798px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artArchive
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 58.31px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "备份",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 58.31px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "导出 · 导入",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export backupItemActive = frame : backupItem {
+  left: 660px,
+  top: 798px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+@variants(aboutItemActive)
+export aboutItem = frame {
+  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
+  left: 336px,
+  top: 912px,
+  width: metric.control.rail,
+  height: metric.control.navItem,
+  children: [indicator, glyph, row],
+
+  indicator = frame {
+    left: 0px,
+    top: 8px,
+    width: metric.control.tick,
+    height: 40px,
+    display: .none,
+    fill: color.ui.accentInk,
+    corner-radius: 2px
+  }
+
+  glyph = asset {
+    left: 14px,
+    top: 20px,
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: color.ui.soft,
+    contents: artInfoCircle
+  }
+
+  row = frame {
+    left: 42px,
+    top: 10.25px,
+    width: 168px,
+    height: 35.5px,
+    layout: {stack: {align-items: .center}},
+    children: navLabel,
+
+    navLabel = frame {
+      width: 72px,
+      height: 35.5px,
+      children: [label, navHint],
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.soft,
+        contents: "关于",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+
+      navHint = frame {
+        left: 0px,
+        top: 20.5px,
+        width: 72px,
+        height: 15px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0.5px,
+          fill: color.ui.soft,
+          contents: "项目与许可证",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export aboutItemActive = frame : aboutItem {
+  left: 660px,
+  top: 912px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    display: .visible
+  }
+}
+
+export stylesItemCount = frame : stylesItem {
+  left: 1080px,
+  top: 228px,
+
+  row {
+    layout.stack.direction: .row,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 100.44px,
+    overrides: [
+      insert(stylesItemCountNavCount1, after = stylesItem.row.navLabel)
+    ]
+  }
+
+  stylesItemCountNavCount1 = frame {
+    width: 7.56px,
+    height: 18.59px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "1",
+      font-size: metric.size.xs,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+export glossaryItemCount = frame : glossaryItem {
+  left: 1080px,
+  top: 342px,
+
+  row {
+    layout.stack.direction: .row,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 112.44px,
+    overrides: [
+      insert(glossaryItemCountNavCount1, after = glossaryItem.row.navLabel)
+    ]
+  }
+
+  glossaryItemCountNavCount1 = frame {
+    width: 7.56px,
+    height: 18.59px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "1",
+      font-size: metric.size.xs,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+export glossaryItemCountActive = frame : glossaryItem {
+  left: 1420px,
+  top: 342px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    overrides: [
+      insert(
+        glossaryItemCountActiveNavCount1,
+        after = glossaryItem.row.navLabel
+      )
+    ],
+
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+
+    layout.stack.item-gap: 112.44px
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    width: 3px,
+    display: .visible
+  }
+
+  glossaryItemCountActiveNavCount1 = frame {
+    width: 7.56px,
+    height: 18.59px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "1",
+      font-size: metric.size.xs,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+export sitesItemCount = frame : sitesItem {
+  left: 1080px,
+  top: 570px,
+
+  row {
+    layout.stack.direction: .row,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 88.44px,
+    overrides: [insert(sitesItemCountNavCount1, after = sitesItem.row.navLabel)]
+  }
+
+  sitesItemCountNavCount1 = frame {
+    width: 7.56px,
+    height: 18.59px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "1",
+      font-size: metric.size.xs,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+export sitesItemCountActive = frame : sitesItem {
+  left: 1420px,
+  top: 570px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    overrides: [
+      insert(sitesItemCountActiveNavCount1, after = sitesItem.row.navLabel)
+    ],
+
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+
+    layout.stack.item-gap: 88.44px
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    width: 3px,
+    display: .visible
+  }
+
+  sitesItemCountActiveNavCount1 = frame {
+    width: 7.56px,
+    height: 18.59px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "1",
+      font-size: metric.size.xs,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+export stylesItemCountActive = frame : stylesItem {
+  left: 1420px,
+  top: 228px,
+  corner-radius: metric.radius.md,
+  fill[0].color: color.ui.selection,
+  shadow[0].drop-shadow.blur-radius: 3px,
+  shadow[0].drop-shadow.color: opacity(color.ui.ink, 6%),
+  shadow[0].drop-shadow.offset: [0px, 1px],
+  shadow[0].drop-shadow.spread: 0px,
+
+  row {
+    overrides: [
+      insert(stylesItemCountActiveNavCount1, after = stylesItem.row.navLabel)
+    ],
+
+    navLabel {
+      label {
+        fill[0].color: color.ui.ink
+      }
+    }
+
+    layout.stack.item-gap: 100.44px
+  }
+
+  glyph {
+    fill[0].color: color.ui.accentInk
+  }
+
+  indicator {
+    width: 3px,
+    display: .visible
+  }
+
+  stylesItemCountActiveNavCount1 = frame {
+    width: 7.56px,
+    height: 18.59px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 2px,
+      fill: color.ui.soft,
+      contents: "1",
+      font-size: metric.size.xs,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}

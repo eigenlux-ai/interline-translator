@@ -1,0 +1,180 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+
+@variants(
+  lightAction,
+  outlineAction,
+  subtleAction,
+  destructiveAction,
+  disabledAction,
+  hoveredAction,
+  focusedAction,
+  smallPrimaryAction,
+  compactPrimaryAction
+)
+export primaryAction = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "Button",
+    package: "@mantine/core"
+  },
+  width: .auto,
+  height: metric.control.height,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: color.ui.action,
+  corner-radius: metric.radius.sm,
+  padding: [0px, metric.space.md],
+  children: label,
+
+  label = text {
+    fill: color.ui.onAction,
+    contents: "保存",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+}
+
+@variants(smallLightAction, compactLightAction)
+export lightAction = frame : primaryAction {
+  left: 168px,
+  fill[0].color: color.ui.accentLight,
+
+  label {
+    fill[0].color: color.ui.actionText
+  }
+}
+
+@variants(compactOutlineAction, smallOutlineAction)
+export outlineAction = frame : primaryAction {
+  left: 336px,
+  border[0].color: color.ui.border,
+  fill[0].color: color.ui.raised,
+
+  label {
+    fill[0].color: color.ui.ink
+  }
+}
+
+@variants(compactSubtleAction, smallSubtleAction, tinySubtleAction)
+export subtleAction = frame : primaryAction {
+  left: 504px,
+  fill[0].color: opacity(color.ui.action, 0%),
+
+  label {
+    fill[0].color: color.ui.actionText
+  }
+}
+
+@variants(compactDestructiveAction)
+export destructiveAction = frame : primaryAction {
+  top: 100px,
+  fill[0].color: color.ui.dangerFill,
+
+  label {
+    contents: "删除"
+  }
+}
+
+@variants(smallDisabledAction, compactDisabledAction, tinyDisabledAction)
+export disabledAction = frame : primaryAction {
+  left: 168px,
+  top: 100px,
+  fill[0].color: color.ui.disabled,
+
+  label {
+    fill[0].color: color.ui.faint
+  }
+}
+
+export hoveredAction = frame : primaryAction {
+  left: 336px,
+  top: 100px,
+  fill[0].color: color.ui.actionHover
+}
+
+export focusedAction = frame : primaryAction {
+  left: 504px,
+  top: 100px,
+  border[0].color: color.ui.focus,
+  border[0].position: .outside,
+  border[0].width: 2px
+}
+
+export compactOutlineAction = frame : outlineAction {
+  left: 330px,
+  top: 306px,
+  height: metric.control.compact
+}
+
+export compactDestructiveAction = frame : destructiveAction {
+  left: 660px,
+  top: 306px,
+  height: metric.control.compact
+}
+
+export compactSubtleAction = frame : subtleAction {
+  left: 495px,
+  top: 306px,
+  height: metric.control.compact
+}
+
+export smallLightAction = frame : lightAction {
+  left: 165px,
+  top: 220px,
+  height: metric.control.small
+}
+
+export smallSubtleAction = frame : subtleAction {
+  left: 495px,
+  top: 220px,
+  height: metric.control.small
+}
+
+export smallPrimaryAction = frame : primaryAction {
+  left: 0px,
+  top: 220px,
+  height: metric.control.small
+}
+
+export smallOutlineAction = frame : outlineAction {
+  left: 330px,
+  top: 220px,
+  height: metric.control.small
+}
+
+export compactPrimaryAction = frame : primaryAction {
+  left: 0px,
+  top: 306px,
+  height: metric.control.compact
+}
+
+export tinySubtleAction = frame : subtleAction {
+  left: 495px,
+  top: 392px,
+  height: metric.control.tiny
+}
+
+export smallDisabledAction = frame : disabledAction {
+  left: 825px,
+  top: 220px,
+  height: metric.control.small
+}
+
+export compactDisabledAction = frame : disabledAction {
+  left: 825px,
+  top: 306px,
+  height: metric.control.compact
+}
+
+export tinyDisabledAction = frame : disabledAction {
+  left: 825px,
+  top: 392px,
+  height: metric.control.tiny
+}
+
+export compactLightAction = frame : lightAction {
+  left: 165px,
+  top: 306px,
+  height: metric.control.compact
+}

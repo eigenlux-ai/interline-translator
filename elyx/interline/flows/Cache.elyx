@@ -1,0 +1,48 @@
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/Cache/Cached.elyx" as libCached
+import "screens/options/Cache/EditCache.elyx" as libEditCache
+import "screens/options/Cache/CacheWarning.elyx" as libCacheWarning
+import "screens/options/Cache/CacheSaved.elyx" as libCacheSaved
+import "screens/options/Cache/CacheFailed.elyx" as libCacheFailed
+import "screens/options/Cache/ClearCache.elyx" as libClearCache
+import "screens/options/Cache/CachePolicy.elyx" as libCachePolicy
+
+Cache = frame : libCache.Cache {
+  left: 0px,
+  top: 0px
+}
+
+CachePolicy = frame : libCachePolicy.CachePolicy {
+  left: 1690px,
+  top: 0px
+}
+
+CacheSaved = frame : libCacheSaved.CacheSaved {
+  left: 3380px,
+  top: 0px
+}
+
+Cached = frame : libCached.Cached {
+  left: 0px,
+  top: 1185px
+}
+
+EditCache = frame : libEditCache.EditCache {
+  left: 1690px,
+  top: 1185px
+}
+
+CacheWarning = frame : libCacheWarning.CacheWarning {
+  left: 3380px,
+  top: 1185px
+}
+
+ClearCache = frame : libClearCache.ClearCache {
+  left: 0px,
+  top: 2370px
+}
+
+CacheFailed = frame : libCacheFailed.CacheFailed {
+  left: 1690px,
+  top: 2370px
+}

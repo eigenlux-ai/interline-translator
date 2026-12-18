@@ -1,0 +1,148 @@
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
+import "screens/mobile/ResetPromptMobile.elyx" as libResetPromptMobile
+import "screens/mobile/ResetDoneMobile.elyx" as libResetDoneMobile
+import "screens/mobile/CacheDraftMobile.elyx" as libCacheDraftMobile
+import "screens/mobile/CacheSavedMobile.elyx" as libCacheSavedMobile
+import "screens/mobile/SiteRuleMobile.elyx" as libSiteRuleMobile
+import "screens/mobile/EnginePickerMobile.elyx" as libEnginePickerMobile
+import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
+import "screens/mobile/ParametersMobile.elyx" as libParametersMobile
+import "screens/mobile/GlossaryPresetsMobile.elyx" as libGlossaryPresetsMobile
+import "screens/mobile/TermsMobile.elyx" as libTermsMobile
+import "screens/mobile/CreateStyleMobile.elyx" as libCreateStyleMobile
+import "screens/mobile/RequestsMobile.elyx" as libRequestsMobile
+import "screens/mobile/LanguageMenuMobile.elyx" as libLanguageMenuMobile
+
+GeneralMobile = frame : libGeneralMobile.GeneralMobile {
+  left: 0px,
+  top: 0px,
+  height: 1700px,
+  overflow: .scroll
+}
+
+LanguageMenuMobile = frame : libLanguageMenuMobile.LanguageMenuMobile {
+  left: 510px,
+  top: 0px,
+  height: 1700px,
+  overflow: .scroll
+}
+
+SubtitlesMobile = frame : libSubtitlesMobile.SubtitlesMobile {
+  left: 0px,
+  top: 1925px
+}
+
+RequestsMobile = frame : libRequestsMobile.RequestsMobile {
+  left: 510px,
+  top: 1925px,
+  height: 1700px,
+  overflow: .scroll
+}
+
+StylesMobile = frame : libStylesMobile.StylesMobile {
+  left: 0px,
+  top: 3850px
+}
+
+CreateStyleMobile = frame : libCreateStyleMobile.CreateStyleMobile {
+  left: 510px,
+  top: 3850px
+}
+
+GlossaryMobile = frame : libGlossaryMobile.GlossaryMobile {
+  left: 0px,
+  top: 5376px
+}
+
+GlossaryPresetsMobile = frame : libGlossaryPresetsMobile.GlossaryPresetsMobile {
+  left: 510px,
+  top: 5376px
+}
+
+TermsMobile = frame : libTermsMobile.TermsMobile {
+  left: 1020px,
+  top: 5376px
+}
+
+ProvidersMobile = frame : libProvidersMobile.ProvidersMobile {
+  left: 0px,
+  top: 7232px
+}
+
+EnginePickerMobile = frame : libEnginePickerMobile.EnginePickerMobile {
+  left: 510px,
+  top: 7232px
+}
+
+EngineDraftMobile = frame : libEngineDraftMobile.EngineDraftMobile {
+  left: 1020px,
+  top: 7232px
+}
+
+ParametersMobile = frame : libParametersMobile.ParametersMobile {
+  left: 1530px,
+  top: 7232px
+}
+
+SitesMobile = frame : libSitesMobile.SitesMobile {
+  left: 0px,
+  top: 8805px
+}
+
+SiteRuleMobile = frame : libSiteRuleMobile.SiteRuleMobile {
+  left: 510px,
+  top: 8805px
+}
+
+CacheMobile = frame : libCacheMobile.CacheMobile {
+  left: 0px,
+  top: 9874px
+}
+
+CacheDraftMobile = frame : libCacheDraftMobile.CacheDraftMobile {
+  left: 510px,
+  top: 9874px
+}
+
+CacheSavedMobile = frame : libCacheSavedMobile.CacheSavedMobile {
+  left: 1020px,
+  top: 9874px
+}
+
+BackupMobile = frame : libBackupMobile.BackupMobile {
+  left: 0px,
+  top: 11140px
+}
+
+ResetPromptMobile = frame : libResetPromptMobile.ResetPromptMobile {
+  left: 510px,
+  top: 11140px
+}
+
+ResetDoneMobile = frame : libResetDoneMobile.ResetDoneMobile {
+  left: 1020px,
+  top: 11140px
+}
+
+AboutMobile = frame : libAboutMobile.AboutMobile {
+  left: 0px,
+  top: 12209px,
+  height: 1700px,
+  overflow: .scroll
+}
+
+OpenLicenseMobile = frame : libOpenLicenseMobile.OpenLicenseMobile {
+  left: 510px,
+  top: 12209px,
+  height: 1700px,
+  overflow: .scroll
+}

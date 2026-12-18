@@ -1,0 +1,24 @@
+{
+  "git": {
+    "flow": "relaxed"
+  },
+  "files": {
+    "include": [
+      "."
+    ]
+  },
+  "assets": {
+    "include": [
+      "resources/assets"
+    ]
+  },
+  "fonts": {
+    "include": [
+      "resources/fonts"
+    ]
+  },
+  "canvasColor": {
+    "file": "tokens/colors.elyx",
+    "token": "primary.canvas"
+  }
+}

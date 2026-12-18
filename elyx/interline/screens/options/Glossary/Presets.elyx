@@ -1,0 +1,210 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Glossary/Terms.elyx" as libTerms
+
+export Presets = frame {
+  meta: {
+    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, menuDropdown],
+
+  instance = frame : libGlossary.Glossary {
+    left: 0px,
+    top: 0px
+  }
+
+  menuDropdown = frame {
+    left: 1031.13px,
+    top: 220.7px,
+    width: 219.87px,
+    height: 115.07px,
+    layout: {stack: {direction: .column, align-items: .center}},
+    fill: color.ui.control,
+    border: color.ui.muted,
+    corner-radius: metric.radius.sm,
+    padding: [5px, 0px, 0px],
+    children: [menuItem, menuItem2, menuItem3],
+
+    menuItem = frame {
+      width: 209.87px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      connections: {target: libTerms.Terms},
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 185.87px,
+        height: 21.7px,
+        children: [label, label2, label3, label4],
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "计算机与 AI（英译简中）",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label2 = text {
+          left: 156.67px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: " (",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label3 = text {
+          left: 165.66px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "10",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label4 = text {
+          left: 180.67px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: ")",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+
+    menuItem2 = frame {
+      width: 209.87px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 185.87px,
+        height: 21.7px,
+        children: [label, label2, label3, label4],
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "金融与商贸（英译简中）",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label2 = text {
+          left: 154px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: " (",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label3 = text {
+          left: 162.99px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "8",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label4 = text {
+          left: 171.78px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: ")",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+
+    menuItem3 = frame {
+      width: 209.87px,
+      height: 35.02px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, 0px, 0px, metric.space.sm],
+      children: menuItemLabel,
+
+      menuItemLabel = frame {
+        width: 185.87px,
+        height: 21.7px,
+        children: [label, label2, label3, label4],
+
+        label = text {
+          left: 0px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "医学与临床（英译简中）",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label2 = text {
+          left: 154px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: " (",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label3 = text {
+          left: 162.99px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: "6",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+
+        label4 = text {
+          left: 171.75px,
+          top: 2.5px,
+          fill: color.ui.ink,
+          contents: ")",
+          font-size: metric.size.sm,
+          font-family: metric.family.latin,
+          font-style: "Regular",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+}

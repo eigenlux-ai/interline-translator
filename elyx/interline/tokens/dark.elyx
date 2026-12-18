@@ -1,0 +1,55 @@
+import "tokens/palette.elyx" as palette
+import "tokens/colors.elyx" as base
+
+@context(appearance="dark")
+file {}
+
+export primaryDark = tokens : base.primary {
+  canvas: rgb(14.1176%, 14.1176%, 14.902%)
+}
+
+export uiDark = tokens : base.ui {
+  paper: palette.charcoal.shade8,
+  raised: palette.charcoal.shade7,
+  ink: palette.charcoal.shade0,
+  soft: palette.charcoal.shade2,
+  faint: palette.charcoal.shade3,
+  gloss: rgb(87.8431%, 81.1765%, 71.7647%),
+  reading: rgb(12.9412%, 10.5882%, 7.0588%),
+  selection: rgb(22.3529%, 16.0784%, 9.4118%),
+  hair: rgb(96.0784%, 87.0588%, 72.549%, 12.9412%),
+  hairStrong: rgb(96.0784%, 87.0588%, 72.549%, 23.9216%),
+  cardBorder: rgb(96.0784%, 87.0588%, 72.549%, 10.1961%),
+  badge: rgb(96.0784%, 87.0588%, 72.549%, 7.0588%),
+  rule: rgb(96.0784%, 92.1569%, 86.6667%, 12.1569%),
+  border: palette.charcoal.shade4,
+  disabled: palette.charcoal.shade6,
+  disabledThumb: palette.charcoal.shade3,
+  control: palette.charcoal.shade6,
+  muted: palette.charcoal.shade4,
+  switchOff: palette.charcoal.shade5,
+  track: palette.charcoal.shade6,
+  trackBorder: palette.charcoal.shade4,
+  selected: rgb(52.1569%, 33.3333%, 12.1569%),
+  option: palette.charcoal.shade6,
+  optionInk: palette.charcoal.shade1,
+  accent: palette.cinnabarDark.shade4,
+  actionHover: rgb(76.8627%, 27.8431%, 19.6078%),
+  accentInk: rgb(94.902%, 54.5098%, 46.2745%),
+  actionText: palette.cinnabarDark.shade0,
+  accentLight: rgb(21.9608%, 14.1176%, 9.0196%),
+  accentHover: rgb(28.6275%, 18.8235%, 10.5882%),
+  wash: rgb(88.6274%, 38.0392%, 29.0196%, 12.1569%),
+  focus: rgb(94.902%, 54.5098%, 46.2745%),
+  danger: palette.dangerDark.shade3,
+  dangerSurface: rgb(30.1961%, 1.5686%, 7.0588%),
+  dangerText: palette.dangerDark.shade0,
+  dangerFill: palette.dangerDark.shade6,
+  previewInk: .white,
+  selectedText: .white,
+  glass: rgb(11.7647%, 10.1961%, 7.8431%, 87.8431%),
+  floatingPaper: palette.charcoal.shade7,
+  hintInk: rgb(84.7059%, 81.1765%, 74.5098%),
+  errorInk: palette.dangerDark.shade3,
+  selectionError: rgb(92.9412%, 62.7451%, 66.6667%)
+}

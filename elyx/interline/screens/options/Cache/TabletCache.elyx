@@ -1,0 +1,881 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/General/TabletSettings.elyx" as libTabletSettings
+import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
+import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
+import "screens/options/Styles/TabletStyles.elyx" as libTabletStyles
+import "screens/options/Glossary/TabletGlossary.elyx" as libTabletGlossary
+import "screens/options/Providers/TabletProviders.elyx" as libTabletProviders
+import "screens/options/Sites/TabletSites.elyx" as libTabletSites
+import "screens/options/Backup/TabletBackup.elyx" as libTabletBackup
+import "screens/options/About/TabletAbout.elyx" as libTabletAbout
+import "blocks/navigation-tablet.elyx" as libNavigationTablet
+
+export TabletCache = frame {
+  meta: {
+    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1024px,
+  height: 891px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationTablet.masthead {
+    left: 24px,
+    top: 24px
+  }
+
+  navFrame = frame {
+    left: 24px,
+    top: 233.39px,
+    width: metric.control.tabletRail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.tabletRail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [
+        generalTab,
+        subtitlesTab,
+        stylesTab,
+        glossaryTab,
+        providersTab,
+        sitesTab,
+        cacheTab,
+        backupTab,
+        aboutTab
+      ],
+
+      generalTab = frame : libNavigationTablet.generalItem {
+        connections[0].target: libTabletSettings.TabletSettings
+      }
+
+      subtitlesTab = frame : libNavigationTablet.subtitlesItem {
+        connections[0].target: libTabletSubtitles.TabletSubtitles
+      }
+
+      stylesTab = frame : libNavigationTablet.stylesItem {
+        connections[0].target: libTabletStyles.TabletStyles
+      }
+
+      glossaryTab = frame : libNavigationTablet.glossaryItem {
+        connections[0].target: libTabletGlossary.TabletGlossary
+      }
+
+      providersTab = frame : libNavigationTablet.providersItem {
+        connections[0].target: libTabletProviders.TabletProviders
+      }
+
+      sitesTab = frame : libNavigationTablet.sitesItem {
+        connections[0].target: libTabletSites.TabletSites
+      }
+
+      cacheTab = frame : libNavigationTablet.cacheItemActive {}
+
+      backupTab = frame : libNavigationTablet.backupItem {
+        connections[0].target: libTabletBackup.TabletBackup
+      }
+
+      aboutTab = frame : libNavigationTablet.aboutItem {
+        connections[0].target: libTabletAbout.TabletAbout
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 240px,
+    top: 24px,
+    width: 754px,
+    height: 843.39px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 25px,
+      top: 25px,
+      width: 704px,
+      height: 601.58px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 704px,
+        height: 57px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 704px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 704px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "翻译缓存",
+              font-size: metric.size.heading,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 704px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "已翻译的内容会缓存在本地，再次访问时直接显示，不重复消耗额度。若译文不理想，可在此清除。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 704px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 704px,
+        height: 511.58px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [stack, stack2, row],
+
+        stack = frame {
+          width: 704px,
+          height: 217.98px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.md
+            }
+          },
+          children: [switch, stack, stack2, cachePolicyNote],
+
+          switch = frame {
+            width: 704px,
+            height: 20px,
+            children: cacheEnabled,
+
+            cacheEnabled = frame {
+              left: 0px,
+              top: 0px,
+              width: 704px,
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              children: [switchTrack, switchLabelWrapper],
+
+              switchTrack = frame : libSwitches.switchOn {}
+
+              switchLabelWrapper = frame {
+                width: 96px,
+                height: 20px,
+                layout: {stack: {direction: .column, align-items: .center}},
+                children: switchLabel,
+
+                switchLabel = frame {
+                  width: 96px,
+                  height: 20px,
+                  children: label,
+
+                  label = text {
+                    left: 12px,
+                    top: 1.5px,
+                    fill: color.ui.ink,
+                    contents: "启用翻译缓存",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.ui,
+                    font-style: "Regular",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+          }
+
+          stack = frame {
+            width: 704px,
+            height: 65.99px,
+            layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+            children: [description, cacheDuration],
+
+            description = frame {
+              width: 704px,
+              height: 20.3px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 1.5px,
+                fill: color.ui.ink,
+                contents: "缓存时长",
+                font-size: metric.size.sm,
+                font-family: metric.family.ui,
+                font-style: "Medium",
+                line-height: 1.18
+              }
+            }
+
+            cacheDuration = frame {
+              width: 282.69px,
+              height: 37.7px,
+              fill: color.ui.track,
+              border: color.ui.trackBorder,
+              corner-radius: metric.radius.md,
+              overflow: .clip,
+              children: [
+                segmentedControlIndicator,
+                segmentedControlControl,
+                segmentedControlControl2,
+                segmentedControlControl3,
+                segmentedControlControl4,
+                segmentedControlControl5
+              ],
+
+              segmentedControlIndicator = frame {
+                left: 104.12px,
+                top: 5.04px,
+                width: 55.78px,
+                height: 27.91px,
+                fill: color.ui.selected,
+                shadow: [
+                  {
+                    drop-shadow: {
+                      color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+                      offset: point(0px, 1px),
+                      blur-radius: 2px,
+                      spread: 0px
+                    }
+                  },
+                  {
+                    drop-shadow: {
+                      color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+                      offset: point(0px, 1px),
+                      blur-radius: 3px,
+                      spread: 0px
+                    }
+                  }
+                ],
+                corner-radius: 5px
+              }
+
+              segmentedControlControl = frame {
+                left: 5px,
+                top: 5px,
+                width: 45.72px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 45.72px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 25.72px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "7 天",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl2 = frame {
+                left: 50.72px,
+                top: 5px,
+                width: 53.29px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 53.29px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 33.29px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "15 天",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl3 = frame {
+                left: 104.01px,
+                top: 5px,
+                width: 55.73px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 55.73px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 35.73px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.accentInk,
+                      contents: "30 天",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl4 = frame {
+                left: 159.73px,
+                top: 5px,
+                width: 55.95px,
+                height: 27.7px,
+                children: segmentedControlLabel,
+
+                segmentedControlLabel = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 55.95px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 35.95px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "90 天",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl5 = frame {
+                left: 215.69px,
+                top: 5px,
+                width: 62px,
+                height: 27.7px,
+                children: cacheDurationCustom,
+
+                cacheDurationCustom = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 62px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 42px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "自定义",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          stack2 = frame {
+            width: 704px,
+            height: 65.99px,
+            layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+            children: [description, cacheExpiry],
+
+            description = frame {
+              width: 704px,
+              height: 20.3px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 1.5px,
+                fill: color.ui.ink,
+                contents: "过期方式",
+                font-size: metric.size.sm,
+                font-family: metric.family.ui,
+                font-style: "Medium",
+                line-height: 1.18
+              }
+            }
+
+            cacheExpiry = frame {
+              width: 176px,
+              height: 37.7px,
+              fill: color.ui.track,
+              border: color.ui.trackBorder,
+              corner-radius: metric.radius.md,
+              overflow: .clip,
+              children: [
+                segmentedControlIndicator,
+                segmentedControlControl,
+                segmentedControlControl2
+              ],
+
+              segmentedControlIndicator = frame {
+                left: 5px,
+                top: 5.04px,
+                width: 90px,
+                height: 27.91px,
+                fill: color.ui.selected,
+                shadow: [
+                  {
+                    drop-shadow: {
+                      color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+                      offset: point(0px, 1px),
+                      blur-radius: 2px,
+                      spread: 0px
+                    }
+                  },
+                  {
+                    drop-shadow: {
+                      color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+                      offset: point(0px, 1px),
+                      blur-radius: 3px,
+                      spread: 0px
+                    }
+                  }
+                ],
+                corner-radius: 5px
+              }
+
+              segmentedControlControl = frame {
+                left: 5px,
+                top: 5px,
+                width: 90px,
+                height: 27.7px,
+                children: cacheRenew,
+
+                cacheRenew = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 90px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 70px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.accentInk,
+                      contents: "使用时续期",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+
+              segmentedControlControl2 = frame {
+                left: 95px,
+                top: 5px,
+                width: 76px,
+                height: 27.7px,
+                children: cacheFixed,
+
+                cacheFixed = frame {
+                  left: 0px,
+                  top: 0px,
+                  width: 76px,
+                  height: 27.7px,
+                  corner-radius: 5px,
+                  overflow: .clip,
+                  children: segmentedControlInnerLabel,
+
+                  segmentedControlInnerLabel = frame {
+                    left: 10px,
+                    top: 5.5px,
+                    width: 56px,
+                    height: 16.5px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 0px,
+                      fill: color.ui.gloss,
+                      contents: "固定期限",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          cachePolicyNote = frame {
+            width: 704px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "距写入或上次续期超过 24 小时，再次使用时才会续期。有效期为 1 天时，间隔为 12 小时。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+
+        stack2 = frame {
+          width: 704px,
+          height: 209.59px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.sm
+            }
+          },
+          children: [panel, panel2],
+
+          panel = frame {
+            width: 704px,
+            height: 98.8px,
+            fill: color.ui.paper,
+            border: color.ui.rule,
+            corner-radius: metric.radius.panel,
+            children: row,
+
+            row = frame {
+              left: 17px,
+              top: 17px,
+              width: 670px,
+              height: 64.8px,
+              layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
+              children: [stack, cacheClear],
+
+              stack = frame {
+                width: 592px,
+                height: 64.8px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.hair
+                  }
+                },
+                children: [description, description2, cacheCountPage],
+
+                description = frame {
+                  width: 592px,
+                  height: 24.8px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2.5px,
+                    fill: color.ui.ink,
+                    contents: "网页翻译",
+                    font-size: metric.size.md,
+                    font-family: metric.family.ui,
+                    font-style: "Semibold",
+                    line-height: 1.19
+                  }
+                }
+
+                description2 = frame {
+                  width: 592px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "整页、划词与输入框翻译的结果。",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.ui,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+
+                cacheCountPage = frame {
+                  width: 592px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "0 条",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.ui,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+              }
+
+              cacheClear = frame : libButtons.disabledAction {
+                width: 66px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "清除"
+                }
+              }
+            }
+          }
+
+          panel2 = frame {
+            width: 704px,
+            height: 98.8px,
+            fill: color.ui.paper,
+            border: color.ui.rule,
+            corner-radius: metric.radius.panel,
+            children: row,
+
+            row = frame {
+              left: 17px,
+              top: 17px,
+              width: 670px,
+              height: 64.8px,
+              layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
+              children: [stack, cacheClear],
+
+              stack = frame {
+                width: 592px,
+                height: 64.8px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.hair
+                  }
+                },
+                children: [description, description2, cacheCountSubtitle],
+
+                description = frame {
+                  width: 592px,
+                  height: 24.8px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2.5px,
+                    fill: color.ui.ink,
+                    contents: "视频字幕",
+                    font-size: metric.size.md,
+                    font-family: metric.family.ui,
+                    font-style: "Semibold",
+                    line-height: 1.19
+                  }
+                }
+
+                description2 = frame {
+                  width: 592px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "视频字幕的翻译结果。",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.ui,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+
+                cacheCountSubtitle = frame {
+                  width: 592px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "0 条",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.ui,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+              }
+
+              cacheClear = frame : libButtons.disabledAction {
+                width: 66px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "清除"
+                }
+              }
+            }
+          }
+        }
+
+        row = frame {
+          width: 704px,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 0px, 0px, 582px],
+          children: cacheClearAll,
+
+          cacheClearAll = frame : libButtons.disabledAction {
+            width: 122px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "清除全部缓存"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationTablet.signature {
+    left: 24px,
+    top: 809.39px
+  }
+}

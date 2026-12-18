@@ -1,0 +1,587 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "blocks/navigation-mobile.elyx" as libNavigationMobile
+import "controls/buttons.elyx" as libButtons
+import "resources/assets/plus.svg" as artPlus
+import "controls/fields.elyx" as libFields
+import "screens/mobile/GlossaryPresetsMobile.elyx" as libGlossaryPresetsMobile
+
+export GlossaryMobile = frame {
+  meta: {
+    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 844px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationMobile.masthead {
+    left: 12px,
+    top: 20px
+  }
+
+  navFrame = frame {
+    left: 12px,
+    top: 83.4px,
+    width: 360px,
+    height: 67px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: 360px,
+      height: 67px,
+      overflow: .scroll,
+      children: [
+        generalTab,
+        subtitlesTab,
+        stylesTab,
+        glossaryTab,
+        providersTab,
+        sitesTab,
+        cacheTab,
+        backupTab,
+        aboutTab
+      ],
+
+      generalTab = frame : libNavigationMobile.generalItem {
+        left: -175px,
+        top: 4px,
+        connections[0].target: libGeneralMobile.GeneralMobile
+      }
+
+      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
+        left: -91px,
+        top: 4px,
+        connections[0].target: libSubtitlesMobile.SubtitlesMobile
+      }
+
+      stylesTab = frame : libNavigationMobile.stylesItem {
+        left: 21px,
+        top: 4px,
+        connections[0].target: libStylesMobile.StylesMobile
+      }
+
+      glossaryTab = frame : libNavigationMobile.glossaryItemActive {
+        left: 133px,
+        top: 4px
+      }
+
+      providersTab = frame : libNavigationMobile.providersItem {
+        left: 231px,
+        top: 4px,
+        connections[0].target: libProvidersMobile.ProvidersMobile
+      }
+
+      sitesTab = frame : libNavigationMobile.sitesItem {
+        left: 332.56px,
+        top: 4px,
+        connections[0].target: libSitesMobile.SitesMobile
+      }
+
+      cacheTab = frame : libNavigationMobile.cacheItem {
+        left: 416.56px,
+        top: 4px,
+        connections[0].target: libCacheMobile.CacheMobile
+      }
+
+      backupTab = frame : libNavigationMobile.backupItem {
+        left: 500.56px,
+        top: 4px,
+        connections[0].target: libBackupMobile.BackupMobile
+      }
+
+      aboutTab = frame : libNavigationMobile.aboutItem {
+        left: 584.56px,
+        top: 4px,
+        connections[0].target: libAboutMobile.AboutMobile
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 12px,
+    top: 170.4px,
+    width: 360px,
+    height: 592.99px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.panel,
+    children: section,
+
+    section = frame {
+      left: 17px,
+      top: 25px,
+      width: 326px,
+      height: 542.99px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 326px,
+        height: 88px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 326px,
+          height: 88px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 326px,
+            height: 30px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "术语表",
+              font-size: metric.size.brand,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.17,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 326px,
+            height: 54px,
+            children: [label, label2, label3],
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "为术语指定译法。只有在原文中匹配到的条目才会加入 AI 提",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+
+            label2 = text {
+              left: 0px,
+              top: 20px,
+              fill: color.ui.soft,
+              contents: "示词，未使用的条目不增加 token 用量。每个术语集可限定",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+
+            label3 = text {
+              left: 0px,
+              top: 38px,
+              fill: color.ui.soft,
+              contents: "适用网站，匹配方式与网站规则相同。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 326px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 326px,
+        height: 421.99px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [row, panel],
+
+        row = frame {
+          width: 326px,
+          height: 149.7px,
+          children: [
+            glossarySetNameLabel,
+            createSet,
+            glossaryPresets,
+            glossaryImport
+          ],
+
+          glossarySetNameLabel = frame {
+            left: 0px,
+            top: 0px,
+            width: 326px,
+            height: 57.7px,
+            layout: {stack: {direction: .column}},
+            children: [glossarySetNameLabel, inputWrapper],
+
+            glossarySetNameLabel = frame {
+              width: 70px,
+              height: 21.7px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2.5px,
+                fill: color.ui.ink,
+                contents: "术语集名称",
+                font-size: metric.size.sm,
+                font-family: metric.family.ui,
+                font-style: "Medium",
+                line-height: 1.18
+              }
+            }
+
+            inputWrapper = frame {
+              width: 326px,
+              height: metric.control.height,
+              children: inputInput,
+
+              inputInput = frame : libFields.textField {
+                left: 0px,
+                top: 0px,
+                width: 326px,
+
+                value {
+                  contents: "例如：AI 术语集、建筑术语集",
+                  font-family: metric.family.ui
+                }
+              }
+            }
+          }
+
+          createSet = frame {
+            left: 0px,
+            top: 67.69px,
+            width: 124px,
+            height: 36px,
+            fill: color.ui.disabled,
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            children: buttonInner,
+
+            buttonInner = frame {
+              left: 13px,
+              top: 1px,
+              width: 92px,
+              height: 34px,
+              layout: {
+                stack: {align-items: .center, item-gap: metric.space.small}
+              },
+              children: [buttonSection, buttonLabel],
+
+              buttonSection = frame {
+                width: 12px,
+                height: 12px,
+                layout: {stack: {align-items: .center}},
+                children: glyph,
+
+                glyph = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: color.ui.faint,
+                  contents: artPlus
+                }
+              }
+
+              buttonLabel = frame {
+                width: 70px,
+                height: 34px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 8.5px,
+                  fill: color.ui.faint,
+                  contents: "新建术语集",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Semibold",
+                  line-height: 1.18
+                }
+              }
+            }
+          }
+
+          glossaryPresets = frame : libButtons.outlineAction {
+            left: 134px,
+            top: 67.69px,
+            width: 192px,
+            padding-left: 0px,
+            padding-right: 0px,
+            connections[0].target: libGlossaryPresetsMobile.GlossaryPresetsMobile,
+
+            label {
+              contents: "预设术语集（英译简中）"
+            }
+          }
+
+          glossaryImport = frame : libButtons.outlineAction {
+            left: 0px,
+            top: 113.69px,
+            width: 108px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "导入术语集"
+            }
+          }
+        }
+
+        panel = frame {
+          width: 326px,
+          height: 248.3px,
+          fill: color.ui.paper,
+          border: color.ui.rule,
+          corner-radius: metric.radius.panel,
+          children: stack,
+
+          stack = frame {
+            left: 17px,
+            top: 17px,
+            width: 292px,
+            height: 214.3px,
+            children: [description, description2, row],
+
+            description = frame {
+              left: 111px,
+              top: 12px,
+              width: 70px,
+              height: 20.3px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 1.5px,
+                fill: color.ui.ink,
+                contents: "暂无术语集",
+                font-size: metric.size.sm,
+                font-family: metric.family.ui,
+                font-style: "Semibold",
+                line-height: 1.18
+              }
+            }
+
+            description2 = frame {
+              left: 0px,
+              top: 42.3px,
+              width: 292px,
+              height: 36px,
+              children: [label, label2],
+
+              label = text {
+                left: 4.09px,
+                top: 2px,
+                fill: color.ui.soft,
+                contents: "新建术语集、导入 CSV/TSV/JSON 文件，或选择下方",
+                font-size: metric.size.xs,
+                font-family: metric.family.ui,
+                font-style: "Regular",
+                line-height: 1.17
+              }
+
+              label2 = text {
+                left: 104px,
+                top: 20px,
+                fill: color.ui.soft,
+                contents: "英译简中预设。",
+                font-size: metric.size.xs,
+                font-family: metric.family.ui,
+                font-style: "Regular",
+                line-height: 1.17
+              }
+            }
+
+            row = frame {
+              left: 0px,
+              top: 92.3px,
+              width: 292px,
+              height: 110px,
+              layout: {
+                stack: {direction: .column, item-gap: metric.space.small}
+              },
+              children: [button, button2, button3],
+
+              button = frame {
+                width: 176.45px,
+                height: 30px,
+                fill: color.ui.accentLight,
+                corner-radius: metric.radius.sm,
+                overflow: .clip,
+                children: buttonInner,
+
+                buttonInner = frame {
+                  left: 15px,
+                  top: 9px,
+                  width: 146.45px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: buttonLabel,
+
+                  buttonLabel = frame {
+                    width: 146.45px,
+                    height: 12px,
+                    children: [label, label2],
+
+                    label = text {
+                      left: 0px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "+ ",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+
+                    label2 = text {
+                      left: 11.09px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "计算机与 AI（英译简中）",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+
+              button2 = frame {
+                width: 173.09px,
+                height: 30px,
+                fill: color.ui.accentLight,
+                corner-radius: metric.radius.sm,
+                overflow: .clip,
+                children: buttonInner,
+
+                buttonInner = frame {
+                  left: 15px,
+                  top: 9px,
+                  width: 143.09px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: buttonLabel,
+
+                  buttonLabel = frame {
+                    width: 143.09px,
+                    height: 12px,
+                    children: [label, label2],
+
+                    label = text {
+                      left: 0px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "+ ",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+
+                    label2 = text {
+                      left: 11.09px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "金融与商贸（英译简中）",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+
+              button3 = frame {
+                width: 173.09px,
+                height: 30px,
+                fill: color.ui.accentLight,
+                corner-radius: metric.radius.sm,
+                overflow: .clip,
+                children: buttonInner,
+
+                buttonInner = frame {
+                  left: 15px,
+                  top: 9px,
+                  width: 143.09px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: buttonLabel,
+
+                  buttonLabel = frame {
+                    width: 143.09px,
+                    height: 12px,
+                    children: [label, label2],
+
+                    label = text {
+                      left: 0px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "+ ",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+
+                    label2 = text {
+                      left: 11.09px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "医学与临床（英译简中）",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.ui,
+                      font-style: "Semibold",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationMobile.automaticSave {
+    left: 197.91px,
+    top: 783.39px
+  }
+}

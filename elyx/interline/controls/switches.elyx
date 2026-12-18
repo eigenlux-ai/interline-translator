@@ -1,0 +1,111 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+
+@variants(switchOn, disabledOff, disabledOn)
+export switchOff = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "Switch",
+    package: "@mantine/core"
+  },
+  width: 38px,
+  height: 20px,
+  fill: color.ui.switchOff,
+  corner-radius: metric.radius.pill,
+  children: thumb,
+
+  thumb = frame {
+    left: 2.5px,
+    top: 3px,
+    width: metric.control.thumb,
+    height: metric.control.thumb,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.ui.onAction,
+    corner-radius: metric.radius.pill,
+    children: indicator,
+
+    indicator = frame {
+      width: 5.6px,
+      height: 5.6px,
+      fill: color.ui.switchOff,
+      corner-radius: metric.radius.pill
+    }
+  }
+}
+
+export switchOn = frame : switchOff {
+  left: 100px,
+  fill[0].color: color.ui.action,
+
+  thumb {
+    indicator {
+      fill[0].color: color.ui.action
+    }
+
+    left: 21.5px
+  }
+}
+
+export disabledOff = frame : switchOff {
+  left: 200px,
+  fill[0].color: color.ui.disabled,
+
+  thumb {
+    fill[0].color: color.ui.disabledThumb,
+
+    indicator {
+      fill[0].color: color.ui.disabled
+    }
+  }
+}
+
+export disabledOn = frame : switchOff {
+  left: 300px,
+  fill[0].color: color.ui.disabled,
+
+  thumb {
+    fill[0].color: color.ui.disabledThumb,
+
+    indicator {
+      fill[0].color: color.ui.disabled
+    }
+
+    left: 21.5px
+  }
+}
+
+@variants(radioOn)
+export radioOff = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "Radio",
+    package: "@mantine/core"
+  },
+  top: 90px,
+  width: 20px,
+  height: 20px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: color.ui.raised,
+  border: color.ui.switchOff,
+  corner-radius: metric.radius.pill,
+  children: mark,
+
+  mark = frame {
+    width: 8px,
+    height: 8px,
+    display: .none,
+    fill: color.ui.onAction,
+    corner-radius: metric.radius.pill
+  }
+}
+
+export radioOn = frame : radioOff {
+  left: 100px,
+  top: 90px,
+  border[0].color: color.ui.action,
+  fill[0].color: color.ui.action,
+
+  mark {
+    display: .visible
+  }
+}

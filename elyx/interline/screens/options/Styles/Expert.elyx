@@ -1,0 +1,1140 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "blocks/navigation.elyx" as libNavigation
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/Subtitles.elyx" as libSubtitles
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Providers.elyx" as libProviders
+import "screens/options/Sites.elyx" as libSites
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/Backup.elyx" as libBackup
+import "screens/options/About.elyx" as libAbout
+import "controls/buttons.elyx" as libButtons
+import "controls/fields.elyx" as libFields
+import "resources/assets/plus.svg" as artPlus
+import "controls/switches.elyx" as libSwitches
+import "screens/options/Styles/CloneStyle.elyx" as libCloneStyle
+import "screens/options/Styles/NewStyle.elyx" as libNewStyle
+
+export Expert = frame {
+  meta: {
+    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 1122px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigation.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 153.8px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [
+        generalTab,
+        subtitlesTab,
+        stylesTab,
+        glossaryTab,
+        providersTab,
+        sitesTab,
+        cacheTab,
+        backupTab,
+        aboutTab
+      ],
+
+      generalTab = frame : libNavigation.generalItem {
+        connections[0].target: libGeneral.General
+      }
+
+      subtitlesTab = frame : libNavigation.subtitlesItem {
+        connections[0].target: libSubtitles.Subtitles
+      }
+
+      stylesTab = frame : libNavigation.stylesItemActive {}
+
+      glossaryTab = frame : libNavigation.glossaryItem {
+        connections[0].target: libGlossary.Glossary
+      }
+
+      providersTab = frame : libNavigation.providersItem {
+        connections[0].target: libProviders.Providers
+      }
+
+      sitesTab = frame : libNavigation.sitesItem {
+        connections[0].target: libSites.Sites
+      }
+
+      cacheTab = frame : libNavigation.cacheItem {
+        connections[0].target: libCache.Cache
+      }
+
+      backupTab = frame : libNavigation.backupItem {
+        connections[0].target: libBackup.Backup
+      }
+
+      aboutTab = frame : libNavigation.aboutItem {
+        connections[0].target: libAbout.About
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 1058.08px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 992.08px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 1044px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 1044px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "翻译风格",
+              font-size: metric.size.heading,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "用自然语言控制译文的语气、文风与用词——所选风格在整页、划词与输入翻译中一并生效。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 902.08px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [inputWrapper, row, stack, stack2],
+
+        inputWrapper = frame {
+          width: 1044px,
+          height: 279px,
+          children: groupLayer,
+
+          groupLayer = frame {
+            left: 0px,
+            top: 0px,
+            width: 1044px,
+            height: 279px,
+            children: styleGrid,
+
+            styleGrid = frame {
+              left: 0px,
+              top: 0px,
+              width: 1044px,
+              height: 279px,
+              children: [styleRow, styleRow2, styleRow3, styleRow4, styleRow5],
+
+              styleRow = frame {
+                left: 0px,
+                top: 0px,
+                width: 1044px,
+                height: 85px,
+                layout: {stack: {align-items: .center}},
+                fill: color.ui.selection,
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: radio,
+
+                radio = frame {
+                  width: 1010px,
+                  height: 51px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 1010px,
+                    height: 51px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOn {}
+
+                    radioLabelWrapper = frame {
+                      width: 246px,
+                      height: 51px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [stylePlainName, radioDescription],
+
+                      stylePlainName = frame {
+                        width: 246px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "忠实原文",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 246px,
+                        height: 18px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "不添加额外风格指令，按原文翻译（默认）。",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              styleRow2 = frame {
+                left: 0px,
+                top: 97px,
+                width: 516px,
+                height: 85px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 398px,
+                  height: 51px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 398px,
+                    height: 51px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 300px,
+                      height: 51px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [styleBuiltinColloquial, radioDescription],
+
+                      styleBuiltinColloquial = frame {
+                        width: 300px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "口语自然",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 300px,
+                        height: 18px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "用语自然、句式简洁，贴近日常表达，避免生硬直译。",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 74px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+                  connections[0].target: libCloneStyle.CloneStyle,
+
+                  label {
+                    contents: "创建副本"
+                  }
+                }
+              }
+
+              styleRow3 = frame {
+                left: 528px,
+                top: 97px,
+                width: 516px,
+                height: 85px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 398px,
+                  height: 51px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 398px,
+                    height: 51px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 336px,
+                      height: 51px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [styleBuiltinAcademic, radioDescription],
+
+                      styleBuiltinAcademic = frame {
+                        width: 336px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "学术严谨",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 336px,
+                        height: 18px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "采用正式文体与准确术语，保留原文的限定条件和不确定性。",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 74px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+                  connections[0].target: libCloneStyle.CloneStyle,
+
+                  label {
+                    contents: "创建副本"
+                  }
+                }
+              }
+
+              styleRow4 = frame {
+                left: 0px,
+                top: 194px,
+                width: 516px,
+                height: 85px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 398px,
+                  height: 51px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 398px,
+                    height: 51px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 265.67px,
+                      height: 51px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [styleBuiltinTechnical, radioDescription],
+
+                      styleBuiltinTechnical = frame {
+                        width: 265.67px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "技术文档",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 265.67px,
+                        height: 18px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "保留 API 名称和标识符，指令清晰，术语统一。",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 74px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+                  connections[0].target: libCloneStyle.CloneStyle,
+
+                  label {
+                    contents: "创建副本"
+                  }
+                }
+              }
+
+              styleRow5 = frame {
+                left: 528px,
+                top: 194px,
+                width: 516px,
+                height: 85px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                border: color.ui.rule,
+                corner-radius: metric.radius.md,
+                padding: [0px, 0px, 0px, 17px],
+                children: [radio, duplicate],
+
+                radio = frame {
+                  width: 398px,
+                  height: 51px,
+                  children: radioBody,
+
+                  radioBody = frame {
+                    left: 0px,
+                    top: 0px,
+                    width: 398px,
+                    height: 51px,
+                    layout: {stack: {}},
+                    children: [radioInner, radioLabelWrapper],
+
+                    radioInner = frame : libSwitches.radioOff {}
+
+                    radioLabelWrapper = frame {
+                      width: 312px,
+                      height: 51px,
+                      layout: {
+                        stack: {
+                          direction: .column,
+                          align-items: .center,
+                          item-gap: 5px
+                        }
+                      },
+                      children: [styleBuiltinLiterary, radioDescription],
+
+                      styleBuiltinLiterary = frame {
+                        width: 312px,
+                        height: 20px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 1.5px,
+                          fill: color.ui.ink,
+                          contents: "文学润色",
+                          font-size: metric.size.sm,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.18
+                        }
+                      }
+
+                      radioDescription = frame {
+                        width: 312px,
+                        height: 18px,
+                        children: label,
+
+                        label = text {
+                          left: 12px,
+                          top: 2px,
+                          fill: color.ui.soft,
+                          contents: "兼顾节奏与意象，灵活调整语序，保留原作的独特语气。",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.ui,
+                          font-style: "Regular",
+                          line-height: 1.17
+                        }
+                      }
+                    }
+                  }
+                }
+
+                duplicate = frame : libButtons.compactSubtleAction {
+                  width: 74px,
+                  padding-left: 0px,
+                  padding-right: 0px,
+                  connections[0].target: libCloneStyle.CloneStyle,
+
+                  label {
+                    contents: "创建副本"
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        row = frame {
+          width: 1044px,
+          height: .auto,
+          layout: {stack: {align-items: .center}},
+          children: createStyle,
+
+          createStyle = frame : libButtons.lightAction {
+            width: 94px,
+            padding-left: 0px,
+            padding-right: 0px,
+            connections[0].target: libNewStyle.NewStyle,
+
+            label {
+              contents: "新建风格"
+            }
+          }
+        }
+
+        stack = frame {
+          width: 1044px,
+          height: 111.99px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.xs
+            }
+          },
+          children: [description, description2, row],
+
+          description = frame {
+            width: 1044px,
+            height: 20.3px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1.5px,
+              fill: color.ui.ink,
+              contents: "网站专属翻译风格",
+              font-size: metric.size.sm,
+              font-family: metric.family.ui,
+              font-style: "Medium",
+              line-height: 1.18
+            }
+          }
+
+          description2 = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "为特定网站指定翻译风格。多个规则匹配时，网站匹配表达式最长的规则优先；没有匹配时使用默认风格。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+
+          row = frame {
+            width: 1044px,
+            height: 57.7px,
+            children: [patternRuleLabel, popupStyleLabel, stylesRuleAdd],
+
+            patternRuleLabel = frame {
+              left: 0px,
+              top: 0px,
+              width: 754px,
+              height: 57.7px,
+              layout: {stack: {direction: .column}},
+              children: [patternRuleLabel, inputWrapper],
+
+              patternRuleLabel = frame {
+                width: 84px,
+                height: 21.7px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 2.5px,
+                  fill: color.ui.ink,
+                  contents: "网站匹配规则",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Medium",
+                  line-height: 1.18
+                }
+              }
+
+              inputWrapper = frame {
+                width: 754px,
+                height: metric.control.height,
+                children: inputInput,
+
+                inputInput = frame : libFields.textField {
+                  left: 0px,
+                  top: 0px,
+                  width: 754px
+                }
+              }
+            }
+
+            popupStyleLabel = frame {
+              left: 764px,
+              top: 0px,
+              width: 160px,
+              height: 57.7px,
+              layout: {stack: {direction: .column}},
+              children: [popupStyleLabel, inputWrapper],
+
+              popupStyleLabel = frame {
+                width: 56px,
+                height: 21.7px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 2.5px,
+                  fill: color.ui.ink,
+                  contents: "翻译风格",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Medium",
+                  line-height: 1.18
+                }
+              }
+
+              inputWrapper = frame : libFields.selectField {
+                width: 160px,
+
+                value {
+                  contents: "口语自然"
+                }
+              }
+            }
+
+            stylesRuleAdd = frame {
+              left: 934px,
+              top: 21.69px,
+              width: 110px,
+              height: 36px,
+              fill: color.ui.disabled,
+              corner-radius: metric.radius.sm,
+              overflow: .clip,
+              children: buttonInner,
+
+              buttonInner = frame {
+                left: 13px,
+                top: 1px,
+                width: 78px,
+                height: 34px,
+                layout: {
+                  stack: {align-items: .center, item-gap: metric.space.small}
+                },
+                children: [buttonSection, buttonLabel],
+
+                buttonSection = frame {
+                  width: 12px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: glyph,
+
+                  glyph = asset {
+                    width: 12px,
+                    height: 12px,
+                    fill: color.ui.faint,
+                    contents: artPlus
+                  }
+                }
+
+                buttonLabel = frame {
+                  width: 56px,
+                  height: 34px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 8.5px,
+                    fill: color.ui.faint,
+                    contents: "添加规则",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.ui,
+                    font-style: "Semibold",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        stack2 = frame {
+          width: 1044px,
+          height: 403.09px,
+          layout: {stack: {direction: .column, align-items: .center}},
+          children: stack,
+
+          stack = frame {
+            width: 1044px,
+            height: 403.09px,
+            layout: {
+              stack: {
+                direction: .column,
+                align-items: .center,
+                item-gap: metric.space.small
+              }
+            },
+            children: [switch, groupLayer],
+
+            switch = frame {
+              width: 1044px,
+              height: 51px,
+              children: switchBody,
+
+              switchBody = frame {
+                left: 0px,
+                top: 0px,
+                width: 1044px,
+                height: 51px,
+                layout: {stack: {}},
+                children: [switchTrack, switchLabelWrapper],
+
+                switchTrack = frame : libSwitches.switchOn {
+                  connections[0].target: libStyles.Styles
+                }
+
+                switchLabelWrapper = frame {
+                  width: 552px,
+                  height: 51px,
+                  layout: {
+                    stack: {
+                      direction: .column,
+                      align-items: .center,
+                      item-gap: 5px
+                    }
+                  },
+                  children: [switchLabel, switchDescription],
+
+                  switchLabel = frame {
+                    width: 552px,
+                    height: 20px,
+                    children: label,
+
+                    label = text {
+                      left: 12px,
+                      top: 1.5px,
+                      fill: color.ui.ink,
+                      contents: "专家模式",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+
+                  switchDescription = frame {
+                    width: 552px,
+                    height: 18px,
+                    children: label,
+
+                    label = text {
+                      left: 12px,
+                      top: 2px,
+                      fill: color.ui.soft,
+                      contents: "自定义完整的提示词模板，例如添加翻译示例。使用自定义模板时，对应翻译模式不再附加风格指令。",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+            }
+
+            groupLayer = frame {
+              width: 1044px,
+              height: 342.09px,
+              children: stack,
+
+              stack = frame {
+                left: 0px,
+                top: 0px,
+                width: 1044px,
+                height: 342.09px,
+                layout: {
+                  stack: {
+                    direction: .column,
+                    align-items: .center,
+                    item-gap: metric.space.sm
+                  }
+                },
+                padding: [metric.space.tiny, 0px, 0px],
+                children: [
+                  description,
+                  expertSingleSystemLabel,
+                  expertSingleUserLabel,
+                  expertBatchSystemLabel,
+                  row
+                ],
+
+                description = frame {
+                  width: 1044px,
+                  height: 18px,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2px,
+                    fill: color.ui.soft,
+                    contents: "可用占位符：{target} 目标语言 · {source} 源语言 · {title} 页面标题 · {text} 待译文本（仅用户模板）· {salt} 批量标记标识（仅批量模板）",
+                    font-size: metric.size.xs,
+                    font-family: metric.family.ui,
+                    font-style: "Regular",
+                    line-height: 1.17
+                  }
+                }
+
+                expertSingleSystemLabel = frame {
+                  width: 1044px,
+                  height: 78.7px,
+                  layout: {stack: {direction: .column}},
+                  children: [expertSingleSystemLabel, inputWrapper],
+
+                  expertSingleSystemLabel = frame {
+                    width: 123.6px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "单条翻译 · 系统模板",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  inputWrapper = frame {
+                    width: 1044px,
+                    height: 57px,
+                    children: inputInput,
+
+                    inputInput = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 1044px,
+                      height: 57px,
+                      fill: color.ui.control,
+                      border: color.ui.border,
+                      corner-radius: metric.radius.sm
+                    }
+                  }
+                }
+
+                expertSingleUserLabel = frame {
+                  width: 1044px,
+                  height: 78.7px,
+                  layout: {stack: {direction: .column}},
+                  children: [expertSingleUserLabel, inputWrapper],
+
+                  expertSingleUserLabel = frame {
+                    width: 247.51px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "单条翻译 · 用户模板（必须包含 {text}）",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  inputWrapper = frame {
+                    width: 1044px,
+                    height: 57px,
+                    children: inputInput,
+
+                    inputInput = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 1044px,
+                      height: 57px,
+                      fill: color.ui.control,
+                      border: color.ui.border,
+                      corner-radius: metric.radius.sm
+                    }
+                  }
+                }
+
+                expertBatchSystemLabel = frame {
+                  width: 1044px,
+                  height: 78.7px,
+                  layout: {stack: {direction: .column}},
+                  children: [expertBatchSystemLabel, inputWrapper],
+
+                  expertBatchSystemLabel = frame {
+                    width: 360.55px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "整页批量翻译 · 系统模板（须保留 [[{salt}#N]] 标记指令）",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Medium",
+                      line-height: 1.18
+                    }
+                  }
+
+                  inputWrapper = frame {
+                    width: 1044px,
+                    height: 57px,
+                    children: inputInput,
+
+                    inputInput = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 1044px,
+                      height: 57px,
+                      fill: color.ui.control,
+                      border: color.ui.border,
+                      corner-radius: metric.radius.sm
+                    }
+                  }
+                }
+
+                row = frame {
+                  width: 1044px,
+                  height: .auto,
+                  layout: {
+                    stack: {align-items: .center, item-gap: metric.space.small}
+                  },
+                  children: [expertSave, expertReset],
+
+                  expertSave = frame : libButtons.lightAction {
+                    width: 122px,
+                    padding-left: 0px,
+                    padding-right: 0px,
+
+                    label {
+                      contents: "保存专家模板"
+                    }
+                  }
+
+                  expertReset = frame : libButtons.subtleAction {
+                    width: 122px,
+                    padding-left: 0px,
+                    padding-right: 0px,
+
+                    label {
+                      fill[0].color: color.ui.dangerText,
+                      contents: "清空专家模板"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigation.signature {
+    left: 32px,
+    top: 1032.08px
+  }
+}

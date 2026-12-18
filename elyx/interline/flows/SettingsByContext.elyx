@@ -1,0 +1,46 @@
+import "blocks/settings-preview.elyx" as settings
+
+General = frame : settings.generalView {
+  left: 0px,
+  top: 0px
+}
+
+Subtitles = frame : settings.subtitlesView {
+  left: 1660px,
+  top: 0px
+}
+
+Styles = frame : settings.stylesView {
+  left: 3320px,
+  top: 0px
+}
+
+Glossary = frame : settings.glossaryView {
+  left: 0px,
+  top: 1720px
+}
+
+Providers = frame : settings.providersView {
+  left: 1660px,
+  top: 1720px
+}
+
+Sites = frame : settings.sitesView {
+  left: 3320px,
+  top: 1720px
+}
+
+Cache = frame : settings.cacheView {
+  left: 0px,
+  top: 3440px
+}
+
+Backup = frame : settings.backupView {
+  left: 1660px,
+  top: 3440px
+}
+
+About = frame : settings.aboutView {
+  left: 3320px,
+  top: 3440px
+}

@@ -1,0 +1,54 @@
+import "screens/player/PlayerOff.elyx" as libPlayerOff
+import "screens/player/Playing.elyx" as libPlaying
+import "screens/player/PlayerPanel.elyx" as libPlayerPanel
+import "screens/player/TranslatedCaptions.elyx" as libTranslatedCaptions
+import "screens/player/OriginalCaptions.elyx" as libOriginalCaptions
+import "screens/player/PlayerLoading.elyx" as libPlayerLoading
+import "screens/player/FailedCaptions.elyx" as libFailedCaptions
+import "screens/player/PlayerUnavailable.elyx" as libPlayerUnavailable
+import "screens/player/NoCaptions.elyx" as libNoCaptions
+
+PlayerOff = frame : libPlayerOff.PlayerOff {
+  left: 0px,
+  top: 0px
+}
+
+Playing = frame : libPlaying.Playing {
+  left: 1470px,
+  top: 0px
+}
+
+PlayerPanel = frame : libPlayerPanel.PlayerPanel {
+  left: 2940px,
+  top: 0px
+}
+
+PlayerUnavailable = frame : libPlayerUnavailable.PlayerUnavailable {
+  left: 0px,
+  top: 960px
+}
+
+PlayerLoading = frame : libPlayerLoading.PlayerLoading {
+  left: 1470px,
+  top: 960px
+}
+
+FailedCaptions = frame : libFailedCaptions.FailedCaptions {
+  left: 2940px,
+  top: 960px
+}
+
+NoCaptions = frame : libNoCaptions.NoCaptions {
+  left: 0px,
+  top: 1920px
+}
+
+TranslatedCaptions = frame : libTranslatedCaptions.TranslatedCaptions {
+  left: 1470px,
+  top: 1920px
+}
+
+OriginalCaptions = frame : libOriginalCaptions.OriginalCaptions {
+  left: 2940px,
+  top: 1920px
+}

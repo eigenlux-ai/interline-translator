@@ -1,0 +1,42 @@
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Styles/SavedStyle.elyx" as libSavedStyle
+import "screens/options/Styles/CloneStyle.elyx" as libCloneStyle
+import "screens/options/Styles/NewStyle.elyx" as libNewStyle
+import "screens/options/Styles/EditStyle.elyx" as libEditStyle
+import "screens/options/Styles/DeleteStyle.elyx" as libDeleteStyle
+import "screens/options/Styles/Expert.elyx" as libExpert
+
+Styles = frame : libStyles.Styles {
+  left: 0px,
+  top: 0px
+}
+
+CloneStyle = frame : libCloneStyle.CloneStyle {
+  left: 1790px,
+  top: 0px
+}
+
+SavedStyle = frame : libSavedStyle.SavedStyle {
+  left: 3580px,
+  top: 0px
+}
+
+NewStyle = frame : libNewStyle.NewStyle {
+  left: 0px,
+  top: 1200px
+}
+
+Expert = frame : libExpert.Expert {
+  left: 1790px,
+  top: 1200px
+}
+
+EditStyle = frame : libEditStyle.EditStyle {
+  left: 3580px,
+  top: 1200px
+}
+
+DeleteStyle = frame : libDeleteStyle.DeleteStyle {
+  left: 0px,
+  top: 2580px
+}

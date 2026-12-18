@@ -1,0 +1,56 @@
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+
+GeneralMobile = frame : libGeneralMobile.GeneralMobile {
+  left: 0px,
+  top: 0px
+}
+
+SubtitlesMobile = frame : libSubtitlesMobile.SubtitlesMobile {
+  left: 498px,
+  top: 0px
+}
+
+StylesMobile = frame : libStylesMobile.StylesMobile {
+  left: 996px,
+  top: 0px
+}
+
+GlossaryMobile = frame : libGlossaryMobile.GlossaryMobile {
+  left: 1494px,
+  top: 0px
+}
+
+ProvidersMobile = frame : libProvidersMobile.ProvidersMobile {
+  left: 1992px,
+  top: 0px
+}
+
+SitesMobile = frame : libSitesMobile.SitesMobile {
+  left: 2490px,
+  top: 0px
+}
+
+CacheMobile = frame : libCacheMobile.CacheMobile {
+  left: 2988px,
+  top: 0px
+}
+
+BackupMobile = frame : libBackupMobile.BackupMobile {
+  left: 3486px,
+  top: 0px
+}
+
+AboutMobile = frame : libAboutMobile.AboutMobile {
+  left: 3984px,
+  top: 0px,
+  height: 844px,
+  overflow: .scroll
+}

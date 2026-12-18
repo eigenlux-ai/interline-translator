@@ -1,0 +1,30 @@
+import "screens/reading/Reading.elyx" as libReading
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
+import "screens/reading/QuickSettings.elyx" as libQuickSettings
+import "screens/reading/Launcher.elyx" as libLauncher
+
+Reading = frame : libReading.Reading {
+  left: 0px,
+  top: 0px
+}
+
+Launcher = frame : libLauncher.Launcher {
+  left: 1470px,
+  top: 0px
+}
+
+QuickSettings = frame : libQuickSettings.QuickSettings {
+  left: 2940px,
+  top: 0px
+}
+
+Bilingual = frame : libBilingual.Bilingual {
+  left: 0px,
+  top: 1200px
+}
+
+QuickSettingsActive = frame : libQuickSettingsActive.QuickSettingsActive {
+  left: 1470px,
+  top: 1200px
+}

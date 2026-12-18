@@ -1,0 +1,996 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+
+export spaceCount = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "SegmentedControl",
+    package: "@mantine/core"
+  },
+  left: 0px,
+  top: 0px,
+  width: 126px,
+  height: 32.59px,
+  fill: color.ui.track,
+  border: color.ui.trackBorder,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  children: [
+    segmentedControlIndicator,
+    segmentedControlControl,
+    segmentedControlControl2,
+    segmentedControlControl3,
+    segmentedControlControl4
+  ],
+
+  segmentedControlIndicator = frame {
+    left: 34px,
+    top: 5.07px,
+    width: 29px,
+    height: 22.88px,
+    fill: color.ui.selected,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 3px,
+          spread: 0px
+        }
+      }
+    ],
+    corner-radius: 5px
+  }
+
+  segmentedControlControl = frame {
+    left: 5px,
+    top: 5px,
+    width: 29px,
+    height: 22.59px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 29px,
+      height: 22.59px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10.72px,
+        top: 4px,
+        width: 7.56px,
+        height: 14px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "2",
+          font-size: metric.size.xs,
+          font-family: metric.family.latin,
+          font-style: "Bold",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+
+  segmentedControlControl2 = frame {
+    left: 34px,
+    top: 5px,
+    width: 29px,
+    height: 22.59px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 29px,
+      height: 22.59px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10.57px,
+        top: 4px,
+        width: 7.86px,
+        height: 14px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.selectedText,
+          contents: "3",
+          font-size: metric.size.xs,
+          font-family: metric.family.latin,
+          font-style: "Bold",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+
+  segmentedControlControl3 = frame {
+    left: 63px,
+    top: 5px,
+    width: 29px,
+    height: 22.59px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 29px,
+      height: 22.59px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10.46px,
+        top: 4px,
+        width: 8.07px,
+        height: 14px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "4",
+          font-size: metric.size.xs,
+          font-family: metric.family.latin,
+          font-style: "Bold",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+
+  segmentedControlControl4 = frame {
+    left: 92px,
+    top: 5px,
+    width: 29px,
+    height: 22.59px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 29px,
+      height: 22.59px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10.61px,
+        top: 4px,
+        width: 7.78px,
+        height: 14px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "5",
+          font-size: metric.size.xs,
+          font-family: metric.family.latin,
+          font-style: "Bold",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export appearance = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "SegmentedControl",
+    package: "@mantine/core"
+  },
+  left: 570px,
+  top: 0px,
+  width: 445.66px,
+  height: 37.7px,
+  fill: color.ui.track,
+  border: color.ui.trackBorder,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  children: [
+    segmentedControlIndicator,
+    segmentedControlControl,
+    segmentedControlControl2,
+    segmentedControlControl3
+  ],
+
+  segmentedControlIndicator = frame {
+    left: 295.66px,
+    top: 5.04px,
+    width: 145.33px,
+    height: 27.91px,
+    fill: color.ui.selected,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 3px,
+          spread: 0px
+        }
+      }
+    ],
+    corner-radius: 5px
+  }
+
+  segmentedControlControl = frame {
+    left: 5px,
+    top: 5px,
+    width: 145.22px,
+    height: 27.7px,
+    children: settingsAppearanceLight,
+
+    settingsAppearanceLight = frame {
+      left: 0px,
+      top: 0px,
+      width: 145.22px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 58.61px,
+        top: 5.5px,
+        width: 28px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "浅色",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl2 = frame {
+    left: 150.21px,
+    top: 5px,
+    width: 145.22px,
+    height: 27.7px,
+    children: settingsAppearanceDark,
+
+    settingsAppearanceDark = frame {
+      left: 0px,
+      top: 0px,
+      width: 145.22px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 58.61px,
+        top: 5.5px,
+        width: 28px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "深色",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl3 = frame {
+    left: 295.43px,
+    top: 5px,
+    width: 145.22px,
+    height: 27.7px,
+    children: settingsAppearanceAuto,
+
+    settingsAppearanceAuto = frame {
+      left: 0px,
+      top: 0px,
+      width: 145.22px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 44.61px,
+        top: 5.5px,
+        width: 56px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.selectedText,
+          contents: "跟随系统",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+}
+
+export displayMode = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "SegmentedControl",
+    package: "@mantine/core"
+  },
+  left: 0px,
+  top: 116px,
+  width: 445.66px,
+  height: 37.7px,
+  fill: color.ui.track,
+  border: color.ui.trackBorder,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  children: [
+    segmentedControlIndicator,
+    segmentedControlControl,
+    segmentedControlControl2,
+    segmentedControlControl3
+  ],
+
+  segmentedControlIndicator = frame {
+    left: 5px,
+    top: 5.04px,
+    width: 145.33px,
+    height: 27.91px,
+    fill: color.ui.selected,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 3px,
+          spread: 0px
+        }
+      }
+    ],
+    corner-radius: 5px
+  }
+
+  segmentedControlControl = frame {
+    left: 5px,
+    top: 5px,
+    width: 145.22px,
+    height: 27.7px,
+    children: displayBilingual,
+
+    displayBilingual = frame {
+      left: 0px,
+      top: 0px,
+      width: 145.22px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 44.61px,
+        top: 5.5px,
+        width: 56px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.selectedText,
+          contents: "双语对照",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl2 = frame {
+    left: 150.21px,
+    top: 5px,
+    width: 145.22px,
+    height: 27.7px,
+    children: displayTranslation,
+
+    displayTranslation = frame {
+      left: 0px,
+      top: 0px,
+      width: 145.22px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 51.61px,
+        top: 5.5px,
+        width: 42px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "仅译文",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl3 = frame {
+    left: 295.43px,
+    top: 5px,
+    width: 145.22px,
+    height: 27.7px,
+    children: displayOriginal,
+
+    displayOriginal = frame {
+      left: 0px,
+      top: 0px,
+      width: 145.22px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 51.61px,
+        top: 5.5px,
+        width: 42px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "仅原文",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+}
+
+export translationFont = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "SegmentedControl",
+    package: "@mantine/core"
+  },
+  left: 570px,
+  top: 116px,
+  width: 294px,
+  height: 42px,
+  fill: color.ui.track,
+  border: color.ui.trackBorder,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  children: [indicator, control, control2],
+
+  indicator = frame {
+    left: 5px,
+    top: 5px,
+    width: 142px,
+    height: 32px,
+    fill: color.ui.selected,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 3px,
+          spread: 0px
+        }
+      }
+    ],
+    corner-radius: 5px
+  }
+
+  control = frame {
+    left: 5px,
+    top: 5px,
+    width: 142px,
+    height: 32px,
+    children: styleFontKai,
+
+    styleFontKai = frame {
+      left: 0px,
+      top: 0px,
+      width: 142px,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      corner-radius: 5px,
+      overflow: .clip,
+      padding: [0px, 0px, 0px, 59px],
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        width: 24px,
+        height: 18.59px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.accentInk,
+          contents: "楷体",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+
+  control2 = frame {
+    left: 147px,
+    top: 5px,
+    width: 142px,
+    height: 32px,
+    children: styleFontInherit,
+
+    styleFontInherit = frame {
+      left: 0px,
+      top: 0px,
+      width: 142px,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      corner-radius: 5px,
+      overflow: .clip,
+      padding: [0px, 0px, 0px, 47px],
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        width: 48px,
+        height: 18.59px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.gloss,
+          contents: "跟随页面",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.17
+        }
+      }
+    }
+  }
+}
+
+export retention = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "SegmentedControl",
+    package: "@mantine/core"
+  },
+  left: 0px,
+  top: 232px,
+  width: 282.69px,
+  height: 37.7px,
+  fill: color.ui.track,
+  border: color.ui.trackBorder,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  children: [
+    segmentedControlIndicator,
+    segmentedControlControl,
+    segmentedControlControl2,
+    segmentedControlControl3,
+    segmentedControlControl4,
+    segmentedControlControl5
+  ],
+
+  segmentedControlIndicator = frame {
+    left: 104.12px,
+    top: 5.04px,
+    width: 55.78px,
+    height: 27.91px,
+    fill: color.ui.selected,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 3px,
+          spread: 0px
+        }
+      }
+    ],
+    corner-radius: 5px
+  }
+
+  segmentedControlControl = frame {
+    left: 5px,
+    top: 5px,
+    width: 45.72px,
+    height: 27.7px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 45.72px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10px,
+        top: 5.5px,
+        width: 25.72px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "7 天",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl2 = frame {
+    left: 50.72px,
+    top: 5px,
+    width: 53.29px,
+    height: 27.7px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 53.29px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10px,
+        top: 5.5px,
+        width: 33.29px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "15 天",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl3 = frame {
+    left: 104.01px,
+    top: 5px,
+    width: 55.73px,
+    height: 27.7px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 55.73px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10px,
+        top: 5.5px,
+        width: 35.73px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.selectedText,
+          contents: "30 天",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl4 = frame {
+    left: 159.73px,
+    top: 5px,
+    width: 55.95px,
+    height: 27.7px,
+    children: segmentedControlLabel,
+
+    segmentedControlLabel = frame {
+      left: 0px,
+      top: 0px,
+      width: 55.95px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10px,
+        top: 5.5px,
+        width: 35.95px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "90 天",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl5 = frame {
+    left: 215.69px,
+    top: 5px,
+    width: 62px,
+    height: 27.7px,
+    children: cacheDurationCustom,
+
+    cacheDurationCustom = frame {
+      left: 0px,
+      top: 0px,
+      width: 62px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10px,
+        top: 5.5px,
+        width: 42px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "自定义",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+}
+
+export expiration = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "SegmentedControl",
+    package: "@mantine/core"
+  },
+  left: 570px,
+  top: 232px,
+  width: 176px,
+  height: 37.7px,
+  fill: color.ui.track,
+  border: color.ui.trackBorder,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  children: [
+    segmentedControlIndicator,
+    segmentedControlControl,
+    segmentedControlControl2
+  ],
+
+  segmentedControlIndicator = frame {
+    left: 5px,
+    top: 5.04px,
+    width: 90px,
+    height: 27.91px,
+    fill: color.ui.selected,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
+          offset: point(0px, 1px),
+          blur-radius: 2px,
+          spread: 0px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
+          offset: point(0px, 1px),
+          blur-radius: 3px,
+          spread: 0px
+        }
+      }
+    ],
+    corner-radius: 5px
+  }
+
+  segmentedControlControl = frame {
+    left: 5px,
+    top: 5px,
+    width: 90px,
+    height: 27.7px,
+    children: cacheRenew,
+
+    cacheRenew = frame {
+      left: 0px,
+      top: 0px,
+      width: 90px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10px,
+        top: 5.5px,
+        width: 70px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.selectedText,
+          contents: "使用时续期",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+
+  segmentedControlControl2 = frame {
+    left: 95px,
+    top: 5px,
+    width: 76px,
+    height: 27.7px,
+    children: cacheFixed,
+
+    cacheFixed = frame {
+      left: 0px,
+      top: 0px,
+      width: 76px,
+      height: 27.7px,
+      corner-radius: 5px,
+      overflow: .clip,
+      children: segmentedControlInnerLabel,
+
+      segmentedControlInnerLabel = frame {
+        left: 10px,
+        top: 5.5px,
+        width: 56px,
+        height: 16.5px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 0px,
+          fill: color.ui.optionInk,
+          contents: "固定期限",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Semibold",
+          line-height: 1.18
+        }
+      }
+    }
+  }
+}

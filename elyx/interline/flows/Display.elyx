@@ -1,0 +1,48 @@
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/Subtitles.elyx" as libSubtitles
+import "screens/options/Subtitles/Advanced.elyx" as libAdvanced
+import "screens/options/Subtitles/SubtitleReset.elyx" as libSubtitleReset
+import "screens/options/General/Languages.elyx" as libLanguages
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "screens/options/General/EnglishInputLanguages.elyx" as libEnglishInputLanguages
+import "screens/options/General/InputLanguages.elyx" as libInputLanguages
+
+General = frame : libGeneral.General {
+  left: 0px,
+  top: 0px
+}
+
+Languages = frame : libLanguages.Languages {
+  left: 1690px,
+  top: 0px
+}
+
+InputLanguages = frame : libInputLanguages.InputLanguages {
+  left: 3380px,
+  top: 0px
+}
+
+Subtitles = frame : libSubtitles.Subtitles {
+  left: 0px,
+  top: 1400px
+}
+
+Advanced = frame : libAdvanced.Advanced {
+  left: 1690px,
+  top: 1400px
+}
+
+SubtitleReset = frame : libSubtitleReset.SubtitleReset {
+  left: 3380px,
+  top: 1400px
+}
+
+EnglishSettings = frame : libEnglishSettings.EnglishSettings {
+  left: 0px,
+  top: 3266px
+}
+
+EnglishInputLanguages = frame : libEnglishInputLanguages.EnglishInputLanguages {
+  left: 1690px,
+  top: 3266px
+}

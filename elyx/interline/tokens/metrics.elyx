@@ -1,0 +1,72 @@
+export space = tokens {
+  hair: 2,
+  tiny: 4,
+  compact: 6,
+  xs: 8,
+  small: 10,
+  sm: 12,
+  control: 14,
+  md: 16,
+  lg: 20,
+  xl: 24,
+  page: 32,
+  column: 36,
+  wide: 48
+}
+
+export radius = tokens {
+  xs: 4,
+  sm: 6,
+  md: 9,
+  panel: 12,
+  lg: 14,
+  sheet: 16,
+  xl: 20,
+  pill: 999
+}
+
+export size = tokens {
+  micro: 10,
+  compact: 11,
+  xs: 12,
+  caption: 13,
+  sm: 14,
+  md: 16,
+  lg: 18,
+  xl: 20,
+  subtitle: 22,
+  brand: 24,
+  heading: 28,
+  article: 30
+}
+
+export family = tokens {
+  ui: "PingFang SC",
+  latin: "Helvetica Neue",
+  brand: "Georgia",
+  song: "Songti SC",
+  kai: "Kaiti SC",
+  mono: "Menlo"
+}
+
+export leading = tokens {
+  heading: 1.25,
+  label: 1.4,
+  body: 1.5,
+  reading: 1.65
+}
+
+export control = tokens {
+  height: 36,
+  small: 30,
+  compact: 26,
+  tiny: 22,
+  tabletRail: 192,
+  navItem: 56,
+  mobileNavItem: 44,
+  icon: 16,
+  thumb: 14,
+  rail: 224,
+  window: 1440,
+  tick: 3
+}

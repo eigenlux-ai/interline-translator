@@ -1,0 +1,186 @@
+import "tokens/metrics.elyx" as metric
+import "blocks/reading-sample.elyx" as libReadingSample
+import "blocks/translation.elyx" as libTranslation
+import "screens/reading/Reading.elyx" as libReading
+import "controls/seal.elyx" as libSeal
+
+export TranslationOnly = frame {
+  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
+  left: 0px,
+  top: 0px,
+  width: 1120px,
+  height: 960px,
+  fill: rgb(100%, 99.2157%, 97.2549%),
+  overflow: .clip,
+  children: [masthead, article, readingNote, translationOnlyPanel, launcher],
+
+  masthead = frame : libReadingSample.masthead {
+    left: 52px,
+    top: 0px
+  }
+
+  article = frame {
+    left: 52px,
+    top: 77px,
+    width: 690px,
+    height: 281.22px,
+    children: [heading1, description, description2, description3],
+
+    heading1 = frame {
+      left: 0px,
+      top: 0px,
+      width: 690px,
+      height: 37.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "A slower way to read",
+        font-size: metric.size.article,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.13
+      }
+    }
+
+    description = frame {
+      left: 0px,
+      top: 61.5px,
+      width: 690px,
+      height: 63.91px,
+      children: notranslate,
+
+      notranslate = frame {
+        left: 0px,
+        top: 4.5px,
+        width: 690px,
+        height: 59.41px,
+        children: [label, label2],
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "用另一种语言阅读会打开新的视野。把原文和译文放在一起，既能留意细节，也不容易",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+
+        label2 = text {
+          left: 0px,
+          top: 31.7px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "读丢位置。",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+      }
+    }
+
+    description2 = frame {
+      left: 0px,
+      top: 139.41px,
+      width: 690px,
+      height: 63.91px,
+      children: notranslate,
+
+      notranslate = frame {
+        left: 0px,
+        top: 4.5px,
+        width: 690px,
+        height: 59.41px,
+        children: [label, label2],
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "好的翻译会给好奇心留出空间。选中一句话，对照用词，再回到原文时，理解就更清晰",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+
+        label2 = text {
+          left: 0px,
+          top: 31.7px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "了。",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+      }
+    }
+
+    description3 = frame {
+      left: 0px,
+      top: 217.31px,
+      width: 690px,
+      height: 63.91px,
+      children: notranslate,
+
+      notranslate = frame {
+        left: 0px,
+        top: 4.5px,
+        width: 690px,
+        height: 59.41px,
+        children: [label, label2],
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "开源工具邀请我们参与其中。一个问题、一个想法，或是一点小小的贡献，都能让每个",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+
+        label2 = text {
+          left: 0px,
+          top: 31.71px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "人读得更好。",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+      }
+    }
+  }
+
+  readingNote = frame : libReadingSample.readingNote {
+    left: 868px,
+    top: 104px
+  }
+
+  translationOnlyPanel = frame : libTranslation.translationOnlyPanel {
+    left: 784px,
+    top: 13.2px
+  }
+
+  launcher = frame {
+    left: 1078px,
+    top: 787.2px,
+    width: 34px,
+    height: 34px,
+    children: activeSeal,
+
+    activeSeal = frame : libSeal.activeSeal {
+      left: 0px,
+      top: 0px,
+      connections[0].target: libReading.Reading
+    }
+  }
+}

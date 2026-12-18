@@ -1,0 +1,50 @@
+import "blocks/reading-sample.elyx" as libReadingSample
+import "screens/reading/Reading.elyx" as libReading
+import "controls/seal.elyx" as libSeal
+import "screens/reading/OriginalOnly.elyx" as libOriginalOnly
+
+export ReadOriginal = frame {
+  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
+  left: 0px,
+  top: 0px,
+  width: 1120px,
+  height: 960px,
+  fill: rgb(100%, 99.2157%, 97.2549%),
+  overflow: .clip,
+  children: [masthead, original, readingNote, launcher],
+
+  masthead = frame : libReadingSample.masthead {
+    left: 52px,
+    top: 0px
+  }
+
+  original = frame : libReadingSample.original {
+    left: 52px,
+    top: 77px
+  }
+
+  readingNote = frame : libReadingSample.readingNote {
+    left: 868px,
+    top: 104px
+  }
+
+  launcher = frame {
+    left: 1078px,
+    top: 787.2px,
+    width: 34px,
+    height: 34px,
+    children: [activeSeal, panelTrigger],
+
+    activeSeal = frame : libSeal.activeSeal {
+      left: 0px,
+      top: 0px,
+      connections[0].target: libReading.Reading
+    }
+
+    panelTrigger = frame : libSeal.panelTrigger {
+      left: 6px,
+      top: 41px,
+      connections[0].target: libOriginalOnly.OriginalOnly
+    }
+  }
+}

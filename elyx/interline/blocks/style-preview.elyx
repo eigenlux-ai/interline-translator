@@ -1,0 +1,2454 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "resources/assets/check.svg" as artCheck
+import "resources/assets/wavyUnderline.svg" as artWavyUnderline
+
+@variants(mobileBlendSample, tabletBlendSample, englishBlendSample)
+export blendSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 0px,
+  top: 0px,
+  width: 218.83px,
+  height: 88.39px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.seal,
+  shadow: {
+    inner-shadow: {
+      color: color.ui.seal,
+      offset: point(0px, 0px),
+      blur-radius: 0px,
+      spread: 1px
+    }
+  },
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 16px,
+    layout: {stack: {align-items: .center, item-gap: 128.34px}},
+    children: [span, tick],
+
+    span = frame {
+      width: 48.48px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.accentInk,
+        contents: "融入页面",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Semibold",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+
+    tick = frame {
+      width: 16px,
+      height: 16px,
+      fill: color.ui.action,
+      corner-radius: metric.radius.pill,
+      children: glyph,
+
+      glyph = asset {
+        left: 2px,
+        top: 2px,
+        width: 12px,
+        height: 12px,
+        fill: color.ui.check,
+        contents: artCheck
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 112px,
+      height: 19.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+    }
+  }
+}
+
+@variants(mobileDimSample, tabletDimSample, englishDimSample)
+export dimSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 330px,
+  top: 0px,
+  width: 218.83px,
+  height: 88.39px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 8.41px}},
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 24.24px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "淡化",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 112px,
+      height: 19.59px,
+      opacity: 0.6,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+    }
+  }
+}
+
+@variants(mobileUnderlineSample, tabletUnderlineSample, englishUnderlineSample)
+export underlineSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 660px,
+  top: 0px,
+  width: 218.83px,
+  height: 87.98px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 36.37px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "下划线",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 112px,
+      height: 19.59px,
+      children: [label, underline],
+
+      label = text {
+        left: 0px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+
+      underline = frame {
+        left: 0px,
+        top: 19.9px,
+        width: 112px,
+        height: 1px,
+        border: {color: opacity(color.ui.gloss, 40%), sides: .bottom}
+      }
+    }
+  }
+}
+
+@variants(mobileDashedSample, tabletDashedSample, englishDashedSample)
+export dashedSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 0px,
+  top: 194px,
+  width: 218.83px,
+  height: 87.98px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 24.24px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "虚线",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 112px,
+      height: 19.59px,
+      children: [label, underline],
+
+      label = text {
+        left: 0px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+
+      underline = frame {
+        left: 0px,
+        top: 19.9px,
+        width: 112px,
+        height: 1px,
+        border: {
+          color: opacity(color.ui.gloss, 40%),
+          dash: [4px, 3px],
+          sides: .bottom
+        }
+      }
+    }
+  }
+}
+
+@variants(mobileDottedSample, tabletDottedSample, englishDottedSample)
+export dottedSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 330px,
+  top: 194px,
+  width: 218.83px,
+  height: 87.98px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 24.24px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "点线",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 112px,
+      height: 19.59px,
+      children: [label, underline],
+
+      label = text {
+        left: 0px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+
+      underline = frame {
+        left: 0px,
+        top: 19.9px,
+        width: 112px,
+        height: 1px,
+        border: {
+          color: opacity(color.ui.gloss, 40%),
+          dash: [1px, 2px],
+          sides: .bottom
+        }
+      }
+    }
+  }
+}
+
+@variants(mobileWavySample, tabletWavySample, englishWavySample)
+export wavySample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 660px,
+  top: 194px,
+  width: 218.83px,
+  height: 87.98px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 36.37px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "波浪线",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 112px,
+      height: 19.59px,
+      children: [label, wave],
+
+      label = text {
+        left: 0px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+
+      wave = asset {
+        left: 0px,
+        top: 18.5px,
+        width: 112px,
+        height: 4px,
+        fill: opacity(color.ui.gloss, 40%),
+        contents: artWavyUnderline
+      }
+    }
+  }
+}
+
+@variants(mobileHighlightSample, tabletHighlightSample, englishHighlightSample)
+export highlightSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 0px,
+  top: 388px,
+  width: 218.83px,
+  height: 87.98px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 24.24px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "高亮",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 114.8px,
+      height: 19.59px,
+      fill: rgb(75.6863%, 24.3137%, 17.2549%, 16.0784%),
+      corner-radius: 2.1px,
+      children: label,
+
+      label = text {
+        left: 1.39px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+    }
+  }
+}
+
+@variants(
+  mobileBlockquoteSample,
+  tabletBlockquoteSample,
+  englishBlockquoteSample
+)
+export blockquoteSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 330px,
+  top: 388px,
+  width: 218.83px,
+  height: 87.98px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 48.48px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "引用竖线",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 125.5px,
+      height: 19.59px,
+      border: {
+        color: rgb(76.4706%, 25.098%, 16.4706%, 54.902%),
+        width: 3px,
+        sides: .left
+      },
+      children: label,
+
+      label = text {
+        left: 13.5px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+    }
+  }
+}
+
+@variants(mobileCardSample, tabletCardSample, englishCardSample)
+export cardSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 660px,
+  top: 388px,
+  width: 218.83px,
+  height: 98.48px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 24.24px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "卡片",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 48.89px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 129.5px,
+      height: 30.09px,
+      fill: rgb(74.902%, 25.098%, 14.902%, 7.8431%),
+      corner-radius: 5.25px,
+      children: label,
+
+      label = text {
+        left: 8.75px,
+        top: 4.75px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+    }
+  }
+}
+
+@variants(mobileBlurSample, tabletBlurSample, englishBlurSample)
+export blurSample = frame {
+  meta: {
+    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
+  },
+  left: 0px,
+  top: 582px,
+  width: 218.83px,
+  height: 98.48px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 18.5px}},
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span],
+
+  choiceHeader = frame {
+    width: 192.83px,
+    height: 15.59px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 24.24px,
+      height: 15.59px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.faint,
+        contents: "模糊",
+        font-size: metric.size.xs,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.17,
+        letter-spacing: 1%
+      }
+    }
+  }
+
+  span = frame {
+    width: 192.83px,
+    height: 38.39px,
+    layout: {stack: {direction: .column, item-gap: metric.space.hair}},
+    children: [span, gloss],
+
+    span = frame {
+      width: 192.83px,
+      height: 16.8px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1px,
+        fill: color.ui.faint,
+        contents: "Source text",
+        font-size: metric.size.xs,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: 1.17
+      }
+    }
+
+    gloss = frame {
+      width: 112px,
+      height: 19.59px,
+      opacity: 0.7,
+      filter: {type: .gaussian-blur, radius: 4px},
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: -0.5px,
+        fill: color.ui.gloss,
+        contents: "在此预览译文样式",
+        font-size: metric.size.sm,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.43
+      }
+    }
+  }
+}
+
+@variants(mobileKaiPreview, tabletKaiPreview, englishKaiPreview)
+export kaiPreview = frame {
+  meta: {code: "src/react-app/components/settings/StylePreview.tsx#FontPreview"},
+  left: 330px,
+  top: 582px,
+  width: 216.83px,
+  height: 115.49px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.seal,
+  shadow: {
+    inner-shadow: {
+      color: color.ui.seal,
+      offset: point(0px, 0px),
+      blur-radius: 0px,
+      spread: 1px
+    }
+  },
+  corner-radius: metric.radius.md,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span, span2],
+
+  choiceHeader = frame {
+    width: 190.83px,
+    height: 17.5px,
+    layout: {stack: {align-items: .center, item-gap: 146.82px}},
+    children: [span, tick],
+
+    span = frame {
+      width: 28px,
+      height: 17.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.accentInk,
+        contents: "楷体",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Semibold",
+        line-height: 1.18
+      }
+    }
+
+    tick = frame {
+      width: 16px,
+      height: 16px,
+      fill: color.ui.action,
+      corner-radius: metric.radius.pill,
+      children: glyph,
+
+      glyph = asset {
+        left: 2px,
+        top: 2px,
+        width: 12px,
+        height: 12px,
+        fill: color.ui.check,
+        contents: artCheck
+      }
+    }
+  }
+
+  span = frame {
+    width: 190.83px,
+    height: 22.4px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: -0.5px,
+      fill: color.ui.gloss,
+      contents: "在此预览译文样式",
+      font-size: metric.size.md,
+      font-family: metric.family.kai,
+      font-style: "Regular",
+      line-height: 1.41
+    }
+  }
+
+  span2 = frame {
+    width: 190.83px,
+    height: 33.59px,
+    children: [label, label2],
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.faint,
+      contents: "落霞与孤鹜齐飞，秋水共长天一",
+      font-size: metric.size.xs,
+      font-family: metric.family.kai,
+      font-style: "Regular",
+      line-height: 1.38
+    }
+
+    label2 = text {
+      left: 0px,
+      top: 16.8px,
+      fill: color.ui.faint,
+      contents: "色。",
+      font-size: metric.size.xs,
+      font-family: metric.family.kai,
+      font-style: "Regular",
+      line-height: 1.38
+    }
+  }
+}
+
+@variants(mobileInheritPreview, tabletInheritPreview, englishInheritPreview)
+export inheritPreview = frame {
+  meta: {code: "src/react-app/components/settings/StylePreview.tsx#FontPreview"},
+  left: 660px,
+  top: 582px,
+  width: 216.83px,
+  height: 115.49px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
+  },
+  fill: color.ui.raised,
+  border: color.ui.hair,
+  corner-radius: metric.radius.md,
+  padding: [13px, 0px, 0px],
+  children: [choiceHeader, span, span2],
+
+  choiceHeader = frame {
+    width: 190.83px,
+    height: 17.5px,
+    layout: {stack: {align-items: .center}},
+    children: span,
+
+    span = frame {
+      width: 56px,
+      height: 17.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 0.5px,
+        fill: color.ui.ink,
+        contents: "跟随页面",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: 1.18
+      }
+    }
+  }
+
+  span = frame {
+    width: 190.83px,
+    height: 22.4px,
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 1.5px,
+      fill: color.ui.gloss,
+      contents: "在此预览译文样式",
+      font-size: metric.size.md,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.19
+    }
+  }
+
+  span2 = frame {
+    width: 190.83px,
+    height: 33.59px,
+    children: [label, label2],
+
+    label = text {
+      left: 0px,
+      top: 1px,
+      fill: color.ui.faint,
+      contents: "落霞与孤鹜齐飞，秋水共长天一",
+      font-size: metric.size.xs,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+
+    label2 = text {
+      left: 0px,
+      top: 17.8px,
+      fill: color.ui.faint,
+      contents: "色。",
+      font-size: metric.size.xs,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.17
+    }
+  }
+}
+
+export mobileBlendSample = frame : blendSample {
+  left: 1140px,
+  top: 0px,
+  width: 151px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 125px,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 60.52px,
+    layout.stack.direction: .row
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export mobileDimSample = frame : dimSample {
+  left: 1580px,
+  top: 0px,
+  width: 151px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: 8.41px,
+
+  choiceHeader {
+    width: 125px
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export mobileUnderlineSample = frame : underlineSample {
+  left: 2020px,
+  top: 0px,
+  width: 151px,
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+  }
+
+  choiceHeader {
+    width: 125px
+  }
+}
+
+export mobileDashedSample = frame : dashedSample {
+  left: 1140px,
+  top: 210px,
+  width: 151px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 125px
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export mobileDottedSample = frame : dottedSample {
+  left: 1580px,
+  top: 210px,
+  width: 151px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 125px
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export mobileWavySample = frame : wavySample {
+  left: 2020px,
+  top: 210px,
+  width: 151px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 125px
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export mobileHighlightSample = frame : highlightSample {
+  left: 1140px,
+  top: 420px,
+  width: 151px,
+  height: 107.58px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: 27.59px,
+
+  span {
+    gloss {
+      label {
+        left: 1.4px
+      }
+    }
+
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+
+  choiceHeader {
+    width: 125px
+  }
+}
+
+export mobileBlockquoteSample = frame : blockquoteSample {
+  left: 1580px,
+  top: 420px,
+  width: 151px,
+  height: 107.58px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 125px
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    gloss {
+      width: 125px,
+      height: 39.19px,
+      overrides: [
+        insert(
+          mobileBlockquoteSampleLabel21,
+          after = blockquoteSample.span.gloss.label
+        )
+      ],
+
+      label {
+        contents: "在此预览译文样"
+      }
+    }
+
+    height: 57.98px,
+    layout.stack.direction: .column,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: metric.space.hair
+  }
+
+  mobileBlockquoteSampleLabel21 = text {
+    left: 13.5px,
+    top: 19.09px,
+    fill: color.ui.gloss,
+    contents: "式",
+    font-size: metric.size.sm,
+    font-family: metric.family.kai,
+    font-style: "Regular",
+    line-height: 1.43
+  }
+}
+
+export mobileCardSample = frame : cardSample {
+  left: 2020px,
+  top: 420px,
+  width: 151px,
+  height: 118.08px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 125px
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    gloss {
+      width: 125px,
+      height: 49.69px,
+      overrides: [
+        insert(mobileCardSampleLabel21, after = cardSample.span.gloss.label)
+      ],
+
+      label {
+        contents: "在此预览译文样"
+      }
+    }
+
+    height: 68.48px,
+    layout.stack.direction: .column,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: metric.space.hair
+  }
+
+  mobileCardSampleLabel21 = text {
+    left: 8.75px,
+    top: 24.35px,
+    fill: color.ui.gloss,
+    contents: "式",
+    font-size: metric.size.sm,
+    font-family: metric.family.kai,
+    font-style: "Regular",
+    line-height: 1.43
+  }
+}
+
+export mobileBlurSample = frame : blurSample {
+  left: 1140px,
+  top: 630px,
+  width: 151px,
+  height: 118.08px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: 38.1px,
+
+  choiceHeader {
+    width: 125px
+  }
+
+  span {
+    width: 125px,
+
+    span {
+      width: 125px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export mobileKaiPreview = frame : kaiPreview {
+  left: 1580px,
+  top: 630px,
+  width: 149px,
+  height: 137.89px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 123px,
+    layout.stack.align-items: .center,
+    layout.stack.direction: .row,
+    layout.stack.item-gap: 79px
+  }
+
+  span {
+    width: 123px,
+    height: 44.8px,
+    overrides: [insert(mobileKaiPreviewLabel21, after = kaiPreview.span.label)],
+
+    label {
+      contents: "在此预览译文样"
+    }
+  }
+
+  span2 {
+    label2 {
+      top: 16.79px,
+      contents: "共长天一色。"
+    }
+
+    width: 123px,
+
+    label {
+      contents: "落霞与孤鹜齐飞，秋水"
+    }
+  }
+
+  mobileKaiPreviewLabel21 = text {
+    left: 0px,
+    top: 21.9px,
+    fill: color.ui.gloss,
+    contents: "式",
+    font-size: metric.size.md,
+    font-family: metric.family.kai,
+    font-style: "Regular",
+    line-height: 1.41
+  }
+}
+
+export mobileInheritPreview = frame : inheritPreview {
+  left: 2020px,
+  top: 630px,
+  width: 149px,
+  height: 137.89px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 123px
+  }
+
+  span {
+    width: 123px,
+    height: 44.8px,
+    overrides: [
+      insert(mobileInheritPreviewLabel21, after = inheritPreview.span.label)
+    ],
+
+    label {
+      contents: "在此预览译文样"
+    }
+  }
+
+  span2 {
+    label2 {
+      top: 17.79px,
+      contents: "共长天一色。"
+    }
+
+    width: 123px,
+
+    label {
+      contents: "落霞与孤鹜齐飞，秋水"
+    }
+  }
+
+  mobileInheritPreviewLabel21 = text {
+    left: 0px,
+    top: 23.9px,
+    fill: color.ui.gloss,
+    contents: "式",
+    font-size: metric.size.md,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: 1.19
+  }
+}
+
+export tabletBlendSample = frame : blendSample {
+  left: 2490px,
+  top: 0px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 298px,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 233.52px,
+    layout.stack.direction: .row
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletDimSample = frame : dimSample {
+  left: 2930px,
+  top: 0px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: 8.41px,
+
+  choiceHeader {
+    width: 298px
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletUnderlineSample = frame : underlineSample {
+  left: 3370px,
+  top: 0px,
+  width: 324px,
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+  }
+
+  choiceHeader {
+    width: 298px
+  }
+}
+
+export tabletDashedSample = frame : dashedSample {
+  left: 2490px,
+  top: 210px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 298px
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletDottedSample = frame : dottedSample {
+  left: 2930px,
+  top: 210px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 298px
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletWavySample = frame : wavySample {
+  left: 3370px,
+  top: 210px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 298px
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletHighlightSample = frame : highlightSample {
+  left: 2490px,
+  top: 420px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  span {
+    gloss {
+      label {
+        left: 1.4px
+      }
+    }
+
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+
+  choiceHeader {
+    width: 298px
+  }
+}
+
+export tabletBlockquoteSample = frame : blockquoteSample {
+  left: 2930px,
+  top: 420px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 298px
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletCardSample = frame : cardSample {
+  left: 3370px,
+  top: 420px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    width: 298px
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletBlurSample = frame : blurSample {
+  left: 2490px,
+  top: 630px,
+  width: 324px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: 18.5px,
+
+  choiceHeader {
+    width: 298px
+  }
+
+  span {
+    width: 298px,
+
+    span {
+      width: 298px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair
+  }
+}
+
+export tabletKaiPreview = frame : kaiPreview {
+  left: 2930px,
+  top: 630px,
+  width: 322px,
+  height: 98.7px,
+
+  span2 {
+    overrides: [remove(kaiPreview.span2.label2)],
+    width: 296px,
+    height: 16.8px,
+
+    label {
+      contents: "落霞与孤鹜齐飞，秋水共长天一色。"
+    }
+  }
+
+  span {
+    width: 296px
+  }
+
+  choiceHeader {
+    width: 296px,
+    layout.stack.item-gap: 252px
+  }
+}
+
+export tabletInheritPreview = frame : inheritPreview {
+  left: 3370px,
+  top: 630px,
+  width: 322px,
+  height: 98.7px,
+
+  span2 {
+    overrides: [remove(inheritPreview.span2.label2)],
+    width: 296px,
+    height: 16.8px,
+
+    label {
+      contents: "落霞与孤鹜齐飞，秋水共长天一色。"
+    }
+  }
+
+  span {
+    width: 296px
+  }
+
+  choiceHeader {
+    width: 296px
+  }
+}
+
+export englishBlendSample = frame : blendSample {
+  left: 3840px,
+  top: 0px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  span {
+    gloss {
+      label {
+        top: 2px,
+        contents: "Preview of translation appearance",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+
+      width: 190.95px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  choiceHeader {
+    span {
+      width: 70.34px,
+
+      label {
+        contents: "Match page",
+        font-family: metric.family.latin,
+        font-style: "Bold"
+      }
+    }
+
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 106.48px,
+    layout.stack.direction: .row
+  }
+}
+
+export englishDimSample = frame : dimSample {
+  left: 4280px,
+  top: 0px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: 8.41px,
+
+  span {
+    gloss {
+      label {
+        top: 2px,
+        contents: "Preview of translation appearance",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+
+      width: 190.95px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  choiceHeader {
+    span {
+      width: 22.98px,
+
+      label {
+        contents: "Dim",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export englishUnderlineSample = frame : underlineSample {
+  left: 4720px,
+  top: 0px,
+
+  span {
+    gloss {
+      underline {
+        top: 17.9px,
+        width: 190.95px
+      }
+
+      label {
+        top: 2px,
+        contents: "Preview of translation appearance",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+
+      width: 190.95px
+    }
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  choiceHeader {
+    span {
+      width: 56.96px,
+
+      label {
+        contents: "Underline",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export englishDashedSample = frame : dashedSample {
+  left: 3840px,
+  top: 210px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  span {
+    gloss {
+      label {
+        top: 2px,
+        contents: "Preview of translation appearance",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+
+      underline {
+        top: 17.9px,
+        width: 190.95px
+      }
+
+      width: 190.95px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  choiceHeader {
+    span {
+      width: 44.45px,
+
+      label {
+        contents: "Dashed",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export englishDottedSample = frame : dottedSample {
+  left: 4280px,
+  top: 210px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  span {
+    gloss {
+      label {
+        top: 2px,
+        contents: "Preview of translation appearance",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+
+      underline {
+        top: 17.9px,
+        width: 190.95px
+      }
+
+      width: 190.95px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  choiceHeader {
+    span {
+      width: 40.29px,
+
+      label {
+        contents: "Dotted",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export englishWavySample = frame : wavySample {
+  left: 4720px,
+  top: 210px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  span {
+    gloss {
+      label {
+        top: 2px,
+        contents: "Preview of translation appearance",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+
+      wave {
+        top: 16.5px,
+        width: 190.95px
+      }
+
+      width: 190.95px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  choiceHeader {
+    span {
+      width: 31.59px,
+
+      label {
+        contents: "Wavy",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export englishHighlightSample = frame : highlightSample {
+  left: 3840px,
+  top: 420px,
+  height: 107.58px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    span {
+      width: 53.55px,
+
+      label {
+        contents: "Highlight",
+        font-family: metric.family.latin
+      }
+    }
+  }
+
+  span {
+    gloss {
+      width: 192.83px,
+      height: 39.19px,
+      overrides: [
+        insert(
+          englishHighlightSampleLabel21,
+          after = highlightSample.span.gloss.label
+        )
+      ],
+
+      label {
+        top: 2px,
+        contents: "Preview of translation ",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+    }
+
+    height: 57.98px,
+    layout.stack.direction: .column,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  englishHighlightSampleLabel21 = text {
+    left: 1.39px,
+    top: 21.59px,
+    fill: color.ui.gloss,
+    contents: "appearance",
+    font-size: metric.size.sm,
+    font-family: metric.family.brand,
+    font-style: "Regular",
+    line-height: 1.11
+  }
+}
+
+export englishBlockquoteSample = frame : blockquoteSample {
+  left: 4280px,
+  top: 420px,
+  height: 107.58px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    span {
+      width: 58.6px,
+
+      label {
+        contents: "Quote bar",
+        font-family: metric.family.latin
+      }
+    }
+  }
+
+  span {
+    gloss {
+      width: 192.83px,
+      height: 39.19px,
+      overrides: [
+        insert(
+          englishBlockquoteSampleLabel21,
+          after = blockquoteSample.span.gloss.label
+        )
+      ],
+
+      label {
+        top: 2px,
+        contents: "Preview of translation ",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+    }
+
+    height: 57.98px,
+    layout.stack.direction: .column,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  englishBlockquoteSampleLabel21 = text {
+    left: 13.5px,
+    top: 21.59px,
+    fill: color.ui.gloss,
+    contents: "appearance",
+    font-size: metric.size.sm,
+    font-family: metric.family.brand,
+    font-style: "Regular",
+    line-height: 1.11
+  }
+}
+
+export englishCardSample = frame : cardSample {
+  left: 4720px,
+  top: 420px,
+  height: 118.08px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    span {
+      width: 28.09px,
+
+      label {
+        contents: "Card",
+        font-family: metric.family.latin
+      }
+    }
+  }
+
+  span {
+    gloss {
+      width: 192.83px,
+      height: 49.69px,
+      overrides: [
+        insert(englishCardSampleLabel21, after = cardSample.span.gloss.label)
+      ],
+
+      label {
+        top: 7.25px,
+        contents: "Preview of translation ",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+    }
+
+    height: 68.48px,
+    layout.stack.direction: .column,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  englishCardSampleLabel21 = text {
+    left: 8.75px,
+    top: 26.84px,
+    fill: color.ui.gloss,
+    contents: "appearance",
+    font-size: metric.size.sm,
+    font-family: metric.family.brand,
+    font-style: "Regular",
+    line-height: 1.11
+  }
+}
+
+export englishBlurSample = frame : blurSample {
+  left: 3840px,
+  top: 630px,
+  height: 118.08px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: 38.1px,
+
+  span {
+    gloss {
+      label {
+        top: 2px,
+        contents: "Preview of translation appearance",
+        font-family: metric.family.brand,
+        line-height: 1.11
+      }
+
+      width: 190.95px
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: metric.space.hair,
+
+    span {
+      label {
+        contents: "原文示例",
+        font-family: metric.family.ui
+      }
+    }
+  }
+
+  choiceHeader {
+    span {
+      width: 23.69px,
+
+      label {
+        contents: "Blur",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export englishKaiPreview = frame : kaiPreview {
+  left: 4280px,
+  top: 630px,
+  height: 137.89px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    span {
+      width: 32.8px,
+
+      label {
+        contents: "Italic",
+        font-family: metric.family.latin,
+        font-style: "Bold"
+      }
+    }
+
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 142px,
+    layout.stack.direction: .row
+  }
+
+  span {
+    height: 44.8px,
+    overrides: [insert(englishKaiPreviewLabel21, after = kaiPreview.span.label)],
+
+    label {
+      top: 2px,
+      contents: "Preview of translation ",
+      font-family: metric.family.brand,
+      line-height: 1.09
+    }
+  }
+
+  span2 {
+    label {
+      top: 1.5px,
+      contents: "The quick brown fox jumps over the ",
+      font-family: metric.family.brand,
+      line-height: 1.12
+    }
+
+    label2 {
+      top: 18.29px,
+      contents: "lazy dog.",
+      font-family: metric.family.brand,
+      line-height: 1.12
+    }
+  }
+
+  englishKaiPreviewLabel21 = text {
+    left: 0px,
+    top: 24.4px,
+    fill: color.ui.gloss,
+    contents: "appearance",
+    font-size: metric.size.md,
+    font-family: metric.family.brand,
+    font-style: "Regular",
+    line-height: 1.09
+  }
+}
+
+export englishInheritPreview = frame : inheritPreview {
+  left: 4720px,
+  top: 630px,
+  height: 137.89px,
+  layout.stack.align-items: .center,
+  layout.stack.direction: .column,
+  layout.stack.item-gap: metric.space.xs,
+
+  choiceHeader {
+    span {
+      width: 63.11px,
+
+      label {
+        contents: "Page font",
+        font-family: metric.family.latin
+      }
+    }
+  }
+
+  span {
+    height: 44.8px,
+    overrides: [
+      insert(englishInheritPreviewLabel21, after = inheritPreview.span.label)
+    ],
+
+    label {
+      contents: "Preview of translation ",
+      font-family: metric.family.latin
+    }
+  }
+
+  span2 {
+    label2 {
+      top: 17.79px,
+      contents: "the lazy dog.",
+      font-family: metric.family.latin
+    }
+
+    label {
+      contents: "The quick brown fox jumps over ",
+      font-family: metric.family.latin
+    }
+  }
+
+  englishInheritPreviewLabel21 = text {
+    left: 0px,
+    top: 23.9px,
+    fill: color.ui.gloss,
+    contents: "appearance",
+    font-size: metric.size.md,
+    font-family: metric.family.latin,
+    font-style: "Regular",
+    line-height: 1.19
+  }
+}

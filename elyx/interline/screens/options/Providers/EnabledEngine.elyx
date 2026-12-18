@@ -1,0 +1,419 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "blocks/navigation.elyx" as libNavigation
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/Subtitles.elyx" as libSubtitles
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Sites.elyx" as libSites
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/Backup.elyx" as libBackup
+import "screens/options/About.elyx" as libAbout
+import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
+import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
+import "resources/assets/chevron.svg" as artChevron
+import "screens/options/Providers/EditEngine.elyx" as libEditEngine
+
+export EnabledEngine = frame {
+  meta: {
+    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigation.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 153.8px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [
+        generalTab,
+        subtitlesTab,
+        stylesTab,
+        glossaryTab,
+        providersTab,
+        sitesTab,
+        cacheTab,
+        backupTab,
+        aboutTab
+      ],
+
+      generalTab = frame : libNavigation.generalItem {
+        connections[0].target: libGeneral.General
+      }
+
+      subtitlesTab = frame : libNavigation.subtitlesItem {
+        connections[0].target: libSubtitles.Subtitles
+      }
+
+      stylesTab = frame : libNavigation.stylesItemCount {
+        connections[0].target: libStyles.Styles
+      }
+
+      glossaryTab = frame : libNavigation.glossaryItemCount {
+        connections[0].target: libGlossary.Glossary
+      }
+
+      providersTab = frame : libNavigation.providersItemActive {}
+
+      sitesTab = frame : libNavigation.sitesItem {
+        connections[0].target: libSites.Sites
+      }
+
+      cacheTab = frame : libNavigation.cacheItem {
+        connections[0].target: libCache.Cache
+      }
+
+      backupTab = frame : libNavigation.backupItem {
+        connections[0].target: libBackup.Backup
+      }
+
+      aboutTab = frame : libNavigation.aboutItem {
+        connections[0].target: libAbout.About
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 172.8px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        children: [groupLayer, providerAdd],
+
+        groupLayer = frame {
+          left: 0px,
+          top: 0px,
+          width: 954px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 954px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "翻译引擎",
+              font-size: metric.size.heading,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 954px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "使用内置免费引擎，或自备 API 密钥接入 AI 服务。兼容的本地服务可能无需密钥。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+
+        providerAdd = frame : libButtons.smallLightAction {
+          left: 966px,
+          top: 27px,
+          width: 78px,
+          padding-left: 0px,
+          padding-right: 0px,
+          connections[0].target: libEngineMenu.EngineMenu,
+
+          label {
+            contents: "添加引擎",
+            font-size: metric.size.xs
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 82.8px,
+        layout: {stack: {direction: .column, align-items: .center}},
+        children: stack,
+
+        stack = frame {
+          width: 1044px,
+          height: 82.8px,
+          layout: {stack: {direction: .column, align-items: .center}},
+          children: card,
+
+          card = frame {
+            width: 1044px,
+            height: 82.8px,
+            layout: {stack: {direction: .column, align-items: .center}},
+            fill: color.ui.onAction,
+            border: color.ui.rule,
+            corner-radius: metric.radius.panel,
+            overflow: .clip,
+            padding: [25px, 0px, 0px],
+            children: stack,
+
+            stack = frame {
+              width: 994px,
+              height: 32.8px,
+              layout: {stack: {direction: .column, align-items: .center}},
+              children: row,
+
+              row = frame {
+                width: 994px,
+                height: 32.8px,
+                children: [localTranslatoropena, row],
+
+                localTranslatoropena = frame {
+                  left: -8px,
+                  top: 0px,
+                  width: 900px,
+                  height: 32.8px,
+                  connections: {target: libEditEngine.EditEngine},
+                  children: row,
+
+                  row = frame {
+                    left: 8px,
+                    top: 4px,
+                    width: 884px,
+                    height: 24.8px,
+                    layout: {
+                      stack: {
+                        align-items: .center,
+                        item-gap: metric.space.small
+                      }
+                    },
+                    children: [
+                      glyph,
+                      description,
+                      description2,
+                      badge,
+                      description3
+                    ],
+
+                    glyph = asset {
+                      width: 12px,
+                      height: 12px,
+                      fill: color.ui.soft,
+                      contents: artChevron
+                    }
+
+                    description = frame {
+                      width: 118.16px,
+                      height: 24.8px,
+                      overflow: .clip,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2.5px,
+                        fill: color.ui.ink,
+                        contents: "Local translator",
+                        font-size: metric.size.md,
+                        font-family: metric.family.latin,
+                        font-style: "Bold",
+                        line-height: 1.19
+                      }
+                    }
+
+                    description2 = frame {
+                      width: 122.82px,
+                      height: 18px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "openai-compatible",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.mono,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+
+                    badge = frame {
+                      width: 54.75px,
+                      height: 18px,
+                      fill: color.ui.disabled,
+                      corner-radius: metric.radius.pill,
+                      overflow: .clip,
+                      children: badgeLabel,
+
+                      badgeLabel = frame {
+                        left: 9px,
+                        top: 1px,
+                        width: 36.75px,
+                        height: 16px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 1px,
+                          fill: color.ui.ink,
+                          contents: "已验证",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.ui,
+                          font-style: "Semibold",
+                          line-height: 1.17,
+                          letter-spacing: 2.08%
+                        }
+                      }
+                    }
+
+                    description3 = frame {
+                      width: 54.42px,
+                      height: 18px,
+                      overflow: .clip,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "translator",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.latin,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+                }
+
+                row = frame {
+                  left: 900px,
+                  top: 3.4px,
+                  width: 94px,
+                  height: 26px,
+                  layout: {
+                    stack: {align-items: .center, item-gap: metric.space.small}
+                  },
+                  children: [groupLayer, groupLayer2],
+
+                  groupLayer = frame {
+                    width: 38px,
+                    height: 20px,
+                    children: switch,
+
+                    switch = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 38px,
+                      height: 20px,
+                      children: switchBody,
+
+                      switchBody = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 38px,
+                        height: 20px,
+                        layout: {stack: {align-items: .center}},
+                        children: switchTrack,
+
+                        switchTrack = frame : libSwitches.disabledOn {}
+                      }
+                    }
+                  }
+
+                  groupLayer2 = frame {
+                    width: 46px,
+                    height: 26px,
+                    children: removeEngine,
+
+                    removeEngine = frame : libButtons.compactDisabledAction {
+                      left: 0px,
+                      top: 0px,
+                      width: 46px,
+                      padding-left: 0px,
+                      padding-right: 0px,
+
+                      label {
+                        contents: "移除"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigation.signature {
+    left: 32px,
+    top: 870px
+  }
+}

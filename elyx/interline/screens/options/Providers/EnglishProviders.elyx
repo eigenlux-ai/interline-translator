@@ -1,0 +1,409 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
+import "resources/assets/chevron.svg" as artChevron
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "blocks/navigation-english.elyx" as libNavigationEnglish
+
+export EnglishProviders = frame {
+  meta: {
+    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationEnglish.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 176.2px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [tab, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9],
+
+      tab = frame : libNavigationEnglish.generalItem {
+        connections[0].target: libEnglishSettings.EnglishSettings
+      }
+
+      tab2 = frame : libNavigationEnglish.subtitlesItem {
+        connections[0].target: libEnglishSubtitles.EnglishSubtitles
+      }
+
+      tab3 = frame : libNavigationEnglish.stylesItem {
+        connections[0].target: libEnglishStyles.EnglishStyles
+      }
+
+      tab4 = frame : libNavigationEnglish.glossaryItem {
+        connections[0].target: libEnglishGlossary.EnglishGlossary
+      }
+
+      tab5 = frame : libNavigationEnglish.providersItemActive {}
+
+      tab6 = frame : libNavigationEnglish.sitesItem {
+        connections[0].target: libEnglishSites.EnglishSites
+      }
+
+      tab7 = frame : libNavigationEnglish.cacheItem {
+        connections[0].target: libEnglishCache.EnglishCache
+      }
+
+      tab8 = frame : libNavigationEnglish.backupItem {
+        connections[0].target: libEnglishBackup.EnglishBackup
+      }
+
+      tab9 = frame : libNavigationEnglish.aboutItem {
+        connections[0].target: libEnglishAbout.EnglishAbout
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 172.8px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        children: [groupLayer, addEngine],
+
+        groupLayer = frame {
+          left: 0px,
+          top: 0px,
+          width: 935.49px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 935.49px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "Translation engines",
+              font-size: metric.size.heading,
+              font-family: metric.family.latin,
+              font-style: "Bold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 935.49px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Use the built-in free engine or connect an AI service with your own API key. Compatible local services may work without a key.",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+
+        addEngine = frame : libButtons.smallLightAction {
+          left: 947.49px,
+          top: 27px,
+          width: 96.51px,
+          padding-left: 0px,
+          padding-right: 0px,
+
+          label {
+            contents: "Add engine",
+            font-size: metric.size.xs,
+            font-family: metric.family.latin,
+            font-style: "Bold"
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 82.8px,
+        layout: {stack: {direction: .column, align-items: .center}},
+        children: stack,
+
+        stack = frame {
+          width: 1044px,
+          height: 82.8px,
+          layout: {stack: {direction: .column, align-items: .center}},
+          children: card,
+
+          card = frame {
+            width: 1044px,
+            height: 82.8px,
+            layout: {stack: {direction: .column, align-items: .center}},
+            fill: color.ui.raised,
+            border: color.ui.rule,
+            corner-radius: metric.radius.panel,
+            overflow: .clip,
+            padding: [25px, 0px, 0px],
+            children: stack,
+
+            stack = frame {
+              width: 994px,
+              height: 32.8px,
+              layout: {stack: {direction: .column, align-items: .center}},
+              children: row,
+
+              row = frame {
+                width: 994px,
+                height: 32.8px,
+                children: [localTranslatoropena, row],
+
+                localTranslatoropena = frame {
+                  left: -8px,
+                  top: 0px,
+                  width: 874.38px,
+                  height: 32.8px,
+                  children: row,
+
+                  row = frame {
+                    left: 8px,
+                    top: 4px,
+                    width: 858.38px,
+                    height: 24.8px,
+                    layout: {
+                      stack: {
+                        align-items: .center,
+                        item-gap: metric.space.small
+                      }
+                    },
+                    children: [
+                      glyph,
+                      description,
+                      description2,
+                      badge,
+                      description3
+                    ],
+
+                    glyph = asset {
+                      width: 12px,
+                      height: 12px,
+                      fill: color.ui.soft,
+                      contents: artChevron
+                    }
+
+                    description = frame {
+                      width: 118.16px,
+                      height: 24.8px,
+                      overflow: .clip,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2.5px,
+                        fill: color.ui.ink,
+                        contents: "Local translator",
+                        font-size: metric.size.md,
+                        font-family: metric.family.latin,
+                        font-style: "Bold",
+                        line-height: 1.19
+                      }
+                    }
+
+                    description2 = frame {
+                      width: 122.82px,
+                      height: 18px,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "openai-compatible",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.mono,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+
+                    badge = frame {
+                      width: 88.72px,
+                      height: 18px,
+                      fill: color.ui.disabled,
+                      corner-radius: metric.radius.pill,
+                      overflow: .clip,
+                      children: badgeLabel,
+
+                      badgeLabel = frame {
+                        left: 9px,
+                        top: 1px,
+                        width: 70.72px,
+                        height: 16px,
+                        children: label,
+
+                        label = text {
+                          left: 0px,
+                          top: 1px,
+                          fill: color.ui.ink,
+                          contents: "VALIDATED",
+                          font-size: metric.size.xs,
+                          font-family: metric.family.latin,
+                          font-style: "Bold",
+                          line-height: 1.17,
+                          letter-spacing: 2.08%
+                        }
+                      }
+                    }
+
+                    description3 = frame {
+                      width: 54.42px,
+                      height: 18px,
+                      overflow: .clip,
+                      children: label,
+
+                      label = text {
+                        left: 0px,
+                        top: 2px,
+                        fill: color.ui.soft,
+                        contents: "translator",
+                        font-size: metric.size.xs,
+                        font-family: metric.family.latin,
+                        font-style: "Regular",
+                        line-height: 1.17
+                      }
+                    }
+                  }
+                }
+
+                row = frame {
+                  left: 874.38px,
+                  top: 3.4px,
+                  width: 119.63px,
+                  height: 26px,
+                  layout: {
+                    stack: {align-items: .center, item-gap: metric.space.small}
+                  },
+                  children: [enableEngineLocal, removeLocalTranslat],
+
+                  enableEngineLocal = frame {
+                    width: 38px,
+                    height: 20px,
+                    children: switch,
+
+                    switch = frame {
+                      left: 0px,
+                      top: 0px,
+                      width: 38px,
+                      height: 20px,
+                      children: switchBody,
+
+                      switchBody = frame {
+                        left: 0px,
+                        top: 0px,
+                        width: 38px,
+                        height: 20px,
+                        layout: {stack: {align-items: .center}},
+                        children: switchTrack,
+
+                        switchTrack = frame : libSwitches.disabledOn {}
+                      }
+                    }
+                  }
+
+                  removeLocalTranslat = frame {
+                    width: 71.63px,
+                    height: 26px,
+                    children: remove,
+
+                    remove = frame : libButtons.compactDisabledAction {
+                      left: 0px,
+                      top: 0px,
+                      width: 71.63px,
+                      padding-left: 0px,
+                      padding-right: 0px,
+
+                      label {
+                        contents: "Remove",
+                        font-family: metric.family.latin,
+                        font-style: "Bold"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationEnglish.signature {
+    left: 32px,
+    top: 870px
+  }
+}

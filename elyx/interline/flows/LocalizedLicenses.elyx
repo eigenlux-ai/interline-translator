@@ -1,0 +1,18 @@
+import "screens/options/About/TabletAbout.elyx" as libTabletAbout
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
+
+TabletAbout = frame : libTabletAbout.TabletAbout {
+  left: 0px,
+  top: 0px
+}
+
+EnglishAbout = frame : libEnglishAbout.EnglishAbout {
+  left: 1274px,
+  top: 0px
+}
+
+OpenLicenseMobile = frame : libOpenLicenseMobile.OpenLicenseMobile {
+  left: 2964px,
+  top: 0px
+}

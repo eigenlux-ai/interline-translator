@@ -1,0 +1,56 @@
+import "screens/options/General/TabletSettings.elyx" as libTabletSettings
+import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
+import "screens/options/Styles/TabletStyles.elyx" as libTabletStyles
+import "screens/options/Glossary/TabletGlossary.elyx" as libTabletGlossary
+import "screens/options/Providers/TabletProviders.elyx" as libTabletProviders
+import "screens/options/Sites/TabletSites.elyx" as libTabletSites
+import "screens/options/Cache/TabletCache.elyx" as libTabletCache
+import "screens/options/Backup/TabletBackup.elyx" as libTabletBackup
+import "screens/options/About/TabletAbout.elyx" as libTabletAbout
+
+TabletSettings = frame : libTabletSettings.TabletSettings {
+  left: 0px,
+  top: 0px
+}
+
+TabletSubtitles = frame : libTabletSubtitles.TabletSubtitles {
+  left: 1274px,
+  top: 0px
+}
+
+TabletStyles = frame : libTabletStyles.TabletStyles {
+  left: 2548px,
+  top: 0px
+}
+
+TabletGlossary = frame : libTabletGlossary.TabletGlossary {
+  left: 0px,
+  top: 2240px
+}
+
+TabletProviders = frame : libTabletProviders.TabletProviders {
+  left: 1274px,
+  top: 2240px
+}
+
+TabletSites = frame : libTabletSites.TabletSites {
+  left: 2548px,
+  top: 2240px
+}
+
+TabletCache = frame : libTabletCache.TabletCache {
+  left: 0px,
+  top: 3380px
+}
+
+TabletBackup = frame : libTabletBackup.TabletBackup {
+  left: 1274px,
+  top: 3380px
+}
+
+TabletAbout = frame : libTabletAbout.TabletAbout {
+  left: 2548px,
+  top: 3380px,
+  height: 2100px,
+  overflow: .scroll
+}

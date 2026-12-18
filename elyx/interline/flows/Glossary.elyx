@@ -1,0 +1,42 @@
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Glossary/Terms.elyx" as libTerms
+import "screens/options/Glossary/Presets.elyx" as libPresets
+import "screens/options/Glossary/DeleteSet.elyx" as libDeleteSet
+import "screens/options/Glossary/TermSearch.elyx" as libTermSearch
+import "screens/options/Glossary/NoTerms.elyx" as libNoTerms
+import "screens/options/Glossary/EmptySet.elyx" as libEmptySet
+
+Glossary = frame : libGlossary.Glossary {
+  left: 0px,
+  top: 0px
+}
+
+Presets = frame : libPresets.Presets {
+  left: 1790px,
+  top: 0px
+}
+
+EmptySet = frame : libEmptySet.EmptySet {
+  left: 3580px,
+  top: 0px
+}
+
+Terms = frame : libTerms.Terms {
+  left: 0px,
+  top: 1200px
+}
+
+TermSearch = frame : libTermSearch.TermSearch {
+  left: 1790px,
+  top: 1200px
+}
+
+NoTerms = frame : libNoTerms.NoTerms {
+  left: 3580px,
+  top: 1200px
+}
+
+DeleteSet = frame : libDeleteSet.DeleteSet {
+  left: 0px,
+  top: 2622px
+}

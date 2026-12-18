@@ -1,0 +1,167 @@
+import "tokens/metrics.elyx" as metric
+import "blocks/reading-sample.elyx" as libReadingSample
+import "blocks/selection.elyx" as libSelection
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "controls/seal.elyx" as libSeal
+
+export SelectionError = frame {
+  meta: {code: "src/react-app/apps/selection/App.tsx#SelectionApp"},
+  left: 0px,
+  top: 0px,
+  width: 1120px,
+  height: 760px,
+  fill: rgb(100%, 99.2157%, 97.2549%),
+  overflow: .clip,
+  children: [masthead, article, readingNote, floatingSelection, launcher],
+
+  masthead = frame : libReadingSample.masthead {
+    left: 52px,
+    top: 0px
+  }
+
+  article = frame {
+    left: 52px,
+    top: 77px,
+    width: 690px,
+    height: 237.98px,
+    children: [heading1, description, description2, description3],
+
+    heading1 = frame {
+      left: 0px,
+      top: 0px,
+      width: 690px,
+      height: 37.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "A slower way to read",
+        font-size: metric.size.article,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.13
+      }
+    }
+
+    description = frame {
+      left: 0px,
+      top: 61.5px,
+      width: 690px,
+      height: 29.7px,
+      children: [browserSelection, label],
+
+      browserSelection = frame {
+        left: 0px,
+        top: 4.5px,
+        width: 374.58px,
+        height: 20.5px,
+        fill: rgb(70.9804%, 83.5294%, 100%)
+      }
+
+      label = text {
+        left: 0px,
+        top: 4.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "Some words need more context to make sense.",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+    }
+
+    description2 = frame {
+      left: 0px,
+      top: 105.2px,
+      width: 690px,
+      height: 59.39px,
+      children: [label, label2],
+
+      label = text {
+        left: 0px,
+        top: 4.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "A good translation leaves room for curiosity. Select a sentence, compare the words, ",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      label2 = text {
+        left: 0px,
+        top: 34.19px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "and return to the page with a clearer understanding.",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+    }
+
+    description3 = frame {
+      left: 0px,
+      top: 178.59px,
+      width: 690px,
+      height: 59.39px,
+      children: [label, label2],
+
+      label = text {
+        left: 0px,
+        top: 4.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution ",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      label2 = text {
+        left: 0px,
+        top: 34.19px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "can make reading better for everyone.",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+    }
+  }
+
+  readingNote = frame : libReadingSample.readingNote {
+    left: 868px,
+    top: 104px
+  }
+
+  floatingSelection = frame {
+    left: 421.58px,
+    top: 169.5px,
+    width: 340px,
+    height: 86.7px,
+    children: errorCard,
+
+    errorCard = frame : libSelection.errorCard {
+      left: 0px,
+      top: 0px
+    }
+  }
+
+  launcher = frame {
+    left: 1078px,
+    top: 623.2px,
+    width: 34px,
+    height: 34px,
+    children: idleSeal,
+
+    idleSeal = frame : libSeal.idleSeal {
+      left: 21px,
+      top: 0px,
+      connections[0].target: libBilingual.Bilingual
+    }
+  }
+}

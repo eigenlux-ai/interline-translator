@@ -1,0 +1,66 @@
+import "tokens/palette.elyx" as palette
+import "tokens/dark.elyx" as dark
+
+@variants(dark.primaryDark)
+export primary = tokens {
+  white: .white,
+  black: .black,
+  canvas: rgb(96.4646%, 96.4646%, 96.4646%)
+}
+
+@variants(dark.uiDark)
+export ui = tokens {
+  paper: rgb(98.8235%, 98.0392%, 96.8627%),
+  raised: .white,
+  ink: palette.sand.shade9,
+  soft: palette.sand.shade6,
+  faint: palette.sand.shade5,
+  gloss: palette.sand.shade7,
+  reading: rgb(100%, 98.8235%, 97.2549%),
+  selection: rgb(98.4314%, 94.1176%, 90.1961%),
+  hair: rgb(31.7647%, 21.5686%, 12.1569%, 12.1569%),
+  hairStrong: rgb(31.7647%, 21.5686%, 12.1569%, 21.9608%),
+  cardBorder: rgb(31.7647%, 21.5686%, 12.1569%, 7.8431%),
+  badge: rgb(31.7647%, 21.5686%, 12.1569%, 5.098%),
+  rule: rgb(17.2549%, 14.1176%, 12.1569%, 12.1569%),
+  border: palette.sand.shade4,
+  disabled: palette.sand.shade1,
+  disabledThumb: palette.sand.shade0,
+  control: .white,
+  muted: palette.sand.shade2,
+  switchOff: palette.sand.shade3,
+  track: rgb(95.2941%, 92.9412%, 90.5882%),
+  trackBorder: rgb(89.8039%, 85.4902%, 81.5686%),
+  selected: .white,
+  option: palette.sand.shade0,
+  optionInk: palette.sand.shade7,
+  accent: palette.cinnabarLight.shade7,
+  action: rgb(71.3726%, 24.3137%, 16.4706%),
+  actionHover: rgb(62.3529%, 20%, 13.7255%),
+  accentInk: palette.cinnabarLight.shade8,
+  actionText: palette.cinnabarLight.shade9,
+  accentLight: rgb(98.4314%, 93.3333%, 90.9804%),
+  accentHover: rgb(96.8627%, 88.6274%, 83.9216%),
+  wash: rgb(76.0784%, 25.098%, 16.4706%, 7.8431%),
+  focus: palette.cinnabarLight.shade8,
+  danger: palette.dangerLight.shade6,
+  dangerSurface: palette.dangerLight.shade1,
+  dangerText: palette.dangerLight.shade9,
+  dangerFill: palette.dangerLight.shade6,
+  scrim: rgb(0%, 0%, 0%, 60%),
+  onAction: .white,
+  caption: rgb(0%, 0%, 0%, 74.902%),
+  stage: rgb(12.549%, 14.5098%, 17.6471%),
+  previewInk: palette.sand.shade9,
+  selectedText: palette.cinnabarLight.shade8,
+  seal: palette.cinnabarLight.shade7,
+  sealFace: rgb(98.0392%, 96.4706%, 92.9412%),
+  check: rgb(100%, 99.2157%, 97.2549%),
+  idleSeal: rgb(45.098%, 43.1373%, 39.6078%),
+  activeSeal: rgb(65.8824%, 14.1176%, 10.9804%),
+  glass: rgb(100%, 99.2157%, 97.2549%, 90.1961%),
+  floatingPaper: rgb(98.8235%, 98.0392%, 96.8627%),
+  hintInk: rgb(22.7451%, 20%, 16.4706%),
+  errorInk: palette.dangerLight.shade8,
+  selectionError: rgb(69.4118%, 16.0784%, 21.5686%)
+}

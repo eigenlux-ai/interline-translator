@@ -1,0 +1,28 @@
+import "screens/input/Writing.elyx" as libWriting
+import "screens/input/WritingPending.elyx" as libWritingPending
+import "screens/input/Written.elyx" as libWritten
+import "screens/input/WriteError.elyx" as libWriteError
+
+file {
+  draw-connections: .true
+}
+
+Writing = frame : libWriting.Writing {
+  left: 0px,
+  top: 0px
+}
+
+WritingPending = frame : libWritingPending.WritingPending {
+  left: 1470px,
+  top: 0px
+}
+
+Written = frame : libWritten.Written {
+  left: 2940px,
+  top: 0px
+}
+
+WriteError = frame : libWriteError.WriteError {
+  left: 0px,
+  top: 1000px
+}

@@ -1,0 +1,56 @@
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+
+EnglishSettings = frame : libEnglishSettings.EnglishSettings {
+  left: 0px,
+  top: 0px
+}
+
+EnglishSubtitles = frame : libEnglishSubtitles.EnglishSubtitles {
+  left: 1690px,
+  top: 0px
+}
+
+EnglishStyles = frame : libEnglishStyles.EnglishStyles {
+  left: 3380px,
+  top: 0px
+}
+
+EnglishGlossary = frame : libEnglishGlossary.EnglishGlossary {
+  left: 0px,
+  top: 1498px
+}
+
+EnglishProviders = frame : libEnglishProviders.EnglishProviders {
+  left: 1690px,
+  top: 1498px
+}
+
+EnglishSites = frame : libEnglishSites.EnglishSites {
+  left: 3380px,
+  top: 1498px
+}
+
+EnglishCache = frame : libEnglishCache.EnglishCache {
+  left: 0px,
+  top: 2683px
+}
+
+EnglishBackup = frame : libEnglishBackup.EnglishBackup {
+  left: 1690px,
+  top: 2683px
+}
+
+EnglishAbout = frame : libEnglishAbout.EnglishAbout {
+  left: 3380px,
+  top: 2683px,
+  height: 1300px,
+  overflow: .scroll
+}

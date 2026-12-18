@@ -1,0 +1,541 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "controls/buttons.elyx" as libButtons
+import "controls/fields.elyx" as libFields
+import "resources/assets/plus.svg" as artPlus
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "blocks/navigation-english.elyx" as libNavigationEnglish
+
+export EnglishGlossary = frame {
+  meta: {
+    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigationEnglish.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 176.2px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [tab, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9],
+
+      tab = frame : libNavigationEnglish.generalItem {
+        connections[0].target: libEnglishSettings.EnglishSettings
+      }
+
+      tab2 = frame : libNavigationEnglish.subtitlesItem {
+        connections[0].target: libEnglishSubtitles.EnglishSubtitles
+      }
+
+      tab3 = frame : libNavigationEnglish.stylesItem {
+        connections[0].target: libEnglishStyles.EnglishStyles
+      }
+
+      tab4 = frame : libNavigationEnglish.glossaryItemActive {}
+
+      tab5 = frame : libNavigationEnglish.providersItem {
+        connections[0].target: libEnglishProviders.EnglishProviders
+      }
+
+      tab6 = frame : libNavigationEnglish.sitesItem {
+        connections[0].target: libEnglishSites.EnglishSites
+      }
+
+      tab7 = frame : libNavigationEnglish.cacheItem {
+        connections[0].target: libEnglishCache.EnglishCache
+      }
+
+      tab8 = frame : libNavigationEnglish.backupItem {
+        connections[0].target: libEnglishBackup.EnglishBackup
+      }
+
+      tab9 = frame : libNavigationEnglish.aboutItem {
+        connections[0].target: libEnglishAbout.EnglishAbout
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 395.99px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 75px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 1044px,
+          height: 75px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 1044px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "Glossary",
+              font-size: metric.size.heading,
+              font-family: metric.family.latin,
+              font-style: "Bold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 1044px,
+            height: 36px,
+            children: [label, label2],
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "Specify preferred translations for terms. Only entries matching the source text are added to AI prompts; unused entries add no tokens. You can limit each set to specific sites using the ",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+
+            label2 = text {
+              left: 0px,
+              top: 20px,
+              fill: color.ui.soft,
+              contents: "same patterns as site rules.",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 287.99px,
+        layout: {
+          stack: {
+            direction: .column,
+            align-items: .center,
+            item-gap: metric.space.xl
+          }
+        },
+        children: [row, panel],
+
+        row = frame {
+          width: 1044px,
+          height: 57.7px,
+          children: [setName, newSet, presetGlossariesEn, importSet],
+
+          setName = frame {
+            left: 0px,
+            top: 0px,
+            width: 433.78px,
+            height: 57.7px,
+            layout: {stack: {direction: .column}},
+            children: [setName, inputWrapper],
+
+            setName = frame {
+              width: 62.06px,
+              height: 21.7px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2.5px,
+                fill: color.ui.ink,
+                contents: "Set name",
+                font-size: metric.size.sm,
+                font-family: metric.family.latin,
+                font-style: "Medium",
+                line-height: 1.18
+              }
+            }
+
+            inputWrapper = frame {
+              width: 433.78px,
+              height: metric.control.height,
+              children: inputInput,
+
+              inputInput = frame : libFields.textField {
+                left: 0px,
+                top: 0px,
+                width: 433.78px,
+
+                value {
+                  contents: "e.g. AI terms, Architecture terms"
+                }
+              }
+            }
+          }
+
+          newSet = frame {
+            left: 443.78px,
+            top: 21.7px,
+            width: 108.55px,
+            height: 36px,
+            fill: color.ui.disabled,
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            children: buttonInner,
+
+            buttonInner = frame {
+              left: 13px,
+              top: 1px,
+              width: 76.55px,
+              height: 34px,
+              layout: {
+                stack: {align-items: .center, item-gap: metric.space.small}
+              },
+              children: [buttonSection, buttonLabel],
+
+              buttonSection = frame {
+                width: 12px,
+                height: 12px,
+                layout: {stack: {align-items: .center}},
+                children: glyph,
+
+                glyph = asset {
+                  width: 12px,
+                  height: 12px,
+                  fill: color.ui.faint,
+                  contents: artPlus
+                }
+              }
+
+              buttonLabel = frame {
+                width: 54.55px,
+                height: 34px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 8.5px,
+                  fill: color.ui.faint,
+                  contents: "New set",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.latin,
+                  font-style: "Bold",
+                  line-height: 1.18
+                }
+              }
+            }
+          }
+
+          presetGlossariesEn = frame : libButtons.outlineAction {
+            left: 562.33px,
+            top: 21.7px,
+            width: 363.96px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "Preset glossaries (English → Simplified Chinese)",
+              font-family: metric.family.latin,
+              font-style: "Bold"
+            }
+          }
+
+          importSet = frame : libButtons.outlineAction {
+            left: 936.29px,
+            top: 21.7px,
+            width: 107.71px,
+            padding-left: 0px,
+            padding-right: 0px,
+
+            label {
+              contents: "Import set",
+              font-family: metric.family.latin,
+              font-style: "Bold"
+            }
+          }
+        }
+
+        panel = frame {
+          width: 1044px,
+          height: 206.3px,
+          fill: color.ui.paper,
+          border: color.ui.rule,
+          corner-radius: metric.radius.panel,
+          children: stack,
+
+          stack = frame {
+            left: 25px,
+            top: 25px,
+            width: 994px,
+            height: 156.3px,
+            children: [description, description2, row],
+
+            description = frame {
+              left: 438.95px,
+              top: 12px,
+              width: 116.09px,
+              height: 20.3px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 1.5px,
+                fill: color.ui.ink,
+                contents: "No glossaries yet",
+                font-size: metric.size.sm,
+                font-family: metric.family.latin,
+                font-style: "Bold",
+                line-height: 1.18
+              }
+            }
+
+            description2 = frame {
+              left: 200.33px,
+              top: 42.29px,
+              width: 593.34px,
+              height: 18px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2px,
+                fill: color.ui.soft,
+                contents: "Create a glossary, import a CSV/TSV/JSON file, or choose an English-to-Simplified-Chinese preset below.",
+                font-size: metric.size.xs,
+                font-family: metric.family.latin,
+                font-style: "Regular",
+                line-height: 1.17
+              }
+            }
+
+            row = frame {
+              left: 0px,
+              top: 74.29px,
+              width: 994px,
+              height: 70px,
+              children: [button, button2, button3],
+
+              button = frame {
+                left: 0px,
+                top: 0px,
+                width: 317.16px,
+                height: 30px,
+                fill: color.ui.accentLight,
+                corner-radius: metric.radius.sm,
+                overflow: .clip,
+                children: buttonInner,
+
+                buttonInner = frame {
+                  left: 15px,
+                  top: 9px,
+                  width: 287.16px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: buttonLabel,
+
+                  buttonLabel = frame {
+                    width: 287.16px,
+                    height: 12px,
+                    children: [label, label2],
+
+                    label = text {
+                      left: 0px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "+ ",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+
+                    label2 = text {
+                      left: 11.09px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "Computing & AI (English → Simplified Chinese)",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+
+              button2 = frame {
+                left: 327.16px,
+                top: 0px,
+                width: 338.5px,
+                height: 30px,
+                fill: color.ui.accentLight,
+                corner-radius: metric.radius.sm,
+                overflow: .clip,
+                children: buttonInner,
+
+                buttonInner = frame {
+                  left: 15px,
+                  top: 9px,
+                  width: 308.5px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: buttonLabel,
+
+                  buttonLabel = frame {
+                    width: 308.5px,
+                    height: 12px,
+                    children: [label, label2],
+
+                    label = text {
+                      left: 0px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "+ ",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+
+                    label2 = text {
+                      left: 11.08px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "Finance & business (English → Simplified Chinese)",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+
+              button3 = frame {
+                left: 0px,
+                top: 40px,
+                width: 386.63px,
+                height: 30px,
+                fill: color.ui.accentLight,
+                corner-radius: metric.radius.sm,
+                overflow: .clip,
+                children: buttonInner,
+
+                buttonInner = frame {
+                  left: 15px,
+                  top: 9px,
+                  width: 356.63px,
+                  height: 12px,
+                  layout: {stack: {align-items: .center}},
+                  children: buttonLabel,
+
+                  buttonLabel = frame {
+                    width: 356.63px,
+                    height: 12px,
+                    children: [label, label2],
+
+                    label = text {
+                      left: 0px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "+ ",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+
+                    label2 = text {
+                      left: 11.09px,
+                      top: -1px,
+                      fill: color.ui.actionText,
+                      contents: "Medicine & clinical practice (English → Simplified Chinese)",
+                      font-size: metric.size.xs,
+                      font-family: metric.family.latin,
+                      font-style: "Bold",
+                      line-height: 1.17
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigationEnglish.automaticSave {
+    left: 32px,
+    top: 846px
+  }
+}

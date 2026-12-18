@@ -1,0 +1,196 @@
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/Subtitles.elyx" as libSubtitles
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Providers.elyx" as libProviders
+import "screens/options/Sites.elyx" as libSites
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/Backup.elyx" as libBackup
+import "screens/options/About.elyx" as libAbout
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "screens/reading/QuickSettings.elyx" as libQuickSettings
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "screens/selection/SelectionCard.elyx" as libSelectionCard
+import "screens/selection/Annotation.elyx" as libAnnotation
+import "screens/input/Written.elyx" as libWritten
+import "screens/player/PlayerPanel.elyx" as libPlayerPanel
+import "screens/website/Website.elyx" as libWebsite
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "blocks/directory.elyx" as catalog
+
+General = frame : libGeneral.General {
+  left: 0px,
+  top: 0px
+}
+
+Subtitles = frame : libSubtitles.Subtitles {
+  left: 1640px,
+  top: 0px
+}
+
+Styles = frame : libStyles.Styles {
+  left: 3280px,
+  top: 0px
+}
+
+Glossary = frame : libGlossary.Glossary {
+  left: 0px,
+  top: 1400px
+}
+
+Providers = frame : libProviders.Providers {
+  left: 1640px,
+  top: 1400px
+}
+
+Sites = frame : libSites.Sites {
+  left: 3280px,
+  top: 1400px
+}
+
+Cache = frame : libCache.Cache {
+  left: 0px,
+  top: 2585px
+}
+
+Backup = frame : libBackup.Backup {
+  left: 1640px,
+  top: 2585px
+}
+
+About = frame : libAbout.About {
+  left: 3280px,
+  top: 2585px,
+  height: 1200px,
+  overflow: .scroll
+}
+
+GeneralMobile = frame : libGeneralMobile.GeneralMobile {
+  left: 0px,
+  top: 4010px,
+  height: 844px,
+  overflow: .scroll
+}
+
+SubtitlesMobile = frame : libSubtitlesMobile.SubtitlesMobile {
+  left: 536px,
+  top: 4010px,
+  height: 844px,
+  overflow: .scroll
+}
+
+StylesMobile = frame : libStylesMobile.StylesMobile {
+  left: 1072px,
+  top: 4010px,
+  height: 844px,
+  overflow: .scroll
+}
+
+GlossaryMobile = frame : libGlossaryMobile.GlossaryMobile {
+  left: 1608px,
+  top: 4010px
+}
+
+ProvidersMobile = frame : libProvidersMobile.ProvidersMobile {
+  left: 2144px,
+  top: 4010px,
+  height: 844px,
+  overflow: .scroll
+}
+
+SitesMobile = frame : libSitesMobile.SitesMobile {
+  left: 2680px,
+  top: 4010px
+}
+
+CacheMobile = frame : libCacheMobile.CacheMobile {
+  left: 3216px,
+  top: 4010px,
+  height: 844px,
+  overflow: .scroll
+}
+
+BackupMobile = frame : libBackupMobile.BackupMobile {
+  left: 3752px,
+  top: 4010px
+}
+
+AboutMobile = frame : libAboutMobile.AboutMobile {
+  left: 4288px,
+  top: 4010px,
+  height: 844px,
+  overflow: .scroll
+}
+
+QuickSettings = frame : libQuickSettings.QuickSettings {
+  left: 0px,
+  top: 5135px
+}
+
+SelectionCard = frame : libSelectionCard.SelectionCard {
+  left: 1320px,
+  top: 5135px
+}
+
+Written = frame : libWritten.Written {
+  left: 2640px,
+  top: 5135px
+}
+
+Bilingual = frame : libBilingual.Bilingual {
+  left: 0px,
+  top: 6320px
+}
+
+Annotation = frame : libAnnotation.Annotation {
+  left: 1320px,
+  top: 6320px
+}
+
+PlayerPanel = frame : libPlayerPanel.PlayerPanel {
+  left: 2640px,
+  top: 6320px
+}
+
+Website = frame : libWebsite.Website {
+  left: 0px,
+  top: 7305px,
+  height: 1200px,
+  overflow: .scroll
+}
+
+WebsiteEnglish = frame : libWebsiteEnglish.WebsiteEnglish {
+  left: 1640px,
+  top: 7305px,
+  height: 1200px,
+  overflow: .scroll
+}
+
+WebsiteMobile = frame : libWebsiteMobile.WebsiteMobile {
+  left: 3280px,
+  top: 7305px,
+  height: 844px,
+  overflow: .scroll
+}
+
+WebsiteMobileEnglish = frame : libWebsiteMobileEnglish.WebsiteMobileEnglish {
+  left: 3870px,
+  top: 7305px,
+  height: 844px,
+  overflow: .scroll
+}
+
+AllScreens = frame : catalog.directory {
+  left: 0px,
+  top: 8725px
+}

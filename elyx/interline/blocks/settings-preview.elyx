@@ -1,0 +1,611 @@
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/Subtitles.elyx" as libSubtitles
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Providers.elyx" as libProviders
+import "screens/options/Sites.elyx" as libSites
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/Backup.elyx" as libBackup
+import "screens/options/About.elyx" as libAbout
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
+import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
+import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
+import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
+import "screens/options/Sites/EnglishSites.elyx" as libEnglishSites
+import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
+import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
+import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
+import "screens/options/General/TabletSettings.elyx" as libTabletSettings
+import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
+import "screens/options/Styles/TabletStyles.elyx" as libTabletStyles
+import "screens/options/Glossary/TabletGlossary.elyx" as libTabletGlossary
+import "screens/options/Providers/TabletProviders.elyx" as libTabletProviders
+import "screens/options/Sites/TabletSites.elyx" as libTabletSites
+import "screens/options/Cache/TabletCache.elyx" as libTabletCache
+import "screens/options/Backup/TabletBackup.elyx" as libTabletBackup
+import "screens/options/About/TabletAbout.elyx" as libTabletAbout
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+
+@variants(tabletGeneralView, mobileGeneralView, englishGeneralView)
+export generalView = frame {
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 1175px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libGeneral.General {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletGeneralView = frame : generalView {
+  left: 1720px,
+  top: 0px,
+  width: 1024px,
+  height: 1500px,
+  overrides: [
+    insert(tabletGeneralViewPageTablet1, after = .nil),
+    remove(generalView.page)
+  ],
+
+  tabletGeneralViewPageTablet1 = frame : libTabletSettings.TabletSettings {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileGeneralView = frame : generalView {
+  left: 3440px,
+  top: 0px,
+  width: 390px,
+  height: 1500px,
+  overrides: [
+    insert(mobileGeneralViewPagemobile1, after = .nil),
+    remove(generalView.page)
+  ],
+
+  mobileGeneralViewPagemobile1 = frame : libGeneralMobile.GeneralMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishGeneralView = frame : generalView {
+  left: 5160px,
+  top: 0px,
+  height: 1273px,
+  overrides: [
+    insert(englishGeneralViewPageEnglish1, after = .nil),
+    remove(generalView.page)
+  ],
+
+  englishGeneralViewPageEnglish1 = frame : libEnglishSettings.EnglishSettings {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletSubtitlesView, mobileSubtitlesView, englishSubtitlesView)
+export subtitlesView = frame {
+  left: 0px,
+  top: 1750px,
+  width: 1440px,
+  height: 1100px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libSubtitles.Subtitles {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletSubtitlesView = frame : subtitlesView {
+  left: 1720px,
+  top: 1750px,
+  width: 1024px,
+  height: 1215px,
+  overrides: [
+    insert(tabletSubtitlesViewPageTablet1, after = .nil),
+    remove(subtitlesView.page)
+  ],
+
+  tabletSubtitlesViewPageTablet1 = frame : libTabletSubtitles.TabletSubtitles {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileSubtitlesView = frame : subtitlesView {
+  left: 3440px,
+  top: 1750px,
+  width: 390px,
+  height: 1500px,
+  overrides: [
+    insert(mobileSubtitlesViewPagemobile1, after = .nil),
+    remove(subtitlesView.page)
+  ],
+
+  mobileSubtitlesViewPagemobile1 = frame : libSubtitlesMobile.SubtitlesMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishSubtitlesView = frame : subtitlesView {
+  left: 5160px,
+  top: 1750px,
+  overrides: [
+    insert(englishSubtitlesViewPageEnglish1, after = .nil),
+    remove(subtitlesView.page)
+  ],
+
+  englishSubtitlesViewPageEnglish1 = frame : libEnglishSubtitles.EnglishSubtitles {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletStylesView, mobileStylesView, englishStylesView)
+export stylesView = frame {
+  left: 0px,
+  top: 3500px,
+  width: 1440px,
+  height: 960px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libStyles.Styles {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletStylesView = frame : stylesView {
+  left: 1720px,
+  top: 3500px,
+  width: 1024px,
+  height: 891px,
+  overrides: [
+    insert(tabletStylesViewPageTablet1, after = .nil),
+    remove(stylesView.page)
+  ],
+
+  tabletStylesViewPageTablet1 = frame : libTabletStyles.TabletStyles {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileStylesView = frame : stylesView {
+  left: 3440px,
+  top: 3500px,
+  width: 390px,
+  height: 1301px,
+  overrides: [
+    insert(mobileStylesViewPagemobile1, after = .nil),
+    remove(stylesView.page)
+  ],
+
+  mobileStylesViewPagemobile1 = frame : libStylesMobile.StylesMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishStylesView = frame : stylesView {
+  left: 5160px,
+  top: 3500px,
+  overrides: [
+    insert(englishStylesViewPageEnglish1, after = .nil),
+    remove(stylesView.page)
+  ],
+
+  englishStylesViewPageEnglish1 = frame : libEnglishStyles.EnglishStyles {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletGlossaryView, mobileGlossaryView, englishGlossaryView)
+export glossaryView = frame {
+  left: 0px,
+  top: 5250px,
+  width: 1440px,
+  height: 960px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libGlossary.Glossary {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletGlossaryView = frame : glossaryView {
+  left: 1720px,
+  top: 5250px,
+  width: 1024px,
+  height: 915px,
+  overrides: [
+    insert(tabletGlossaryViewPageTablet1, after = .nil),
+    remove(glossaryView.page)
+  ],
+
+  tabletGlossaryViewPageTablet1 = frame : libTabletGlossary.TabletGlossary {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileGlossaryView = frame : glossaryView {
+  left: 3440px,
+  top: 5250px,
+  width: 390px,
+  height: 844px,
+  overrides: [
+    insert(mobileGlossaryViewPagemobile1, after = .nil),
+    remove(glossaryView.page)
+  ],
+
+  mobileGlossaryViewPagemobile1 = frame : libGlossaryMobile.GlossaryMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishGlossaryView = frame : glossaryView {
+  left: 5160px,
+  top: 5250px,
+  overrides: [
+    insert(englishGlossaryViewPageEnglish1, after = .nil),
+    remove(glossaryView.page)
+  ],
+
+  englishGlossaryViewPageEnglish1 = frame : libEnglishGlossary.EnglishGlossary {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletProvidersView, mobileProvidersView, englishProvidersView)
+export providersView = frame {
+  left: 0px,
+  top: 7000px,
+  width: 1440px,
+  height: 960px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libProviders.Providers {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletProvidersView = frame : providersView {
+  left: 1720px,
+  top: 7000px,
+  width: 1024px,
+  height: 891px,
+  overrides: [
+    insert(tabletProvidersViewPageTablet1, after = .nil),
+    remove(providersView.page)
+  ],
+
+  tabletProvidersViewPageTablet1 = frame : libTabletProviders.TabletProviders {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileProvidersView = frame : providersView {
+  left: 3440px,
+  top: 7000px,
+  width: 390px,
+  height: 864px,
+  overrides: [
+    insert(mobileProvidersViewPagemobile1, after = .nil),
+    remove(providersView.page)
+  ],
+
+  mobileProvidersViewPagemobile1 = frame : libProvidersMobile.ProvidersMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishProvidersView = frame : providersView {
+  left: 5160px,
+  top: 7000px,
+  overrides: [
+    insert(englishProvidersViewPageEnglish1, after = .nil),
+    remove(providersView.page)
+  ],
+
+  englishProvidersViewPageEnglish1 = frame : libEnglishProviders.EnglishProviders {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletSitesView, mobileSitesView, englishSitesView)
+export sitesView = frame {
+  left: 0px,
+  top: 8750px,
+  width: 1440px,
+  height: 960px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libSites.Sites {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletSitesView = frame : sitesView {
+  left: 1720px,
+  top: 8750px,
+  width: 1024px,
+  height: 915px,
+  overrides: [
+    insert(tabletSitesViewPageTablet1, after = .nil),
+    remove(sitesView.page)
+  ],
+
+  tabletSitesViewPageTablet1 = frame : libTabletSites.TabletSites {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileSitesView = frame : sitesView {
+  left: 3440px,
+  top: 8750px,
+  width: 390px,
+  height: 844px,
+  overrides: [
+    insert(mobileSitesViewPagemobile1, after = .nil),
+    remove(sitesView.page)
+  ],
+
+  mobileSitesViewPagemobile1 = frame : libSitesMobile.SitesMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishSitesView = frame : sitesView {
+  left: 5160px,
+  top: 8750px,
+  overrides: [
+    insert(englishSitesViewPageEnglish1, after = .nil),
+    remove(sitesView.page)
+  ],
+
+  englishSitesViewPageEnglish1 = frame : libEnglishSites.EnglishSites {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletCacheView, mobileCacheView, englishCacheView)
+export cacheView = frame {
+  left: 0px,
+  top: 10500px,
+  width: 1440px,
+  height: 960px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libCache.Cache {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletCacheView = frame : cacheView {
+  left: 1720px,
+  top: 10500px,
+  width: 1024px,
+  height: 891px,
+  overrides: [
+    insert(tabletCacheViewPageTablet1, after = .nil),
+    remove(cacheView.page)
+  ],
+
+  tabletCacheViewPageTablet1 = frame : libTabletCache.TabletCache {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileCacheView = frame : cacheView {
+  left: 3440px,
+  top: 10500px,
+  width: 390px,
+  height: 1007px,
+  overrides: [
+    insert(mobileCacheViewPagemobile1, after = .nil),
+    remove(cacheView.page)
+  ],
+
+  mobileCacheViewPagemobile1 = frame : libCacheMobile.CacheMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishCacheView = frame : cacheView {
+  left: 5160px,
+  top: 10500px,
+  overrides: [
+    insert(englishCacheViewPageEnglish1, after = .nil),
+    remove(cacheView.page)
+  ],
+
+  englishCacheViewPageEnglish1 = frame : libEnglishCache.EnglishCache {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletBackupView, mobileBackupView, englishBackupView)
+export backupView = frame {
+  left: 0px,
+  top: 12250px,
+  width: 1440px,
+  height: 960px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libBackup.Backup {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletBackupView = frame : backupView {
+  left: 1720px,
+  top: 12250px,
+  width: 1024px,
+  height: 891px,
+  overrides: [
+    insert(tabletBackupViewPageTablet1, after = .nil),
+    remove(backupView.page)
+  ],
+
+  tabletBackupViewPageTablet1 = frame : libTabletBackup.TabletBackup {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileBackupView = frame : backupView {
+  left: 3440px,
+  top: 12250px,
+  width: 390px,
+  height: 844px,
+  overrides: [
+    insert(mobileBackupViewPagemobile1, after = .nil),
+    remove(backupView.page)
+  ],
+
+  mobileBackupViewPagemobile1 = frame : libBackupMobile.BackupMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishBackupView = frame : backupView {
+  left: 5160px,
+  top: 12250px,
+  overrides: [
+    insert(englishBackupViewPageEnglish1, after = .nil),
+    remove(backupView.page)
+  ],
+
+  englishBackupViewPageEnglish1 = frame : libEnglishBackup.EnglishBackup {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@variants(tabletAboutView, mobileAboutView, englishAboutView)
+export aboutView = frame {
+  left: 0px,
+  top: 14000px,
+  width: 1440px,
+  height: 1500px,
+  overflow: .scroll,
+  children: page,
+
+  page = frame : libAbout.About {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="tablet")
+export tabletAboutView = frame : aboutView {
+  left: 1720px,
+  top: 14000px,
+  width: 1024px,
+  overrides: [
+    insert(tabletAboutViewPageTablet1, after = .nil),
+    remove(aboutView.page)
+  ],
+
+  tabletAboutViewPageTablet1 = frame : libTabletAbout.TabletAbout {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(media="mobile")
+export mobileAboutView = frame : aboutView {
+  left: 3440px,
+  top: 14000px,
+  width: 390px,
+  overrides: [
+    insert(mobileAboutViewPagemobile1, after = .nil),
+    remove(aboutView.page)
+  ],
+
+  mobileAboutViewPagemobile1 = frame : libAboutMobile.AboutMobile {
+    left: 0px,
+    top: 0px
+  }
+}
+
+@context(lang="en")
+export englishAboutView = frame : aboutView {
+  left: 5160px,
+  top: 14000px,
+  overrides: [
+    insert(englishAboutViewPageEnglish1, after = .nil),
+    remove(aboutView.page)
+  ],
+
+  englishAboutViewPageEnglish1 = frame : libEnglishAbout.EnglishAbout {
+    left: 0px,
+    top: 0px
+  }
+}

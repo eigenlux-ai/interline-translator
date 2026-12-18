@@ -1,0 +1,117 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "resources/assets/monogram.svg" as artMonogram
+import "resources/assets/panelTrigger.svg" as artPanelTrigger
+
+@variants(activeSeal)
+export idleSeal = frame {
+  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
+  left: 0px,
+  top: 0px,
+  width: 34px,
+  height: 34px,
+  children: [perimeter, stamp, monogram],
+
+  perimeter = frame {
+    left: 0px,
+    top: 0px,
+    width: 34px,
+    height: 34px,
+    border: {color: color.ui.idleSeal, width: 1.5px},
+    corner-radius: 8px
+  }
+
+  stamp = frame {
+    left: 3.5px,
+    top: 3.5px,
+    width: 27px,
+    height: 27px,
+    fill: color.ui.idleSeal,
+    corner-radius: metric.radius.xs
+  }
+
+  monogram = frame {
+    left: 3.5px,
+    top: 3.5px,
+    width: 27px,
+    height: 27px,
+    children: [globe, character, upperCorner, lowerCorner],
+
+    globe = asset {
+      left: 3px,
+      top: 2.5px,
+      width: 11px,
+      height: 11px,
+      fill: color.ui.sealFace,
+      contents: artMonogram
+    }
+
+    character = frame {
+      left: 10px,
+      top: 10.5px,
+      width: 13.5px,
+      height: 13.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: -3px,
+        fill: color.ui.sealFace,
+        contents: "文",
+        font-size: 13.5,
+        font-family: metric.family.kai,
+        font-style: "Regular",
+        line-height: 1.41
+      }
+    }
+
+    upperCorner = frame {
+      left: 18px,
+      top: 4.5px,
+      width: 4.5px,
+      height: 4.5px,
+      border: {color: color.ui.sealFace, width: 1.5px, sides: [.top, .right]}
+    }
+
+    lowerCorner = frame {
+      left: 4.5px,
+      top: 18px,
+      width: 4.5px,
+      height: 4.5px,
+      border: {color: color.ui.sealFace, width: 1.5px, sides: [.bottom, .left]}
+    }
+  }
+}
+
+export activeSeal = frame : idleSeal {
+  left: 146px,
+  top: 0px,
+
+  stamp {
+    fill[0].color: color.ui.activeSeal
+  }
+
+  perimeter {
+    border[0].color: color.ui.activeSeal
+  }
+}
+
+export panelTrigger = frame {
+  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
+  left: 292px,
+  top: 0px,
+  width: 22px,
+  height: 22px,
+  fill: color.ui.activeSeal,
+  corner-radius: 5px,
+  children: glyph,
+
+  glyph = asset {
+    left: 5px,
+    top: 5px,
+    width: 12px,
+    height: 12px,
+    fill: color.ui.sealFace,
+    contents: artPanelTrigger
+  }
+}

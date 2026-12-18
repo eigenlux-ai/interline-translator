@@ -1,0 +1,101 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/player/Playing.elyx" as libPlaying
+import "screens/player/PlayerPanel.elyx" as libPlayerPanel
+import "resources/assets/gear.svg" as artGear
+
+export PlayerOff = frame {
+  meta: {
+    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1120px,
+  height: 720px,
+  fill: color.ui.stage,
+  overflow: .clip,
+  children: root,
+
+  root = frame {
+    left: 0px,
+    top: 0px,
+    width: 1120px,
+    height: 720px,
+    children: tools,
+
+    tools = frame {
+      left: 1028px,
+      top: 16px,
+      width: 76px,
+      height: 34px,
+      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+      children: [toggleCaptions, captions],
+
+      toggleCaptions = frame {
+        width: 34px,
+        height: 34px,
+        layout: {stack: {align-items: .center}},
+        fill: color.ui.raised,
+        border: color.ui.border,
+        corner-radius: metric.radius.md,
+        overflow: .clip,
+        padding: [0px, 0px, 0px, 1px],
+        connections: {target: libPlaying.Playing},
+        children: actionIconIcon,
+
+        actionIconIcon = frame {
+          width: 32px,
+          height: 32px,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 0px, 0px, 7.2px],
+          children: span,
+
+          span = frame {
+            width: 17.59px,
+            height: 16.8px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 0px,
+              fill: color.ui.ink,
+              contents: "CC",
+              font-size: metric.size.xs,
+              font-family: metric.family.latin,
+              font-style: "Bold",
+              line-height: 1.25
+            }
+          }
+        }
+      }
+
+      captions = frame {
+        width: 34px,
+        height: 34px,
+        layout: {stack: {align-items: .center}},
+        fill: color.ui.raised,
+        border: color.ui.border,
+        corner-radius: metric.radius.md,
+        overflow: .clip,
+        padding: [0px, 0px, 0px, 1px],
+        connections: {target: libPlayerPanel.PlayerPanel},
+        children: actionIconIcon,
+
+        actionIconIcon = frame {
+          width: 32px,
+          height: 32px,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 0px, 0px, metric.space.xs],
+          children: glyph,
+
+          glyph = asset {
+            width: metric.control.icon,
+            height: metric.control.icon,
+            fill: color.ui.ink,
+            contents: artGear
+          }
+        }
+      }
+    }
+  }
+}

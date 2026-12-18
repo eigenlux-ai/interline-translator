@@ -1,0 +1,81 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "resources/assets/selectArrows.svg" as chevronIcon
+
+@variants(activeField, invalidField, unavailableField)
+export textField = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "TextInput",
+    package: "@mantine/core"
+  },
+  width: 252px,
+  height: metric.control.height,
+  layout: {stack: {align-items: .center}},
+  fill: color.ui.control,
+  border: color.ui.border,
+  corner-radius: metric.radius.sm,
+  padding: [0px, 13px],
+  children: value,
+
+  value = text {
+    fill: color.ui.faint,
+    contents: "*.example.com",
+    font-size: metric.size.sm,
+    font-family: metric.family.latin
+  }
+}
+
+export activeField = frame : textField {
+  top: 100px,
+  border[0].color: color.ui.focus,
+
+  value {
+    fill[0].color: color.ui.ink
+  }
+}
+
+export invalidField = frame : textField {
+  top: 200px,
+  border[0].color: color.ui.danger,
+
+  value {
+    fill[0].color: color.ui.danger
+  }
+}
+
+export unavailableField = frame : textField {
+  top: 300px,
+  fill[0].color: color.ui.disabled
+}
+
+export selectField = frame {
+  meta: {
+    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
+    component: "Select",
+    package: "@mantine/core"
+  },
+  left: 340px,
+  width: 252px,
+  height: metric.control.height,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: color.ui.control,
+  border: color.ui.border,
+  corner-radius: metric.radius.sm,
+  padding: [0px, 9px, 0px, 13px],
+  children: [value, arrows],
+
+  value = text {
+    fill: color.ui.ink,
+    contents: "自动检测",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui
+  }
+
+  arrows = asset {
+    width: 18px,
+    height: 18px,
+    fill: color.ui.soft,
+    contents: chevronIcon
+  }
+}

@@ -1,0 +1,24 @@
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
+import "screens/options/General/TabletSettings.elyx" as libTabletSettings
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+
+General = frame : libGeneral.General {
+  left: 0px,
+  top: 0px
+}
+
+TabletSettings = frame : libTabletSettings.TabletSettings {
+  left: 1790px,
+  top: 0px
+}
+
+GeneralMobile = frame : libGeneralMobile.GeneralMobile {
+  left: 3164px,
+  top: 0px
+}
+
+EnglishSettings = frame : libEnglishSettings.EnglishSettings {
+  left: 0px,
+  top: 2996px
+}

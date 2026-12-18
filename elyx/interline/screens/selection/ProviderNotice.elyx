@@ -1,0 +1,630 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "blocks/reading-sample.elyx" as libReadingSample
+import "resources/assets/pin.svg" as artPin
+import "screens/reading/Reading.elyx" as libReading
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "controls/seal.elyx" as libSeal
+import "resources/assets/close.svg" as artClose
+import "controls/buttons.elyx" as libButtons
+import "screens/options/General.elyx" as libGeneral
+import "resources/assets/notificationIcon.svg" as artNotificationIcon
+import "resources/assets/close2.svg" as artClose2
+import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
+
+export ProviderNotice = frame {
+  meta: {code: "src/react-app/apps/provider-notice/App.tsx#showProviderNotice"},
+  left: 0px,
+  top: 0px,
+  width: 1120px,
+  height: 760px,
+  fill: rgb(100%, 99.2157%, 97.2549%),
+  overflow: .clip,
+  children: [
+    masthead,
+    article,
+    readingNote,
+    floatingSelection,
+    launcher,
+    notifications
+  ],
+
+  masthead = frame : libReadingSample.masthead {
+    left: 52px,
+    top: 0px
+  }
+
+  article = frame {
+    left: 52px,
+    top: 77px,
+    width: 690px,
+    height: 370.26px,
+    children: [heading1, description, description2, description3],
+
+    heading1 = frame {
+      left: 0px,
+      top: 0px,
+      width: 690px,
+      height: 37.5px,
+      children: label,
+
+      label = text {
+        left: 0px,
+        top: 1.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "A slower way to read",
+        font-size: metric.size.article,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.13
+      }
+    }
+
+    description = frame {
+      left: 0px,
+      top: 61.5px,
+      width: 690px,
+      height: 93.59px,
+      children: [browserSelection, label, label2, notranslate],
+
+      browserSelection = frame {
+        left: 0px,
+        top: 4.5px,
+        width: 453.99px,
+        height: 20.5px,
+        fill: rgb(70.9804%, 83.5294%, 100%)
+      }
+
+      label = text {
+        left: 0px,
+        top: 4.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "Reading in another language opens up new perspectives. Keeping the original beside ",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      label2 = text {
+        left: 0px,
+        top: 34.2px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "its translation helps you notice the details without losing your place.",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      notranslate = frame {
+        left: 0px,
+        top: 63.89px,
+        width: 690px,
+        height: 29.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "⚠︎ 当前引擎尚未验证，无法使用。请在设置中验证。",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+      }
+    }
+
+    description2 = frame {
+      left: 0px,
+      top: 169.09px,
+      width: 690px,
+      height: 93.59px,
+      children: [label, label2, notranslate],
+
+      label = text {
+        left: 0px,
+        top: 4.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "A good translation leaves room for curiosity. Select a sentence, compare the words, ",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      label2 = text {
+        left: 0px,
+        top: 34.19px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "and return to the page with a clearer understanding.",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      notranslate = frame {
+        left: 0px,
+        top: 63.89px,
+        width: 690px,
+        height: 29.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "⚠︎ 当前引擎尚未验证，无法使用。请在设置中验证。",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+      }
+    }
+
+    description3 = frame {
+      left: 0px,
+      top: 276.67px,
+      width: 690px,
+      height: 93.59px,
+      children: [label, label2, notranslate],
+
+      label = text {
+        left: 0px,
+        top: 4.5px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution ",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      label2 = text {
+        left: 0px,
+        top: 34.2px,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "can make reading better for everyone.",
+        font-size: metric.size.lg,
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        line-height: 1.14
+      }
+
+      notranslate = frame {
+        left: 0px,
+        top: 63.89px,
+        width: 690px,
+        height: 29.7px,
+        children: label,
+
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: rgb(16.0784%, 14.5098%, 11.7647%),
+          contents: "⚠︎ 当前引擎尚未验证，无法使用。请在设置中验证。",
+          font-size: metric.size.lg,
+          font-family: metric.family.kai,
+          font-style: "Regular",
+          line-height: 1.39
+        }
+      }
+    }
+  }
+
+  readingNote = frame : libReadingSample.readingNote {
+    left: 868px,
+    top: 104px
+  }
+
+  floatingSelection = frame {
+    left: 500.99px,
+    top: 169.5px,
+    width: 340px,
+    height: 108.39px,
+    children: translateSelection,
+
+    translateSelection = frame {
+      left: 0px,
+      top: 0px,
+      width: 340px,
+      height: 108.39px,
+      layout: {stack: {direction: .column, align-items: .center}},
+      fill: color.ui.glass,
+      border: color.ui.hair,
+      shadow: [
+        {
+          drop-shadow: {
+            color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
+            offset: point(0px, 2px),
+            blur-radius: 4px,
+            spread: 0px
+          }
+        },
+        {
+          drop-shadow: {
+            color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
+            offset: point(0px, 16px),
+            blur-radius: 36px,
+            spread: -8px
+          }
+        },
+        {
+          drop-shadow: {
+            color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
+            offset: point(0px, 4px),
+            blur-radius: 12px,
+            spread: -2px
+          }
+        }
+      ],
+      filter: {type: .background-blur, radius: 20px, saturation: 1.8},
+      corner-radius: metric.radius.lg,
+      overflow: .clip,
+      padding: [1px, 0px, 0px],
+      children: [selectionDragHandle, groupLayer],
+
+      selectionDragHandle = frame {
+        width: 338px,
+        height: 39px,
+        border: {color: color.ui.hair, sides: .bottom},
+        children: [row, row2],
+
+        row = frame {
+          left: 16px,
+          top: 9px,
+          width: 86.75px,
+          height: 20px,
+          layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+          children: [groupLayer, badge],
+
+          groupLayer = frame {
+            width: 20px,
+            height: 20px,
+            fill: color.ui.action,
+            corner-radius: metric.radius.xs,
+            children: label,
+
+            label = text {
+              left: 4px,
+              top: 1.5px,
+              fill: color.ui.check,
+              contents: "译",
+              font-size: metric.size.xs,
+              font-family: metric.family.kai,
+              font-style: "Regular",
+              line-height: 1.38
+            }
+          }
+
+          badge = frame {
+            width: 58.75px,
+            height: 20px,
+            corner-radius: metric.radius.pill,
+            overflow: .clip,
+            children: badgeLabel,
+
+            badgeLabel = frame {
+              left: 11px,
+              top: 1px,
+              width: 36.75px,
+              height: 18px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2px,
+                fill: color.ui.soft,
+                contents: "仅译文",
+                font-size: metric.size.xs,
+                font-family: metric.family.ui,
+                font-style: "Semibold",
+                line-height: 1.17,
+                letter-spacing: 2.08%
+              }
+            }
+          }
+        }
+
+        row2 = frame {
+          left: 280px,
+          top: 8px,
+          width: 48px,
+          height: 22px,
+          layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+          children: [selPin, close],
+
+          selPin = frame {
+            width: 22px,
+            height: 22px,
+            layout: {stack: {align-items: .center}},
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            padding: [0px, 0px, 0px, 1px],
+            children: actionIconIcon,
+
+            actionIconIcon = frame {
+              width: 20px,
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              padding: [0px, 0px, 0px, metric.space.hair],
+              children: glyph,
+
+              glyph = asset {
+                width: metric.control.icon,
+                height: metric.control.icon,
+                fill: color.ui.ink,
+                contents: artPin
+              }
+            }
+          }
+
+          close = frame {
+            width: 22px,
+            height: 22px,
+            layout: {stack: {align-items: .center}},
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            padding: [0px, 0px, 0px, 1px],
+            connections: {target: libReading.Reading},
+            children: actionIconIcon,
+
+            actionIconIcon = frame {
+              width: 20px,
+              height: 20px,
+              layout: {stack: {align-items: .center}},
+              padding: [0px, 0px, 0px, metric.space.hair],
+              children: glyph,
+
+              glyph = asset {
+                width: metric.control.icon,
+                height: metric.control.icon,
+                fill: color.ui.ink,
+                contents: artClose
+              }
+            }
+          }
+        }
+      }
+
+      groupLayer = frame {
+        width: 338px,
+        height: 67.39px,
+        overflow: .clip,
+        children: row,
+
+        row = frame {
+          left: 16px,
+          top: 12px,
+          width: 306px,
+          height: 43.39px,
+          children: [description, commonRetry],
+
+          description = frame {
+            left: 0px,
+            top: 1.4px,
+            width: 269.5px,
+            height: 40.59px,
+            children: [label, label2],
+
+            label = text {
+              left: 0px,
+              top: 1.5px,
+              fill: color.ui.selectionError,
+              contents: "当前引擎尚未验证，无法使用。请在设置中",
+              font-size: metric.size.sm,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.18
+            }
+
+            label2 = text {
+              left: 0px,
+              top: 21.8px,
+              fill: color.ui.selectionError,
+              contents: "验证。",
+              font-size: metric.size.sm,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.18
+            }
+          }
+
+          commonRetry = frame {
+            left: 275.5px,
+            top: -4px,
+            width: 36.5px,
+            height: 51.39px,
+            connections: {target: libSelectionLoading.SelectionLoading},
+            children: [label, label2],
+
+            label = text {
+              left: 6px,
+              top: 6.5px,
+              fill: color.ui.accentInk,
+              contents: "重",
+              font-size: metric.size.sm,
+              font-family: metric.family.ui,
+              font-style: "Medium",
+              line-height: 1.18
+            }
+
+            label2 = text {
+              left: 6px,
+              top: 28.2px,
+              fill: color.ui.accentInk,
+              contents: "试",
+              font-size: metric.size.sm,
+              font-family: metric.family.ui,
+              font-style: "Medium",
+              line-height: 1.18
+            }
+          }
+        }
+      }
+    }
+  }
+
+  launcher = frame {
+    left: 1078px,
+    top: 623.2px,
+    width: 34px,
+    height: 34px,
+    children: activeSeal,
+
+    activeSeal = frame : libSeal.activeSeal {
+      left: 21px,
+      top: 0px,
+      connections[0].target: libBilingual.Bilingual
+    }
+  }
+
+  notifications = frame {
+    left: 664px,
+    top: 16px,
+    width: 440px,
+    height: 74.3px,
+    children: groupLayer,
+
+    groupLayer = frame {
+      left: 0px,
+      top: 0px,
+      width: 440px,
+      height: 74.3px,
+      children: notificationsNotification,
+
+      notificationsNotification = frame {
+        left: 0px,
+        top: 0px,
+        width: 440px,
+        height: 74.3px,
+        fill: color.ui.onAction,
+        shadow: [
+          {
+            drop-shadow: {
+              color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
+              offset: point(0px, 2px),
+              blur-radius: 4px,
+              spread: 0px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
+              offset: point(0px, 16px),
+              blur-radius: 36px,
+              spread: -8px
+            }
+          },
+          {
+            drop-shadow: {
+              color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
+              offset: point(0px, 4px),
+              blur-radius: 12px,
+              spread: -2px
+            }
+          }
+        ],
+        corner-radius: metric.radius.lg,
+        overflow: .clip,
+        children: [notificationIcon, notificationBody, close],
+
+        notificationIcon = frame {
+          left: 22px,
+          top: 23.15px,
+          width: 28px,
+          height: 28px,
+          layout: {stack: {align-items: .center}},
+          fill: color.ui.danger,
+          corner-radius: 28px,
+          padding: [0px, 0px, 0px, metric.space.compact],
+          children: glyph,
+
+          glyph = asset {
+            width: metric.control.icon,
+            height: metric.control.icon,
+            fill: color.ui.onAction,
+            contents: artNotificationIcon
+          }
+        }
+
+        notificationBody = frame {
+          left: 66px,
+          top: 10px,
+          width: 326px,
+          height: 54.3px,
+          overflow: .clip,
+          children: notificationDescription,
+
+          notificationDescription = frame {
+            left: 0px,
+            top: 0px,
+            width: 326px,
+            height: 54.3px,
+            overflow: .clip,
+            children: stack,
+
+            stack = frame {
+              left: 0px,
+              top: 0px,
+              width: 326px,
+              height: 54.3px,
+              layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+              children: [description, openSettings],
+
+              description = frame {
+                width: 308px,
+                height: 20.3px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 1.5px,
+                  fill: color.ui.ink,
+                  contents: "当前引擎尚未验证，无法使用。请在设置中验证。",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Regular",
+                  line-height: 1.18
+                }
+              }
+
+              openSettings = frame : libButtons.compactLightAction {
+                width: 74px,
+                padding-left: 0px,
+                padding-right: 0px,
+                connections[0].target: libGeneral.General,
+
+                label {
+                  contents: "打开设置"
+                }
+              }
+            }
+          }
+        }
+
+        close = frame {
+          left: 402px,
+          top: 23.15px,
+          width: 28px,
+          height: 28px,
+          layout: {stack: {align-items: .center}},
+          padding: [0px, 0px, 0px, metric.space.compact],
+          connections: {target: libReading.Reading},
+          children: glyph,
+
+          glyph = asset {
+            width: metric.control.icon,
+            height: metric.control.icon,
+            fill: color.ui.gloss,
+            contents: artClose2
+          }
+        }
+      }
+    }
+  }
+}

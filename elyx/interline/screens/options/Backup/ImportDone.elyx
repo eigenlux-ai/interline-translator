@@ -1,0 +1,399 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "blocks/navigation.elyx" as libNavigation
+import "resources/assets/archive.svg" as artArchive
+import "screens/options/General.elyx" as libGeneral
+import "screens/options/Subtitles.elyx" as libSubtitles
+import "screens/options/Styles.elyx" as libStyles
+import "screens/options/Glossary.elyx" as libGlossary
+import "screens/options/Providers.elyx" as libProviders
+import "screens/options/Sites.elyx" as libSites
+import "screens/options/Cache.elyx" as libCache
+import "screens/options/About.elyx" as libAbout
+import "controls/buttons.elyx" as libButtons
+import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
+import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
+import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
+import "resources/assets/checkCircle.svg" as artCheckCircle
+
+export ImportDone = frame {
+  meta: {
+    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 960px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [masthead, navFrame, workspace, footer],
+
+  masthead = frame : libNavigation.masthead {
+    left: 32px,
+    top: 32px
+  }
+
+  navFrame = frame {
+    left: 32px,
+    top: 153.8px,
+    width: metric.control.rail,
+    height: 552px,
+    children: nav,
+
+    nav = frame {
+      left: 0px,
+      top: 0px,
+      width: metric.control.rail,
+      height: 552px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.compact
+        }
+      },
+      children: [
+        generalTab,
+        subtitlesTab,
+        stylesTab,
+        glossaryTab,
+        providersTab,
+        sitesTab,
+        cacheTab,
+        backupTab,
+        aboutTab
+      ],
+
+      generalTab = frame : libNavigation.generalItem {
+        connections[0].target: libGeneral.General
+      }
+
+      subtitlesTab = frame : libNavigation.subtitlesItem {
+        connections[0].target: libSubtitles.Subtitles
+      }
+
+      stylesTab = frame : libNavigation.stylesItem {
+        connections[0].target: libStyles.Styles
+      }
+
+      glossaryTab = frame : libNavigation.glossaryItem {
+        connections[0].target: libGlossary.Glossary
+      }
+
+      providersTab = frame : libNavigation.providersItem {
+        connections[0].target: libProviders.Providers
+      }
+
+      sitesTab = frame : libNavigation.sitesItem {
+        connections[0].target: libSites.Sites
+      }
+
+      cacheTab = frame : libNavigation.cacheItem {
+        connections[0].target: libCache.Cache
+      }
+
+      backupTab = frame : libNavigation.backupItemActive {}
+
+      aboutTab = frame : libNavigation.aboutItem {
+        connections[0].target: libAbout.About
+      }
+    }
+  }
+
+  workspace = frame {
+    left: 292px,
+    top: 32px,
+    width: 1110px,
+    height: 896px,
+    fill: color.ui.raised,
+    border: color.ui.rule,
+    corner-radius: metric.radius.sheet,
+    children: section,
+
+    section = frame {
+      left: 33px,
+      top: 33px,
+      width: 1044px,
+      height: 341.99px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .center,
+          item-gap: metric.space.md
+        }
+      },
+      children: [row, divider, stack],
+
+      row = frame {
+        width: 1044px,
+        height: 57px,
+        layout: {stack: {align-items: .center}},
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 1044px,
+          height: 57px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.tiny
+            }
+          },
+          children: [title, description],
+
+          title = frame {
+            width: 1044px,
+            height: 35px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 1px,
+              fill: color.ui.ink,
+              contents: "备份与重置",
+              font-size: metric.size.heading,
+              font-family: metric.family.ui,
+              font-style: "Semibold",
+              line-height: 1.18,
+              letter-spacing: -2.5%
+            }
+          }
+
+          description = frame {
+            width: 1044px,
+            height: 18px,
+            children: label,
+
+            label = text {
+              left: 0px,
+              top: 2px,
+              fill: color.ui.soft,
+              contents: "将设置导出为 JSON 文件，默认不包含 API 密钥、自定义请求头和引擎地址中的查询参数；也可从文件恢复设置。",
+              font-size: metric.size.xs,
+              font-family: metric.family.ui,
+              font-style: "Regular",
+              line-height: 1.17
+            }
+          }
+        }
+      }
+
+      divider = frame {
+        width: 1044px,
+        height: 1px,
+        border: {color: color.ui.rule, sides: .top}
+      }
+
+      stack = frame {
+        width: 1044px,
+        height: 251.99px,
+        layout: {stack: {direction: .column, align-items: .center}},
+        children: stack,
+
+        stack = frame {
+          width: 1044px,
+          height: 251.99px,
+          layout: {
+            stack: {
+              direction: .column,
+              align-items: .center,
+              item-gap: metric.space.md
+            }
+          },
+          children: [row, dropzone, backupImported],
+
+          row = frame {
+            width: 1044px,
+            height: .auto,
+            layout: {stack: {align-items: .center, item-gap: 592px}},
+            children: [row, backupReset],
+
+            row = frame {
+              width: 330px,
+              height: .auto,
+              layout: {
+                stack: {align-items: .center, item-gap: metric.space.small}
+              },
+              children: [backupExport, backupExportKeys, backupImport],
+
+              backupExport = frame : libButtons.lightAction {
+                width: 94px,
+                padding-left: 0px,
+                padding-right: 0px,
+
+                label {
+                  contents: "导出配置"
+                }
+              }
+
+              backupExportKeys = frame : libButtons.subtleAction {
+                width: 122px,
+                padding-left: 0px,
+                padding-right: 0px,
+                connections[0].target: libExportWarning.ExportWarning,
+
+                label {
+                  contents: "包含凭据导出"
+                }
+              }
+
+              backupImport = frame : libButtons.outlineAction {
+                width: 94px,
+                padding-left: 0px,
+                padding-right: 0px,
+                connections[0].target: libImportPreview.ImportPreview,
+
+                label {
+                  contents: "导入配置"
+                }
+              }
+            }
+
+            backupReset = frame : libButtons.subtleAction {
+              width: 122px,
+              padding-left: 0px,
+              padding-right: 0px,
+              connections[0].target: libResetWarning.ResetWarning,
+
+              label {
+                fill[0].color: color.ui.dangerText,
+                contents: "恢复默认设置"
+              }
+            }
+          }
+
+          dropzone = frame {
+            width: 1044px,
+            height: 128.3px,
+            fill: color.ui.paper,
+            border: {color: color.ui.border, dash: [4px, 3px]},
+            corner-radius: metric.radius.panel,
+            children: stack,
+
+            stack = frame {
+              left: 25px,
+              top: 25px,
+              width: 994px,
+              height: 78.3px,
+              layout: {
+                stack: {
+                  direction: .column,
+                  align-items: .center,
+                  item-gap: metric.space.xs
+                }
+              },
+              children: [glyph, description, description2],
+
+              glyph = asset {
+                width: 24px,
+                height: 24px,
+                fill: color.ui.soft,
+                contents: artArchive
+              }
+
+              description = frame {
+                width: 199.5px,
+                height: 20.3px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 1.5px,
+                  fill: color.ui.ink,
+                  contents: "点击选择或拖入 JSON 备份文件",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Semibold",
+                  line-height: 1.18
+                }
+              }
+
+              description2 = frame {
+                width: 296.88px,
+                height: 18px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 2px,
+                  fill: color.ui.soft,
+                  contents: "支持从旧版本或其他设备导出的 interline-config.json。",
+                  font-size: metric.size.xs,
+                  font-family: metric.family.ui,
+                  font-style: "Regular",
+                  line-height: 1.17
+                }
+              }
+            }
+          }
+
+          backupImported = frame {
+            width: 1044px,
+            height: 55.7px,
+            fill: color.ui.accentLight,
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            children: alertWrapper,
+
+            alertWrapper = frame {
+              left: 17px,
+              top: 17px,
+              width: 1010px,
+              height: 21.7px,
+              children: [alertIcon, alertBody],
+
+              alertIcon = frame {
+                left: 0px,
+                top: 1px,
+                width: 20px,
+                height: 20px,
+                layout: {stack: {align-items: .center}},
+                children: glyph,
+
+                glyph = asset {
+                  width: metric.control.icon,
+                  height: metric.control.icon,
+                  fill: color.ui.actionText,
+                  contents: artCheckCircle
+                }
+              }
+
+              alertBody = frame {
+                left: 36px,
+                top: 0px,
+                width: 974px,
+                height: 21.7px,
+                layout: {stack: {direction: .column, align-items: .center}},
+                children: alertMessage,
+
+                alertMessage = frame {
+                  width: 974px,
+                  height: 21.7px,
+                  overflow: .clip,
+                  children: label,
+
+                  label = text {
+                    left: 0px,
+                    top: 2.5px,
+                    fill: color.ui.ink,
+                    contents: "设置已导入。导入的 AI 引擎须验证连接后才能启用；内置免费引擎无需验证。",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.ui,
+                    font-style: "Regular",
+                    line-height: 1.18
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  footer = frame : libNavigation.signature {
+    left: 32px,
+    top: 870px
+  }
+}

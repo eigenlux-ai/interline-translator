@@ -1,0 +1,96 @@
+import "screens/website/Website.elyx" as libWebsite
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
+import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
+import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
+import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
+import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
+import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
+import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
+import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
+import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
+import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
+import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
+import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
+
+Website = frame : libWebsite.Website {
+  left: 0px,
+  top: 0px
+}
+
+WebsiteSelection = frame : libWebsiteSelection.WebsiteSelection {
+  left: 1620px,
+  top: 0px
+}
+
+WebsiteWriting = frame : libWebsiteWriting.WebsiteWriting {
+  left: 3240px,
+  top: 0px
+}
+
+WebsiteFAQ = frame : libWebsiteFAQ.WebsiteFAQ {
+  left: 4860px,
+  top: 0px
+}
+
+WebsiteEnglish = frame : libWebsiteEnglish.WebsiteEnglish {
+  left: 0px,
+  top: 5064px
+}
+
+WebsiteEnglishSelection = frame : libWebsiteEnglishSelection.WebsiteEnglishSelection {
+  left: 1620px,
+  top: 5064px
+}
+
+WebsiteEnglishWriting = frame : libWebsiteEnglishWriting.WebsiteEnglishWriting {
+  left: 3240px,
+  top: 5064px
+}
+
+WebsiteEnglishFAQ = frame : libWebsiteEnglishFAQ.WebsiteEnglishFAQ {
+  left: 4860px,
+  top: 5064px
+}
+
+WebsiteMobile = frame : libWebsiteMobile.WebsiteMobile {
+  left: 0px,
+  top: 10200px
+}
+
+WebsiteMobileSelection = frame : libWebsiteMobileSelection.WebsiteMobileSelection {
+  left: 570px,
+  top: 10200px
+}
+
+WebsiteMobileWriting = frame : libWebsiteMobileWriting.WebsiteMobileWriting {
+  left: 1140px,
+  top: 10200px
+}
+
+WebsiteMobileFAQ = frame : libWebsiteMobileFAQ.WebsiteMobileFAQ {
+  left: 1710px,
+  top: 10200px
+}
+
+WebsiteMobileEnglish = frame : libWebsiteMobileEnglish.WebsiteMobileEnglish {
+  left: 0px,
+  top: 15550px
+}
+
+WebsiteMobileEnglishSelection = frame : libWebsiteMobileEnglishSelection.WebsiteMobileEnglishSelection {
+  left: 570px,
+  top: 15550px
+}
+
+WebsiteMobileEnglishWriting = frame : libWebsiteMobileEnglishWriting.WebsiteMobileEnglishWriting {
+  left: 1140px,
+  top: 15550px
+}
+
+WebsiteMobileEnglishFAQ = frame : libWebsiteMobileEnglishFAQ.WebsiteMobileEnglishFAQ {
+  left: 1710px,
+  top: 15550px
+}

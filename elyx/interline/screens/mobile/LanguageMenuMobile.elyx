@@ -1,0 +1,432 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "resources/assets/selectedCheck.svg" as artSelectedCheck
+
+export LanguageMenuMobile = frame {
+  meta: {
+    code: "src/react-app/components/settings/GeneralSettings.tsx#GeneralSettings"
+  },
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 2436px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [instance, popoverDropdown],
+
+  instance = frame : libGeneralMobile.GeneralMobile {
+    left: 0px,
+    top: 0px
+  }
+
+  popoverDropdown = frame {
+    left: 29px,
+    top: 384.49px,
+    width: 326px,
+    height: 230px,
+    fill: color.ui.raised,
+    border: color.ui.muted,
+    corner-radius: metric.radius.sm,
+    children: selectOptions,
+
+    selectOptions = frame {
+      left: 5px,
+      top: 5px,
+      width: 320px,
+      height: 220px,
+      children: groupLayer,
+
+      groupLayer = frame {
+        left: 0px,
+        top: 0px,
+        width: 320px,
+        height: 220px,
+        layout: {stack: {align-items: .center}},
+        overflow: .clip,
+        children: groupLayer,
+
+        groupLayer = frame {
+          width: 320px,
+          height: 220px,
+          layout: {stack: {direction: .column, align-items: .center}},
+          overflow: .clip,
+          children: scrollArea,
+
+          scrollArea = frame {
+            width: 320px,
+            height: 220px,
+            overflow: .scroll,
+            children: scrollAreaViewport,
+
+            scrollAreaViewport = frame {
+              left: 0px,
+              top: 0px,
+              width: 320px,
+              height: 220px,
+              children: scrollAreaContent,
+
+              scrollAreaContent = frame {
+                left: 0px,
+                top: 0px,
+                width: 316px,
+                height: 438.04px,
+                layout: {stack: {direction: .column, align-items: .center}},
+                children: [
+                  settingsSourceAuto,
+                  english,
+                  selectOption,
+                  selectOption2,
+                  selectOption3,
+                  selectOption4,
+                  franAis,
+                  deutsch,
+                  espaOl,
+                  selectOption5,
+                  portuguS,
+                  italiano,
+                  selectOption6
+                ],
+
+                settingsSourceAuto = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {
+                    stack: {align-items: .center, item-gap: metric.space.xs}
+                  },
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  connections: {target: libGeneralMobile.GeneralMobile},
+                  children: [glyph, span],
+
+                  glyph = asset {
+                    width: 11.2px,
+                    height: 11.2px,
+                    fill: color.ui.ink,
+                    contents: artSelectedCheck
+                  }
+
+                  span = frame {
+                    width: 56px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "自动检测",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                english = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 46.55px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "English",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                selectOption = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 70.18px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "中文 (简体)",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                selectOption2 = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 70.18px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "中文 (繁體)",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                selectOption3 = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 42px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "日本語",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.ui,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                selectOption4 = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 36.34px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "한국어",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                franAis = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 51.44px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "français",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                deutsch = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 53.64px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "Deutsch",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                espaOl = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 50.53px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "español",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                selectOption5 = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 55.31px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "русский",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                portuguS = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 66.22px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "português",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                italiano = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 46.23px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "italiano",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+
+                selectOption6 = frame {
+                  width: 316px,
+                  height: 33.7px,
+                  layout: {stack: {align-items: .center}},
+                  padding: [0px, 0px, 0px, metric.space.small],
+                  children: span,
+
+                  span = frame {
+                    width: 35.97px,
+                    height: 21.7px,
+                    children: label,
+
+                    label = text {
+                      left: 0px,
+                      top: 2.5px,
+                      fill: color.ui.ink,
+                      contents: "العربية",
+                      font-size: metric.size.sm,
+                      font-family: metric.family.latin,
+                      font-style: "Regular",
+                      line-height: 1.18
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

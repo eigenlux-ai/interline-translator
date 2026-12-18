@@ -1,0 +1,16 @@
+import "screens/options/Sites.elyx" as libSites
+import "screens/options/Sites/SiteRule.elyx" as libSiteRule
+
+file {
+  draw-connections: .true
+}
+
+Sites = frame : libSites.Sites {
+  left: 0px,
+  top: 0px
+}
+
+SiteRule = frame : libSiteRule.SiteRule {
+  left: 1790px,
+  top: 0px
+}

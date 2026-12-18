@@ -1,0 +1,54 @@
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+
+export bilingual = frame {
+  meta: {
+    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
+  },
+  left: 0px,
+  top: 0px,
+  width: 1008px,
+  height: 80.78px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 3px}},
+  padding: [3px, 0px, 0px],
+  children: [line, line2],
+
+  line = frame {
+    width: 318.66px,
+    height: 35.89px,
+    fill: color.ui.caption,
+    corner-radius: metric.radius.xs,
+    children: label,
+
+    label = text {
+      left: 8px,
+      top: 4px,
+      fill: color.ui.onAction,
+      contents: "A small step opens a new world.",
+      font-size: metric.size.subtitle,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: 1.18,
+      letter-spacing: -2.3%
+    }
+  }
+
+  line2 = frame {
+    width: 324px,
+    height: 35.89px,
+    fill: color.ui.caption,
+    corner-radius: metric.radius.xs,
+    children: label,
+
+    label = text {
+      left: 8px,
+      top: 4px,
+      fill: color.ui.onAction,
+      contents: "迈出一小步，发现全新的世界。",
+      font-size: metric.size.subtitle,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: 1.18
+    }
+  }
+}
