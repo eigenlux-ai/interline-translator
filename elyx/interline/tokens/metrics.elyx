@@ -44,6 +44,7 @@ export family = tokens {
   ui: "PingFang SC",
   latin: "Helvetica Neue",
   brand: "Georgia",
+  palatino: "Palatino",
   song: "Songti SC",
   kai: "Kaiti SC",
   mono: "Menlo"

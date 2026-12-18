@@ -23,7 +23,7 @@ export EnginePickerMobile = frame {
   openAIAnthropicGoogle = frame {
     left: 5px,
     top: 315.4px,
-    width: 392.37px,
+    width: 380px,
     height: 220.14px,
     layout: {stack: {direction: .column, align-items: .center}},
     fill: color.ui.raised,
@@ -40,7 +40,7 @@ export EnginePickerMobile = frame {
     ],
 
     openAI = frame {
-      width: 382.37px,
+      width: 370px,
       height: 35.02px,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
@@ -48,7 +48,7 @@ export EnginePickerMobile = frame {
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 358.37px,
+        width: 346px,
         height: 21.7px,
         children: label,
 
@@ -66,14 +66,14 @@ export EnginePickerMobile = frame {
     }
 
     anthropic = frame {
-      width: 382.37px,
+      width: 370px,
       height: 35.02px,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 358.37px,
+        width: 346px,
         height: 21.7px,
         children: label,
 
@@ -91,14 +91,14 @@ export EnginePickerMobile = frame {
     }
 
     googleGemini = frame {
-      width: 382.37px,
+      width: 370px,
       height: 35.02px,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 358.37px,
+        width: 346px,
         height: 21.7px,
         children: label,
 
@@ -116,14 +116,14 @@ export EnginePickerMobile = frame {
     }
 
     openRouter = frame {
-      width: 382.37px,
+      width: 370px,
       height: 35.02px,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 358.37px,
+        width: 346px,
         height: 21.7px,
         children: label,
 
@@ -141,14 +141,14 @@ export EnginePickerMobile = frame {
     }
 
     openAICompatibleOl = frame {
-      width: 382.37px,
+      width: 370px,
       height: 35.02px,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 358.37px,
+        width: 346px,
         height: 21.7px,
         children: label,
 
@@ -166,14 +166,14 @@ export EnginePickerMobile = frame {
     }
 
     anthropicCompatible = frame {
-      width: 382.37px,
+      width: 370px,
       height: 35.02px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: [menuItemLabel, menuItemSection],
 
       menuItemLabel = frame {
-        width: 269.12px,
+        width: 263px,
         height: 21.7px,
         children: label,
 

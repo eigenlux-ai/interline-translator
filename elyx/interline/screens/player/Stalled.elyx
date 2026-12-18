@@ -2,8 +2,8 @@ import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "blocks/captions.elyx" as libCaptions
 import "blocks/player.elyx" as libPlayer
-import "screens/player/PlayerOff.elyx" as libPlayerOff
 import "screens/player/PlayerPanel.elyx" as libPlayerPanel
+import "screens/player/PlayerOff.elyx" as libPlayerOff
 import "resources/assets/gear.svg" as artGear
 
 export Stalled = frame {

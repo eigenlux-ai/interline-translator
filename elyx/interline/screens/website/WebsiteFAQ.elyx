@@ -2,9 +2,9 @@ import "tokens/metrics.elyx" as metric
 import "tokens/website.elyx" as site
 import "blocks/site-sections.elyx" as libSiteSections
 import "screens/website/Website.elyx" as libWebsite
+import "resources/assets/zh_CN/screenshot-1-bilingual.png" as artScreenshot1Bilingual
 import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
 import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
-import "resources/assets/zh_CN/screenshot-1-bilingual.png" as artScreenshot1Bilingual
 
 export WebsiteFAQ = frame {
   meta: {code: "website/build.mjs#page"},

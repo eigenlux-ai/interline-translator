@@ -7,9 +7,9 @@ import "screens/selection/SelectionCard.elyx" as libSelectionCard
 import "screens/reading/Reading.elyx" as libReading
 import "screens/selection/WithNotes.elyx" as libWithNotes
 import "resources/assets/close.svg" as artClose
+import "resources/assets/pin.svg" as artPin
 import "resources/assets/refresh.svg" as artRefresh
 import "screens/selection/Pinned.elyx" as libPinned
-import "resources/assets/pin.svg" as artPin
 import "screens/selection/NotesLoading.elyx" as libNotesLoading
 import "resources/assets/sparkles.svg" as artSparkles
 import "resources/assets/disclosureRight.svg" as artDisclosureRight

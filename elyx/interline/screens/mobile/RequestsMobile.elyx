@@ -9,8 +9,8 @@ import "screens/mobile/SitesMobile.elyx" as libSitesMobile
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
 import "screens/mobile/BackupMobile.elyx" as libBackupMobile
 import "screens/mobile/AboutMobile.elyx" as libAboutMobile
-import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
+import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields

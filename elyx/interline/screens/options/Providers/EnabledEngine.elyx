@@ -215,7 +215,7 @@ export EnabledEngine = frame {
             width: 1044px,
             height: 82.8px,
             layout: {stack: {direction: .column, align-items: .center}},
-            fill: color.ui.onAction,
+            fill: color.ui.raised,
             border: color.ui.rule,
             corner-radius: metric.radius.panel,
             overflow: .clip,
@@ -268,7 +268,7 @@ export EnabledEngine = frame {
                     }
 
                     description = frame {
-                      width: 118.16px,
+                      width: 122px,
                       height: 24.8px,
                       overflow: .clip,
                       children: label,

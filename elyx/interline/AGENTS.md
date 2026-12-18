@@ -34,7 +34,8 @@ When adding a screen, include it in the directory and its flow board.
   The default is Chinese at 1440 px. Appearance can be combined with each.
   These are discrete captures. Use `flows/Responsive.elyx` to compare them.
 - `tokens/metrics.elyx` uses local macOS fonts for the UI, serif, monospace
-  and translation families. Check line breaks against the extension when
+  and translation families, including Palatino Italic for English samples.
+  Check line breaks against the extension when
   substituting the preferred fonts in the theme.
 - Connections indicate destinations. Dense overview boards hide the lines by
   default. Check event handling, timing and permissions in the implementation.
@@ -66,6 +67,15 @@ A sensible structure to follow when creating components is to place them in dire
   overrides local and verify both appearances after a shared change.
 - Run `elyx normalize -w` on changed designs and `elyx diagnostics` from this
   directory. Run `node tools/check.mjs` to check screen coverage, navigation,
-  source references, React icon exports and color ramps. Render previews
-  outside the repository.
+  connection targets, source references, React icon exports and color ramps.
+- Before committing a baseline, run `node tools/check.mjs --render`. It renders
+  every board and screen in both appearances, checks the settings contexts,
+  and compares embedded instances with their standalone screens. Inspect the
+  PNGs in the temporary directory printed by the command.
+- After changing shared files outside the desktop editor, save pending edits
+  and use View → Reload. The open canvas can retain old variants or font
+  tokens even when CLI renders are correct. Inspect the actual canvas at
+  reading size. In `flows/Display.elyx`, check both English views for the ten
+  style choices, both typefaces, complete sample text and “Download model”.
+  Inspect the relevant screen and flow together when checking other changes.
 - Keep this file current as the project evolves.

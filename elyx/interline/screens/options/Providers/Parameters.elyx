@@ -11,8 +11,8 @@ import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "controls/buttons.elyx" as libButtons
-import "resources/assets/selectArrows.svg" as artSelectArrows
 import "controls/switches.elyx" as libSwitches
+import "resources/assets/selectArrows.svg" as artSelectArrows
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "screens/options/Providers/EngineDraft.elyx" as libEngineDraft
 import "resources/assets/chevron.svg" as artChevron

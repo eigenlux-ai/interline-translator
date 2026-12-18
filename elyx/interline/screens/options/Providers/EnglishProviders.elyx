@@ -256,7 +256,7 @@ export EnglishProviders = frame {
                     }
 
                     description = frame {
-                      width: 118.16px,
+                      width: 122px,
                       height: 24.8px,
                       overflow: .clip,
                       children: label,

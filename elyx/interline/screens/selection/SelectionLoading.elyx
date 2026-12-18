@@ -5,6 +5,7 @@ import "blocks/selection.elyx" as libSelection
 import "screens/reading/Bilingual.elyx" as libBilingual
 import "controls/seal.elyx" as libSeal
 import "screens/selection/SelectionError.elyx" as libSelectionError
+import "screens/selection/ProviderNotice.elyx" as libProviderNotice
 
 export SelectionLoading = frame {
   meta: {code: "src/react-app/apps/selection/App.tsx#SelectionApp"},
@@ -16,7 +17,8 @@ export SelectionLoading = frame {
   overflow: .clip,
   connections: [
     {target: libSelectionCard.SelectionCard, label: "完成"},
-    {target: libSelectionError.SelectionError, label: "失败"}
+    {target: libSelectionError.SelectionError, label: "失败"},
+    {target: libProviderNotice.ProviderNotice, label: "引擎未验证"}
   ],
   children: [masthead, article, readingNote, floatingSelection, launcher],
 

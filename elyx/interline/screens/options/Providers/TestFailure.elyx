@@ -11,12 +11,12 @@ import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
-import "resources/assets/notificationIcon.svg" as artNotificationIcon
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "resources/assets/chevron.svg" as artChevron
 import "resources/assets/passwordVisibility.svg" as artPasswordVisibility
 import "resources/assets/lockOpen.svg" as artLockOpen
 import "screens/options/Providers/ImportedParameters.elyx" as libImportedParameters
+import "resources/assets/notificationIcon.svg" as artNotificationIcon
 import "resources/assets/close2.svg" as artClose2
 
 export TestFailure = frame {
@@ -272,7 +272,7 @@ export TestFailure = frame {
                     }
 
                     description = frame {
-                      width: 118.16px,
+                      width: 122px,
                       height: 24.8px,
                       overflow: .clip,
                       children: label,

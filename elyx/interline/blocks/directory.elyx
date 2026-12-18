@@ -3,7 +3,6 @@ import "tokens/colors.elyx" as color
 import "screens/reading/Reading.elyx" as libReading
 import "screens/reading/Bilingual.elyx" as libBilingual
 import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
-import "screens/reading/QuickSettings.elyx" as libQuickSettings
 import "screens/options/General.elyx" as libGeneral
 import "screens/options/Subtitles.elyx" as libSubtitles
 import "screens/options/Styles.elyx" as libStyles
@@ -29,11 +28,6 @@ import "screens/options/Styles/NewStyle.elyx" as libNewStyle
 import "screens/options/Styles/EditStyle.elyx" as libEditStyle
 import "screens/options/Styles/DeleteStyle.elyx" as libDeleteStyle
 import "screens/options/Backup/Imported.elyx" as libImported
-import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
-import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
-import "screens/options/Backup/ImportDone.elyx" as libImportDone
-import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
-import "screens/options/Backup/HttpWarning.elyx" as libHttpWarning
 import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
 import "screens/options/Providers/TestFailure.elyx" as libTestFailure
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
@@ -42,6 +36,14 @@ import "screens/options/Providers/Parameters.elyx" as libParameters
 import "screens/options/Providers/Compatible.elyx" as libCompatible
 import "screens/options/Providers/CompatibleParameters.elyx" as libCompatibleParameters
 import "screens/options/Providers/ImportedParameters.elyx" as libImportedParameters
+import "screens/options/Providers/EnabledEngine.elyx" as libEnabledEngine
+import "screens/options/Providers/EditEngine.elyx" as libEditEngine
+import "screens/options/Providers/LocalParameters.elyx" as libLocalParameters
+import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
+import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
+import "screens/options/Backup/ImportDone.elyx" as libImportDone
+import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
+import "screens/options/Backup/HttpWarning.elyx" as libHttpWarning
 import "screens/options/Cache/CacheSaved.elyx" as libCacheSaved
 import "screens/options/Cache/CacheFailed.elyx" as libCacheFailed
 import "screens/options/Cache/ClearCache.elyx" as libClearCache
@@ -67,6 +69,7 @@ import "screens/options/Cache/EnglishCache.elyx" as libEnglishCache
 import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
 import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
 import "screens/options/General/InputLanguages.elyx" as libInputLanguages
+import "screens/reading/QuickSettings.elyx" as libQuickSettings
 import "screens/reading/TranslationOnly.elyx" as libTranslationOnly
 import "screens/reading/OriginalOnly.elyx" as libOriginalOnly
 import "screens/reading/Translating.elyx" as libTranslating
@@ -78,11 +81,11 @@ import "screens/selection/WithNotes.elyx" as libWithNotes
 import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
 import "screens/selection/SelectionCard.elyx" as libSelectionCard
 import "screens/selection/SelectionError.elyx" as libSelectionError
+import "screens/selection/ProviderNotice.elyx" as libProviderNotice
 import "screens/selection/Pinned.elyx" as libPinned
 import "screens/selection/NotesLoading.elyx" as libNotesLoading
 import "screens/selection/Annotation.elyx" as libAnnotation
 import "screens/reading/Launcher.elyx" as libLauncher
-import "screens/selection/ProviderNotice.elyx" as libProviderNotice
 import "screens/input/Writing.elyx" as libWriting
 import "screens/input/WritingPending.elyx" as libWritingPending
 import "screens/input/Written.elyx" as libWritten
@@ -116,9 +119,6 @@ import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEng
 import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
 import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
 import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
-import "screens/options/Providers/EnabledEngine.elyx" as libEnabledEngine
-import "screens/options/Providers/EditEngine.elyx" as libEditEngine
-import "screens/options/Providers/LocalParameters.elyx" as libLocalParameters
 import "screens/options/General/TabletSettings.elyx" as libTabletSettings
 import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
 import "screens/options/Styles/TabletStyles.elyx" as libTabletStyles

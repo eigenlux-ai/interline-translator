@@ -2,8 +2,8 @@ import "screens/selection/Selected.elyx" as libSelected
 import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
 import "screens/selection/SelectionCard.elyx" as libSelectionCard
 import "screens/selection/SelectionError.elyx" as libSelectionError
-import "screens/selection/Pinned.elyx" as libPinned
 import "screens/selection/ProviderNotice.elyx" as libProviderNotice
+import "screens/selection/Pinned.elyx" as libPinned
 
 Selected = frame : libSelected.Selected {
   left: 0px,

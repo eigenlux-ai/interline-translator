@@ -4,14 +4,14 @@ import "screens/reading/Reading.elyx" as libReading
 import "screens/reading/Bilingual.elyx" as libBilingual
 import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
 import "resources/assets/close.svg" as artClose
-import "screens/reading/QuickSettings.elyx" as libQuickSettings
-import "controls/fields.elyx" as libFields
-import "controls/switches.elyx" as libSwitches
-import "resources/assets/check.svg" as artCheck
-import "resources/assets/wavyUnderline.svg" as artWavyUnderline
-import "controls/segments.elyx" as libSegments
 import "controls/buttons.elyx" as libButtons
 import "screens/options/General.elyx" as libGeneral
+import "controls/switches.elyx" as libSwitches
+import "controls/fields.elyx" as libFields
+import "controls/segments.elyx" as libSegments
+import "resources/assets/check.svg" as artCheck
+import "resources/assets/wavyUnderline.svg" as artWavyUnderline
+import "screens/reading/QuickSettings.elyx" as libQuickSettings
 import "resources/assets/gear2.svg" as artGear2
 import "screens/reading/TranslationOnly.elyx" as libTranslationOnly
 import "screens/reading/OriginalOnly.elyx" as libOriginalOnly
@@ -1498,7 +1498,6 @@ export translatedPanel = frame : translationPanel {
     padding-left: 0px,
     padding-right: 0px,
     connections[0].target: libTranslating.Translating,
-    fill[0].color: color.ui.onAction,
 
     label {
       contents: "重新翻译"

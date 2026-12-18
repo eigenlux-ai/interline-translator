@@ -502,7 +502,7 @@ export ProviderNotice = frame {
         top: 0px,
         width: 440px,
         height: 74.3px,
-        fill: color.ui.onAction,
+        fill: color.ui.control,
         shadow: [
           {
             drop-shadow: {
@@ -539,7 +539,7 @@ export ProviderNotice = frame {
           width: 28px,
           height: 28px,
           layout: {stack: {align-items: .center}},
-          fill: color.ui.danger,
+          fill: color.ui.dangerFill,
           corner-radius: 28px,
           padding: [0px, 0px, 0px, metric.space.compact],
           children: glyph,

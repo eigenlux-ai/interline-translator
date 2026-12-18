@@ -11,13 +11,13 @@ import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "controls/buttons.elyx" as libButtons
-import "resources/assets/selectArrows.svg" as artSelectArrows
 import "controls/switches.elyx" as libSwitches
+import "resources/assets/selectArrows.svg" as artSelectArrows
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "resources/assets/chevron.svg" as artChevron
 import "resources/assets/passwordVisibility.svg" as artPasswordVisibility
-import "resources/assets/check2.svg" as artCheck2
 import "screens/options/Providers/EditEngine.elyx" as libEditEngine
+import "resources/assets/check2.svg" as artCheck2
 
 export LocalParameters = frame {
   meta: {
@@ -272,7 +272,7 @@ export LocalParameters = frame {
                     }
 
                     description = frame {
-                      width: 118.16px,
+                      width: 122px,
                       height: 24.8px,
                       overflow: .clip,
                       children: label,

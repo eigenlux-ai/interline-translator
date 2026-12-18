@@ -13,10 +13,8 @@ import "blocks/input.elyx" as inputHint
 import "resources/assets/petalLoader.svg" as symbolPetalLoader
 import "resources/assets/volume.svg" as symbolVolume
 import "resources/assets/copy.svg" as symbolCopy
-import "resources/assets/close.svg" as symbolClose
-import "resources/assets/refresh.svg" as symbolRefresh
 import "resources/assets/pin.svg" as symbolPin
-import "resources/assets/sparkles.svg" as symbolSparkles
+import "resources/assets/close.svg" as symbolClose
 import "resources/assets/gear.svg" as symbolGear
 import "resources/assets/captions.svg" as symbolCaptions
 import "resources/assets/brush.svg" as symbolBrush
@@ -31,6 +29,8 @@ import "resources/assets/trash.svg" as symbolTrash
 import "resources/assets/search.svg" as symbolSearch
 import "resources/assets/chevron.svg" as symbolChevron
 import "resources/assets/checkCircle.svg" as symbolCheckCircle
+import "resources/assets/refresh.svg" as symbolRefresh
+import "resources/assets/sparkles.svg" as symbolSparkles
 import "resources/assets/icon.png" as artwork
 import "tokens/website.elyx" as site
 import "controls/react-icons.elyx" as library

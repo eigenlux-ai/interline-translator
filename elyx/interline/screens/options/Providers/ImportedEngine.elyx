@@ -17,6 +17,7 @@ import "resources/assets/chevron.svg" as artChevron
 import "resources/assets/passwordVisibility.svg" as artPasswordVisibility
 import "resources/assets/lockOpen.svg" as artLockOpen
 import "screens/options/Providers/ImportedParameters.elyx" as libImportedParameters
+import "screens/options/Providers/EnabledEngine.elyx" as libEnabledEngine
 
 export ImportedEngine = frame {
   meta: {
@@ -271,7 +272,7 @@ export ImportedEngine = frame {
                     }
 
                     description = frame {
-                      width: 118.16px,
+                      width: 122px,
                       height: 24.8px,
                       overflow: .clip,
                       children: label,
@@ -867,7 +868,10 @@ export ImportedEngine = frame {
                       width: 78px,
                       padding-left: 0px,
                       padding-right: 0px,
-                      connections[0].target: libTestFailure.TestFailure,
+                      connections[0].label: "验证通过",
+                      connections[0].target: libEnabledEngine.EnabledEngine,
+                      connections[1].label: "验证失败",
+                      connections[1].target: libTestFailure.TestFailure,
 
                       label {
                         contents: "验证连接",

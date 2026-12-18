@@ -360,11 +360,6 @@ export removeStyle = frame : removeGlossary {
   },
   left: 0px,
   top: 492px,
-  fill[0].color: color.ui.onAction,
-
-  popoverArrow {
-    fill[0].color: color.ui.onAction
-  }
 
   stack {
     row {
@@ -377,7 +372,6 @@ export removeStyle = frame : removeGlossary {
       ],
 
       cancel {
-        fill[0].color: color.ui.onAction,
         connections[0].target: libSavedStyle.SavedStyle
       }
 
@@ -400,7 +394,6 @@ export removeStyle = frame : removeGlossary {
     width: 46px,
     padding-left: 0px,
     padding-right: 0px,
-    connections[0].target: libStyles.Styles,
-    fill[0].color: color.ui.danger
+    connections[0].target: libStyles.Styles
   }
 }

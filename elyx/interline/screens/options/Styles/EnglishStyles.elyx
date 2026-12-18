@@ -2,9 +2,9 @@ import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
 import "resources/assets/plus.svg" as artPlus
-import "controls/switches.elyx" as libSwitches
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
 import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
 import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders

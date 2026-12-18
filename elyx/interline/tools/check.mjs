@@ -19,9 +19,23 @@ const destinations = (s) => names(s, /\btarget:\s+\w+\.(\w+)/g);
 const instances = (s) => names(s, /= frame : \w+\.(\w+)/g);
 const catalogue = read('blocks/directory.elyx');
 const covered = new Set(designs.filter((p) => p.startsWith('flows/')).flatMap((p) => instances(read(p))));
+const incoming = new Set();
+let connections = 0;
+for (const file of designs) {
+  const text = read(file);
+  const imports = new Map([...text.matchAll(/import "([^"]+)" as (\w+)/g)].map(([, path, alias]) => [alias, path]));
+  for (const [, alias, id] of text.matchAll(/\btarget:\s+(\w+)\.(\w+)/g)) {
+    const target = imports.get(alias);
+    if (target === 'DesignSystem.elyx' && id === 'Controls') continue;
+    assert(screens.has(id) && screens.get(id) === target, file + ' has an invalid destination ' + alias + '.' + id);
+    if (file !== 'blocks/directory.elyx' && file !== target) incoming.add(id);
+    connections++;
+  }
+}
 const listed = destinations(catalogue).filter((id) => screens.has(id));
 assert.deepEqual(listed.sort(), [...screens.keys()].sort(), 'The directory must list each screen once');
 for (const [id, path] of screens) {
+  assert(incoming.has(id), path + ' is only reachable from the directory');
   assert(covered.has(id), path + ' is absent from the flow boards');
   assert(read(path).includes('code: "'), path + ' has no source reference');
 }
@@ -33,12 +47,14 @@ const overview = instances(read('index.elyx'));
 for (const page of [...pages, ...pages.map((p) => p + 'Mobile'), 'directory']) {
   assert.equal(overview.filter((view) => view === page).length, 1, 'index.elyx must include ' + page + ' once');
 }
+const prefixedPages = (mode) => pages.map((p) => mode + (p === 'General' ? 'Settings' : p));
 const modes = [
-  pages,
-  pages.map((p) => p + 'Mobile'),
-  ...['English', 'Tablet'].map((mode) => pages.map((p) => mode + (p === 'General' ? 'Settings' : p))),
+  { context: '', prefix: '', views: pages },
+  { context: 'media=mobile', prefix: 'mobile', views: pages.map((p) => p + 'Mobile') },
+  { context: 'lang=en', prefix: 'english', views: prefixedPages('English') },
+  { context: 'media=tablet', prefix: 'tablet', views: prefixedPages('Tablet') },
 ];
-for (const group of modes) {
+for (const { views: group } of modes) {
   for (const id of group) {
     const text = read(screens.get(id));
     const rail = text.slice(text.indexOf('navFrame = frame'), text.indexOf('workspace = frame'));
@@ -66,6 +82,9 @@ assert(routes('TestFailure').includes('ImportedParameters'));
 assert(routes('EnglishSettings').includes('EnglishInputLanguages'));
 assert(routes('General').includes('InputLanguages'));
 for (const [origin, expected] of [
+  [screens.get('ImportedEngine'), ['EnabledEngine', 'TestFailure']],
+  [screens.get('ImportedParameters'), ['EnabledEngine', 'TestFailure']],
+  [screens.get('SelectionLoading'), ['SelectionCard', 'SelectionError', 'ProviderNotice']],
   ['blocks/translation.elyx', ['ReadOriginal', 'ReadTranslation']],
   ['blocks/dialogs.elyx', ['CacheSaved', 'CacheFailed']],
   ['blocks/confirmations.elyx', ['ResetDone', 'ResetFailed']],
@@ -124,7 +143,16 @@ console.log(
     screens.size +
     ' screens, ' +
     modes.length * pages.length +
-    ' settings views and ' +
+    ' settings views, ' +
+    connections +
+    ' screen connections and ' +
     links.size +
     ' source references.'
 );
+
+if (process.argv.includes('--render')) {
+  const styles = source('src/data/models/config.ts').match(/const BILINGUAL_STYLES = \[([\s\S]*?)\]/);
+  assert(styles, 'Could not find BILINGUAL_STYLES');
+  const { review } = await import('./review.mjs');
+  await review({ root, designs, screens, modes, presets: names(styles[1], /'(\w+)'/g) });
+}

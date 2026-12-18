@@ -12,8 +12,8 @@ import "screens/options/Cache.elyx" as libCache
 import "screens/options/About.elyx" as libAbout
 import "controls/buttons.elyx" as libButtons
 import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
-import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
 import "resources/assets/checkCircle.svg" as artCheckCircle
+import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
 import "screens/options/Backup/ImportDone.elyx" as libImportDone
 import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
 

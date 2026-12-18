@@ -133,7 +133,6 @@ export ResetPromptMobile = frame {
           padding-left: 0px,
           padding-right: 0px,
           connections[0].target: libResetDoneMobile.ResetDoneMobile,
-          fill[0].color: color.ui.danger,
 
           label {
             contents: "确认恢复默认"

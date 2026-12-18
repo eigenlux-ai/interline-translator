@@ -10,9 +10,9 @@ import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "controls/buttons.elyx" as libButtons
+import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
 import "resources/assets/plus.svg" as artPlus
-import "controls/switches.elyx" as libSwitches
 import "screens/options/Styles/CloneStyle.elyx" as libCloneStyle
 import "screens/options/Styles/NewStyle.elyx" as libNewStyle
 import "screens/options/Styles/Expert.elyx" as libExpert
