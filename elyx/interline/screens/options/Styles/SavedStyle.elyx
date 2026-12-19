@@ -6,22 +6,18 @@ import "screens/options/Subtitles.elyx" as libSubtitles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
-import "resources/assets/plus.svg" as artPlus
 import "screens/options/Styles/CloneStyle.elyx" as libCloneStyle
 import "screens/options/Styles/NewStyle.elyx" as libNewStyle
 import "screens/options/Styles/EditStyle.elyx" as libEditStyle
 import "screens/options/Styles/DeleteStyle.elyx" as libDeleteStyle
 
 export SavedStyle = frame {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -380,14 +376,13 @@ export SavedStyle = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-                  connections[0].target: libCloneStyle.CloneStyle,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  connections[0].target: libCloneStyle.CloneStyle
                 }
               }
 
@@ -469,14 +464,13 @@ export SavedStyle = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-                  connections[0].target: libCloneStyle.CloneStyle,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  connections[0].target: libCloneStyle.CloneStyle
                 }
               }
 
@@ -558,14 +552,13 @@ export SavedStyle = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-                  connections[0].target: libCloneStyle.CloneStyle,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  connections[0].target: libCloneStyle.CloneStyle
                 }
               }
 
@@ -647,14 +640,13 @@ export SavedStyle = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-                  connections[0].target: libCloneStyle.CloneStyle,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  connections[0].target: libCloneStyle.CloneStyle
                 }
               }
 
@@ -775,26 +767,24 @@ export SavedStyle = frame {
                   children: [stylesEdit, stylesDelete],
 
                   stylesEdit = frame : libButtons.compactSubtleAction {
+                    props: {
+                      label: "编辑",
+                      size: "compact-sm",
+                      variant: "subtle"
+                    },
                     width: 46px,
-                    padding-left: 0px,
-                    padding-right: 0px,
-                    connections[0].target: libEditStyle.EditStyle,
-
-                    label {
-                      contents: "编辑"
-                    }
+                    connections[0].target: libEditStyle.EditStyle
                   }
 
                   stylesDelete = frame : libButtons.compactSubtleAction {
+                    props: {
+                      danger: .true,
+                      label: "删除",
+                      size: "compact-sm",
+                      variant: "subtle"
+                    },
                     width: 46px,
-                    padding-left: 0px,
-                    padding-right: 0px,
-                    connections[0].target: libDeleteStyle.DeleteStyle,
-
-                    label {
-                      fill[0].color: color.ui.dangerText,
-                      contents: "删除"
-                    }
+                    connections[0].target: libDeleteStyle.DeleteStyle
                   }
                 }
               }
@@ -809,14 +799,9 @@ export SavedStyle = frame {
           children: createStyle,
 
           createStyle = frame : libButtons.lightAction {
+            props: {label: "新建风格", size: "sm", variant: "light"},
             width: 94px,
-            padding-left: 0px,
-            padding-right: 0px,
-            connections[0].target: libNewStyle.NewStyle,
-
-            label {
-              contents: "新建风格"
-            }
+            connections[0].target: libNewStyle.NewStyle
           }
         }
 
@@ -935,65 +920,22 @@ export SavedStyle = frame {
               }
 
               inputWrapper = frame : libFields.selectField {
-                width: 160px,
-
-                value {
-                  contents: "口语自然"
-                }
+                props: {value: "口语自然"},
+                width: 160px
               }
             }
 
-            stylesRuleAdd = frame {
+            stylesRuleAdd = frame : libButtons.disabledAction {
+              props: {
+                disabled: .true,
+                label: "添加规则",
+                plus: .true,
+                variant: "light"
+              },
               left: 934px,
               top: 21.69px,
               width: 110px,
-              height: 36px,
-              fill: color.ui.disabled,
-              corner-radius: metric.radius.sm,
-              overflow: .clip,
-              children: buttonInner,
-
-              buttonInner = frame {
-                left: 13px,
-                top: 1px,
-                width: 78px,
-                height: 34px,
-                layout: {
-                  stack: {align-items: .center, item-gap: metric.space.small}
-                },
-                children: [buttonSection, buttonLabel],
-
-                buttonSection = frame {
-                  width: 12px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: glyph,
-
-                  glyph = asset {
-                    width: 12px,
-                    height: 12px,
-                    fill: color.ui.faint,
-                    contents: artPlus
-                  }
-                }
-
-                buttonLabel = frame {
-                  width: 56px,
-                  height: 34px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 8.5px,
-                    fill: color.ui.faint,
-                    contents: "添加规则",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.18
-                  }
-                }
-              }
+              height: 36px
             }
           }
         }

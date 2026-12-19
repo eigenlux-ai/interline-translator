@@ -6,7 +6,6 @@ import "resources/assets/zh_CN/screenshot-1-bilingual.png" as artScreenshot1Bili
 import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
 
 export header = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -199,7 +198,6 @@ export header = frame {
 }
 
 export hero = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 220px,
   width: 1160px,
@@ -615,7 +613,6 @@ export hero = frame {
 }
 
 export benefits = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 1830px,
   width: 1440px,
@@ -744,7 +741,6 @@ export benefits = frame {
 }
 
 export engines = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 2030px,
   width: 1440px,
@@ -1223,7 +1219,6 @@ export engines = frame {
 }
 
 export trust = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 2940px,
   width: 1160px,
@@ -1552,7 +1547,6 @@ export trust = frame {
 }
 
 export faq = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 3710px,
   width: 1160px,
@@ -1840,7 +1834,6 @@ export faq = frame {
 }
 
 export install = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 4430px,
   width: 1440px,
@@ -2066,7 +2059,6 @@ export install = frame {
 }
 
 export footer = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 4930px,
   width: 1160px,

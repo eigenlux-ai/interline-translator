@@ -3,9 +3,6 @@ import "screens/options/Cache/Cached.elyx" as libCached
 import "blocks/confirmations.elyx" as libConfirmations
 
 export ClearCache = frame {
-  meta: {
-    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

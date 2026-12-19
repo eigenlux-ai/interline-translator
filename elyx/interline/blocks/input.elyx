@@ -4,7 +4,6 @@ import "resources/assets/petalLoader.svg" as artPetalLoader
 import "screens/input/Writing.elyx" as libWriting
 
 export translating = frame {
-  meta: {code: "src/dom/input/indicator.ts#InputHint"},
   left: 0px,
   top: 0px,
   width: 99px,
@@ -69,7 +68,6 @@ export translating = frame {
 }
 
 export undoTranslation = frame {
-  meta: {code: "src/dom/input/indicator.ts#InputHint"},
   left: 0px,
   top: 105px,
   width: 131.45px,
@@ -160,7 +158,6 @@ export undoTranslation = frame {
 }
 
 export failedTranslation = frame {
-  meta: {code: "src/dom/input/indicator.ts#InputHint"},
   left: 0px,
   top: 210px,
   width: 169px,

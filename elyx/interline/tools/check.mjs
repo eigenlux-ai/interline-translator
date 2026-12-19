@@ -1,35 +1,124 @@
-// Run after elyx normalize. Elyx checks syntax and resolution. This checks product coverage.
+// Elyx resolves the layout. This checks the standalone project's dependencies and navigation.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { basename, resolve, sep } from 'node:path';
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { basename, posix, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const repo = resolve(root, '../..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
-const source = (path) => readFileSync(resolve(repo, path), 'utf8');
-const designs = readdirSync(root, { recursive: true })
-  .filter((file) => file.endsWith('.elyx'))
-  .map((file) => file.split(sep).join('/'));
+const names = (s, re) => [...s.matchAll(re)].map((m) => m[1]);
+
+// Skip dependency trees before traversing them. A local import must resolve
+// to a regular project file, even when the project is inside another checkout.
+function* projectFiles(folder = '') {
+  for (const entry of readdirSync(resolve(root, folder), { withFileTypes: true })) {
+    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    const path = posix.join(folder, entry.name);
+    if (entry.isDirectory()) yield* projectFiles(path);
+    else if (entry.isFile()) yield path;
+  }
+}
+const files = new Set(projectFiles());
+function localFile(file, path) {
+  const target = path.startsWith('.') ? posix.join(posix.dirname(file), path) : path;
+  assert(files.has(target), file + ' has a missing or external import ' + path);
+  return target;
+}
+
+const previewPackage = JSON.parse(read('code/package.json'));
+assert.equal(previewPackage.private, true);
+assert.equal(previewPackage.elyx.root, './RenderRoot.jsx#RenderRoot');
+const { dependencies, devDependencies } = previewPackage;
+const lock = read('code/pnpm-lock.yaml');
+const packages = { ...dependencies, ...devDependencies };
+assert.deepEqual(Object.keys(packages).sort(), [
+  '@mantine/core',
+  '@mantine/hooks',
+  '@types/react',
+  'react',
+  'react-dom',
+]);
+for (const [name, version] of Object.entries(packages)) {
+  assert.match(version, /^\d+\.\d+\.\d+$/, name + ' needs an exact version');
+  assert(lock.includes(name + '@' + version), name + ' lockfile');
+  if (process.argv.includes('--render')) {
+    const path = 'code/node_modules/' + name + '/package.json';
+    assert(
+      realpathSync(resolve(root, path)).startsWith(resolve(root, 'code/node_modules') + sep),
+      name + ' installation'
+    );
+    assert.equal(JSON.parse(read(path)).version, version, name + ' installed version');
+  }
+}
+
+// Keep preview imports explicit and local. Only declared packages may be bare imports.
+for (const file of files) {
+  if (!file.startsWith('code/') || !/\.(?:[cm]?[jt]sx?|css)$/.test(file)) continue;
+  const text = read(file);
+  assert.doesNotMatch(text, /\b(?:require|import)\s*\((?!\s*['"])/, file + ' needs literal imports');
+  const imports = names(text, /\b(?:from|import|require)\s*(?:\(\s*)?['"]([^'"]+)['"]/g);
+  if (file.endsWith('.css')) imports.push(...names(text, /url\(\s*['"]?([^)'"]+)/g));
+  for (const path of imports) {
+    if (path.startsWith('.')) localFile(file, path);
+    else {
+      const declared = Object.keys(dependencies).some((name) => path === name || path.startsWith(name + '/'));
+      assert(declared && !path.includes('..'), file + ' imports ' + path);
+    }
+  }
+}
+
+const designs = [...files].filter((file) => file.endsWith('.elyx'));
+const sources = new Map(designs.map((file) => [file, read(file)]));
 const screenFiles = designs.filter((file) => file.startsWith('screens/'));
 const screens = new Map(screenFiles.map((file) => [basename(file, '.elyx'), file]));
 assert.equal(screens.size, screenFiles.length, 'Screen filenames must be unique across folders');
-const names = (s, re) => [...s.matchAll(re)].map((m) => m[1]);
+assert(screens.size >= 151, 'Incomplete screen catalogue');
 const destinations = (s) => names(s, /\btarget:\s+\w+\.(\w+)/g);
 const instances = (s) => names(s, /= frame : \w+\.(\w+)/g);
 const catalogue = read('blocks/directory.elyx');
-const covered = new Set(designs.filter((p) => p.startsWith('flows/')).flatMap((p) => instances(read(p))));
+const adapters = new Set();
+const components = new Set();
+const covered = new Set();
 const incoming = new Set();
 let connections = 0;
-for (const file of designs) {
-  const text = read(file);
-  const imports = new Map([...text.matchAll(/import "([^"]+)" as (\w+)/g)].map(([, path, alias]) => [alias, path]));
-  for (const [, alias, id] of text.matchAll(/\btarget:\s+(\w+)\.(\w+)/g)) {
+for (const [file, text] of sources) {
+  assert.doesNotMatch(text, /\bmeta\s*:\s*\{[^}]*\bcode\s*:/, file + ' contains an implementation link');
+  const imports = new Map();
+  for (const [, path, alias] of text.matchAll(/^\s*(?:import|use)\s+"([^"]+)"(?:\s+as\s+([\w-]+))?/gm)) {
+    const target = localFile(file, path);
+    if (alias) imports.set(alias, target);
+    if (/\.[cm]?[jt]sx?$/.test(target)) {
+      assert(/^code\/[\w-]+\.jsx$/.test(target), file + ' must use a local JSX adapter');
+      adapters.add(target);
+    }
+  }
+  for (const [, alias, symbol] of text.matchAll(/= frame : ([\w-]+)\.([\w-]+)/g)) {
     const target = imports.get(alias);
-    if (target === 'DesignSystem.elyx' && id === 'Controls') continue;
-    assert(screens.has(id) && screens.get(id) === target, file + ' has an invalid destination ' + alias + '.' + id);
-    if (file !== 'blocks/directory.elyx' && file !== target) incoming.add(id);
+    assert(target, file + ' has no import for ' + alias);
+    if (adapters.has(target)) components.add(target + '#' + symbol);
+    else {
+      assert(sources.get(target)?.includes('export ' + symbol + ' = frame'), file + ' missing ' + alias + '.' + symbol);
+      if (file.startsWith('flows/') && screens.get(symbol) === target) covered.add(symbol);
+    }
+  }
+  // Overriding a code instance replaces all props, even for a label edit.
+  for (const [, variant, props] of text.matchAll(/= frame : \w+\.(\w+Action) \{[^{}]*?props: \{([^{}]*)\}/g)) {
+    const where = file + ' ' + variant;
+    if (/disabled/i.test(variant)) assert.match(props, /disabled: \.true/, where);
+    if (/destructive/i.test(variant)) assert.match(props, /danger: \.true/, where);
+    if (/subtle/i.test(variant)) assert.match(props, /variant: "subtle"/, where);
+    if (/outline/i.test(variant)) assert.match(props, /variant: "default"/, where);
+    if (/light/i.test(variant)) assert.match(props, /variant: "light"/, where);
+  }
+  for (const [, alias, id] of text.matchAll(/\btarget:\s+(?:([\w-]+)\.)?([\w-]+)/g)) {
+    const target = alias ? imports.get(alias) : file;
     connections++;
+    if (target === 'DesignSystem.elyx' && id === 'Controls') {
+      assert(sources.get(target).includes('export Controls = frame'));
+      continue;
+    }
+    assert(screens.has(id) && screens.get(id) === target, file + ' has an invalid destination ' + id);
+    if (file !== 'blocks/directory.elyx' && file !== target) incoming.add(id);
   }
 }
 const listed = destinations(catalogue).filter((id) => screens.has(id));
@@ -37,12 +126,10 @@ assert.deepEqual(listed.sort(), [...screens.keys()].sort(), 'The directory must 
 for (const [id, path] of screens) {
   assert(incoming.has(id), path + ' is only reachable from the directory');
   assert(covered.has(id), path + ' is absent from the flow boards');
-  assert(read(path).includes('code: "'), path + ' has no source reference');
+  assert(sources.get(path).includes('export ' + id + ' = frame'), path + ' must export its screen');
 }
 
-const nav = names(source('src/react-app/apps/options/App.tsx'), /\{ id: '([^']+)', label: m\./g);
-assert(nav.length, 'Could not find OptionsApp navigation');
-const pages = nav.map((id) => (id === 'video-subtitles' ? 'Subtitles' : id[0].toUpperCase() + id.slice(1)));
+const pages = ['General', 'Subtitles', 'Styles', 'Glossary', 'Providers', 'Sites', 'Cache', 'Backup', 'About'];
 const overview = instances(read('index.elyx'));
 for (const page of [...pages, ...pages.map((p) => p + 'Mobile'), 'directory']) {
   assert.equal(overview.filter((view) => view === page).length, 1, 'index.elyx must include ' + page + ' once');
@@ -54,7 +141,9 @@ const modes = [
   { context: 'lang=en', prefix: 'english', views: prefixedPages('English') },
   { context: 'media=tablet', prefix: 'tablet', views: prefixedPages('Tablet') },
 ];
-for (const { views: group } of modes) {
+const boards = ['Settings', 'NarrowSettings', 'EnglishSettings', 'TabletSettings'];
+for (const [index, { views: group }] of modes.entries()) {
+  assert.deepEqual(instances(read('flows/' + boards[index] + '.elyx')), group, boards[index] + ' section order');
   for (const id of group) {
     const text = read(screens.get(id));
     const rail = text.slice(text.indexOf('navFrame = frame'), text.indexOf('workspace = frame'));
@@ -100,32 +189,27 @@ for (const prefix of ['Website', 'WebsiteEnglish', 'WebsiteMobile', 'WebsiteMobi
   }
 }
 
-const links = new Set();
-for (const file of designs) {
-  for (const link of names(read(file), /\bcode:\s*"([^"]+)"/g)) links.add(link);
-}
-for (const link of links) {
-  const [path, symbol] = link.split('#');
-  const text = source(path);
-  if (symbol) assert(new RegExp('\\b(?:function|class|const|let)\\s+' + symbol + '\\b').test(text), link);
-}
-
-const icons = source('src/react-app/components/icons.tsx');
-assert.deepEqual(
-  instances(read('controls/react-icons.elyx'))
-    .filter((k) => k.endsWith('Icon'))
-    .sort(),
-  names(icons, /export function (\w+Icon)\(/g).sort(),
-  'React icon exports'
+// All gallery entries have distinct local vectors and matching captions.
+const icons = read('controls/icons.elyx');
+const vectors = new Map(
+  [...icons.matchAll(/import "(resources\/assets\/[^"]+\.svg)" as art(\w+)/g)].map(([, path, name]) => [name, path])
 );
+const glyphs = names(icons, /\bcontents: art(\w+)/g);
+assert.equal(new Set(vectors.values()).size, 30, 'Expected 30 icon assets');
+assert.deepEqual(glyphs.slice().sort(), [...vectors.keys()].sort(), 'Icon gallery coverage');
+assert.deepEqual(glyphs, names(icons, /caption = text \{[^}]*contents: "(\w+)Icon"/g), 'Icon captions');
+for (const path of vectors.values()) assert.match(read(path), /<svg\b/, path);
 
+// Native layers and Mantine consume the same six ten-step color ramps.
 const palette = read('tokens/palette.elyx');
-for (const file of ['theme', 'color-ramps']) {
-  const text = source('src/react-app/managers/VisualManager/' + file + '.ts');
-  for (const [, name, table] of text.matchAll(/const (\w+): MantineColorsTuple = \[([\s\S]*?)\];/g)) {
-    const scope = palette.split('export ' + name + ' = tokens {')[1]?.split('}')[0];
-    assert(scope, name + ' is absent from the design palette');
-    const bytes = names(scope, /shade\d: rgb\(([^)]+)\)/g).map((rgb) =>
+const ramps = await import('../code/palette.js');
+for (const name of ['cinnabarLight', 'cinnabarDark', 'dangerLight', 'dangerDark', 'sand', 'charcoal']) {
+  const scope = palette.split('export ' + name + ' = tokens {')[1]?.split('}')[0];
+  assert(scope, name + ' is absent from the design palette');
+  const colors = [...scope.matchAll(/shade(\d): rgb\(([^)]+)\)/g)].map(([, shade, rgb], index) => {
+    assert.equal(Number(shade), index, name + ' shade order');
+    return (
+      '#' +
       rgb
         .split(',')
         .map((p) =>
@@ -135,7 +219,20 @@ for (const file of ['theme', 'color-ramps']) {
         )
         .join('')
     );
-    assert.deepEqual(bytes, names(table.toLowerCase(), /'#([a-f0-9]{6})'/g), name);
+  });
+  assert.equal(colors.length, 10, name);
+  assert.deepEqual(
+    colors,
+    ramps[name].map((color) => color.toLowerCase()),
+    name + ' palette mismatch'
+  );
+}
+
+const presets = ['blend', 'dim', 'underline', 'dashed', 'dotted', 'wavy', 'highlight', 'blockquote', 'card', 'blur'];
+for (const { prefix } of modes) {
+  for (const preset of presets) {
+    const id = (prefix ? prefix + preset[0].toUpperCase() + preset.slice(1) : preset) + 'Sample';
+    assert(sources.get('blocks/style-preview.elyx').includes('export ' + id + ' = frame'), 'Missing ' + id);
   }
 }
 console.log(
@@ -145,14 +242,14 @@ console.log(
     modes.length * pages.length +
     ' settings views, ' +
     connections +
-    ' screen connections and ' +
-    links.size +
-    ' source references.'
+    ' connections, ' +
+    components.size +
+    ' local code components and ' +
+    vectors.size +
+    ' icon assets.'
 );
 
 if (process.argv.includes('--render')) {
-  const styles = source('src/data/models/config.ts').match(/const BILINGUAL_STYLES = \[([\s\S]*?)\]/);
-  assert(styles, 'Could not find BILINGUAL_STYLES');
   const { review } = await import('./review.mjs');
-  await review({ root, designs, screens, modes, presets: names(styles[1], /'(\w+)'/g) });
+  await review({ root, designs, screens, modes, adapters, components, presets });
 }

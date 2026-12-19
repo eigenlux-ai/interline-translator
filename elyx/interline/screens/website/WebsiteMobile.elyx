@@ -6,7 +6,6 @@ import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelectio
 import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
 
 export WebsiteMobile = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 0px,
   width: 390px,

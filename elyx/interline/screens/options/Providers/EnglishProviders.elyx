@@ -14,9 +14,6 @@ import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
 import "blocks/navigation-english.elyx" as libNavigationEnglish
 
 export EnglishProviders = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -167,18 +164,10 @@ export EnglishProviders = frame {
         }
 
         addEngine = frame : libButtons.smallLightAction {
+          props: {label: "Add engine", size: "xs", variant: "light"},
           left: 947.49px,
           top: 27px,
-          width: 96.51px,
-          padding-left: 0px,
-          padding-right: 0px,
-
-          label {
-            contents: "Add engine",
-            font-size: metric.size.xs,
-            font-family: metric.family.latin,
-            font-style: "Bold"
-          }
+          width: 96.51px
         }
       }
 
@@ -380,17 +369,16 @@ export EnglishProviders = frame {
                     children: remove,
 
                     remove = frame : libButtons.compactDisabledAction {
+                      props: {
+                        danger: .true,
+                        disabled: .true,
+                        label: "Remove",
+                        size: "compact-sm",
+                        variant: "subtle"
+                      },
                       left: 0px,
                       top: 0px,
-                      width: 71.63px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "Remove",
-                        font-family: metric.family.latin,
-                        font-style: "Bold"
-                      }
+                      width: 71.63px
                     }
                   }
                 }

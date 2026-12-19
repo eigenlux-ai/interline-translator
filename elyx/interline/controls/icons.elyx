@@ -1,10 +1,38 @@
 import "tokens/metrics.elyx" as metric
 import "tokens/colors.elyx" as color
 import "tokens/palette.elyx" as palette
-import "../../../src/react-app/components/icons.tsx" as icons
+import "resources/assets/swap.svg" as artSwap
+import "resources/assets/gear.svg" as artGear
+import "resources/assets/copy.svg" as artCopy
+import "resources/assets/checkRegular.svg" as artCheck
+import "resources/assets/chevronRegular.svg" as artChevron
+import "resources/assets/engine.svg" as artEngine
+import "resources/assets/globe.svg" as artGlobe
+import "resources/assets/archive.svg" as artArchive
+import "resources/assets/brush.svg" as artBrush
+import "resources/assets/book.svg" as artBook
+import "resources/assets/sparklesRegular.svg" as artSparkles
+import "resources/assets/translate.svg" as artTranslate
+import "resources/assets/searchRegular.svg" as artSearch
+import "resources/assets/trashRegular.svg" as artTrash
+import "resources/assets/plusRegular.svg" as artPlus
+import "resources/assets/sliders.svg" as artSliders
+import "resources/assets/checkCircle.svg" as artCheckCircle
+import "resources/assets/notificationIcon.svg" as artAlertCircle
+import "resources/assets/infoCircle.svg" as artInfoCircle
+import "resources/assets/captions.svg" as artCaptions
+import "resources/assets/externalLink.svg" as artExternalLink
+import "resources/assets/pin.svg" as artPin
+import "resources/assets/volume.svg" as artVolume
+import "resources/assets/refresh.svg" as artRefresh
+import "resources/assets/close.svg" as artClose
+import "resources/assets/eye.svg" as artEye
+import "resources/assets/eyeOff.svg" as artEyeOff
+import "resources/assets/key.svg" as artKey
+import "resources/assets/database.svg" as artDatabase
+import "resources/assets/lockOpenRegular.svg" as artLockOpen
 
-export reactIcons = frame {
-  meta: {code: "src/react-app/components/icons.tsx"},
+export icons = frame {
   left: 0px,
   top: 0px,
   width: 1210px,
@@ -49,7 +77,7 @@ export reactIcons = frame {
     left: 36px,
     top: 26px,
     fill: palette.sand.shade9,
-    contents: "React · icons.tsx",
+    contents: "图标 · Icons",
     font-size: 24,
     font-family: metric.family.ui,
     font-style: "Semibold"
@@ -70,10 +98,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.SwapIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artSwap
     }
 
     caption = text {
@@ -99,10 +128,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.GearIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artGear
     }
 
     caption = text {
@@ -128,10 +158,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.CopyIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artCopy
     }
 
     caption = text {
@@ -157,10 +188,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.CheckIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artCheck
     }
 
     caption = text {
@@ -186,10 +218,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.ChevronIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artChevron
     }
 
     caption = text {
@@ -215,10 +248,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.EngineIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artEngine
     }
 
     caption = text {
@@ -244,10 +278,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.GlobeIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artGlobe
     }
 
     caption = text {
@@ -273,10 +308,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.ArchiveIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artArchive
     }
 
     caption = text {
@@ -302,10 +338,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.BrushIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artBrush
     }
 
     caption = text {
@@ -331,10 +368,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.BookIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artBook
     }
 
     caption = text {
@@ -360,10 +398,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.SparklesIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artSparkles
     }
 
     caption = text {
@@ -389,10 +428,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.TranslateIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artTranslate
     }
 
     caption = text {
@@ -418,10 +458,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.SearchIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artSearch
     }
 
     caption = text {
@@ -447,10 +488,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.TrashIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artTrash
     }
 
     caption = text {
@@ -476,10 +518,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.PlusIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artPlus
     }
 
     caption = text {
@@ -505,10 +548,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.SlidersIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artSliders
     }
 
     caption = text {
@@ -534,10 +578,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.CheckCircleIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artCheckCircle
     }
 
     caption = text {
@@ -563,10 +608,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.AlertCircleIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artAlertCircle
     }
 
     caption = text {
@@ -592,10 +638,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.InfoCircleIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artInfoCircle
     }
 
     caption = text {
@@ -621,10 +668,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.CaptionsIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artCaptions
     }
 
     caption = text {
@@ -650,10 +698,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.ExternalLinkIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artExternalLink
     }
 
     caption = text {
@@ -679,10 +728,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.PinIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artPin
     }
 
     caption = text {
@@ -708,10 +758,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.VolumeIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artVolume
     }
 
     caption = text {
@@ -737,10 +788,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.RefreshIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artRefresh
     }
 
     caption = text {
@@ -766,10 +818,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.CloseIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artClose
     }
 
     caption = text {
@@ -795,10 +848,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.EyeIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artEye
     }
 
     caption = text {
@@ -824,10 +878,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.EyeOffIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artEyeOff
     }
 
     caption = text {
@@ -853,10 +908,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.KeyIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artKey
     }
 
     caption = text {
@@ -882,10 +938,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.DatabaseIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artDatabase
     }
 
     caption = text {
@@ -911,10 +968,11 @@ export reactIcons = frame {
     },
     children: [glyph, caption],
 
-    glyph = frame : icons.LockOpenIcon {
-      props: {height: 28, width: 28},
+    glyph = asset {
       width: 28px,
-      height: 28px
+      height: 28px,
+      fill: color.primary.black,
+      contents: artLockOpen
     }
 
     caption = text {

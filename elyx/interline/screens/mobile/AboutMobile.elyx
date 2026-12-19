@@ -13,9 +13,6 @@ import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
 
 export AboutMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/AboutSettings.tsx#AboutSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,

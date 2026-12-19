@@ -3,9 +3,6 @@ import "screens/options/Styles/SavedStyle.elyx" as libSavedStyle
 import "blocks/dialogs.elyx" as libDialogs
 
 export EditStyle = frame {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

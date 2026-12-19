@@ -13,9 +13,6 @@ import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
 import "blocks/navigation-english.elyx" as libNavigationEnglish
 
 export EnglishBackup = frame {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -204,53 +201,33 @@ export EnglishBackup = frame {
               children: [exportConfig, exportWithCredentia, importConfig],
 
               exportConfig = frame : libButtons.lightAction {
-                width: 128.59px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "Export config",
-                  font-family: metric.family.latin,
-                  font-style: "Bold"
-                }
+                props: {label: "Export config", size: "sm", variant: "light"},
+                width: 128.59px
               }
 
               exportWithCredentia = frame : libButtons.subtleAction {
-                width: 193.89px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "Export with credentials",
-                  font-family: metric.family.latin,
-                  font-style: "Bold"
-                }
+                props: {
+                  label: "Export with credentials",
+                  size: "sm",
+                  variant: "subtle"
+                },
+                width: 193.89px
               }
 
               importConfig = frame : libButtons.outlineAction {
-                width: 129.13px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "Import config",
-                  font-family: metric.family.latin,
-                  font-style: "Bold"
-                }
+                props: {label: "Import config", size: "sm", variant: "default"},
+                width: 129.13px
               }
             }
 
             restoreDefaults = frame : libButtons.subtleAction {
-              width: 148.78px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                fill[0].color: color.ui.dangerText,
-                contents: "Restore defaults",
-                font-family: metric.family.latin,
-                font-style: "Bold"
-              }
+              props: {
+                danger: .true,
+                label: "Restore defaults",
+                size: "sm",
+                variant: "subtle"
+              },
+              width: 148.78px
             }
           }
 

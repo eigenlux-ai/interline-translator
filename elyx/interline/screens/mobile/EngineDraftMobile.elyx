@@ -1,24 +1,21 @@
-import "tokens/colors.elyx" as color
+import "controls/fields.elyx" as libFields
 import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
 import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
 import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
 import "screens/mobile/StylesMobile.elyx" as libStylesMobile
 import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
 import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "controls/buttons.elyx" as libButtons
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
 import "screens/mobile/BackupMobile.elyx" as libBackupMobile
 import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "resources/assets/chevron.svg" as artChevron
-import "resources/assets/passwordVisibility.svg" as artPasswordVisibility
 import "screens/mobile/ParametersMobile.elyx" as libParametersMobile
 
 export EngineDraftMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,
@@ -202,14 +199,8 @@ export EngineDraftMobile = frame {
         }
 
         providerAdd = frame : libButtons.smallLightAction {
-          width: 78px,
-          padding-left: 0px,
-          padding-right: 0px,
-
-          label {
-            contents: "添加引擎",
-            font-size: metric.size.xs
-          }
+          props: {label: "添加引擎", size: "xs", variant: "light"},
+          width: 78px
         }
       }
 
@@ -514,14 +505,13 @@ export EngineDraftMobile = frame {
                   }
 
                   removeEngine = frame : libButtons.compactSubtleAction {
-                    width: 46px,
-                    padding-left: 0px,
-                    padding-right: 0px,
-
-                    label {
-                      fill[0].color: color.ui.dangerText,
-                      contents: "移除"
-                    }
+                    props: {
+                      danger: .true,
+                      label: "移除",
+                      size: "compact-sm",
+                      variant: "subtle"
+                    },
+                    width: 46px
                   }
                 }
               }
@@ -577,32 +567,10 @@ export EngineDraftMobile = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textField {
+                      props: {size: "xs", value: "OpenAI"},
                       width: 292px,
-                      height: 30px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 292px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 7.8px,
-                          fill: color.ui.ink,
-                          contents: "OpenAI",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -629,32 +597,13 @@ export EngineDraftMobile = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textField {
+                      props: {
+                        placeholder: "使用服务商默认地址",
+                        size: "xs"
+                      },
                       width: 292px,
-                      height: 30px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 292px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 7.8px,
-                          fill: color.ui.faint,
-                          contents: "使用服务商默认地址",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.ui,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -681,55 +630,10 @@ export EngineDraftMobile = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.passwordField {
+                      props: {placeholder: "sk-…", size: "xs"},
                       width: 292px,
-                      height: 30px,
-                      children: [inputInput, inputSection],
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 292px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm
-                      }
-
-                      inputSection = frame {
-                        left: 263px,
-                        top: 1px,
-                        width: 28px,
-                        height: 28px,
-                        layout: {stack: {align-items: .center}},
-                        padding: [0px, 0px, 0px, 3px],
-                        children: providerApiKeyToggle,
-
-                        providerApiKeyToggle = frame {
-                          width: 22px,
-                          height: 22px,
-                          layout: {stack: {align-items: .center}},
-                          corner-radius: metric.radius.sm,
-                          overflow: .clip,
-                          padding: [0px, 0px, 0px, 1px],
-                          children: actionIconIcon,
-
-                          actionIconIcon = frame {
-                            width: 20px,
-                            height: 20px,
-                            layout: {stack: {align-items: .center}},
-                            padding: [0px, 0px, 0px, metric.space.hair],
-                            children: glyph,
-
-                            glyph = asset {
-                              width: metric.control.icon,
-                              height: metric.control.icon,
-                              fill: color.ui.ink,
-                              contents: artPasswordVisibility
-                            }
-                          }
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -780,35 +684,16 @@ export EngineDraftMobile = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textareaField {
+                      props: {
+                        placeholder: "X-Org-Id: abc123",
+                        rows: 2,
+                        size: "xs"
+                      },
                       left: 0px,
                       top: 44.6px,
                       width: 292px,
-                      height: 49px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 292px,
-                        height: 49px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        overflow: .clip,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 6.5px,
-                          fill: color.ui.faint,
-                          contents: "X-Org-Id: abc123",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 49px
                     }
                   }
 
@@ -848,14 +733,13 @@ export EngineDraftMobile = frame {
                       }
 
                       providerFetchModels = frame : libButtons.tinyDisabledAction {
-                        width: 88px,
-                        padding-left: 0px,
-                        padding-right: 0px,
-
-                        label {
-                          contents: "获取模型列表",
-                          font-size: metric.size.xs
-                        }
+                        props: {
+                          disabled: .true,
+                          label: "获取模型列表",
+                          size: "compact-xs",
+                          variant: "subtle"
+                        },
+                        width: 88px
                       }
                     }
 
@@ -864,34 +748,12 @@ export EngineDraftMobile = frame {
                       height: 30px,
                       children: inputWrapper,
 
-                      inputWrapper = frame {
+                      inputWrapper = frame : libFields.modelField {
+                        props: {placeholder: "gpt-4o-mini", size: "xs"},
                         left: 0px,
                         top: 0px,
                         width: 292px,
-                        height: 30px,
-                        children: providerModel,
-
-                        providerModel = frame {
-                          left: 0px,
-                          top: 0px,
-                          width: 292px,
-                          height: 30px,
-                          fill: color.ui.control,
-                          border: color.ui.border,
-                          corner-radius: metric.radius.sm,
-                          children: value,
-
-                          value = text {
-                            left: 11px,
-                            top: 7.8px,
-                            fill: color.ui.faint,
-                            contents: "gpt-4o-mini",
-                            font-size: metric.size.xs,
-                            font-family: metric.family.latin,
-                            font-style: "Regular",
-                            line-height: 1.2
-                          }
-                        }
+                        height: 30px
                       }
                     }
                   }
@@ -975,14 +837,13 @@ export EngineDraftMobile = frame {
                     }
 
                     validate = frame : libButtons.smallDisabledAction {
-                      width: 78px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "验证连接",
-                        font-size: metric.size.xs
-                      }
+                      props: {
+                        disabled: .true,
+                        label: "验证连接",
+                        size: "xs",
+                        variant: "light"
+                      },
+                      width: 78px
                     }
                   }
                 }

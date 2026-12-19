@@ -3,9 +3,6 @@ import "screens/options/Cache/EditCache.elyx" as libEditCache
 import "blocks/dialogs.elyx" as libDialogs
 
 export CacheWarning = frame {
-  meta: {
-    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

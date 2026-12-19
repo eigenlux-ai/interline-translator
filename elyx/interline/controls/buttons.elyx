@@ -1,5 +1,5 @@
-import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "code/controls.jsx" as ui
 
 @variants(
   lightAction,
@@ -12,168 +12,143 @@ import "tokens/metrics.elyx" as metric
   smallPrimaryAction,
   compactPrimaryAction
 )
-export primaryAction = frame {
-  meta: {
-    code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme",
-    component: "Button",
-    package: "@mantine/core"
-  },
-  width: .auto,
-  height: metric.control.height,
-  layout: {stack: {justify-content: .center, align-items: .center}},
-  fill: color.ui.action,
-  corner-radius: metric.radius.sm,
-  padding: [0px, metric.space.md],
-  children: label,
-
-  label = text {
-    fill: color.ui.onAction,
-    contents: "保存",
-    font-size: metric.size.sm,
-    font-family: metric.family.ui,
-    font-style: "Semibold"
-  }
+export primaryAction = frame : ui.ActionButton {
+  props: {label: "保存"},
+  width: 60px,
+  height: metric.control.height
 }
 
 @variants(smallLightAction, compactLightAction)
 export lightAction = frame : primaryAction {
-  left: 168px,
-  fill[0].color: color.ui.accentLight,
-
-  label {
-    fill[0].color: color.ui.actionText
-  }
+  props: {label: "保存", variant: "light"},
+  left: 168px
 }
 
 @variants(compactOutlineAction, smallOutlineAction)
 export outlineAction = frame : primaryAction {
-  left: 336px,
-  border[0].color: color.ui.border,
-  fill[0].color: color.ui.raised,
-
-  label {
-    fill[0].color: color.ui.ink
-  }
+  props: {label: "保存", variant: "default"},
+  left: 336px
 }
 
 @variants(compactSubtleAction, smallSubtleAction, tinySubtleAction)
 export subtleAction = frame : primaryAction {
-  left: 504px,
-  fill[0].color: opacity(color.ui.action, 0%),
-
-  label {
-    fill[0].color: color.ui.actionText
-  }
+  props: {label: "保存", variant: "subtle"},
+  left: 504px
 }
 
 @variants(compactDestructiveAction)
 export destructiveAction = frame : primaryAction {
-  top: 100px,
-  fill[0].color: color.ui.dangerFill,
-
-  label {
-    contents: "删除"
-  }
+  props: {danger: .true, label: "删除"},
+  top: 100px
 }
 
 @variants(smallDisabledAction, compactDisabledAction, tinyDisabledAction)
 export disabledAction = frame : primaryAction {
+  props: {disabled: .true, label: "保存"},
   left: 168px,
-  top: 100px,
-  fill[0].color: color.ui.disabled,
-
-  label {
-    fill[0].color: color.ui.faint
-  }
+  top: 100px
 }
 
 export hoveredAction = frame : primaryAction {
+  props: {label: "保存"},
+  pseudo-states: [.hover],
   left: 336px,
-  top: 100px,
-  fill[0].color: color.ui.actionHover
+  top: 100px
 }
 
 export focusedAction = frame : primaryAction {
+  props: {label: "保存"},
+  pseudo-states: [.focus],
   left: 504px,
-  top: 100px,
-  border[0].color: color.ui.focus,
-  border[0].position: .outside,
-  border[0].width: 2px
+  top: 100px
 }
 
 export compactOutlineAction = frame : outlineAction {
+  props: {label: "保存", size: "compact-sm", variant: "default"},
   left: 330px,
   top: 306px,
   height: metric.control.compact
 }
 
 export compactDestructiveAction = frame : destructiveAction {
+  props: {danger: .true, label: "删除", size: "compact-sm"},
   left: 660px,
   top: 306px,
   height: metric.control.compact
 }
 
 export compactSubtleAction = frame : subtleAction {
+  props: {label: "保存", size: "compact-sm", variant: "subtle"},
   left: 495px,
   top: 306px,
   height: metric.control.compact
 }
 
 export smallLightAction = frame : lightAction {
+  props: {label: "保存", size: "xs", variant: "light"},
   left: 165px,
   top: 220px,
   height: metric.control.small
 }
 
 export smallSubtleAction = frame : subtleAction {
+  props: {label: "保存", size: "xs", variant: "subtle"},
   left: 495px,
   top: 220px,
   height: metric.control.small
 }
 
 export smallPrimaryAction = frame : primaryAction {
+  props: {label: "保存", size: "xs"},
   left: 0px,
   top: 220px,
   height: metric.control.small
 }
 
 export smallOutlineAction = frame : outlineAction {
+  props: {label: "保存", size: "xs", variant: "default"},
   left: 330px,
   top: 220px,
   height: metric.control.small
 }
 
 export compactPrimaryAction = frame : primaryAction {
+  props: {label: "保存", size: "compact-sm"},
   left: 0px,
   top: 306px,
   height: metric.control.compact
 }
 
 export tinySubtleAction = frame : subtleAction {
+  props: {label: "保存", size: "compact-xs", variant: "subtle"},
   left: 495px,
   top: 392px,
   height: metric.control.tiny
 }
 
 export smallDisabledAction = frame : disabledAction {
+  props: {disabled: .true, label: "保存", size: "xs"},
   left: 825px,
   top: 220px,
   height: metric.control.small
 }
 
 export compactDisabledAction = frame : disabledAction {
+  props: {disabled: .true, label: "保存", size: "compact-sm"},
   left: 825px,
   top: 306px,
   height: metric.control.compact
 }
 
 export tinyDisabledAction = frame : disabledAction {
+  props: {disabled: .true, label: "保存", size: "compact-xs"},
   left: 825px,
   top: 392px,
   height: metric.control.tiny
 }
 
 export compactLightAction = frame : lightAction {
+  props: {label: "保存", size: "compact-sm", variant: "light"},
   left: 165px,
   top: 306px,
   height: metric.control.compact

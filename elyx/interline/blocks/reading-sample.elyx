@@ -1,7 +1,6 @@
 import "tokens/metrics.elyx" as metric
 
 export masthead = frame {
-  meta: {code: "scripts/store/fixtures.mjs#sampleHtml"},
   left: 0px,
   top: 0px,
   width: 1016px,
@@ -23,7 +22,6 @@ export masthead = frame {
 }
 
 export readingNote = frame {
-  meta: {code: "scripts/store/fixtures.mjs#sampleHtml"},
   left: 1310px,
   top: 0px,
   width: 210px,
@@ -88,7 +86,6 @@ export readingNote = frame {
 }
 
 export draftNote = frame {
-  meta: {code: "scripts/store/fixtures.mjs#sampleHtml"},
   left: 0px,
   top: 600px,
   width: 210px,
@@ -131,7 +128,6 @@ export draftNote = frame {
 }
 
 export original = frame {
-  meta: {code: "scripts/store/fixtures.mjs#sampleHtml"},
   left: 1310px,
   top: 600px,
   width: 690px,
@@ -249,7 +245,6 @@ export original = frame {
 }
 
 export translated = frame {
-  meta: {code: "scripts/store/fixtures.mjs#sampleHtml"},
   left: 0px,
   top: 1200px,
   width: 690px,

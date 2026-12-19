@@ -1,8 +1,9 @@
-import "tokens/colors.elyx" as color
+import "controls/segments.elyx" as libSegments
+import "controls/buttons.elyx" as libButtons
 import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/fields.elyx" as libFields
-import "resources/assets/plus.svg" as artPlus
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
 import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
 import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
@@ -13,9 +14,6 @@ import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
 import "blocks/navigation-english.elyx" as libNavigationEnglish
 
 export EnglishSites = frame {
-  meta: {
-    code: "src/react-app/components/settings/SiteSettings.tsx#SiteSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -212,157 +210,10 @@ export EnglishSites = frame {
             }
           }
 
-          defaultForAllSites = frame {
+          defaultForAllSites = frame : libSegments.siteMode {
+            props: {group: "sites", locale: "en", selected: 0},
             width: 1044px,
-            height: 37.7px,
-            fill: color.ui.track,
-            border: color.ui.trackBorder,
-            corner-radius: metric.radius.md,
-            overflow: .clip,
-            children: [
-              segmentedControlIndicator,
-              segmentedControlControl,
-              segmentedControlControl2,
-              segmentedControlControl3
-            ],
-
-            segmentedControlIndicator = frame {
-              left: 5px,
-              top: 5.04px,
-              width: 344.66px,
-              height: 27.91px,
-              fill: color.ui.selected,
-              shadow: [
-                {
-                  drop-shadow: {
-                    color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                    offset: point(0px, 1px),
-                    blur-radius: 2px,
-                    spread: 0px
-                  }
-                },
-                {
-                  drop-shadow: {
-                    color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                    offset: point(0px, 1px),
-                    blur-radius: 3px,
-                    spread: 0px
-                  }
-                }
-              ],
-              corner-radius: 5px
-            }
-
-            segmentedControlControl = frame {
-              left: 5px,
-              top: 5px,
-              width: 344.66px,
-              height: 27.7px,
-              children: manual,
-
-              manual = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.66px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 147.88px,
-                  top: 5.5px,
-                  width: 48.89px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.accentInk,
-                    contents: "Manual",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
-
-            segmentedControlControl2 = frame {
-              left: 349.66px,
-              top: 5px,
-              width: 344.67px,
-              height: 27.7px,
-              children: always,
-
-              always = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.67px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 148.43px,
-                  top: 5.5px,
-                  width: 47.81px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.gloss,
-                    contents: "Always",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
-
-            segmentedControlControl3 = frame {
-              left: 694.34px,
-              top: 5px,
-              width: 344.66px,
-              height: 27.7px,
-              children: never,
-
-              never = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.66px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 152.45px,
-                  top: 5.5px,
-                  width: 39.76px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.gloss,
-                    contents: "Never",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
+            height: 37.7px
           }
         }
 
@@ -438,57 +289,17 @@ export EnglishSites = frame {
               }
             }
 
-            addRule = frame {
+            addRule = frame : libButtons.disabledAction {
+              props: {
+                disabled: .true,
+                label: "Add rule",
+                plus: .true,
+                variant: "light"
+              },
               left: 933.4px,
               top: 21.69px,
               width: 110.6px,
-              height: 36px,
-              fill: color.ui.disabled,
-              corner-radius: metric.radius.sm,
-              overflow: .clip,
-              children: buttonInner,
-
-              buttonInner = frame {
-                left: 13px,
-                top: 1px,
-                width: 78.6px,
-                height: 34px,
-                layout: {
-                  stack: {align-items: .center, item-gap: metric.space.small}
-                },
-                children: [buttonSection, buttonLabel],
-
-                buttonSection = frame {
-                  width: 12px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: glyph,
-
-                  glyph = asset {
-                    width: 12px,
-                    height: 12px,
-                    fill: color.ui.faint,
-                    contents: artPlus
-                  }
-                }
-
-                buttonLabel = frame {
-                  width: 56.6px,
-                  height: 34px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 8.5px,
-                    fill: color.ui.faint,
-                    contents: "Add rule",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
+              height: 36px
             }
           }
         }

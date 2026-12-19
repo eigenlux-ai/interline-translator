@@ -5,22 +5,17 @@ import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
 import "screens/mobile/StylesMobile.elyx" as libStylesMobile
 import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
 import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "controls/buttons.elyx" as libButtons
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
 import "screens/mobile/BackupMobile.elyx" as libBackupMobile
 import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
-import "resources/assets/plus.svg" as artPlus
 import "controls/fields.elyx" as libFields
 import "resources/assets/trash.svg" as artTrash
-import "resources/assets/search.svg" as artSearch
 
 export TermsMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,
@@ -274,93 +269,43 @@ export TermsMobile = frame {
               children: inputInput,
 
               inputInput = frame : libFields.textField {
+                props: {placeholder: "例如：AI 术语集、建筑术语集"},
                 left: 0px,
                 top: 0px,
-                width: 326px,
-
-                value {
-                  contents: "例如：AI 术语集、建筑术语集",
-                  font-family: metric.family.ui
-                }
+                width: 326px
               }
             }
           }
 
-          createSet = frame {
+          createSet = frame : libButtons.disabledAction {
+            props: {
+              disabled: .true,
+              label: "新建术语集",
+              plus: .true,
+              variant: "light"
+            },
             left: 0px,
             top: 67.69px,
             width: 124px,
-            height: 36px,
-            fill: color.ui.disabled,
-            corner-radius: metric.radius.sm,
-            overflow: .clip,
-            children: buttonInner,
-
-            buttonInner = frame {
-              left: 13px,
-              top: 1px,
-              width: 92px,
-              height: 34px,
-              layout: {
-                stack: {align-items: .center, item-gap: metric.space.small}
-              },
-              children: [buttonSection, buttonLabel],
-
-              buttonSection = frame {
-                width: 12px,
-                height: 12px,
-                layout: {stack: {align-items: .center}},
-                children: glyph,
-
-                glyph = asset {
-                  width: 12px,
-                  height: 12px,
-                  fill: color.ui.faint,
-                  contents: artPlus
-                }
-              }
-
-              buttonLabel = frame {
-                width: 70px,
-                height: 34px,
-                children: label,
-
-                label = text {
-                  left: 0px,
-                  top: 8.5px,
-                  fill: color.ui.faint,
-                  contents: "新建术语集",
-                  font-size: metric.size.sm,
-                  font-family: metric.family.ui,
-                  font-style: "Semibold",
-                  line-height: 1.18
-                }
-              }
-            }
+            height: 36px
           }
 
           glossaryPresets = frame : libButtons.outlineAction {
+            props: {
+              label: "预设术语集（英译简中）",
+              size: "sm",
+              variant: "default"
+            },
             left: 134px,
             top: 67.69px,
-            width: 192px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "预设术语集（英译简中）"
-            }
+            width: 192px
           }
 
           glossaryImport = frame : libButtons.outlineAction {
+            props: {label: "导入术语集", size: "sm", variant: "default"},
             left: 0px,
             top: 113.69px,
-            width: 108px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "导入术语集"
-            }
+            width: 108px
           }
         }
 
@@ -552,15 +497,10 @@ export TermsMobile = frame {
                         children: inputInput,
 
                         inputInput = frame : libFields.textField {
+                          props: {value: "计算机与 AI（英译简中）"},
                           left: 0px,
                           top: 0px,
-                          width: 292px,
-
-                          value {
-                            fill[0].color: color.ui.ink,
-                            contents: "计算机与 AI（英译简中）",
-                            font-family: metric.family.ui
-                          }
+                          width: 292px
                         }
                       }
                     }
@@ -617,28 +557,22 @@ export TermsMobile = frame {
                     }
 
                     exportSet = frame : libButtons.subtleAction {
+                      props: {label: "导出", size: "sm", variant: "subtle"},
                       left: 226px,
                       top: 111.09px,
-                      width: 66px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "导出"
-                      }
+                      width: 66px
                     }
 
                     deleteSet = frame : libButtons.subtleAction {
+                      props: {
+                        danger: .true,
+                        label: "删除术语集",
+                        size: "sm",
+                        variant: "subtle"
+                      },
                       left: 0px,
                       top: 157.09px,
-                      width: 108px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        fill[0].color: color.ui.dangerText,
-                        contents: "删除术语集"
-                      }
+                      width: 108px
                     }
                   }
 
@@ -683,13 +617,10 @@ export TermsMobile = frame {
                         children: inputInput,
 
                         inputInput = frame : libFields.textField {
+                          props: {placeholder: "Pod"},
                           left: 0px,
                           top: 0px,
-                          width: 141px,
-
-                          value {
-                            contents: "Pod"
-                          }
+                          width: 141px
                         }
                       }
                     }
@@ -725,14 +656,10 @@ export TermsMobile = frame {
                         children: inputInput,
 
                         inputInput = frame : libFields.textField {
+                          props: {placeholder: "容器组"},
                           left: 0px,
                           top: 0px,
-                          width: 141px,
-
-                          value {
-                            contents: "容器组",
-                            font-family: metric.family.ui
-                          }
+                          width: 141px
                         }
                       }
                     }
@@ -762,77 +689,24 @@ export TermsMobile = frame {
                         }
                       }
 
-                      inputWrapper = frame {
+                      inputWrapper = frame : libFields.textField {
+                        props: {value: ""},
                         width: 172px,
-                        height: metric.control.height,
-                        children: inputInput,
-
-                        inputInput = frame {
-                          left: 0px,
-                          top: 0px,
-                          width: 172px,
-                          height: metric.control.height,
-                          fill: color.ui.control,
-                          border: color.ui.border,
-                          corner-radius: metric.radius.sm
-                        }
+                        height: metric.control.height
                       }
                     }
 
-                    glossaryAdd = frame {
+                    glossaryAdd = frame : libButtons.disabledAction {
+                      props: {
+                        disabled: .true,
+                        label: "添加术语",
+                        plus: .true,
+                        variant: "light"
+                      },
                       left: 182px,
                       top: 89.39px,
                       width: 110px,
-                      height: 36px,
-                      fill: color.ui.disabled,
-                      corner-radius: metric.radius.sm,
-                      overflow: .clip,
-                      children: buttonInner,
-
-                      buttonInner = frame {
-                        left: 13px,
-                        top: 1px,
-                        width: 78px,
-                        height: 34px,
-                        layout: {
-                          stack: {
-                            align-items: .center,
-                            item-gap: metric.space.small
-                          }
-                        },
-                        children: [buttonSection, buttonLabel],
-
-                        buttonSection = frame {
-                          width: 12px,
-                          height: 12px,
-                          layout: {stack: {align-items: .center}},
-                          children: glyph,
-
-                          glyph = asset {
-                            width: 12px,
-                            height: 12px,
-                            fill: color.ui.faint,
-                            contents: artPlus
-                          }
-                        }
-
-                        buttonLabel = frame {
-                          width: 56px,
-                          height: 34px,
-                          children: label,
-
-                          label = text {
-                            left: 0px,
-                            top: 8.5px,
-                            fill: color.ui.faint,
-                            contents: "添加术语",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Semibold",
-                            line-height: 1.18
-                          }
-                        }
-                      }
+                      height: 36px
                     }
                   }
 
@@ -859,49 +733,10 @@ export TermsMobile = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.searchField {
+                      props: {placeholder: "搜索术语或译法…"},
                       width: 292px,
-                      height: 30px,
-                      children: [inputSection, inputInput],
-
-                      inputSection = frame {
-                        left: 1px,
-                        top: 1px,
-                        width: 28px,
-                        height: 28px,
-                        layout: {stack: {align-items: .center}},
-                        padding: [0px, 0px, 0px, metric.space.xs],
-                        children: glyph,
-
-                        glyph = asset {
-                          width: 12px,
-                          height: 12px,
-                          fill: color.ui.soft,
-                          contents: artSearch
-                        }
-                      }
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 292px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        children: value,
-
-                        value = text {
-                          left: 29px,
-                          top: 7.8px,
-                          fill: color.ui.faint,
-                          contents: "搜索术语或译法…",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.ui,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 30px
                     }
                   }
 

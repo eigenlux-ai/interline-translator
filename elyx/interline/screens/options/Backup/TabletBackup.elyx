@@ -13,9 +13,6 @@ import "blocks/navigation-tablet.elyx" as libNavigationTablet
 import "resources/assets/archive.svg" as artArchive
 
 export TabletBackup = frame {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1024px,
@@ -214,45 +211,33 @@ export TabletBackup = frame {
               children: [backupExport, backupExportKeys, backupImport],
 
               backupExport = frame : libButtons.lightAction {
-                width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "导出配置"
-                }
+                props: {label: "导出配置", size: "sm", variant: "light"},
+                width: 94px
               }
 
               backupExportKeys = frame : libButtons.subtleAction {
-                width: 122px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "包含凭据导出"
-                }
+                props: {
+                  label: "包含凭据导出",
+                  size: "sm",
+                  variant: "subtle"
+                },
+                width: 122px
               }
 
               backupImport = frame : libButtons.outlineAction {
-                width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "导入配置"
-                }
+                props: {label: "导入配置", size: "sm", variant: "default"},
+                width: 94px
               }
             }
 
             backupReset = frame : libButtons.subtleAction {
-              width: 122px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                fill[0].color: color.ui.dangerText,
-                contents: "恢复默认设置"
-              }
+              props: {
+                danger: .true,
+                label: "恢复默认设置",
+                size: "sm",
+                variant: "subtle"
+              },
+              width: 122px
             }
           }
 

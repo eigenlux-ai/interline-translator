@@ -39,7 +39,6 @@ export generalItemActive = frame : generalItem {
 
 @variants(subtitlesItemActive)
 export subtitlesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 114px,
   width: 108px,
@@ -94,7 +93,6 @@ export subtitlesItem = frame {
 
 @variants(stylesItemActive)
 export stylesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 228px,
   width: 108px,
@@ -149,7 +147,6 @@ export stylesItem = frame {
 
 @variants(glossaryItemActive, glossaryItemCount, glossaryItemCountActive)
 export glossaryItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 342px,
   width: 94px,
@@ -204,7 +201,6 @@ export glossaryItem = frame {
 
 @variants(providersItemActive)
 export providersItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 456px,
   width: 97.56px,
@@ -276,7 +272,6 @@ export providersItem = frame {
 
 @variants(sitesItemActive, sitesItemCount, sitesItemCountActive)
 export sitesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 570px,
   width: 80px,
@@ -331,7 +326,6 @@ export sitesItem = frame {
 
 @variants(cacheItemActive)
 export cacheItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 684px,
   width: 80px,
@@ -386,7 +380,6 @@ export cacheItem = frame {
 
 @variants(backupItemActive)
 export backupItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 798px,
   width: 80px,
@@ -441,7 +434,6 @@ export backupItem = frame {
 
 @variants(aboutItemActive)
 export aboutItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 912px,
   width: 80px,
@@ -495,7 +487,6 @@ export aboutItem = frame {
 }
 
 export masthead = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 0px,
   width: 360px,
@@ -550,7 +541,6 @@ export masthead = frame {
 }
 
 export automaticSave = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 230px,
   width: 174.09px,
@@ -596,7 +586,6 @@ export automaticSave = frame {
 
 @variants(generalItemActive)
 export generalItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 0px,
   width: 80px,
@@ -704,7 +693,6 @@ export stylesItemActive = frame : stylesItem {
 }
 
 export signature = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 390px,
   width: 96.09px,

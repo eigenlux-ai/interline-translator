@@ -1,3 +1,4 @@
+import "code/Appearance.jsx" as appearance
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "resources/assets/check.svg" as artCheck
@@ -5,9 +6,6 @@ import "resources/assets/wavyUnderline.svg" as artWavyUnderline
 
 @variants(mobileBlendSample, tabletBlendSample, englishBlendSample)
 export blendSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 0px,
   top: 0px,
   width: 218.83px,
@@ -116,9 +114,6 @@ export blendSample = frame {
 
 @variants(mobileDimSample, tabletDimSample, englishDimSample)
 export dimSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 330px,
   top: 0px,
   width: 218.83px,
@@ -201,9 +196,6 @@ export dimSample = frame {
 
 @variants(mobileUnderlineSample, tabletUnderlineSample, englishUnderlineSample)
 export underlineSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 660px,
   top: 0px,
   width: 218.83px,
@@ -295,9 +287,6 @@ export underlineSample = frame {
 
 @variants(mobileDashedSample, tabletDashedSample, englishDashedSample)
 export dashedSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 0px,
   top: 194px,
   width: 218.83px,
@@ -393,9 +382,6 @@ export dashedSample = frame {
 
 @variants(mobileDottedSample, tabletDottedSample, englishDottedSample)
 export dottedSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 330px,
   top: 194px,
   width: 218.83px,
@@ -491,9 +477,6 @@ export dottedSample = frame {
 
 @variants(mobileWavySample, tabletWavySample, englishWavySample)
 export wavySample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 660px,
   top: 194px,
   width: 218.83px,
@@ -586,9 +569,6 @@ export wavySample = frame {
 
 @variants(mobileHighlightSample, tabletHighlightSample, englishHighlightSample)
 export highlightSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 0px,
   top: 388px,
   width: 218.83px,
@@ -678,9 +658,6 @@ export highlightSample = frame {
   englishBlockquoteSample
 )
 export blockquoteSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 330px,
   top: 388px,
   width: 218.83px,
@@ -769,9 +746,6 @@ export blockquoteSample = frame {
 
 @variants(mobileCardSample, tabletCardSample, englishCardSample)
 export cardSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 660px,
   top: 388px,
   width: 218.83px,
@@ -857,9 +831,6 @@ export cardSample = frame {
 
 @variants(mobileBlurSample, tabletBlurSample, englishBlurSample)
 export blurSample = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 0px,
   top: 582px,
   width: 218.83px,
@@ -941,201 +912,13 @@ export blurSample = frame {
   }
 }
 
-@variants(mobileKaiPreview, tabletKaiPreview, englishKaiPreview)
-export kaiPreview = frame {
-  meta: {code: "src/react-app/components/settings/StylePreview.tsx#FontPreview"},
+@variants(mobileFontPreview, tabletFontPreview, englishFontPreview)
+export fontPreview = frame : appearance.TypefacePicker {
+  props: {locale: "zh", value: "kai"},
   left: 330px,
   top: 582px,
-  width: 216.83px,
-  height: 115.49px,
-  layout: {
-    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
-  },
-  fill: color.ui.raised,
-  border: color.ui.seal,
-  shadow: {
-    inner-shadow: {
-      color: color.ui.seal,
-      offset: point(0px, 0px),
-      blur-radius: 0px,
-      spread: 1px
-    }
-  },
-  corner-radius: metric.radius.md,
-  padding: [13px, 0px, 0px],
-  children: [choiceHeader, span, span2],
-
-  choiceHeader = frame {
-    width: 190.83px,
-    height: 17.5px,
-    layout: {stack: {align-items: .center, item-gap: 146.82px}},
-    children: [span, tick],
-
-    span = frame {
-      width: 28px,
-      height: 17.5px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 0.5px,
-        fill: color.ui.accentInk,
-        contents: "楷体",
-        font-size: metric.size.sm,
-        font-family: metric.family.ui,
-        font-style: "Semibold",
-        line-height: 1.18
-      }
-    }
-
-    tick = frame {
-      width: 16px,
-      height: 16px,
-      fill: color.ui.action,
-      corner-radius: metric.radius.pill,
-      children: glyph,
-
-      glyph = asset {
-        left: 2px,
-        top: 2px,
-        width: 12px,
-        height: 12px,
-        fill: color.ui.check,
-        contents: artCheck
-      }
-    }
-  }
-
-  span = frame {
-    width: 190.83px,
-    height: 22.4px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: -0.5px,
-      fill: color.ui.gloss,
-      contents: "在此预览译文样式",
-      font-size: metric.size.md,
-      font-family: metric.family.kai,
-      font-style: "Regular",
-      line-height: 1.41
-    }
-  }
-
-  span2 = frame {
-    width: 190.83px,
-    height: 33.59px,
-    children: [label, label2],
-
-    label = text {
-      left: 0px,
-      top: 0px,
-      fill: color.ui.faint,
-      contents: "落霞与孤鹜齐飞，秋水共长天一",
-      font-size: metric.size.xs,
-      font-family: metric.family.kai,
-      font-style: "Regular",
-      line-height: 1.38
-    }
-
-    label2 = text {
-      left: 0px,
-      top: 16.8px,
-      fill: color.ui.faint,
-      contents: "色。",
-      font-size: metric.size.xs,
-      font-family: metric.family.kai,
-      font-style: "Regular",
-      line-height: 1.38
-    }
-  }
-}
-
-@variants(mobileInheritPreview, tabletInheritPreview, englishInheritPreview)
-export inheritPreview = frame {
-  meta: {code: "src/react-app/components/settings/StylePreview.tsx#FontPreview"},
-  left: 660px,
-  top: 582px,
-  width: 216.83px,
-  height: 115.49px,
-  layout: {
-    stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
-  },
-  fill: color.ui.raised,
-  border: color.ui.hair,
-  corner-radius: metric.radius.md,
-  padding: [13px, 0px, 0px],
-  children: [choiceHeader, span, span2],
-
-  choiceHeader = frame {
-    width: 190.83px,
-    height: 17.5px,
-    layout: {stack: {align-items: .center}},
-    children: span,
-
-    span = frame {
-      width: 56px,
-      height: 17.5px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 0.5px,
-        fill: color.ui.ink,
-        contents: "跟随页面",
-        font-size: metric.size.sm,
-        font-family: metric.family.ui,
-        font-style: "Medium",
-        line-height: 1.18
-      }
-    }
-  }
-
-  span = frame {
-    width: 190.83px,
-    height: 22.4px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: 1.5px,
-      fill: color.ui.gloss,
-      contents: "在此预览译文样式",
-      font-size: metric.size.md,
-      font-family: metric.family.ui,
-      font-style: "Regular",
-      line-height: 1.19
-    }
-  }
-
-  span2 = frame {
-    width: 190.83px,
-    height: 33.59px,
-    children: [label, label2],
-
-    label = text {
-      left: 0px,
-      top: 1px,
-      fill: color.ui.faint,
-      contents: "落霞与孤鹜齐飞，秋水共长天一",
-      font-size: metric.size.xs,
-      font-family: metric.family.ui,
-      font-style: "Regular",
-      line-height: 1.17
-    }
-
-    label2 = text {
-      left: 0px,
-      top: 17.8px,
-      fill: color.ui.faint,
-      contents: "色。",
-      font-size: metric.size.xs,
-      font-family: metric.family.ui,
-      font-style: "Regular",
-      line-height: 1.17
-    }
-  }
+  width: 445.66px,
+  height: 115.49px
 }
 
 export mobileBlendSample = frame : blendSample {
@@ -1438,105 +1221,11 @@ export mobileBlurSample = frame : blurSample {
   }
 }
 
-export mobileKaiPreview = frame : kaiPreview {
+export mobileFontPreview = frame : fontPreview {
   left: 1580px,
   top: 630px,
-  width: 149px,
-  height: 137.89px,
-  layout.stack.align-items: .center,
-  layout.stack.direction: .column,
-  layout.stack.item-gap: metric.space.xs,
-
-  choiceHeader {
-    width: 123px,
-    layout.stack.align-items: .center,
-    layout.stack.direction: .row,
-    layout.stack.item-gap: 79px
-  }
-
-  span {
-    width: 123px,
-    height: 44.8px,
-    overrides: [insert(mobileKaiPreviewLabel21, after = kaiPreview.span.label)],
-
-    label {
-      contents: "在此预览译文样"
-    }
-  }
-
-  span2 {
-    label2 {
-      top: 16.79px,
-      contents: "共长天一色。"
-    }
-
-    width: 123px,
-
-    label {
-      contents: "落霞与孤鹜齐飞，秋水"
-    }
-  }
-
-  mobileKaiPreviewLabel21 = text {
-    left: 0px,
-    top: 21.9px,
-    fill: color.ui.gloss,
-    contents: "式",
-    font-size: metric.size.md,
-    font-family: metric.family.kai,
-    font-style: "Regular",
-    line-height: 1.41
-  }
-}
-
-export mobileInheritPreview = frame : inheritPreview {
-  left: 2020px,
-  top: 630px,
-  width: 149px,
-  height: 137.89px,
-  layout.stack.align-items: .center,
-  layout.stack.direction: .column,
-  layout.stack.item-gap: metric.space.xs,
-
-  choiceHeader {
-    width: 123px
-  }
-
-  span {
-    width: 123px,
-    height: 44.8px,
-    overrides: [
-      insert(mobileInheritPreviewLabel21, after = inheritPreview.span.label)
-    ],
-
-    label {
-      contents: "在此预览译文样"
-    }
-  }
-
-  span2 {
-    label2 {
-      top: 17.79px,
-      contents: "共长天一色。"
-    }
-
-    width: 123px,
-
-    label {
-      contents: "落霞与孤鹜齐飞，秋水"
-    }
-  }
-
-  mobileInheritPreviewLabel21 = text {
-    left: 0px,
-    top: 23.9px,
-    fill: color.ui.gloss,
-    contents: "式",
-    font-size: metric.size.md,
-    font-family: metric.family.ui,
-    font-style: "Regular",
-    line-height: 1.19
-  }
+  width: 310px,
+  height: 137.89px
 }
 
 export tabletBlendSample = frame : blendSample {
@@ -1782,55 +1471,11 @@ export tabletBlurSample = frame : blurSample {
   }
 }
 
-export tabletKaiPreview = frame : kaiPreview {
+export tabletFontPreview = frame : fontPreview {
   left: 2930px,
   top: 630px,
-  width: 322px,
-  height: 98.7px,
-
-  span2 {
-    overrides: [remove(kaiPreview.span2.label2)],
-    width: 296px,
-    height: 16.8px,
-
-    label {
-      contents: "落霞与孤鹜齐飞，秋水共长天一色。"
-    }
-  }
-
-  span {
-    width: 296px
-  }
-
-  choiceHeader {
-    width: 296px,
-    layout.stack.item-gap: 252px
-  }
-}
-
-export tabletInheritPreview = frame : inheritPreview {
-  left: 3370px,
-  top: 630px,
-  width: 322px,
-  height: 98.7px,
-
-  span2 {
-    overrides: [remove(inheritPreview.span2.label2)],
-    width: 296px,
-    height: 16.8px,
-
-    label {
-      contents: "落霞与孤鹜齐飞，秋水共长天一色。"
-    }
-  }
-
-  span {
-    width: 296px
-  }
-
-  choiceHeader {
-    width: 296px
-  }
+  width: 656px,
+  height: 98.7px
 }
 
 export englishBlendSample = frame : blendSample {
@@ -2343,125 +1988,9 @@ export englishBlurSample = frame : blurSample {
   }
 }
 
-export englishKaiPreview = frame : kaiPreview {
+export englishFontPreview = frame : fontPreview {
+  props: {locale: "en", value: "kai"},
   left: 4280px,
   top: 630px,
-  height: 137.89px,
-  layout.stack.align-items: .center,
-  layout.stack.direction: .column,
-  layout.stack.item-gap: metric.space.xs,
-
-  choiceHeader {
-    span {
-      width: 32.8px,
-
-      label {
-        contents: "Italic",
-        font-family: metric.family.latin,
-        font-style: "Bold"
-      }
-    }
-
-    layout.stack.align-items: .center,
-    layout.stack.item-gap: 142px,
-    layout.stack.direction: .row
-  }
-
-  span {
-    height: 44.8px,
-    overrides: [insert(englishKaiPreviewLabel21, after = kaiPreview.span.label)],
-
-    label {
-      top: 2px,
-      contents: "Preview of translation ",
-      font-family: metric.family.palatino,
-      font-style: "Italic",
-      line-height: 1.09
-    }
-  }
-
-  span2 {
-    label {
-      top: 1.5px,
-      contents: "The quick brown fox jumps over the ",
-      font-family: metric.family.palatino,
-      font-style: "Italic",
-      line-height: 1.12
-    }
-
-    label2 {
-      top: 18.29px,
-      contents: "lazy dog.",
-      font-family: metric.family.palatino,
-      font-style: "Italic",
-      line-height: 1.12
-    }
-  }
-
-  englishKaiPreviewLabel21 = text {
-    left: 0px,
-    top: 24.4px,
-    fill: color.ui.gloss,
-    contents: "appearance",
-    font-size: metric.size.md,
-    font-family: metric.family.palatino,
-    font-style: "Italic",
-    line-height: 1.09
-  }
-}
-
-export englishInheritPreview = frame : inheritPreview {
-  left: 4720px,
-  top: 630px,
-  height: 137.89px,
-  layout.stack.align-items: .center,
-  layout.stack.direction: .column,
-  layout.stack.item-gap: metric.space.xs,
-
-  choiceHeader {
-    span {
-      width: 63.11px,
-
-      label {
-        contents: "Page font",
-        font-family: metric.family.latin
-      }
-    }
-  }
-
-  span {
-    height: 44.8px,
-    overrides: [
-      insert(englishInheritPreviewLabel21, after = inheritPreview.span.label)
-    ],
-
-    label {
-      contents: "Preview of translation ",
-      font-family: metric.family.latin
-    }
-  }
-
-  span2 {
-    label2 {
-      top: 17.79px,
-      contents: "the lazy dog.",
-      font-family: metric.family.latin
-    }
-
-    label {
-      contents: "The quick brown fox jumps over ",
-      font-family: metric.family.latin
-    }
-  }
-
-  englishInheritPreviewLabel21 = text {
-    left: 0px,
-    top: 23.9px,
-    fill: color.ui.gloss,
-    contents: "appearance",
-    font-size: metric.size.md,
-    font-family: metric.family.latin,
-    font-style: "Regular",
-    line-height: 1.19
-  }
+  height: 137.89px
 }

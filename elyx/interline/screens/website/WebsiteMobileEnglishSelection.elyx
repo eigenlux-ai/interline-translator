@@ -6,7 +6,6 @@ import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEng
 import "resources/assets/global/screenshot-2-selection.png" as artScreenshot2SelectionEnglish
 
 export WebsiteMobileEnglishSelection = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 0px,
   width: 390px,

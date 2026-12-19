@@ -4,7 +4,6 @@ import "controls/seal.elyx" as libSeal
 import "screens/reading/OriginalOnly.elyx" as libOriginalOnly
 
 export ReadOriginal = frame {
-  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
   left: 0px,
   top: 0px,
   width: 1120px,

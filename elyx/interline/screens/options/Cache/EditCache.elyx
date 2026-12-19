@@ -1,3 +1,4 @@
+import "controls/segments.elyx" as libSegments
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "blocks/navigation.elyx" as libNavigation
@@ -7,17 +8,14 @@ import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "screens/options/Cache/Cached.elyx" as libCached
 import "screens/options/Cache/CacheWarning.elyx" as libCacheWarning
 
 export EditCache = frame {
-  meta: {
-    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -273,233 +271,10 @@ export EditCache = frame {
               }
             }
 
-            cacheDuration = frame {
+            cacheDuration = frame : libSegments.retention {
+              props: {disabled: .true, group: "duration", selected: 2},
               width: 282.69px,
-              height: 37.7px,
-              fill: color.ui.track,
-              border: color.ui.trackBorder,
-              corner-radius: metric.radius.md,
-              overflow: .clip,
-              children: [
-                segmentedControlIndicator,
-                segmentedControlControl,
-                segmentedControlControl2,
-                segmentedControlControl3,
-                segmentedControlControl4,
-                segmentedControlControl5
-              ],
-
-              segmentedControlIndicator = frame {
-                left: 104.12px,
-                top: 5.04px,
-                width: 55.78px,
-                height: 27.91px,
-                fill: color.ui.selected,
-                shadow: [
-                  {
-                    drop-shadow: {
-                      color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                      offset: point(0px, 1px),
-                      blur-radius: 2px,
-                      spread: 0px
-                    }
-                  },
-                  {
-                    drop-shadow: {
-                      color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                      offset: point(0px, 1px),
-                      blur-radius: 3px,
-                      spread: 0px
-                    }
-                  }
-                ],
-                corner-radius: 5px
-              }
-
-              segmentedControlControl = frame {
-                left: 5px,
-                top: 5px,
-                width: 45.72px,
-                height: 27.7px,
-                children: segmentedControlLabel,
-
-                segmentedControlLabel = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 45.72px,
-                  height: 27.7px,
-                  corner-radius: 5px,
-                  overflow: .clip,
-                  children: segmentedControlInnerLabel,
-
-                  segmentedControlInnerLabel = frame {
-                    left: 10px,
-                    top: 5.5px,
-                    width: 25.72px,
-                    height: 16.5px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 0px,
-                      fill: color.ui.faint,
-                      contents: "7 天",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
-                  }
-                }
-              }
-
-              segmentedControlControl2 = frame {
-                left: 50.72px,
-                top: 5px,
-                width: 53.29px,
-                height: 27.7px,
-                children: segmentedControlLabel,
-
-                segmentedControlLabel = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 53.29px,
-                  height: 27.7px,
-                  corner-radius: 5px,
-                  overflow: .clip,
-                  children: segmentedControlInnerLabel,
-
-                  segmentedControlInnerLabel = frame {
-                    left: 10px,
-                    top: 5.5px,
-                    width: 33.29px,
-                    height: 16.5px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 0px,
-                      fill: color.ui.faint,
-                      contents: "15 天",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
-                  }
-                }
-              }
-
-              segmentedControlControl3 = frame {
-                left: 104.01px,
-                top: 5px,
-                width: 55.73px,
-                height: 27.7px,
-                children: segmentedControlLabel,
-
-                segmentedControlLabel = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 55.73px,
-                  height: 27.7px,
-                  corner-radius: 5px,
-                  overflow: .clip,
-                  children: segmentedControlInnerLabel,
-
-                  segmentedControlInnerLabel = frame {
-                    left: 10px,
-                    top: 5.5px,
-                    width: 35.73px,
-                    height: 16.5px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 0px,
-                      fill: color.ui.faint,
-                      contents: "30 天",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
-                  }
-                }
-              }
-
-              segmentedControlControl4 = frame {
-                left: 159.73px,
-                top: 5px,
-                width: 55.95px,
-                height: 27.7px,
-                children: segmentedControlLabel,
-
-                segmentedControlLabel = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 55.95px,
-                  height: 27.7px,
-                  corner-radius: 5px,
-                  overflow: .clip,
-                  children: segmentedControlInnerLabel,
-
-                  segmentedControlInnerLabel = frame {
-                    left: 10px,
-                    top: 5.5px,
-                    width: 35.95px,
-                    height: 16.5px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 0px,
-                      fill: color.ui.faint,
-                      contents: "90 天",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
-                  }
-                }
-              }
-
-              segmentedControlControl5 = frame {
-                left: 215.69px,
-                top: 5px,
-                width: 62px,
-                height: 27.7px,
-                children: cacheDurationCustom,
-
-                cacheDurationCustom = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 62px,
-                  height: 27.7px,
-                  corner-radius: 5px,
-                  overflow: .clip,
-                  children: segmentedControlInnerLabel,
-
-                  segmentedControlInnerLabel = frame {
-                    left: 10px,
-                    top: 5.5px,
-                    width: 42px,
-                    height: 16.5px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 0px,
-                      fill: color.ui.faint,
-                      contents: "自定义",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
-                  }
-                }
-              }
+              height: 37.7px
             }
           }
 
@@ -526,119 +301,10 @@ export EditCache = frame {
               }
             }
 
-            cacheExpiry = frame {
+            cacheExpiry = frame : libSegments.expiration {
+              props: {disabled: .true, group: "expiry", selected: 0},
               width: 176px,
-              height: 37.7px,
-              fill: color.ui.track,
-              border: color.ui.trackBorder,
-              corner-radius: metric.radius.md,
-              overflow: .clip,
-              children: [
-                segmentedControlIndicator,
-                segmentedControlControl,
-                segmentedControlControl2
-              ],
-
-              segmentedControlIndicator = frame {
-                left: 5px,
-                top: 5.04px,
-                width: 90px,
-                height: 27.91px,
-                fill: color.ui.selected,
-                shadow: [
-                  {
-                    drop-shadow: {
-                      color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                      offset: point(0px, 1px),
-                      blur-radius: 2px,
-                      spread: 0px
-                    }
-                  },
-                  {
-                    drop-shadow: {
-                      color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                      offset: point(0px, 1px),
-                      blur-radius: 3px,
-                      spread: 0px
-                    }
-                  }
-                ],
-                corner-radius: 5px
-              }
-
-              segmentedControlControl = frame {
-                left: 5px,
-                top: 5px,
-                width: 90px,
-                height: 27.7px,
-                children: cacheRenew,
-
-                cacheRenew = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 90px,
-                  height: 27.7px,
-                  corner-radius: 5px,
-                  overflow: .clip,
-                  children: segmentedControlInnerLabel,
-
-                  segmentedControlInnerLabel = frame {
-                    left: 10px,
-                    top: 5.5px,
-                    width: 70px,
-                    height: 16.5px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 0px,
-                      fill: color.ui.faint,
-                      contents: "使用时续期",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
-                  }
-                }
-              }
-
-              segmentedControlControl2 = frame {
-                left: 95px,
-                top: 5px,
-                width: 76px,
-                height: 27.7px,
-                children: cacheFixed,
-
-                cacheFixed = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 76px,
-                  height: 27.7px,
-                  corner-radius: 5px,
-                  overflow: .clip,
-                  children: segmentedControlInnerLabel,
-
-                  segmentedControlInnerLabel = frame {
-                    left: 10px,
-                    top: 5.5px,
-                    width: 56px,
-                    height: 16.5px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 0px,
-                      fill: color.ui.faint,
-                      contents: "固定期限",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
-                  }
-                }
-              }
+              height: 37.7px
             }
           }
 
@@ -689,20 +355,14 @@ export EditCache = frame {
               children: [cacheDiscard, save],
 
               cacheDiscard = frame : libButtons.outlineAction {
+                props: {label: "撤销更改", size: "sm", variant: "default"},
                 width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-                connections[0].target: libCached.Cached,
-
-                label {
-                  contents: "撤销更改"
-                }
+                connections[0].target: libCached.Cached
               }
 
               save = frame : libButtons.primaryAction {
+                props: {label: "保存", size: "sm", variant: "filled"},
                 width: 66px,
-                padding-left: 0px,
-                padding-right: 0px,
                 connections[0].target: libCacheWarning.CacheWarning
               }
             }
@@ -802,13 +462,8 @@ export EditCache = frame {
               }
 
               cacheClear = frame : libButtons.lightAction {
-                width: 66px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "清除"
-                }
+                props: {label: "清除", size: "sm", variant: "light"},
+                width: 66px
               }
             }
           }
@@ -894,13 +549,13 @@ export EditCache = frame {
               }
 
               cacheClear = frame : libButtons.disabledAction {
-                width: 66px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "清除"
-                }
+                props: {
+                  disabled: .true,
+                  label: "清除",
+                  size: "sm",
+                  variant: "light"
+                },
+                width: 66px
               }
             }
           }
@@ -914,14 +569,13 @@ export EditCache = frame {
           children: cacheClearAll,
 
           cacheClearAll = frame : libButtons.subtleAction {
-            width: 122px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              fill[0].color: color.ui.dangerText,
-              contents: "清除全部缓存"
-            }
+            props: {
+              danger: .true,
+              label: "清除全部缓存",
+              size: "sm",
+              variant: "subtle"
+            },
+            width: 122px
           }
         }
       }

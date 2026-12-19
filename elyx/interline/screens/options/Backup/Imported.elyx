@@ -8,9 +8,9 @@ import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
 import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
 import "resources/assets/checkCircle.svg" as artCheckCircle
@@ -19,9 +19,6 @@ import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
 import "screens/options/Backup/HttpWarning.elyx" as libHttpWarning
 
 export Imported = frame {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -220,48 +217,36 @@ export Imported = frame {
               children: [backupExport, backupExportKeys, backupImport],
 
               backupExport = frame : libButtons.lightAction {
-                width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "导出配置"
-                }
+                props: {label: "导出配置", size: "sm", variant: "light"},
+                width: 94px
               }
 
               backupExportKeys = frame : libButtons.subtleAction {
+                props: {
+                  label: "包含凭据导出",
+                  size: "sm",
+                  variant: "subtle"
+                },
                 width: 122px,
-                padding-left: 0px,
-                padding-right: 0px,
-                connections[0].target: libExportWarning.ExportWarning,
-
-                label {
-                  contents: "包含凭据导出"
-                }
+                connections[0].target: libExportWarning.ExportWarning
               }
 
               backupImport = frame : libButtons.outlineAction {
+                props: {label: "导入配置", size: "sm", variant: "default"},
                 width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-                connections[0].target: libImportPreview.ImportPreview,
-
-                label {
-                  contents: "导入配置"
-                }
+                connections[0].target: libImportPreview.ImportPreview
               }
             }
 
             backupReset = frame : libButtons.subtleAction {
+              props: {
+                danger: .true,
+                label: "恢复默认设置",
+                size: "sm",
+                variant: "subtle"
+              },
               width: 122px,
-              padding-left: 0px,
-              padding-right: 0px,
-              connections[0].target: libResetWarning.ResetWarning,
-
-              label {
-                fill[0].color: color.ui.dangerText,
-                contents: "恢复默认设置"
-              }
+              connections[0].target: libResetWarning.ResetWarning
             }
           }
 
@@ -457,25 +442,23 @@ export Imported = frame {
                       children: [button, backupDraftsOpenProviders],
 
                       button = frame : libButtons.compactPrimaryAction {
+                        props: {
+                          label: "立即验证（1 个）",
+                          size: "compact-sm",
+                          variant: "filled"
+                        },
                         width: 126.36px,
-                        padding-left: 0px,
-                        padding-right: 0px,
-                        connections[0].target: libHttpWarning.HttpWarning,
-
-                        label {
-                          contents: "立即验证（1 个）"
-                        }
+                        connections[0].target: libHttpWarning.HttpWarning
                       }
 
                       backupDraftsOpenProviders = frame : libButtons.compactOutlineAction {
+                        props: {
+                          label: "前往引擎设置",
+                          size: "compact-sm",
+                          variant: "default"
+                        },
                         width: 102px,
-                        padding-left: 0px,
-                        padding-right: 0px,
-                        connections[0].target: libImportedEngine.ImportedEngine,
-
-                        label {
-                          contents: "前往引擎设置"
-                        }
+                        connections[0].target: libImportedEngine.ImportedEngine
                       }
                     }
                   }

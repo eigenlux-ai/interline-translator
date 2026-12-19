@@ -7,7 +7,6 @@ import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelect
 import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
 
 export WebsiteEnglishFAQ = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 0px,
   width: 1440px,

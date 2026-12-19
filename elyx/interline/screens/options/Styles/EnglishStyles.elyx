@@ -4,7 +4,6 @@ import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
-import "resources/assets/plus.svg" as artPlus
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
 import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
 import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
@@ -15,9 +14,6 @@ import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
 import "blocks/navigation-english.elyx" as libNavigationEnglish
 
 export EnglishStyles = frame {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -370,15 +366,12 @@ export EnglishStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 82.16px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "Duplicate",
-                    font-family: metric.family.latin,
-                    font-style: "Bold"
-                  }
+                  props: {
+                    label: "Duplicate",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 82.16px
                 }
               }
 
@@ -471,15 +464,12 @@ export EnglishStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 82.16px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "Duplicate",
-                    font-family: metric.family.latin,
-                    font-style: "Bold"
-                  }
+                  props: {
+                    label: "Duplicate",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 82.16px
                 }
               }
 
@@ -572,15 +562,12 @@ export EnglishStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 82.16px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "Duplicate",
-                    font-family: metric.family.latin,
-                    font-style: "Bold"
-                  }
+                  props: {
+                    label: "Duplicate",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 82.16px
                 }
               }
 
@@ -673,15 +660,12 @@ export EnglishStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 82.16px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "Duplicate",
-                    font-family: metric.family.latin,
-                    font-style: "Bold"
-                  }
+                  props: {
+                    label: "Duplicate",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 82.16px
                 }
               }
             }
@@ -695,15 +679,8 @@ export EnglishStyles = frame {
           children: newStyle,
 
           newStyle = frame : libButtons.lightAction {
-            width: 104.23px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "New style",
-              font-family: metric.family.latin,
-              font-style: "Bold"
-            }
+            props: {label: "New style", size: "sm", variant: "light"},
+            width: 104.23px
           }
         }
 
@@ -822,66 +799,22 @@ export EnglishStyles = frame {
               }
 
               inputWrapper = frame : libFields.selectField {
-                width: 160px,
-
-                value {
-                  contents: "Colloquial",
-                  font-family: metric.family.latin
-                }
+                props: {value: "Colloquial"},
+                width: 160px
               }
             }
 
-            addRule = frame {
+            addRule = frame : libButtons.disabledAction {
+              props: {
+                disabled: .true,
+                label: "Add rule",
+                plus: .true,
+                variant: "light"
+              },
               left: 933.4px,
               top: 21.69px,
               width: 110.6px,
-              height: 36px,
-              fill: color.ui.disabled,
-              corner-radius: metric.radius.sm,
-              overflow: .clip,
-              children: buttonInner,
-
-              buttonInner = frame {
-                left: 13px,
-                top: 1px,
-                width: 78.6px,
-                height: 34px,
-                layout: {
-                  stack: {align-items: .center, item-gap: metric.space.small}
-                },
-                children: [buttonSection, buttonLabel],
-
-                buttonSection = frame {
-                  width: 12px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: glyph,
-
-                  glyph = asset {
-                    width: 12px,
-                    height: 12px,
-                    fill: color.ui.faint,
-                    contents: artPlus
-                  }
-                }
-
-                buttonLabel = frame {
-                  width: 56.6px,
-                  height: 34px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 8.5px,
-                    fill: color.ui.faint,
-                    contents: "Add rule",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
+              height: 36px
             }
           }
         }

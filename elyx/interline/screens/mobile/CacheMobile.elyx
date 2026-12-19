@@ -2,22 +2,19 @@ import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
 import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "controls/segments.elyx" as libSegments
 import "screens/mobile/StylesMobile.elyx" as libStylesMobile
 import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
 import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
 import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "controls/buttons.elyx" as libButtons
 import "screens/mobile/BackupMobile.elyx" as libBackupMobile
 import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
-import "controls/segments.elyx" as libSegments
 import "screens/mobile/CacheDraftMobile.elyx" as libCacheDraftMobile
 
 export CacheMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,
@@ -448,13 +445,13 @@ export CacheMobile = frame {
               }
 
               cacheClear = frame : libButtons.disabledAction {
-                width: 66px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "清除"
-                }
+                props: {
+                  disabled: .true,
+                  label: "清除",
+                  size: "sm",
+                  variant: "light"
+                },
+                width: 66px
               }
             }
           }
@@ -540,13 +537,13 @@ export CacheMobile = frame {
               }
 
               cacheClear = frame : libButtons.disabledAction {
-                width: 66px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "清除"
-                }
+                props: {
+                  disabled: .true,
+                  label: "清除",
+                  size: "sm",
+                  variant: "light"
+                },
+                width: 66px
               }
             }
           }
@@ -560,13 +557,14 @@ export CacheMobile = frame {
           children: cacheClearAll,
 
           cacheClearAll = frame : libButtons.disabledAction {
-            width: 122px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "清除全部缓存"
-            }
+            props: {
+              danger: .true,
+              disabled: .true,
+              label: "清除全部缓存",
+              size: "sm",
+              variant: "subtle"
+            },
+            width: 122px
           }
         }
       }

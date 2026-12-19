@@ -6,7 +6,6 @@ import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
 import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
 
 export Website = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 0px,
   width: 1440px,

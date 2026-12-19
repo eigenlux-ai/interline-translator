@@ -1,0 +1,67 @@
+.interline-preview {
+  --input-overflow: hidden;
+  --section-start: auto;
+  --section-end: auto;
+  font-family: var(--mantine-font-family);
+  color: var(--mantine-color-text);
+}
+
+/* Elyx resolves scheme selectors after Mantine's sibling selector. */
+.interline-preview .mantine-Switch-input:checked + .mantine-Switch-track {
+  --switch-bg: var(--switch-color);
+}
+
+.interline-preview .mantine-Switch-input:disabled + .mantine-Switch-track {
+  --switch-bg: var(--switch-disabled-color);
+}
+
+/* Elyx doesn't vertically center an absolutely positioned flex child. */
+.interline-preview .mantine-Switch-thumb {
+  top: calc((var(--switch-height) - var(--switch-thumb-size)) / 2);
+}
+
+/* Mantine's :where() scheme selectors leave unchecked radios transparent in Elyx. */
+.interline-preview[data-mantine-color-scheme='light'] .mantine-Radio-radio:not(:checked):not(:disabled) {
+  background-color: var(--mantine-color-white);
+  border-color: var(--mantine-color-gray-4);
+}
+
+.interline-preview[data-mantine-color-scheme='dark'] .mantine-Radio-radio:not(:checked):not(:disabled) {
+  background-color: var(--mantine-color-dark-6);
+  border-color: var(--mantine-color-dark-4);
+}
+
+/* The floating indicator measures its target after mount. Elyx has no DOM
+   measurements, so use the same theme variables on the active label. */
+.interline-preview .mantine-SegmentedControl-control[data-active] .mantine-SegmentedControl-label {
+  background-color: var(--interline-segment-selected);
+  box-shadow: var(--sc-shadow, none);
+}
+
+.interline-preview .mantine-SegmentedControl-label {
+  padding-inline: 2px;
+}
+
+.interline-preview[data-mantine-color-scheme='light'] .mantine-SegmentedControl-root {
+  --sc-label-color: var(--interline-accent-ink);
+  --sc-radius: var(--mantine-radius-md);
+}
+
+.interline-preview .mantine-SegmentedControl-label[data-active]:not([data-disabled]) {
+  color: var(--sc-label-color, var(--mantine-color-white));
+}
+
+.interline-preview [data-combobox-chevron] {
+  color: var(--mantine-color-dimmed);
+}
+
+.interline-preview .mantine-Button-root:focus-visible {
+  outline-color: var(--interline-focus);
+}
+
+/* Elyx otherwise sizes native inputs by their default 20-character width. */
+.interline-preview input,
+.interline-preview textarea {
+  min-width: 0;
+  max-width: 100%;
+}

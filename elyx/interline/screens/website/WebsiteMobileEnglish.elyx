@@ -6,7 +6,6 @@ import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileE
 import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
 
 export WebsiteMobileEnglish = frame {
-  meta: {code: "website/build.mjs#page"},
   left: 0px,
   top: 0px,
   width: 390px,

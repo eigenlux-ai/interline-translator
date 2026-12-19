@@ -6,19 +6,16 @@ import "screens/options/Subtitles.elyx" as libSubtitles
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "resources/assets/chevron.svg" as artChevron
 import "screens/options/Providers/EditEngine.elyx" as libEditEngine
 
 export EnabledEngine = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -179,17 +176,11 @@ export EnabledEngine = frame {
         }
 
         providerAdd = frame : libButtons.smallLightAction {
+          props: {label: "添加引擎", size: "xs", variant: "light"},
           left: 966px,
           top: 27px,
           width: 78px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libEngineMenu.EngineMenu,
-
-          label {
-            contents: "添加引擎",
-            font-size: metric.size.xs
-          }
+          connections[0].target: libEngineMenu.EngineMenu
         }
       }
 
@@ -392,15 +383,16 @@ export EnabledEngine = frame {
                     children: removeEngine,
 
                     removeEngine = frame : libButtons.compactDisabledAction {
+                      props: {
+                        danger: .true,
+                        disabled: .true,
+                        label: "移除",
+                        size: "compact-sm",
+                        variant: "subtle"
+                      },
                       left: 0px,
                       top: 0px,
-                      width: 46px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "移除"
-                      }
+                      width: 46px
                     }
                   }
                 }

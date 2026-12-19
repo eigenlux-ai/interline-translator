@@ -13,9 +13,6 @@ import "screens/options/Cache/CacheFailed.elyx" as libCacheFailed
 
 @variants(duplicateStyle, editStyle, disableCache, httpValidation)
 export createStyle = frame {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 620px,
@@ -143,14 +140,10 @@ export createStyle = frame {
           children: inputInput,
 
           inputInput = frame : libFields.textField {
+            props: {placeholder: "例如：新闻报道"},
             left: 0px,
             top: 0px,
-            width: 588px,
-
-            value {
-              contents: "例如：新闻报道",
-              font-family: metric.family.ui
-            }
+            width: 588px
           }
         }
       }
@@ -214,55 +207,43 @@ export createStyle = frame {
             }
 
             button = frame : libButtons.compactSubtleAction {
-              width: 75.8px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                contents: "{target}",
-                font-size: metric.size.xs,
-                font-family: metric.family.mono,
-                font-style: "Bold"
-              }
+              props: {
+                label: "{target}",
+                mono: .true,
+                size: "compact-sm",
+                variant: "subtle"
+              },
+              width: 75.8px
             }
 
             button2 = frame : libButtons.compactSubtleAction {
-              width: 75.8px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                contents: "{source}",
-                font-size: metric.size.xs,
-                font-family: metric.family.mono,
-                font-style: "Bold"
-              }
+              props: {
+                label: "{source}",
+                mono: .true,
+                size: "compact-sm",
+                variant: "subtle"
+              },
+              width: 75.8px
             }
 
             button3 = frame : libButtons.compactSubtleAction {
-              width: 61.35px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                contents: "{text}",
-                font-size: metric.size.xs,
-                font-family: metric.family.mono,
-                font-style: "Bold"
-              }
+              props: {
+                label: "{text}",
+                mono: .true,
+                size: "compact-sm",
+                variant: "subtle"
+              },
+              width: 61.35px
             }
 
             button4 = frame : libButtons.compactSubtleAction {
-              width: 68.58px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                contents: "{title}",
-                font-size: metric.size.xs,
-                font-family: metric.family.mono,
-                font-style: "Bold"
-              }
+              props: {
+                label: "{title}",
+                mono: .true,
+                size: "compact-sm",
+                variant: "subtle"
+              },
+              width: 68.58px
             }
           }
         }
@@ -289,22 +270,12 @@ export createStyle = frame {
           height: 101px,
           children: inputWrapper,
 
-          inputWrapper = frame {
+          inputWrapper = frame : libFields.textareaField {
+            props: {rows: 4, size: "sm"},
             left: 0px,
             top: 0px,
             width: 588px,
-            height: 101px,
-            children: inputInput,
-
-            inputInput = frame {
-              left: 0px,
-              top: 0px,
-              width: 588px,
-              height: 101px,
-              fill: color.ui.control,
-              border: color.ui.border,
-              corner-radius: metric.radius.sm
-            }
+            height: 101px
           }
         }
       }
@@ -537,20 +508,19 @@ export createStyle = frame {
         children: [cancel, save],
 
         cancel = frame : libButtons.subtleAction {
+          props: {label: "取消", size: "sm", variant: "subtle"},
           width: 66px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libStyles.Styles,
-
-          label {
-            contents: "取消"
-          }
+          connections[0].target: libStyles.Styles
         }
 
         save = frame : libButtons.disabledAction {
-          width: 66px,
-          padding-left: 0px,
-          padding-right: 0px
+          props: {
+            disabled: .true,
+            label: "保存",
+            size: "sm",
+            variant: "filled"
+          },
+          width: 66px
         }
       }
     }
@@ -606,10 +576,7 @@ export duplicateStyle = frame : createStyle {
       stylesNameLabel {
         inputWrapper {
           inputInput {
-            value {
-              fill[0].color: color.ui.ink,
-              contents: "口语自然（副本）"
-            }
+            props: {value: "口语自然（副本）"}
           }
         }
       }
@@ -621,36 +588,16 @@ export duplicateStyle = frame : createStyle {
     height: 101px,
     children: inputWrapper,
 
-    inputWrapper = frame {
+    inputWrapper = frame : libFields.textareaField {
+      props: {
+        rows: 4,
+        size: "sm",
+        value: "Prefer natural, conversational phrasing over stiff literal renderings.\nUse everyday vocabulary and contractions where the target language allows.\nBreak long formal constructions into shorter spoken-rhythm sentences when meaning is preserved."
+      },
       left: 0px,
       top: 0px,
       width: 588px,
-      height: 101px,
-      children: inputInput,
-
-      inputInput = frame {
-        left: 0px,
-        top: 0px,
-        width: 588px,
-        height: 101px,
-        fill: color.ui.control,
-        border: color.ui.border,
-        corner-radius: metric.radius.sm,
-        overflow: .clip,
-        children: value,
-
-        value = text {
-          left: 13px,
-          top: 7.5px,
-          width: 563px,
-          fill: color.ui.ink,
-          contents: "Prefer natural, conversational phrasing over stiff literal renderings.\nUse everyday vocabulary and contractions where the target language allows.\nBreak long formal constructions into shorter spoken-rhythm sentences when meaning is preserved.",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.55
-        }
-      }
+      height: 101px
     }
   }
 
@@ -721,9 +668,8 @@ export duplicateStyle = frame : createStyle {
   }
 
   duplicateStyleSave8 = frame : libButtons.primaryAction {
+    props: {label: "保存", size: "sm", variant: "filled"},
     width: 66px,
-    padding-left: 0px,
-    padding-right: 0px,
     connections[0].target: libSavedStyle.SavedStyle
   }
 }
@@ -778,10 +724,7 @@ export editStyle = frame : createStyle {
       stylesNameLabel {
         inputWrapper {
           inputInput {
-            value {
-              fill[0].color: color.ui.ink,
-              contents: "口语自然（副本）"
-            }
+            props: {value: "口语自然（副本）"}
           }
         }
       }
@@ -805,36 +748,16 @@ export editStyle = frame : createStyle {
     height: 101px,
     children: inputWrapper,
 
-    inputWrapper = frame {
+    inputWrapper = frame : libFields.textareaField {
+      props: {
+        rows: 4,
+        size: "sm",
+        value: "Prefer natural, conversational phrasing over stiff literal renderings.\nUse everyday vocabulary and contractions where the target language allows.\nBreak long formal constructions into shorter spoken-rhythm sentences when meaning is preserved."
+      },
       left: 0px,
       top: 0px,
       width: 588px,
-      height: 101px,
-      children: inputInput,
-
-      inputInput = frame {
-        left: 0px,
-        top: 0px,
-        width: 588px,
-        height: 101px,
-        fill: color.ui.control,
-        border: color.ui.border,
-        corner-radius: metric.radius.sm,
-        overflow: .clip,
-        children: value,
-
-        value = text {
-          left: 13px,
-          top: 7.5px,
-          width: 563px,
-          fill: color.ui.ink,
-          contents: "Prefer natural, conversational phrasing over stiff literal renderings.\nUse everyday vocabulary and contractions where the target language allows.\nBreak long formal constructions into shorter spoken-rhythm sentences when meaning is preserved.",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.55
-        }
-      }
+      height: 101px
     }
   }
 
@@ -905,17 +828,13 @@ export editStyle = frame : createStyle {
   }
 
   editStyleSave8 = frame : libButtons.primaryAction {
+    props: {label: "保存", size: "sm", variant: "filled"},
     width: 66px,
-    padding-left: 0px,
-    padding-right: 0px,
     connections[0].target: libSavedStyle.SavedStyle
   }
 }
 
 export disableCache = frame : createStyle {
-  meta: {
-    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
-  },
   left: 844px,
   top: 800px,
   width: 440px,
@@ -1012,35 +931,27 @@ export disableCache = frame : createStyle {
   }
 
   disableCacheCancel2 = frame : libButtons.outlineAction {
+    props: {label: "取消", size: "sm", variant: "default"},
     width: 66px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libEditCache.EditCache,
-
-    label {
-      contents: "取消"
-    }
+    connections[0].target: libEditCache.EditCache
   }
 
   disableCacheCacheConfirmAction3 = frame : libButtons.destructiveAction {
+    props: {
+      danger: .true,
+      label: "保存并删除",
+      size: "sm",
+      variant: "filled"
+    },
     width: 108px,
-    padding-left: 0px,
-    padding-right: 0px,
     connections[0].label: "保存成功",
     connections[0].target: libCacheSaved.CacheSaved,
     connections[1].label: "保存失败",
-    connections[1].target: libCacheFailed.CacheFailed,
-
-    label {
-      contents: "保存并删除"
-    }
+    connections[1].target: libCacheFailed.CacheFailed
   }
 }
 
 export httpValidation = frame : createStyle {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 1600px,
   width: 440px,
@@ -1146,24 +1057,14 @@ export httpValidation = frame : createStyle {
   }
 
   httpValidationCancel2 = frame : libButtons.outlineAction {
+    props: {label: "取消", size: "sm", variant: "default"},
     width: 66px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libImported.Imported,
-
-    label {
-      contents: "取消"
-    }
+    connections[0].target: libImported.Imported
   }
 
   httpValidationValidate3 = frame : libButtons.destructiveAction {
+    props: {danger: .true, label: "验证连接", size: "sm", variant: "filled"},
     width: 94px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libTestFailure.TestFailure,
-
-    label {
-      contents: "验证连接"
-    }
+    connections[0].target: libTestFailure.TestFailure
   }
 }

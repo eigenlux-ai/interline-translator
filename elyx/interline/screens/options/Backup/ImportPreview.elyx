@@ -8,9 +8,9 @@ import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
 import "resources/assets/checkCircle.svg" as artCheckCircle
 import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
@@ -18,9 +18,6 @@ import "screens/options/Backup/ImportDone.elyx" as libImportDone
 import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
 
 export ImportPreview = frame {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -219,47 +216,35 @@ export ImportPreview = frame {
               children: [backupExport, backupExportKeys, backupImport],
 
               backupExport = frame : libButtons.lightAction {
-                width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "导出配置"
-                }
+                props: {label: "导出配置", size: "sm", variant: "light"},
+                width: 94px
               }
 
               backupExportKeys = frame : libButtons.subtleAction {
+                props: {
+                  label: "包含凭据导出",
+                  size: "sm",
+                  variant: "subtle"
+                },
                 width: 122px,
-                padding-left: 0px,
-                padding-right: 0px,
-                connections[0].target: libExportWarning.ExportWarning,
-
-                label {
-                  contents: "包含凭据导出"
-                }
+                connections[0].target: libExportWarning.ExportWarning
               }
 
               backupImport = frame : libButtons.outlineAction {
-                width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "导入配置"
-                }
+                props: {label: "导入配置", size: "sm", variant: "default"},
+                width: 94px
               }
             }
 
             backupReset = frame : libButtons.subtleAction {
+              props: {
+                danger: .true,
+                label: "恢复默认设置",
+                size: "sm",
+                variant: "subtle"
+              },
               width: 122px,
-              padding-left: 0px,
-              padding-right: 0px,
-              connections[0].target: libResetWarning.ResetWarning,
-
-              label {
-                fill[0].color: color.ui.dangerText,
-                contents: "恢复默认设置"
-              }
+              connections[0].target: libResetWarning.ResetWarning
             }
           }
 
@@ -390,18 +375,16 @@ export ImportPreview = frame {
                 }
 
                 backupApplyImport = frame : libButtons.smallPrimaryAction {
+                  props: {
+                    label: "确认导入设置",
+                    size: "xs",
+                    variant: "filled"
+                  },
                   width: 102px,
-                  padding-left: 0px,
-                  padding-right: 0px,
                   connections[0].label: "导入成功",
                   connections[0].target: libImportDone.ImportDone,
                   connections[1].label: "保存失败",
-                  connections[1].target: libImportFailed.ImportFailed,
-
-                  label {
-                    contents: "确认导入设置",
-                    font-size: metric.size.xs
-                  }
+                  connections[1].target: libImportFailed.ImportFailed
                 }
               }
 

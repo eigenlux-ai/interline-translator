@@ -1,28 +1,24 @@
-import "tokens/colors.elyx" as color
+import "controls/fields.elyx" as libFields
 import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
 import "blocks/navigation.elyx" as libNavigation
 import "screens/options/General.elyx" as libGeneral
 import "screens/options/Subtitles.elyx" as libSubtitles
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "resources/assets/chevron.svg" as artChevron
-import "resources/assets/passwordVisibility.svg" as artPasswordVisibility
-import "resources/assets/lockOpen.svg" as artLockOpen
 import "screens/options/Providers/ImportedParameters.elyx" as libImportedParameters
 import "resources/assets/notificationIcon.svg" as artNotificationIcon
 import "resources/assets/close2.svg" as artClose2
 
 export TestFailure = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -183,17 +179,11 @@ export TestFailure = frame {
         }
 
         providerAdd = frame : libButtons.smallLightAction {
+          props: {label: "添加引擎", size: "xs", variant: "light"},
           left: 966px,
           top: 27px,
           width: 78px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libEngineMenu.EngineMenu,
-
-          label {
-            contents: "添加引擎",
-            font-size: metric.size.xs
-          }
+          connections[0].target: libEngineMenu.EngineMenu
         }
       }
 
@@ -378,15 +368,16 @@ export TestFailure = frame {
                     children: removeEngine,
 
                     removeEngine = frame : libButtons.compactDisabledAction {
+                      props: {
+                        danger: .true,
+                        disabled: .true,
+                        label: "移除",
+                        size: "compact-sm",
+                        variant: "subtle"
+                      },
                       left: 0px,
                       top: 0px,
-                      width: 46px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "移除"
-                      }
+                      width: 46px
                     }
                   }
                 }
@@ -443,32 +434,10 @@ export TestFailure = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textField {
+                      props: {size: "xs", value: "Local translator"},
                       width: 994px,
-                      height: 30px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 7.8px,
-                          fill: color.ui.ink,
-                          contents: "Local translator",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -495,56 +464,10 @@ export TestFailure = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.insecureUrlField {
+                      props: {size: "xs", value: "http://model.example.org/v1"},
                       width: 994px,
-                      height: 30px,
-                      children: [inputSection, inputInput],
-
-                      inputSection = frame {
-                        left: 1px,
-                        top: 1px,
-                        width: 28px,
-                        height: 28px,
-                        layout: {stack: {align-items: .center}},
-                        padding: [0px, 0px, 0px, 7px],
-                        children: providerBaseUrlUnencrypted,
-
-                        providerBaseUrlUnencrypted = frame {
-                          width: 14px,
-                          height: 14px,
-                          layout: {stack: {align-items: .center}},
-                          children: glyph,
-
-                          glyph = asset {
-                            width: 14px,
-                            height: 14px,
-                            fill: color.ui.soft,
-                            contents: artLockOpen
-                          }
-                        }
-                      }
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        children: value,
-
-                        value = text {
-                          left: 29px,
-                          top: 7.8px,
-                          fill: color.ui.ink,
-                          contents: "http://model.example.org/v1",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -571,55 +494,10 @@ export TestFailure = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.passwordField {
+                      props: {placeholder: "sk-…", size: "xs"},
                       width: 994px,
-                      height: 30px,
-                      children: [inputInput, inputSection],
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm
-                      }
-
-                      inputSection = frame {
-                        left: 965px,
-                        top: 1px,
-                        width: 28px,
-                        height: 28px,
-                        layout: {stack: {align-items: .center}},
-                        padding: [0px, 0px, 0px, 3px],
-                        children: providerApiKeyToggle,
-
-                        providerApiKeyToggle = frame {
-                          width: 22px,
-                          height: 22px,
-                          layout: {stack: {align-items: .center}},
-                          corner-radius: metric.radius.sm,
-                          overflow: .clip,
-                          padding: [0px, 0px, 0px, 1px],
-                          children: actionIconIcon,
-
-                          actionIconIcon = frame {
-                            width: 20px,
-                            height: 20px,
-                            layout: {stack: {align-items: .center}},
-                            padding: [0px, 0px, 0px, metric.space.hair],
-                            children: glyph,
-
-                            glyph = asset {
-                              width: metric.control.icon,
-                              height: metric.control.icon,
-                              fill: color.ui.ink,
-                              contents: artPasswordVisibility
-                            }
-                          }
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -670,35 +548,16 @@ export TestFailure = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textareaField {
+                      props: {
+                        placeholder: "X-Org-Id: abc123",
+                        rows: 2,
+                        size: "xs"
+                      },
                       left: 0px,
                       top: 44.59px,
                       width: 994px,
-                      height: 49px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 49px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        overflow: .clip,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 6.5px,
-                          fill: color.ui.faint,
-                          contents: "X-Org-Id: abc123",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 49px
                     }
                   }
 
@@ -738,14 +597,12 @@ export TestFailure = frame {
                       }
 
                       providerFetchModels = frame : libButtons.tinySubtleAction {
-                        width: 88px,
-                        padding-left: 0px,
-                        padding-right: 0px,
-
-                        label {
-                          contents: "获取模型列表",
-                          font-size: metric.size.xs
-                        }
+                        props: {
+                          label: "获取模型列表",
+                          size: "compact-xs",
+                          variant: "subtle"
+                        },
+                        width: 88px
                       }
                     }
 
@@ -754,34 +611,12 @@ export TestFailure = frame {
                       height: 30px,
                       children: inputWrapper,
 
-                      inputWrapper = frame {
+                      inputWrapper = frame : libFields.modelField {
+                        props: {size: "xs", value: "translator"},
                         left: 0px,
                         top: 0px,
                         width: 994px,
-                        height: 30px,
-                        children: providerModel,
-
-                        providerModel = frame {
-                          left: 0px,
-                          top: 0px,
-                          width: 994px,
-                          height: 30px,
-                          fill: color.ui.control,
-                          border: color.ui.border,
-                          corner-radius: metric.radius.sm,
-                          children: value,
-
-                          value = text {
-                            left: 11px,
-                            top: 7.8px,
-                            fill: color.ui.ink,
-                            contents: "translator",
-                            font-size: metric.size.xs,
-                            font-family: metric.family.latin,
-                            font-style: "Regular",
-                            line-height: 1.2
-                          }
-                        }
+                        height: 30px
                       }
                     }
                   }
@@ -865,14 +700,12 @@ export TestFailure = frame {
                     }
 
                     validate = frame : libButtons.smallLightAction {
-                      width: 78px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "验证连接",
-                        font-size: metric.size.xs
-                      }
+                      props: {
+                        label: "验证连接",
+                        size: "xs",
+                        variant: "light"
+                      },
+                      width: 78px
                     }
                   }
                 }

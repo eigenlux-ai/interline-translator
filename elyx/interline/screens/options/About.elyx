@@ -13,9 +13,6 @@ import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "screens/options/About/License.elyx" as libLicense
 
 export About = frame {
-  meta: {
-    code: "src/react-app/components/settings/AboutSettings.tsx#AboutSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

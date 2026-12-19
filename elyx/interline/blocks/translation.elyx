@@ -6,9 +6,9 @@ import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
 import "resources/assets/close.svg" as artClose
 import "controls/buttons.elyx" as libButtons
 import "screens/options/General.elyx" as libGeneral
+import "controls/segments.elyx" as libSegments
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
-import "controls/segments.elyx" as libSegments
 import "resources/assets/check.svg" as artCheck
 import "resources/assets/wavyUnderline.svg" as artWavyUnderline
 import "screens/reading/QuickSettings.elyx" as libQuickSettings
@@ -21,7 +21,6 @@ import "screens/reading/ReadTranslation.elyx" as libReadTranslation
 
 @variants(translatedPanel, originalPanel, translationOnlyPanel)
 export translationPanel = frame {
-  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
   left: 0px,
   top: 0px,
   width: 328px,
@@ -152,13 +151,10 @@ export translationPanel = frame {
           children: inputWrapper,
 
           inputWrapper = frame : libFields.selectField {
+            props: {value: "中文 (简体)"},
             left: 0px,
             top: 0px,
-            width: 140px,
-
-            value {
-              contents: "中文 (简体)"
-            }
+            width: 140px
           }
         }
       }
@@ -1328,14 +1324,9 @@ export translationPanel = frame {
       children: translatePage,
 
       translatePage = frame : libButtons.primaryAction {
+        props: {label: "翻译此页", size: "sm", variant: "filled"},
         width: 294px,
-        padding-left: 0px,
-        padding-right: 0px,
-        connections[0].target: libQuickSettingsActive.QuickSettingsActive,
-
-        label {
-          contents: "翻译此页"
-        }
+        connections[0].target: libQuickSettingsActive.QuickSettingsActive
       }
     }
   }
@@ -1483,25 +1474,15 @@ export translatedPanel = frame : translationPanel {
   }
 
   translatedPanelRestore1 = frame : libButtons.lightAction {
+    props: {label: "还原原文", size: "sm", variant: "light"},
     width: 294px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libQuickSettings.QuickSettings,
-
-    label {
-      contents: "还原原文"
-    }
+    connections[0].target: libQuickSettings.QuickSettings
   }
 
   translatedPanelTranslateAgain2 = frame : libButtons.outlineAction {
+    props: {label: "重新翻译", size: "sm", variant: "default"},
     width: 294px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libTranslating.Translating,
-
-    label {
-      contents: "重新翻译"
-    }
+    connections[0].target: libTranslating.Translating
   }
 }
 
@@ -1609,25 +1590,15 @@ export originalPanel = frame : translationPanel {
   }
 
   originalPanelRestore1 = frame : libButtons.lightAction {
+    props: {label: "还原原文", size: "sm", variant: "light"},
     width: 294px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libQuickSettings.QuickSettings,
-
-    label {
-      contents: "还原原文"
-    }
+    connections[0].target: libQuickSettings.QuickSettings
   }
 
   originalPanelTranslateAgain2 = frame : libButtons.outlineAction {
+    props: {label: "重新翻译", size: "sm", variant: "default"},
     width: 294px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libTranslating.Translating,
-
-    label {
-      contents: "重新翻译"
-    }
+    connections[0].target: libTranslating.Translating
   }
 }
 
@@ -1738,24 +1709,14 @@ export translationOnlyPanel = frame : translationPanel {
   }
 
   translationOnlyPanelRestore1 = frame : libButtons.lightAction {
+    props: {label: "还原原文", size: "sm", variant: "light"},
     width: 294px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libQuickSettings.QuickSettings,
-
-    label {
-      contents: "还原原文"
-    }
+    connections[0].target: libQuickSettings.QuickSettings
   }
 
   translationOnlyPanelTranslateAgain2 = frame : libButtons.outlineAction {
+    props: {label: "重新翻译", size: "sm", variant: "default"},
     width: 294px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libTranslating.Translating,
-
-    label {
-      contents: "重新翻译"
-    }
+    connections[0].target: libTranslating.Translating
   }
 }

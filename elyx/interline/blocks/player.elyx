@@ -1,11 +1,11 @@
-import "tokens/colors.elyx" as color
+import "controls/fields.elyx" as libFields
 import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
 import "screens/player/Playing.elyx" as libPlaying
 import "screens/player/PlayerPanel.elyx" as libPlayerPanel
 import "resources/assets/close2.svg" as artClose2
 import "screens/player/TranslatedCaptions.elyx" as libTranslatedCaptions
 import "screens/player/OriginalCaptions.elyx" as libOriginalCaptions
-import "resources/assets/selectArrows.svg" as artSelectArrows
 import "controls/switches.elyx" as libSwitches
 import "screens/player/PlayerLoading.elyx" as libPlayerLoading
 import "controls/buttons.elyx" as libButtons
@@ -13,9 +13,6 @@ import "screens/options/Subtitles.elyx" as libSubtitles
 import "screens/player/Buffering.elyx" as libBuffering
 
 export subtitleControls = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 0px,
   top: 0px,
   width: 328px,
@@ -144,56 +141,14 @@ export subtitleControls = frame {
           }
         }
 
-        inputWrapper = frame {
+        inputWrapper = frame : libFields.selectField {
+          props: {size: "xs", value: "双语对照"},
           width: 294px,
           height: 30px,
-          connections: [
-            {
-              target: libTranslatedCaptions.TranslatedCaptions,
-              label: "仅译文"
-            },
-            {target: libOriginalCaptions.OriginalCaptions, label: "仅原文"}
-          ],
-          children: [displayBilingual, inputSection],
-
-          displayBilingual = frame {
-            left: 0px,
-            top: 0px,
-            width: 294px,
-            height: 30px,
-            fill: color.ui.control,
-            border: color.ui.border,
-            corner-radius: metric.radius.sm,
-            children: value,
-
-            value = text {
-              left: 11px,
-              top: 7.2px,
-              fill: color.ui.ink,
-              contents: "双语对照",
-              font-size: metric.size.caption,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.2
-            }
-          }
-
-          inputSection = frame {
-            left: 265px,
-            top: 1px,
-            width: 28px,
-            height: 28px,
-            layout: {stack: {align-items: .center}},
-            padding: [0px, 0px, 0px, 7px],
-            children: glyph,
-
-            glyph = asset {
-              width: 14px,
-              height: 14px,
-              fill: color.ui.soft,
-              contents: artSelectArrows
-            }
-          }
+          connections[0].label: "仅译文",
+          connections[0].target: libTranslatedCaptions.TranslatedCaptions,
+          connections[1].label: "仅原文",
+          connections[1].target: libOriginalCaptions.OriginalCaptions
         }
       }
 
@@ -221,51 +176,12 @@ export subtitleControls = frame {
           }
         }
 
-        inputWrapper = frame {
+        inputWrapper = frame : libFields.selectField {
+          props: {size: "xs", value: "跟随全局设置"},
           left: 0px,
           top: 25.14px,
           width: 294px,
-          height: 30px,
-          children: [videoSubtitlesInherit, inputSection],
-
-          videoSubtitlesInherit = frame {
-            left: 0px,
-            top: 0px,
-            width: 294px,
-            height: 30px,
-            fill: color.ui.control,
-            border: color.ui.border,
-            corner-radius: metric.radius.sm,
-            children: value,
-
-            value = text {
-              left: 11px,
-              top: 7.2px,
-              fill: color.ui.ink,
-              contents: "跟随全局设置",
-              font-size: metric.size.caption,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.2
-            }
-          }
-
-          inputSection = frame {
-            left: 265px,
-            top: 1px,
-            width: 28px,
-            height: 28px,
-            layout: {stack: {align-items: .center}},
-            padding: [0px, 0px, 0px, 7px],
-            children: glyph,
-
-            glyph = asset {
-              width: 14px,
-              height: 14px,
-              fill: color.ui.soft,
-              contents: artSelectArrows
-            }
-          }
+          height: 30px
         }
 
         description = frame {
@@ -312,51 +228,12 @@ export subtitleControls = frame {
           }
         }
 
-        inputWrapper = frame {
+        inputWrapper = frame : libFields.selectField {
+          props: {size: "xs", value: "跟随全局设置"},
           left: 0px,
           top: 25.14px,
           width: 294px,
-          height: 30px,
-          children: [videoSubtitlesInherit, inputSection],
-
-          videoSubtitlesInherit = frame {
-            left: 0px,
-            top: 0px,
-            width: 294px,
-            height: 30px,
-            fill: color.ui.control,
-            border: color.ui.border,
-            corner-radius: metric.radius.sm,
-            children: value,
-
-            value = text {
-              left: 11px,
-              top: 7.2px,
-              fill: color.ui.ink,
-              contents: "跟随全局设置",
-              font-size: metric.size.caption,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.2
-            }
-          }
-
-          inputSection = frame {
-            left: 265px,
-            top: 1px,
-            width: 28px,
-            height: 28px,
-            layout: {stack: {align-items: .center}},
-            padding: [0px, 0px, 0px, 7px],
-            children: glyph,
-
-            glyph = asset {
-              width: 14px,
-              height: 14px,
-              fill: color.ui.soft,
-              contents: artSelectArrows
-            }
-          }
+          height: 30px
         }
 
         description = frame {
@@ -484,27 +361,15 @@ export subtitleControls = frame {
         children: [videoSubtitlesRetranslate, videoSubtitlesMore],
 
         videoSubtitlesRetranslate = frame : libButtons.smallLightAction {
+          props: {label: "重新翻译字幕", size: "xs", variant: "light"},
           width: 102px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libPlayerLoading.PlayerLoading,
-
-          label {
-            contents: "重新翻译字幕",
-            font-size: metric.size.xs
-          }
+          connections[0].target: libPlayerLoading.PlayerLoading
         }
 
         videoSubtitlesMore = frame : libButtons.smallSubtleAction {
+          props: {label: "更多字幕设置", size: "xs", variant: "subtle"},
           width: 102px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libSubtitles.Subtitles,
-
-          label {
-            contents: "更多字幕设置",
-            font-size: metric.size.xs
-          }
+          connections[0].target: libSubtitles.Subtitles
         }
       }
     }
@@ -512,9 +377,6 @@ export subtitleControls = frame {
 }
 
 export slowTranslation = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 495px,
   top: 0px,
   width: 360px,
@@ -587,47 +449,26 @@ export slowTranslation = frame {
     ],
 
     videoSubtitlesBufferAction = frame : libButtons.smallPrimaryAction {
+      props: {label: "暂停并缓冲", size: "xs", variant: "filled"},
       width: 90px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libBuffering.Buffering,
-
-      label {
-        contents: "暂停并缓冲",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libBuffering.Buffering
     }
 
     videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
+      props: {label: "更换引擎", size: "xs", variant: "default"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlayerPanel.PlayerPanel,
-
-      label {
-        contents: "更换引擎",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlayerPanel.PlayerPanel
     }
 
     videoSubtitlesDismissSlow = frame : libButtons.smallSubtleAction {
+      props: {label: "暂不处理", size: "xs", variant: "subtle"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlaying.Playing,
-
-      label {
-        contents: "暂不处理",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlaying.Playing
     }
   }
 }
 
 export bufferProgress = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 990px,
   top: 0px,
   width: 360px,
@@ -741,35 +582,20 @@ export bufferProgress = frame {
     children: [videoSubtitlesResume, videoSubtitlesChangeEngine],
 
     videoSubtitlesResume = frame : libButtons.smallPrimaryAction {
+      props: {label: "继续播放", size: "xs", variant: "filled"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlaying.Playing,
-
-      label {
-        contents: "继续播放",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlaying.Playing
     }
 
     videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
+      props: {label: "更换引擎", size: "xs", variant: "default"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlayerPanel.PlayerPanel,
-
-      label {
-        contents: "更换引擎",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlayerPanel.PlayerPanel
     }
   }
 }
 
 export retryBuffer = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 0px,
   top: 630px,
   width: 360px,
@@ -883,47 +709,26 @@ export retryBuffer = frame {
     children: [videoSubtitlesResume, videoSubtitlesChangeEngine, commonRetry],
 
     videoSubtitlesResume = frame : libButtons.smallPrimaryAction {
+      props: {label: "继续播放", size: "xs", variant: "filled"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlaying.Playing,
-
-      label {
-        contents: "继续播放",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlaying.Playing
     }
 
     videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
+      props: {label: "更换引擎", size: "xs", variant: "default"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlayerPanel.PlayerPanel,
-
-      label {
-        contents: "更换引擎",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlayerPanel.PlayerPanel
     }
 
     commonRetry = frame : libButtons.smallSubtleAction {
+      props: {label: "重试", size: "xs", variant: "subtle"},
       width: 54px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libBuffering.Buffering,
-
-      label {
-        contents: "重试",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libBuffering.Buffering
     }
   }
 }
 
 export bufferReady = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 495px,
   top: 630px,
   width: 360px,
@@ -1037,27 +842,15 @@ export bufferReady = frame {
     children: [videoSubtitlesResume, videoSubtitlesChangeEngine],
 
     videoSubtitlesResume = frame : libButtons.smallPrimaryAction {
+      props: {label: "继续播放", size: "xs", variant: "filled"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlaying.Playing,
-
-      label {
-        contents: "继续播放",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlaying.Playing
     }
 
     videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
+      props: {label: "更换引擎", size: "xs", variant: "default"},
       width: 78px,
-      padding-left: 0px,
-      padding-right: 0px,
-      connections[0].target: libPlayerPanel.PlayerPanel,
-
-      label {
-        contents: "更换引擎",
-        font-size: metric.size.xs
-      }
+      connections[0].target: libPlayerPanel.PlayerPanel
     }
   }
 }

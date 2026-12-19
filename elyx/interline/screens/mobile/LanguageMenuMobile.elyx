@@ -4,9 +4,6 @@ import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
 import "resources/assets/selectedCheck.svg" as artSelectedCheck
 
 export LanguageMenuMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/GeneralSettings.tsx#GeneralSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,

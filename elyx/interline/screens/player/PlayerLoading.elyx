@@ -7,9 +7,6 @@ import "resources/assets/gear.svg" as artGear
 import "screens/player/FailedCaptions.elyx" as libFailedCaptions
 
 export PlayerLoading = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 0px,
   top: 0px,
   width: 1120px,

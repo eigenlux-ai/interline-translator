@@ -6,17 +6,14 @@ import "screens/mobile/StylesMobile.elyx" as libStylesMobile
 import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
 import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
 import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "controls/buttons.elyx" as libButtons
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
 import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "resources/assets/archive.svg" as artArchive
-import "controls/buttons.elyx" as libButtons
 import "screens/mobile/ResetPromptMobile.elyx" as libResetPromptMobile
 
 export BackupMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,
@@ -236,52 +233,40 @@ export BackupMobile = frame {
               children: [backupExport, backupExportKeys, backupImport],
 
               backupExport = frame : libButtons.lightAction {
+                props: {label: "导出配置", size: "sm", variant: "light"},
                 left: 0px,
                 top: 0px,
-                width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "导出配置"
-                }
+                width: 94px
               }
 
               backupExportKeys = frame : libButtons.subtleAction {
+                props: {
+                  label: "包含凭据导出",
+                  size: "sm",
+                  variant: "subtle"
+                },
                 left: 104px,
                 top: 0px,
-                width: 122px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "包含凭据导出"
-                }
+                width: 122px
               }
 
               backupImport = frame : libButtons.outlineAction {
+                props: {label: "导入配置", size: "sm", variant: "default"},
                 left: 0px,
                 top: 46px,
-                width: 94px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "导入配置"
-                }
+                width: 94px
               }
             }
 
             backupReset = frame : libButtons.subtleAction {
+              props: {
+                danger: .true,
+                label: "恢复默认设置",
+                size: "sm",
+                variant: "subtle"
+              },
               width: 122px,
-              padding-left: 0px,
-              padding-right: 0px,
-              connections[0].target: libResetPromptMobile.ResetPromptMobile,
-
-              label {
-                fill[0].color: color.ui.dangerText,
-                contents: "恢复默认设置"
-              }
+              connections[0].target: libResetPromptMobile.ResetPromptMobile
             }
           }
 

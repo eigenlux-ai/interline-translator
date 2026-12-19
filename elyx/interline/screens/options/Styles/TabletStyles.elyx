@@ -12,12 +12,8 @@ import "screens/options/Cache/TabletCache.elyx" as libTabletCache
 import "screens/options/Backup/TabletBackup.elyx" as libTabletBackup
 import "screens/options/About/TabletAbout.elyx" as libTabletAbout
 import "blocks/navigation-tablet.elyx" as libNavigationTablet
-import "resources/assets/plus.svg" as artPlus
 
 export TabletStyles = frame {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1024px,
@@ -380,13 +376,12 @@ export TabletStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 74px
                 }
               }
 
@@ -479,13 +474,12 @@ export TabletStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 74px
                 }
               }
 
@@ -578,13 +572,12 @@ export TabletStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 74px
                 }
               }
 
@@ -677,13 +670,12 @@ export TabletStyles = frame {
                 }
 
                 duplicate = frame : libButtons.compactSubtleAction {
-                  width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "创建副本"
-                  }
+                  props: {
+                    label: "创建副本",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 74px
                 }
               }
             }
@@ -697,13 +689,8 @@ export TabletStyles = frame {
           children: createStyle,
 
           createStyle = frame : libButtons.lightAction {
-            width: 94px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "新建风格"
-            }
+            props: {label: "新建风格", size: "sm", variant: "light"},
+            width: 94px
           }
         }
 
@@ -822,65 +809,22 @@ export TabletStyles = frame {
               }
 
               inputWrapper = frame : libFields.selectField {
-                width: 160px,
-
-                value {
-                  contents: "口语自然"
-                }
+                props: {value: "口语自然"},
+                width: 160px
               }
             }
 
-            stylesRuleAdd = frame {
+            stylesRuleAdd = frame : libButtons.disabledAction {
+              props: {
+                disabled: .true,
+                label: "添加规则",
+                plus: .true,
+                variant: "light"
+              },
               left: 594px,
               top: 21.69px,
               width: 110px,
-              height: 36px,
-              fill: color.ui.disabled,
-              corner-radius: metric.radius.sm,
-              overflow: .clip,
-              children: buttonInner,
-
-              buttonInner = frame {
-                left: 13px,
-                top: 1px,
-                width: 78px,
-                height: 34px,
-                layout: {
-                  stack: {align-items: .center, item-gap: metric.space.small}
-                },
-                children: [buttonSection, buttonLabel],
-
-                buttonSection = frame {
-                  width: 12px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: glyph,
-
-                  glyph = asset {
-                    width: 12px,
-                    height: 12px,
-                    fill: color.ui.faint,
-                    contents: artPlus
-                  }
-                }
-
-                buttonLabel = frame {
-                  width: 56px,
-                  height: 34px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 8.5px,
-                    fill: color.ui.faint,
-                    contents: "添加规则",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.18
-                  }
-                }
-              }
+              height: 36px
             }
           }
         }

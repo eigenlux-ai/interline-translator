@@ -5,19 +5,16 @@ import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
 import "screens/mobile/StylesMobile.elyx" as libStylesMobile
 import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
 import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "controls/buttons.elyx" as libButtons
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
 import "screens/mobile/BackupMobile.elyx" as libBackupMobile
 import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "resources/assets/plus.svg" as artPlus
 import "screens/mobile/EnginePickerMobile.elyx" as libEnginePickerMobile
 
 export ProvidersMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,
@@ -201,15 +198,9 @@ export ProvidersMobile = frame {
         }
 
         providerAdd = frame : libButtons.smallLightAction {
+          props: {label: "添加引擎", size: "xs", variant: "light"},
           width: 78px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libEnginePickerMobile.EnginePickerMobile,
-
-          label {
-            contents: "添加引擎",
-            font-size: metric.size.xs
-          }
+          connections[0].target: libEnginePickerMobile.EnginePickerMobile
         }
       }
 
@@ -345,289 +336,69 @@ export ProvidersMobile = frame {
                   anthropicCompatible
                 ],
 
-                openAI = frame {
+                openAI = frame : libButtons.smallOutlineAction {
+                  props: {
+                    label: "OpenAI",
+                    plus: .true,
+                    size: "xs",
+                    variant: "default"
+                  },
                   left: 0px,
                   top: 0px,
                   width: 90.94px,
-                  height: 30px,
-                  fill: color.ui.raised,
-                  border: color.ui.border,
-                  corner-radius: metric.radius.sm,
-                  overflow: .clip,
-                  children: buttonInner,
-
-                  buttonInner = frame {
-                    left: 10.33px,
-                    top: 9px,
-                    width: 65.61px,
-                    height: 12px,
-                    layout: {
-                      stack: {
-                        align-items: .center,
-                        item-gap: metric.space.small
-                      }
-                    },
-                    children: [buttonSection, buttonLabel],
-
-                    buttonSection = frame {
-                      width: 12px,
-                      height: 12px,
-                      layout: {stack: {align-items: .center}},
-                      children: glyph,
-
-                      glyph = asset {
-                        width: 12px,
-                        height: 12px,
-                        fill: color.ui.ink,
-                        contents: artPlus
-                      }
-                    }
-
-                    buttonLabel = frame {
-                      width: 43.61px,
-                      height: 12px,
-                      children: label,
-
-                      label = text {
-                        left: 0px,
-                        top: -1px,
-                        fill: color.ui.ink,
-                        contents: "OpenAI",
-                        font-size: metric.size.xs,
-                        font-family: metric.family.latin,
-                        font-style: "Bold",
-                        line-height: 1.17
-                      }
-                    }
-                  }
+                  height: 30px
                 }
 
-                anthropic = frame {
+                anthropic = frame : libButtons.smallOutlineAction {
+                  props: {
+                    label: "Anthropic",
+                    plus: .true,
+                    size: "xs",
+                    variant: "default"
+                  },
                   left: 100.94px,
                   top: 0px,
                   width: 105.41px,
-                  height: 30px,
-                  fill: color.ui.raised,
-                  border: color.ui.border,
-                  corner-radius: metric.radius.sm,
-                  overflow: .clip,
-                  children: buttonInner,
-
-                  buttonInner = frame {
-                    left: 10.33px,
-                    top: 9px,
-                    width: 80.09px,
-                    height: 12px,
-                    layout: {
-                      stack: {
-                        align-items: .center,
-                        item-gap: metric.space.small
-                      }
-                    },
-                    children: [buttonSection, buttonLabel],
-
-                    buttonSection = frame {
-                      width: 12px,
-                      height: 12px,
-                      layout: {stack: {align-items: .center}},
-                      children: glyph,
-
-                      glyph = asset {
-                        width: 12px,
-                        height: 12px,
-                        fill: color.ui.ink,
-                        contents: artPlus
-                      }
-                    }
-
-                    buttonLabel = frame {
-                      width: 58.09px,
-                      height: 12px,
-                      children: label,
-
-                      label = text {
-                        left: 0px,
-                        top: -1px,
-                        fill: color.ui.ink,
-                        contents: "Anthropic",
-                        font-size: metric.size.xs,
-                        font-family: metric.family.latin,
-                        font-style: "Bold",
-                        line-height: 1.17
-                      }
-                    }
-                  }
+                  height: 30px
                 }
 
-                googleGemini = frame {
+                googleGemini = frame : libButtons.smallOutlineAction {
+                  props: {
+                    label: "Google Gemini",
+                    plus: .true,
+                    size: "xs",
+                    variant: "default"
+                  },
                   left: 0px,
                   top: 40px,
                   width: 133.31px,
-                  height: 30px,
-                  fill: color.ui.raised,
-                  border: color.ui.border,
-                  corner-radius: metric.radius.sm,
-                  overflow: .clip,
-                  children: buttonInner,
-
-                  buttonInner = frame {
-                    left: 10.33px,
-                    top: 9px,
-                    width: 107.98px,
-                    height: 12px,
-                    layout: {
-                      stack: {
-                        align-items: .center,
-                        item-gap: metric.space.small
-                      }
-                    },
-                    children: [buttonSection, buttonLabel],
-
-                    buttonSection = frame {
-                      width: 12px,
-                      height: 12px,
-                      layout: {stack: {align-items: .center}},
-                      children: glyph,
-
-                      glyph = asset {
-                        width: 12px,
-                        height: 12px,
-                        fill: color.ui.ink,
-                        contents: artPlus
-                      }
-                    }
-
-                    buttonLabel = frame {
-                      width: 85.98px,
-                      height: 12px,
-                      children: label,
-
-                      label = text {
-                        left: 0px,
-                        top: -1px,
-                        fill: color.ui.ink,
-                        contents: "Google Gemini",
-                        font-size: metric.size.xs,
-                        font-family: metric.family.latin,
-                        font-style: "Bold",
-                        line-height: 1.17
-                      }
-                    }
-                  }
+                  height: 30px
                 }
 
-                openRouter = frame {
+                openRouter = frame : libButtons.smallOutlineAction {
+                  props: {
+                    label: "OpenRouter",
+                    plus: .true,
+                    size: "xs",
+                    variant: "default"
+                  },
                   left: 143.31px,
                   top: 40px,
                   width: 118.2px,
-                  height: 30px,
-                  fill: color.ui.raised,
-                  border: color.ui.border,
-                  corner-radius: metric.radius.sm,
-                  overflow: .clip,
-                  children: buttonInner,
-
-                  buttonInner = frame {
-                    left: 10.33px,
-                    top: 9px,
-                    width: 92.87px,
-                    height: 12px,
-                    layout: {
-                      stack: {
-                        align-items: .center,
-                        item-gap: metric.space.small
-                      }
-                    },
-                    children: [buttonSection, buttonLabel],
-
-                    buttonSection = frame {
-                      width: 12px,
-                      height: 12px,
-                      layout: {stack: {align-items: .center}},
-                      children: glyph,
-
-                      glyph = asset {
-                        width: 12px,
-                        height: 12px,
-                        fill: color.ui.ink,
-                        contents: artPlus
-                      }
-                    }
-
-                    buttonLabel = frame {
-                      width: 70.87px,
-                      height: 12px,
-                      children: label,
-
-                      label = text {
-                        left: 0px,
-                        top: -1px,
-                        fill: color.ui.ink,
-                        contents: "OpenRouter",
-                        font-size: metric.size.xs,
-                        font-family: metric.family.latin,
-                        font-style: "Bold",
-                        line-height: 1.17
-                      }
-                    }
-                  }
+                  height: 30px
                 }
 
-                openAICompatibleOl = frame {
+                openAICompatibleOl = frame : libButtons.smallOutlineAction {
+                  props: {
+                    label: "OpenAI-compatible (Ollama/custom)",
+                    plus: .true,
+                    size: "xs",
+                    variant: "default"
+                  },
                   left: 0px,
                   top: 80px,
                   width: 264.38px,
-                  height: 30px,
-                  fill: color.ui.raised,
-                  border: color.ui.border,
-                  corner-radius: metric.radius.sm,
-                  overflow: .clip,
-                  children: buttonInner,
-
-                  buttonInner = frame {
-                    left: 10.33px,
-                    top: 9px,
-                    width: 239.05px,
-                    height: 12px,
-                    layout: {
-                      stack: {
-                        align-items: .center,
-                        item-gap: metric.space.small
-                      }
-                    },
-                    children: [buttonSection, buttonLabel],
-
-                    buttonSection = frame {
-                      width: 12px,
-                      height: 12px,
-                      layout: {stack: {align-items: .center}},
-                      children: glyph,
-
-                      glyph = asset {
-                        width: 12px,
-                        height: 12px,
-                        fill: color.ui.ink,
-                        contents: artPlus
-                      }
-                    }
-
-                    buttonLabel = frame {
-                      width: 217.05px,
-                      height: 12px,
-                      children: label,
-
-                      label = text {
-                        left: 0px,
-                        top: -1px,
-                        fill: color.ui.ink,
-                        contents: "OpenAI-compatible (Ollama/custom)",
-                        font-size: metric.size.xs,
-                        font-family: metric.family.latin,
-                        font-style: "Bold",
-                        line-height: 1.17
-                      }
-                    }
-                  }
+                  height: 30px
                 }
 
                 anthropicCompatible = frame {

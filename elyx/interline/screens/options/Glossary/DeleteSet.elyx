@@ -3,9 +3,6 @@ import "screens/options/Glossary/Terms.elyx" as libTerms
 import "blocks/confirmations.elyx" as libConfirmations
 
 export DeleteSet = frame {
-  meta: {
-    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

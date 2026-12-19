@@ -24,19 +24,18 @@ import "resources/assets/globe.svg" as symbolGlobe
 import "resources/assets/database.svg" as symbolDatabase
 import "resources/assets/archive.svg" as symbolArchive
 import "resources/assets/infoCircle.svg" as symbolInfoCircle
-import "resources/assets/plus.svg" as symbolPlus
 import "resources/assets/trash.svg" as symbolTrash
-import "resources/assets/search.svg" as symbolSearch
 import "resources/assets/chevron.svg" as symbolChevron
 import "resources/assets/checkCircle.svg" as symbolCheckCircle
+import "resources/assets/plus.svg" as symbolPlus
 import "resources/assets/refresh.svg" as symbolRefresh
 import "resources/assets/sparkles.svg" as symbolSparkles
+import "resources/assets/search.svg" as symbolSearch
 import "resources/assets/icon.png" as artwork
 import "tokens/website.elyx" as site
-import "controls/react-icons.elyx" as library
+import "controls/icons.elyx" as library
 
 WebsiteColors = frame {
-  meta: {code: "website/style.css"},
   left: 1200px,
   top: 1017px,
   width: .auto,
@@ -211,7 +210,6 @@ WebsiteColors = frame {
 }
 
 SemanticColors = frame {
-  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
   left: 0px,
   top: 0px,
   width: .auto,
@@ -713,7 +711,6 @@ SemanticColors = frame {
 }
 
 TypeScale = frame {
-  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
   left: 828px,
   top: 0px,
   width: .auto,
@@ -980,7 +977,6 @@ TypeScale = frame {
 }
 
 export Controls = frame {
-  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
   left: 1692px,
   top: 0px,
   width: .auto,
@@ -1211,7 +1207,6 @@ export Controls = frame {
 }
 
 ColorRamps = frame {
-  meta: {code: "src/react-app/managers/VisualManager/color-ramps.ts"},
   left: 0px,
   top: 588px,
   width: .auto,
@@ -1850,7 +1845,6 @@ ColorRamps = frame {
 }
 
 SpacingRadiusElevation = frame {
-  meta: {code: "src/react-app/managers/VisualManager/theme.ts#interlineTheme"},
   left: 828px,
   top: 548px,
   width: .auto,
@@ -2555,7 +2549,6 @@ SpacingRadiusElevation = frame {
 }
 
 Glyphs = frame {
-  meta: {code: "src/react-app/components/icons.tsx"},
   left: 0px,
   top: 1240px,
   width: .auto,
@@ -2943,9 +2936,6 @@ Glyphs = frame {
 }
 
 TranslationStyles = frame {
-  meta: {
-    code: "src/react-app/components/settings/StylePreview.tsx#StylePreview"
-  },
   left: 1692px,
   top: 745px,
   width: .auto,
@@ -3019,20 +3009,10 @@ TranslationStyles = frame {
     blurSample = frame : preview.blurSample {}
   }
 
-  appearance6 = frame {
-    width: .auto,
-    height: .auto,
-    layout: {stack: {item-gap: metric.space.control}},
-    children: [kaiPreview, inheritPreview],
-
-    kaiPreview = frame : preview.kaiPreview {}
-
-    inheritPreview = frame : preview.inheritPreview {}
-  }
+  appearance6 = frame : preview.fontPreview {}
 }
 
 InputAndLauncher = frame {
-  meta: {code: "src/dom/input/indicator.ts#InputHint"},
   left: 828px,
   top: 1017px,
   width: .auto,
@@ -3066,7 +3046,7 @@ InputAndLauncher = frame {
   failure = frame : inputHint.failedTranslation {}
 }
 
-ReactIcons = frame : library.reactIcons {
+Icons = frame : library.icons {
   left: 0px,
   top: 1680px
 }

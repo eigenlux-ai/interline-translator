@@ -9,9 +9,6 @@ import "screens/player/PlayerUnavailable.elyx" as libUnavailable
 import "screens/player/NoCaptions.elyx" as libNoCaptions
 
 export Playing = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 0px,
   top: 0px,
   width: 1120px,

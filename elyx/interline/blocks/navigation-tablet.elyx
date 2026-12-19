@@ -39,7 +39,6 @@ export generalItemActive = frame : generalItem {
 
 @variants(subtitlesItemActive)
 export subtitlesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 114px,
   width: metric.control.tabletRail,
@@ -113,7 +112,6 @@ export subtitlesItem = frame {
 
 @variants(stylesItemActive)
 export stylesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 228px,
   width: metric.control.tabletRail,
@@ -187,7 +185,6 @@ export stylesItem = frame {
 
 @variants(glossaryItemActive)
 export glossaryItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 342px,
   width: metric.control.tabletRail,
@@ -261,7 +258,6 @@ export glossaryItem = frame {
 
 @variants(providersItemActive)
 export providersItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 456px,
   width: metric.control.tabletRail,
@@ -352,7 +348,6 @@ export providersItem = frame {
 
 @variants(sitesItemActive)
 export sitesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 570px,
   width: metric.control.tabletRail,
@@ -426,7 +421,6 @@ export sitesItem = frame {
 
 @variants(cacheItemActive)
 export cacheItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 684px,
   width: metric.control.tabletRail,
@@ -500,7 +494,6 @@ export cacheItem = frame {
 
 @variants(backupItemActive)
 export backupItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 798px,
   width: metric.control.tabletRail,
@@ -574,7 +567,6 @@ export backupItem = frame {
 
 @variants(aboutItemActive)
 export aboutItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 912px,
   width: metric.control.tabletRail,
@@ -647,7 +639,6 @@ export aboutItem = frame {
 }
 
 export masthead = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 0px,
   width: metric.control.tabletRail,
@@ -729,7 +720,6 @@ export masthead = frame {
 }
 
 export automaticSave = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 230px,
   width: metric.control.tabletRail,
@@ -781,7 +771,6 @@ export automaticSave = frame {
 
 @variants(generalItemActive)
 export generalItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 430px,
   top: 0px,
   width: metric.control.tabletRail,
@@ -908,7 +897,6 @@ export stylesItemActive = frame : stylesItem {
 }
 
 export signature = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 390px,
   width: metric.control.tabletRail,

@@ -6,7 +6,6 @@ import "controls/seal.elyx" as libSeal
 import "screens/reading/QuickSettings.elyx" as libQuickSettings
 
 export Writing = frame {
-  meta: {code: "src/dom/input/indicator.ts#InputHint"},
   left: 0px,
   top: 0px,
   width: 1120px,

@@ -1,28 +1,23 @@
-import "tokens/colors.elyx" as color
+import "controls/fields.elyx" as libFields
 import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
 import "blocks/navigation.elyx" as libNavigation
 import "screens/options/General.elyx" as libGeneral
 import "screens/options/Subtitles.elyx" as libSubtitles
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "resources/assets/numberInputControl.svg" as artNumberInputControl
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
-import "resources/assets/selectArrows.svg" as artSelectArrows
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "resources/assets/chevron.svg" as artChevron
-import "resources/assets/passwordVisibility.svg" as artPasswordVisibility
 import "screens/options/Providers/EditEngine.elyx" as libEditEngine
 import "resources/assets/check2.svg" as artCheck2
 
 export LocalParameters = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -183,17 +178,11 @@ export LocalParameters = frame {
         }
 
         providerAdd = frame : libButtons.smallLightAction {
+          props: {label: "添加引擎", size: "xs", variant: "light"},
           left: 966px,
           top: 27px,
           width: 78px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libEngineMenu.EngineMenu,
-
-          label {
-            contents: "添加引擎",
-            font-size: metric.size.xs
-          }
+          connections[0].target: libEngineMenu.EngineMenu
         }
       }
 
@@ -378,15 +367,16 @@ export LocalParameters = frame {
                     children: removeEngine,
 
                     removeEngine = frame : libButtons.compactDisabledAction {
+                      props: {
+                        danger: .true,
+                        disabled: .true,
+                        label: "移除",
+                        size: "compact-sm",
+                        variant: "subtle"
+                      },
                       left: 0px,
                       top: 0px,
-                      width: 46px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "移除"
-                      }
+                      width: 46px
                     }
                   }
                 }
@@ -443,32 +433,10 @@ export LocalParameters = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textField {
+                      props: {size: "xs", value: "Local translator"},
                       width: 994px,
-                      height: 30px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 7.8px,
-                          fill: color.ui.ink,
-                          contents: "Local translator",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -495,32 +463,10 @@ export LocalParameters = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textField {
+                      props: {size: "xs", value: "http://localhost:11434/v1"},
                       width: 994px,
-                      height: 30px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 30px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 7.8px,
-                          fill: color.ui.ink,
-                          contents: "http://localhost:11434/v1",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -547,55 +493,10 @@ export LocalParameters = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.passwordField {
+                      props: {placeholder: "sk-…", size: "xs"},
                       width: 994px,
-                      height: 30px,
-                      children: [inputInput, inputSection],
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 30px,
-                        fill: color.ui.raised,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm
-                      }
-
-                      inputSection = frame {
-                        left: 965px,
-                        top: 1px,
-                        width: 28px,
-                        height: 28px,
-                        layout: {stack: {align-items: .center}},
-                        padding: [0px, 0px, 0px, 3px],
-                        children: providerApiKeyToggle,
-
-                        providerApiKeyToggle = frame {
-                          width: 22px,
-                          height: 22px,
-                          layout: {stack: {align-items: .center}},
-                          corner-radius: metric.radius.sm,
-                          overflow: .clip,
-                          padding: [0px, 0px, 0px, 1px],
-                          children: actionIconIcon,
-
-                          actionIconIcon = frame {
-                            width: 20px,
-                            height: 20px,
-                            layout: {stack: {align-items: .center}},
-                            padding: [0px, 0px, 0px, metric.space.hair],
-                            children: glyph,
-
-                            glyph = asset {
-                              width: metric.control.icon,
-                              height: metric.control.icon,
-                              fill: color.ui.ink,
-                              contents: artPasswordVisibility
-                            }
-                          }
-                        }
-                      }
+                      height: 30px
                     }
                   }
 
@@ -646,35 +547,16 @@ export LocalParameters = frame {
                       }
                     }
 
-                    inputWrapper = frame {
+                    inputWrapper = frame : libFields.textareaField {
+                      props: {
+                        placeholder: "X-Org-Id: abc123",
+                        rows: 2,
+                        size: "xs"
+                      },
                       left: 0px,
                       top: 44.59px,
                       width: 994px,
-                      height: 49px,
-                      children: inputInput,
-
-                      inputInput = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 994px,
-                        height: 49px,
-                        fill: color.ui.control,
-                        border: color.ui.border,
-                        corner-radius: metric.radius.sm,
-                        overflow: .clip,
-                        children: value,
-
-                        value = text {
-                          left: 11px,
-                          top: 6.5px,
-                          fill: color.ui.faint,
-                          contents: "X-Org-Id: abc123",
-                          font-size: metric.size.xs,
-                          font-family: metric.family.latin,
-                          font-style: "Regular",
-                          line-height: 1.2
-                        }
-                      }
+                      height: 49px
                     }
                   }
 
@@ -714,14 +596,12 @@ export LocalParameters = frame {
                       }
 
                       providerFetchModels = frame : libButtons.tinySubtleAction {
-                        width: 88px,
-                        padding-left: 0px,
-                        padding-right: 0px,
-
-                        label {
-                          contents: "获取模型列表",
-                          font-size: metric.size.xs
-                        }
+                        props: {
+                          label: "获取模型列表",
+                          size: "compact-xs",
+                          variant: "subtle"
+                        },
+                        width: 88px
                       }
                     }
 
@@ -730,34 +610,12 @@ export LocalParameters = frame {
                       height: 30px,
                       children: inputWrapper,
 
-                      inputWrapper = frame {
+                      inputWrapper = frame : libFields.modelField {
+                        props: {size: "xs", value: "translator"},
                         left: 0px,
                         top: 0px,
                         width: 994px,
-                        height: 30px,
-                        children: providerModel,
-
-                        providerModel = frame {
-                          left: 0px,
-                          top: 0px,
-                          width: 994px,
-                          height: 30px,
-                          fill: color.ui.control,
-                          border: color.ui.border,
-                          corner-radius: metric.radius.sm,
-                          children: value,
-
-                          value = text {
-                            left: 11px,
-                            top: 7.8px,
-                            fill: color.ui.ink,
-                            contents: "translator",
-                            font-size: metric.size.xs,
-                            font-family: metric.family.latin,
-                            font-style: "Regular",
-                            line-height: 1.2
-                          }
-                        }
+                        height: 30px
                       }
                     }
                   }
@@ -892,97 +750,17 @@ export LocalParameters = frame {
                               }
                             }
 
-                            inputWrapper = frame {
+                            inputWrapper = frame : libFields.numberField {
+                              props: {
+                                decimalScale: 2,
+                                max: 2,
+                                min: 0,
+                                placeholder: "默认",
+                                size: "xs",
+                                step: 0.1
+                              },
                               width: 324.66px,
-                              height: 30px,
-                              children: [inputInput, inputSection],
-
-                              inputInput = frame {
-                                left: 0px,
-                                top: 0px,
-                                width: 324.66px,
-                                height: 30px,
-                                fill: color.ui.control,
-                                border: color.ui.border,
-                                corner-radius: metric.radius.sm,
-                                children: value,
-
-                                value = text {
-                                  left: 11px,
-                                  top: 7.8px,
-                                  fill: color.ui.faint,
-                                  contents: "默认",
-                                  font-size: metric.size.xs,
-                                  font-family: metric.family.ui,
-                                  font-style: "Regular",
-                                  line-height: 1.2
-                                }
-                              }
-
-                              inputSection = frame {
-                                left: 306.66px,
-                                top: 1px,
-                                width: 17px,
-                                height: 28px,
-                                layout: {stack: {align-items: .center}},
-                                children: numberInputControls,
-
-                                numberInputControls = frame {
-                                  width: 17px,
-                                  height: 28px,
-                                  layout: {
-                                    stack: {
-                                      direction: .column,
-                                      align-items: .center
-                                    }
-                                  },
-                                  children: [
-                                    numberInputControl,
-                                    numberInputControl2
-                                  ],
-
-                                  numberInputControl = frame {
-                                    width: 17px,
-                                    height: 14px,
-                                    layout: {stack: {align-items: .center}},
-                                    border: {
-                                      color: color.ui.border,
-                                      sides: .left
-                                    },
-                                    corner-radius: [0px, 5px, 0px, 0px],
-                                    padding: [0px, 0px, 0px, metric.space.tiny],
-                                    children: glyph,
-
-                                    glyph = asset {
-                                      width: 10px,
-                                      height: 10px,
-                                      transform: [-1, 0, 10, 0, -1, 10],
-                                      fill: color.ui.ink,
-                                      contents: artNumberInputControl
-                                    }
-                                  }
-
-                                  numberInputControl2 = frame {
-                                    width: 17px,
-                                    height: 14px,
-                                    layout: {stack: {align-items: .center}},
-                                    border: {
-                                      color: color.ui.border,
-                                      sides: .left
-                                    },
-                                    corner-radius: [0px, 0px, 5px, 0px],
-                                    padding: [0px, 0px, 0px, metric.space.tiny],
-                                    children: glyph,
-
-                                    glyph = asset {
-                                      width: 10px,
-                                      height: 10px,
-                                      fill: color.ui.ink,
-                                      contents: artNumberInputControl
-                                    }
-                                  }
-                                }
-                              }
+                              height: 30px
                             }
                           }
 
@@ -1009,97 +787,16 @@ export LocalParameters = frame {
                               }
                             }
 
-                            inputWrapper = frame {
+                            inputWrapper = frame : libFields.numberField {
+                              props: {
+                                allowDecimal: .false,
+                                min: 1,
+                                placeholder: "默认",
+                                size: "xs",
+                                step: 256
+                              },
                               width: 324.66px,
-                              height: 30px,
-                              children: [inputInput, inputSection],
-
-                              inputInput = frame {
-                                left: 0px,
-                                top: 0px,
-                                width: 324.66px,
-                                height: 30px,
-                                fill: color.ui.control,
-                                border: color.ui.border,
-                                corner-radius: metric.radius.sm,
-                                children: value,
-
-                                value = text {
-                                  left: 11px,
-                                  top: 7.8px,
-                                  fill: color.ui.faint,
-                                  contents: "默认",
-                                  font-size: metric.size.xs,
-                                  font-family: metric.family.ui,
-                                  font-style: "Regular",
-                                  line-height: 1.2
-                                }
-                              }
-
-                              inputSection = frame {
-                                left: 306.67px,
-                                top: 1px,
-                                width: 17px,
-                                height: 28px,
-                                layout: {stack: {align-items: .center}},
-                                children: numberInputControls,
-
-                                numberInputControls = frame {
-                                  width: 17px,
-                                  height: 28px,
-                                  layout: {
-                                    stack: {
-                                      direction: .column,
-                                      align-items: .center
-                                    }
-                                  },
-                                  children: [
-                                    numberInputControl,
-                                    numberInputControl2
-                                  ],
-
-                                  numberInputControl = frame {
-                                    width: 17px,
-                                    height: 14px,
-                                    layout: {stack: {align-items: .center}},
-                                    border: {
-                                      color: color.ui.border,
-                                      sides: .left
-                                    },
-                                    corner-radius: [0px, 5px, 0px, 0px],
-                                    padding: [0px, 0px, 0px, metric.space.tiny],
-                                    children: glyph,
-
-                                    glyph = asset {
-                                      width: 10px,
-                                      height: 10px,
-                                      transform: [-1, 0, 10, 0, -1, 10],
-                                      fill: color.ui.ink,
-                                      contents: artNumberInputControl
-                                    }
-                                  }
-
-                                  numberInputControl2 = frame {
-                                    width: 17px,
-                                    height: 14px,
-                                    layout: {stack: {align-items: .center}},
-                                    border: {
-                                      color: color.ui.border,
-                                      sides: .left
-                                    },
-                                    corner-radius: [0px, 0px, 5px, 0px],
-                                    padding: [0px, 0px, 0px, metric.space.tiny],
-                                    children: glyph,
-
-                                    glyph = asset {
-                                      width: 10px,
-                                      height: 10px,
-                                      fill: color.ui.ink,
-                                      contents: artNumberInputControl
-                                    }
-                                  }
-                                }
-                              }
+                              height: 30px
                             }
                           }
 
@@ -1126,49 +823,10 @@ export LocalParameters = frame {
                               }
                             }
 
-                            inputWrapper = frame {
+                            inputWrapper = frame : libFields.selectField {
+                              props: {size: "xs", value: "默认"},
                               width: 324.66px,
-                              height: 30px,
-                              children: [providerParamUnset, inputSection],
-
-                              providerParamUnset = frame {
-                                left: 0px,
-                                top: 0px,
-                                width: 324.66px,
-                                height: 30px,
-                                fill: color.ui.control,
-                                border: color.ui.border,
-                                corner-radius: metric.radius.sm,
-                                children: value,
-
-                                value = text {
-                                  left: 11px,
-                                  top: 7.8px,
-                                  fill: color.ui.ink,
-                                  contents: "默认",
-                                  font-size: metric.size.xs,
-                                  font-family: metric.family.ui,
-                                  font-style: "Regular",
-                                  line-height: 1.2
-                                }
-                              }
-
-                              inputSection = frame {
-                                left: 295.66px,
-                                top: 1px,
-                                width: 28px,
-                                height: 28px,
-                                layout: {stack: {align-items: .center}},
-                                padding: [0px, 0px, 0px, 7px],
-                                children: glyph,
-
-                                glyph = asset {
-                                  width: 14px,
-                                  height: 14px,
-                                  fill: color.ui.soft,
-                                  contents: artSelectArrows
-                                }
-                              }
+                              height: 30px
                             }
                           }
                         }
@@ -1250,14 +908,12 @@ export LocalParameters = frame {
                     }
 
                     providerRevalidate = frame : libButtons.tinySubtleAction {
-                      width: 64px,
-                      padding-left: 0px,
-                      padding-right: 0px,
-
-                      label {
-                        contents: "重新验证",
-                        font-size: metric.size.xs
-                      }
+                      props: {
+                        label: "重新验证",
+                        size: "compact-xs",
+                        variant: "subtle"
+                      },
+                      width: 64px
                     }
                   }
                 }

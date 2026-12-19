@@ -4,9 +4,6 @@ import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
 import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
 
 export EnginePickerMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,

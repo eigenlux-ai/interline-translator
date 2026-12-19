@@ -6,9 +6,6 @@ import "controls/fields.elyx" as libFields
 import "resources/assets/close2.svg" as artClose2
 
 export CreateStyleMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,
@@ -165,14 +162,10 @@ export CreateStyleMobile = frame {
               children: inputInput,
 
               inputInput = frame : libFields.textField {
+                props: {placeholder: "例如：新闻报道"},
                 left: 0px,
                 top: 0px,
-                width: 313px,
-
-                value {
-                  contents: "例如：新闻报道",
-                  font-family: metric.family.ui
-                }
+                width: 313px
               }
             }
           }
@@ -237,63 +230,51 @@ export CreateStyleMobile = frame {
                 }
 
                 button = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "{target}",
+                    mono: .true,
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   left: 64px,
                   top: 0px,
-                  width: 75.8px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "{target}",
-                    font-size: metric.size.xs,
-                    font-family: metric.family.mono,
-                    font-style: "Bold"
-                  }
+                  width: 75.8px
                 }
 
                 button2 = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "{source}",
+                    mono: .true,
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   left: 143.8px,
                   top: 0px,
-                  width: 75.8px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "{source}",
-                    font-size: metric.size.xs,
-                    font-family: metric.family.mono,
-                    font-style: "Bold"
-                  }
+                  width: 75.8px
                 }
 
                 button3 = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "{text}",
+                    mono: .true,
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   left: 223.59px,
                   top: 0px,
-                  width: 61.35px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "{text}",
-                    font-size: metric.size.xs,
-                    font-family: metric.family.mono,
-                    font-style: "Bold"
-                  }
+                  width: 61.35px
                 }
 
                 button4 = frame : libButtons.compactSubtleAction {
+                  props: {
+                    label: "{title}",
+                    mono: .true,
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
                   left: 0px,
                   top: 30px,
-                  width: 68.58px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "{title}",
-                    font-size: metric.size.xs,
-                    font-family: metric.family.mono,
-                    font-style: "Bold"
-                  }
+                  width: 68.58px
                 }
               }
             }
@@ -331,22 +312,12 @@ export CreateStyleMobile = frame {
               height: 101px,
               children: inputWrapper,
 
-              inputWrapper = frame {
+              inputWrapper = frame : libFields.textareaField {
+                props: {rows: 4, size: "sm"},
                 left: 0px,
                 top: 0px,
                 width: 313px,
-                height: 101px,
-                children: inputInput,
-
-                inputInput = frame {
-                  left: 0px,
-                  top: 0px,
-                  width: 313px,
-                  height: 101px,
-                  fill: color.ui.control,
-                  border: color.ui.border,
-                  corner-radius: metric.radius.sm
-                }
+                height: 101px
               }
             }
           }
@@ -701,20 +672,19 @@ export CreateStyleMobile = frame {
             children: [cancel, save],
 
             cancel = frame : libButtons.subtleAction {
+              props: {label: "取消", size: "sm", variant: "subtle"},
               width: 66px,
-              padding-left: 0px,
-              padding-right: 0px,
-              connections[0].target: libStylesMobile.StylesMobile,
-
-              label {
-                contents: "取消"
-              }
+              connections[0].target: libStylesMobile.StylesMobile
             }
 
             save = frame : libButtons.disabledAction {
-              width: 66px,
-              padding-left: 0px,
-              padding-right: 0px
+              props: {
+                disabled: .true,
+                label: "保存",
+                size: "sm",
+                variant: "filled"
+              },
+              width: 66px
             }
           }
         }

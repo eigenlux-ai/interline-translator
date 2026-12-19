@@ -2,7 +2,6 @@ import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "controls/buttons.elyx" as libButtons
 import "controls/fields.elyx" as libFields
-import "resources/assets/selectArrows.svg" as artSelectArrows
 import "controls/switches.elyx" as libSwitches
 import "controls/segments.elyx" as libSegments
 import "resources/assets/modelStatus.svg" as artModelStatus
@@ -18,9 +17,6 @@ import "blocks/navigation-tablet.elyx" as libNavigationTablet
 import "blocks/style-preview.elyx" as libStylePreview
 
 export TabletSettings = frame {
-  meta: {
-    code: "src/react-app/components/settings/GeneralSettings.tsx#GeneralSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1024px,
@@ -320,11 +316,8 @@ export TabletSettings = frame {
                     }
 
                     inputWrapper = frame : libFields.selectField {
-                      width: 344px,
-
-                      value {
-                        contents: "中文 (简体)"
-                      }
+                      props: {value: "中文 (简体)"},
+                      width: 344px
                     }
                   }
                 }
@@ -377,13 +370,10 @@ export TabletSettings = frame {
                   }
 
                   inputWrapper = frame : libFields.selectField {
+                    props: {value: "跟随目标语言"},
                     left: 0px,
                     top: 47.7px,
-                    width: 704px,
-
-                    value {
-                      contents: "跟随目标语言"
-                    }
+                    width: 704px
                   }
                 }
 
@@ -435,14 +425,10 @@ export TabletSettings = frame {
                   }
 
                   inputWrapper = frame : libFields.selectField {
+                    props: {value: "Local translator"},
                     left: 0px,
                     top: 47.69px,
-                    width: 704px,
-
-                    value {
-                      contents: "Local translator",
-                      font-family: metric.family.latin
-                    }
+                    width: 704px
                   }
                 }
 
@@ -647,67 +633,12 @@ export TabletSettings = frame {
                     }
                   }
 
-                  inputWrapper = frame {
+                  inputWrapper = frame : libFields.multiSelectField {
+                    props: {placeholder: "无"},
                     left: 0px,
                     top: 47.69px,
                     width: 704px,
-                    height: metric.control.height,
-                    children: [inputInput, inputSection],
-
-                    inputInput = frame {
-                      left: 0px,
-                      top: 0px,
-                      width: 704px,
-                      height: metric.control.height,
-                      fill: color.ui.raised,
-                      border: color.ui.border,
-                      corner-radius: metric.radius.sm,
-                      overflow: .clip,
-                      children: multiSelectPillsList,
-
-                      multiSelectPillsList = frame {
-                        left: 13px,
-                        top: 6.5px,
-                        width: 656px,
-                        height: 22.4px,
-                        layout: {stack: {align-items: .center}},
-                        children: multiSelectInputField,
-
-                        multiSelectInputField = frame {
-                          width: 656px,
-                          height: 22.4px,
-                          children: value,
-
-                          value = text {
-                            left: 0px,
-                            top: 2.8px,
-                            fill: color.ui.faint,
-                            contents: "无",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Regular",
-                            line-height: 1.2
-                          }
-                        }
-                      }
-                    }
-
-                    inputSection = frame {
-                      left: 669px,
-                      top: 1px,
-                      width: 34px,
-                      height: 34px,
-                      layout: {stack: {align-items: .center}},
-                      padding: [0px, 0px, 0px, metric.space.xs],
-                      children: glyph,
-
-                      glyph = asset {
-                        width: 18px,
-                        height: 18px,
-                        fill: color.ui.soft,
-                        contents: artSelectArrows
-                      }
-                    }
+                    height: metric.control.height
                   }
                 }
               }
@@ -962,14 +893,10 @@ export TabletSettings = frame {
                     }
 
                     inputWrapper = frame : libFields.selectField {
+                      props: {value: "English"},
                       left: 0px,
                       top: 65.7px,
-                      width: 160px,
-
-                      value {
-                        contents: "English",
-                        font-family: metric.family.latin
-                      }
+                      width: 160px
                     }
                   }
 
@@ -1086,13 +1013,12 @@ export TabletSettings = frame {
                 }
 
                 downloadModel = frame : libButtons.compactSubtleAction {
-                  width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "下载模型"
-                  }
+                  props: {
+                    label: "下载模型",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 74px
                 }
               }
             }
@@ -1276,18 +1202,7 @@ export TabletSettings = frame {
                     }
                   }
 
-                  simpleGrid = frame {
-                    width: 656px,
-                    height: 98.7px,
-                    layout: {
-                      stack: {align-items: .center, item-gap: metric.space.sm}
-                    },
-                    children: [choice, choice2],
-
-                    choice = frame : libStylePreview.tabletKaiPreview {}
-
-                    choice2 = frame : libStylePreview.tabletInheritPreview {}
-                  }
+                  simpleGrid = frame : libStylePreview.tabletFontPreview {}
                 }
 
                 stack2 = frame {
@@ -1319,157 +1234,10 @@ export TabletSettings = frame {
                     }
                   }
 
-                  displayLabel = frame {
+                  displayLabel = frame : libSegments.displayMode {
+                    props: {group: "display", selected: 0},
                     width: 656px,
-                    height: 37.7px,
-                    fill: color.ui.track,
-                    border: color.ui.trackBorder,
-                    corner-radius: metric.radius.md,
-                    overflow: .clip,
-                    children: [
-                      segmentedControlIndicator,
-                      segmentedControlControl,
-                      segmentedControlControl2,
-                      segmentedControlControl3
-                    ],
-
-                    segmentedControlIndicator = frame {
-                      left: 5px,
-                      top: 5.04px,
-                      width: 215.33px,
-                      height: 27.91px,
-                      fill: color.ui.selected,
-                      shadow: [
-                        {
-                          drop-shadow: {
-                            color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                            offset: point(0px, 1px),
-                            blur-radius: 2px,
-                            spread: 0px
-                          }
-                        },
-                        {
-                          drop-shadow: {
-                            color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                            offset: point(0px, 1px),
-                            blur-radius: 3px,
-                            spread: 0px
-                          }
-                        }
-                      ],
-                      corner-radius: 5px
-                    }
-
-                    segmentedControlControl = frame {
-                      left: 5px,
-                      top: 5px,
-                      width: 215.33px,
-                      height: 27.7px,
-                      children: displayBilingual,
-
-                      displayBilingual = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 215.33px,
-                        height: 27.7px,
-                        corner-radius: 5px,
-                        overflow: .clip,
-                        children: segmentedControlInnerLabel,
-
-                        segmentedControlInnerLabel = frame {
-                          left: 79.66px,
-                          top: 5.5px,
-                          width: 56px,
-                          height: 16.5px,
-                          children: label,
-
-                          label = text {
-                            left: 0px,
-                            top: 0px,
-                            fill: color.ui.accentInk,
-                            contents: "双语对照",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Semibold",
-                            line-height: 1.18
-                          }
-                        }
-                      }
-                    }
-
-                    segmentedControlControl2 = frame {
-                      left: 220.33px,
-                      top: 5px,
-                      width: 215.34px,
-                      height: 27.7px,
-                      children: displayTranslation,
-
-                      displayTranslation = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 215.34px,
-                        height: 27.7px,
-                        corner-radius: 5px,
-                        overflow: .clip,
-                        children: segmentedControlInnerLabel,
-
-                        segmentedControlInnerLabel = frame {
-                          left: 86.66px,
-                          top: 5.5px,
-                          width: 42px,
-                          height: 16.5px,
-                          children: label,
-
-                          label = text {
-                            left: 0px,
-                            top: 0px,
-                            fill: color.ui.gloss,
-                            contents: "仅译文",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Semibold",
-                            line-height: 1.18
-                          }
-                        }
-                      }
-                    }
-
-                    segmentedControlControl3 = frame {
-                      left: 435.66px,
-                      top: 5px,
-                      width: 215.34px,
-                      height: 27.7px,
-                      children: displayOriginal,
-
-                      displayOriginal = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 215.34px,
-                        height: 27.7px,
-                        corner-radius: 5px,
-                        overflow: .clip,
-                        children: segmentedControlInnerLabel,
-
-                        segmentedControlInnerLabel = frame {
-                          left: 86.67px,
-                          top: 5.5px,
-                          width: 42px,
-                          height: 16.5px,
-                          children: label,
-
-                          label = text {
-                            left: 0px,
-                            top: 0px,
-                            fill: color.ui.gloss,
-                            contents: "仅原文",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Semibold",
-                            line-height: 1.18
-                          }
-                        }
-                      }
-                    }
+                    height: 37.7px
                   }
                 }
 
@@ -1568,157 +1336,10 @@ export TabletSettings = frame {
                     }
                   }
 
-                  settingsAppearanceTitle = frame {
+                  settingsAppearanceTitle = frame : libSegments.appearance {
+                    props: {group: "appearance", selected: 2},
                     width: 656px,
-                    height: 37.7px,
-                    fill: color.ui.track,
-                    border: color.ui.trackBorder,
-                    corner-radius: metric.radius.md,
-                    overflow: .clip,
-                    children: [
-                      segmentedControlIndicator,
-                      segmentedControlControl,
-                      segmentedControlControl2,
-                      segmentedControlControl3
-                    ],
-
-                    segmentedControlIndicator = frame {
-                      left: 435.66px,
-                      top: 5.04px,
-                      width: 215.34px,
-                      height: 27.91px,
-                      fill: color.ui.selected,
-                      shadow: [
-                        {
-                          drop-shadow: {
-                            color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                            offset: point(0px, 1px),
-                            blur-radius: 2px,
-                            spread: 0px
-                          }
-                        },
-                        {
-                          drop-shadow: {
-                            color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                            offset: point(0px, 1px),
-                            blur-radius: 3px,
-                            spread: 0px
-                          }
-                        }
-                      ],
-                      corner-radius: 5px
-                    }
-
-                    segmentedControlControl = frame {
-                      left: 5px,
-                      top: 5px,
-                      width: 215.33px,
-                      height: 27.7px,
-                      children: settingsAppearanceLight,
-
-                      settingsAppearanceLight = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 215.33px,
-                        height: 27.7px,
-                        corner-radius: 5px,
-                        overflow: .clip,
-                        children: segmentedControlInnerLabel,
-
-                        segmentedControlInnerLabel = frame {
-                          left: 93.66px,
-                          top: 5.5px,
-                          width: 28px,
-                          height: 16.5px,
-                          children: label,
-
-                          label = text {
-                            left: 0px,
-                            top: 0px,
-                            fill: color.ui.gloss,
-                            contents: "浅色",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Semibold",
-                            line-height: 1.18
-                          }
-                        }
-                      }
-                    }
-
-                    segmentedControlControl2 = frame {
-                      left: 220.33px,
-                      top: 5px,
-                      width: 215.34px,
-                      height: 27.7px,
-                      children: settingsAppearanceDark,
-
-                      settingsAppearanceDark = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 215.34px,
-                        height: 27.7px,
-                        corner-radius: 5px,
-                        overflow: .clip,
-                        children: segmentedControlInnerLabel,
-
-                        segmentedControlInnerLabel = frame {
-                          left: 93.66px,
-                          top: 5.5px,
-                          width: 28px,
-                          height: 16.5px,
-                          children: label,
-
-                          label = text {
-                            left: 0px,
-                            top: 0px,
-                            fill: color.ui.gloss,
-                            contents: "深色",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Semibold",
-                            line-height: 1.18
-                          }
-                        }
-                      }
-                    }
-
-                    segmentedControlControl3 = frame {
-                      left: 435.66px,
-                      top: 5px,
-                      width: 215.34px,
-                      height: 27.7px,
-                      children: settingsAppearanceAuto,
-
-                      settingsAppearanceAuto = frame {
-                        left: 0px,
-                        top: 0px,
-                        width: 215.34px,
-                        height: 27.7px,
-                        corner-radius: 5px,
-                        overflow: .clip,
-                        children: segmentedControlInnerLabel,
-
-                        segmentedControlInnerLabel = frame {
-                          left: 79.67px,
-                          top: 5.5px,
-                          width: 56px,
-                          height: 16.5px,
-                          children: label,
-
-                          label = text {
-                            left: 0px,
-                            top: 0px,
-                            fill: color.ui.accentInk,
-                            contents: "跟随系统",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Semibold",
-                            line-height: 1.18
-                          }
-                        }
-                      }
-                    }
+                    height: 37.7px
                   }
                 }
               }

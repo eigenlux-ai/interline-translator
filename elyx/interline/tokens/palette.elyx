@@ -1,4 +1,3 @@
-// src/react-app/managers/VisualManager/theme.ts and color-ramps.ts
 export cinnabarLight = tokens {
   shade0: rgb(100%, 93.3333%, 91.7647%),
   shade1: rgb(97.6471%, 86.2745%, 84.3137%),

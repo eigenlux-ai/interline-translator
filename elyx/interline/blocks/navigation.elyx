@@ -11,7 +11,6 @@ import "resources/assets/archive.svg" as artArchive
 import "resources/assets/infoCircle.svg" as artInfoCircle
 
 export masthead = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 0px,
   width: metric.control.rail,
@@ -85,7 +84,6 @@ export masthead = frame {
 }
 
 export automaticSave = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 220px,
   width: metric.control.rail,
@@ -136,7 +134,6 @@ export automaticSave = frame {
 }
 
 export signature = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 0px,
   top: 390px,
   width: metric.control.rail,
@@ -165,7 +162,6 @@ export signature = frame {
 
 @variants(generalItemActive)
 export generalItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 0px,
   width: metric.control.rail,
@@ -266,7 +262,6 @@ export generalItemActive = frame : generalItem {
 
 @variants(subtitlesItemActive)
 export subtitlesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 114px,
   width: metric.control.rail,
@@ -367,7 +362,6 @@ export subtitlesItemActive = frame : subtitlesItem {
 
 @variants(stylesItemActive, stylesItemCount, stylesItemCountActive)
 export stylesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 228px,
   width: metric.control.rail,
@@ -468,7 +462,6 @@ export stylesItemActive = frame : stylesItem {
 
 @variants(glossaryItemActive, glossaryItemCount, glossaryItemCountActive)
 export glossaryItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 342px,
   width: metric.control.rail,
@@ -569,7 +562,6 @@ export glossaryItemActive = frame : glossaryItem {
 
 @variants(providersItemActive)
 export providersItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 456px,
   width: metric.control.rail,
@@ -687,7 +679,6 @@ export providersItemActive = frame : providersItem {
 
 @variants(sitesItemActive, sitesItemCount, sitesItemCountActive)
 export sitesItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 570px,
   width: metric.control.rail,
@@ -788,7 +779,6 @@ export sitesItemActive = frame : sitesItem {
 
 @variants(cacheItemActive)
 export cacheItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 684px,
   width: metric.control.rail,
@@ -889,7 +879,6 @@ export cacheItemActive = frame : cacheItem {
 
 @variants(backupItemActive)
 export backupItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 798px,
   width: metric.control.rail,
@@ -990,7 +979,6 @@ export backupItemActive = frame : backupItem {
 
 @variants(aboutItemActive)
 export aboutItem = frame {
-  meta: {code: "src/react-app/apps/options/App.tsx#OptionsApp"},
   left: 336px,
   top: 912px,
   width: metric.control.rail,

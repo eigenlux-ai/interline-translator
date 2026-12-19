@@ -5,7 +5,6 @@ import "controls/seal.elyx" as libSeal
 import "blocks/input.elyx" as libInput
 
 export Written = frame {
-  meta: {code: "src/dom/input/indicator.ts#InputHint"},
   left: 0px,
   top: 0px,
   width: 1120px,

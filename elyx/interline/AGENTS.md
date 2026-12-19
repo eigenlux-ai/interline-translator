@@ -6,9 +6,31 @@ This is an Elyx design project. `.elyx` files contain the designs, and
 ## About this project
 
 Interline · 行间 helps people read, write and watch videos across languages.
-This workspace records version 1.3.1 of the extension and its public website.
-Use the running product and the repo-relative `meta.code` links when checking
-the baseline against source.
+This standalone workspace records version 1.3.1 of the extension and its
+public website. Keep the complete design, sample data and preview setup in
+this directory. Use local design assets, tokens and components throughout.
+
+## Setup
+
+Install Node.js, pnpm and the Elyx CLI. From the directory containing
+`elyx.json`, run these commands before opening the canvas or rendering.
+
+```sh
+elyx --version
+cd code
+pnpm install --ignore-workspace --ignore-scripts --frozen-lockfile
+cd ..
+node tools/check.mjs
+elyx diagnostics
+```
+
+The private package in `code/` has its own `pnpm-lock.yaml`. Keep the
+development dependencies installed so Elyx can resolve the React types
+and discover every control. After moving the design or updating the lockfile,
+repeat the installation. Exclude `node_modules/` when copying or sharing
+the project. The controls render directly in Elyx without a dev server.
+
+## Boards and controls
 
 Open `index.elyx` for the project overview. It starts with all nine desktop
 settings sections, followed by narrow layouts, product examples and the
@@ -16,48 +38,48 @@ website. The `blocks/directory.elyx` board at the bottom links to every screen a
 When adding a screen, include it in the directory and its flow board.
 
 - `DesignSystem.elyx` covers tokens, controls, style previews and icons.
-  `controls/react-icons.elyx` imports the actual React exports from the
-  repository. Keep this project inside the checkout to resolve that import.
-  The product screens use editable native layers and tintable SVG assets.
-  Their `meta.code` references identify the corresponding implementation.
+  Prefer Mantine components for controls. Use native layers for screen
+  composition, connections and states that require layout or CSS the
+  Elyx renderer cannot reproduce.
+- `code/RenderRoot.jsx` provides Mantine styles, the local theme from
+  `code/theme.js` and the selected appearance. Keep preview adjustments
+  in `code/`. Avoid imports or implementation links outside this project.
+- `controls/` exports shared instances of Mantine components and local
+  adapters. `code/Appearance.jsx` supplies the two-card typeface picker.
+  Each instance sets its locale so Chinese and English can share a board.
+  The ten style swatches retain native layers because Elyx 1.0.1 draws
+  dashed, dotted and wavy text decorations as solid lines.
+- `controls/icons.elyx` shows 30 local SVG assets from `resources/assets/`.
+  The inline glyphs in `code/icons.jsx` inherit the controls' colors.
 - `flows/Settings.elyx`, `flows/TabletSettings.elyx`, `flows/NarrowSettings.elyx`
   and `flows/EnglishSettings.elyx` each show all nine sections. See
   `flows/MobileDetails.elyx` for narrow actions and `flows/Licenses.elyx`
   and `flows/LocalizedLicenses.elyx` for long lists.
 - `flows/Website.elyx` shows Chinese and English, desktop and mobile, the
   three experience tabs and an expanded FAQ.
-- Extension colors follow `src/react-app/managers/VisualManager/theme.ts`
-  and `color-ramps.ts`. Change the appearance context to `dark` to inspect
-  the dark palette. The host article and website have independent colors.
+- Keep all six ramps in `tokens/palette.elyx` and `code/palette.js` in sync.
+  Change the appearance context to `dark` to inspect the dark palette.
+  The host article and website have independent colors.
 - `flows/SettingsByContext.elyx` uses measured layouts. Choose one of
   `media=tablet` (1024 px), `media=mobile` (390 px) or `lang=en` (1440 px).
   The default is Chinese at 1440 px. Appearance can be combined with each.
   These are discrete captures. Use `flows/Responsive.elyx` to compare them.
 - `tokens/metrics.elyx` uses local macOS fonts for the UI, serif, monospace
   and translation families, including Palatino Italic for English samples.
-  Check line breaks against the extension when
-  substituting the preferred fonts in the theme.
+  Check line breaks on desktop and narrow boards after font substitutions.
 - Connections indicate destinations. Dense overview boards hide the lines by
-  default. Check event handling, timing and permissions in the implementation.
-  Translation, provider and cache states use local sample data. The video
-  stage isolates Interline's controls from the host player's interface.
+  default. Translation, provider and cache states use local sample data.
+  The video stage isolates Interline's controls from the host player's interface.
 
 ## Structure
 
-A sensible structure to follow when creating components is to place them in directories like these:
-    controls/
-    blocks/
-    screens/
-    flows/
-    resources/
-        assets/
-        fonts/
-
-- 'controls' contains buttons, toggles, text fields, and other small interface elements.
-- 'resources/assets' contains images and icons, and 'resources/fonts' contains fonts.
-- 'blocks' contains larger reusable pieces such as dialogs, popovers, navigation bars, and panels.
-- 'screens' contains the complete windows or pages that make up the product.
-- 'flows' brings screens together to explain a journey or product behavior.
+- `code/` contains the standalone Mantine package and preview components.
+- `tokens/` defines shared colors, typography and dimensions.
+- `controls/` contains buttons, toggles, text fields and other small components.
+- `resources/assets/` contains images and icons. Store bundled fonts in `resources/fonts/`.
+- `blocks/` contains reusable dialogs, popovers, navigation bars and panels.
+- `screens/` contains complete windows and pages.
+- `flows/` brings screens together to show a journey or behavior.
 
 ## Working in this project
 
@@ -65,13 +87,20 @@ A sensible structure to follow when creating components is to place them in dire
 - Preserve the project's established design language and conventions.
 - Edit shared tokens, controls and blocks at their source. Keep screen-specific
   overrides local and verify both appearances after a shared change.
-- Run `elyx normalize -w` on changed designs and `elyx diagnostics` from this
-  directory. Run `node tools/check.mjs` to check screen coverage, navigation,
-  connection targets, source references, React icon exports and color ramps.
-- Before committing a baseline, run `node tools/check.mjs --render`. It renders
-  every board and screen in both appearances, checks the settings contexts,
-  and compares embedded instances with their standalone screens. Inspect the
-  PNGs in the temporary directory printed by the command.
+- Override the complete `props` map on a code instance. A label-only map
+  replaces the size, variant and disabled state too. Use scalar props in
+  Elyx and assemble arrays, callbacks and icon slots in the local adapters.
+  Code components show a static state. Keep open menus and transitions in
+  connected screens.
+- Run `elyx normalize -w <file>` on each changed design and `elyx diagnostics`
+  from this directory. Run `node tools/check.mjs` to check local imports,
+  screen coverage, navigation, connections, SVG icons and color ramps.
+- Before committing a baseline, run `node tools/check.mjs --render`. It checks
+  the code preview statuses and provider, renders every board and screen in
+  both appearances, checks the settings contexts and compares embedded
+  instances including props with their standalone screens. It counts known
+  CSS limitations and fails on unexpected warnings. Inspect the PNGs in the
+  temporary directory printed by the command.
 - After changing shared files outside the desktop editor, save pending edits
   and use View → Reload. The open canvas can retain old variants or font
   tokens even when CLI renders are correct. Inspect the actual canvas at

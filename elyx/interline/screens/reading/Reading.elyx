@@ -6,7 +6,6 @@ import "screens/selection/Selected.elyx" as libSelected
 import "screens/reading/Launcher.elyx" as libLauncher
 
 export Reading = frame {
-  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
   left: 0px,
   top: 0px,
   width: 1120px,

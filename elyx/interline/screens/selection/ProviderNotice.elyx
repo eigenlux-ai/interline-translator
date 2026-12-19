@@ -13,7 +13,6 @@ import "resources/assets/close2.svg" as artClose2
 import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
 
 export ProviderNotice = frame {
-  meta: {code: "src/react-app/apps/provider-notice/App.tsx#showProviderNotice"},
   left: 0px,
   top: 0px,
   width: 1120px,
@@ -594,14 +593,13 @@ export ProviderNotice = frame {
               }
 
               openSettings = frame : libButtons.compactLightAction {
+                props: {
+                  label: "打开设置",
+                  size: "compact-sm",
+                  variant: "light"
+                },
                 width: 74px,
-                padding-left: 0px,
-                padding-right: 0px,
-                connections[0].target: libGeneral.General,
-
-                label {
-                  contents: "打开设置"
-                }
+                connections[0].target: libGeneral.General
               }
             }
           }

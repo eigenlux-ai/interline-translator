@@ -5,7 +5,6 @@ import "screens/reading/Bilingual.elyx" as libBilingual
 import "controls/seal.elyx" as libSeal
 
 export Pinned = frame {
-  meta: {code: "src/react-app/apps/selection/App.tsx#SelectionApp"},
   left: 0px,
   top: 0px,
   width: 1120px,

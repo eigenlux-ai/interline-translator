@@ -8,6 +8,7 @@ import "controls/seal.elyx" as libSeal
 import "resources/assets/close.svg" as artClose
 import "controls/buttons.elyx" as libButtons
 import "screens/options/General.elyx" as libGeneral
+import "controls/segments.elyx" as libSegments
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
 import "resources/assets/check.svg" as artCheck
@@ -18,7 +19,6 @@ import "screens/reading/PageError.elyx" as libPageError
 import "resources/assets/petalLoader.svg" as artPetalLoader
 
 export Translating = frame {
-  meta: {code: "src/react-app/apps/floating-ball/App.tsx#FloatingBallApp"},
   left: 0px,
   top: 0px,
   width: 1120px,
@@ -340,13 +340,10 @@ export Translating = frame {
             children: inputWrapper,
 
             inputWrapper = frame : libFields.selectField {
+              props: {value: "中文 (简体)"},
               left: 0px,
               top: 0px,
-              width: 140px,
-
-              value {
-                contents: "中文 (简体)"
-              }
+              width: 140px
             }
           }
         }
@@ -1456,115 +1453,8 @@ export Translating = frame {
             }
           }
 
-          settingsFontTitle = frame {
-            width: 288px,
-            height: 42px,
-            fill: color.ui.track,
-            border: color.ui.trackBorder,
-            corner-radius: metric.radius.md,
-            overflow: .clip,
-            children: [indicator, control, control2],
-
-            indicator = frame {
-              left: 5px,
-              top: 5px,
-              width: 139px,
-              height: 32px,
-              fill: color.ui.selected,
-              shadow: [
-                {
-                  drop-shadow: {
-                    color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                    offset: point(0px, 1px),
-                    blur-radius: 2px,
-                    spread: 0px
-                  }
-                },
-                {
-                  drop-shadow: {
-                    color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                    offset: point(0px, 1px),
-                    blur-radius: 3px,
-                    spread: 0px
-                  }
-                }
-              ],
-              corner-radius: 5px
-            }
-
-            control = frame {
-              left: 5px,
-              top: 5px,
-              width: 139px,
-              height: 32px,
-              children: styleFontKai,
-
-              styleFontKai = frame {
-                left: 0px,
-                top: 0px,
-                width: 139px,
-                height: 32px,
-                layout: {stack: {align-items: .center}},
-                corner-radius: 5px,
-                overflow: .clip,
-                padding: [0px, 0px, 0px, 57.5px],
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  width: 24px,
-                  height: 18.59px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 2px,
-                    fill: color.ui.accentInk,
-                    contents: "楷体",
-                    font-size: metric.size.xs,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.17
-                  }
-                }
-              }
-            }
-
-            control2 = frame {
-              left: 144px,
-              top: 5px,
-              width: 139px,
-              height: 32px,
-              children: styleFontInherit,
-
-              styleFontInherit = frame {
-                left: 0px,
-                top: 0px,
-                width: 139px,
-                height: 32px,
-                layout: {stack: {align-items: .center}},
-                corner-radius: 5px,
-                overflow: .clip,
-                padding: [0px, 0px, 0px, 45.5px],
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  width: 48px,
-                  height: 18.59px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 2px,
-                    fill: color.ui.gloss,
-                    contents: "跟随页面",
-                    font-size: metric.size.xs,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.17
-                  }
-                }
-              }
-            }
+          settingsFontTitle = frame : libSegments.translationFont {
+            width: 288px
           }
         }
       }
@@ -1655,24 +1545,14 @@ export Translating = frame {
         children: [restore, translateAgain],
 
         restore = frame : libButtons.lightAction {
+          props: {label: "还原原文", size: "sm", variant: "light"},
           width: 288px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libQuickSettings.QuickSettings,
-
-          label {
-            contents: "还原原文"
-          }
+          connections[0].target: libQuickSettings.QuickSettings
         }
 
         translateAgain = frame : libButtons.outlineAction {
-          width: 288px,
-          padding-left: 0px,
-          padding-right: 0px,
-
-          label {
-            contents: "重新翻译"
-          }
+          props: {label: "重新翻译", size: "sm", variant: "default"},
+          width: 288px
         }
       }
     }

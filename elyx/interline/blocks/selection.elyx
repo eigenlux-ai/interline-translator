@@ -24,7 +24,6 @@ import "resources/assets/disclosureDown.svg" as artDisclosureDown
   annotationCard
 )
 export translationCard = frame {
-  meta: {code: "src/react-app/apps/selection/App.tsx#SelectionApp"},
   left: 0px,
   top: 0px,
   width: 340px,

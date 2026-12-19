@@ -4,9 +4,6 @@ import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
 import "screens/mobile/TermsMobile.elyx" as libTermsMobile
 
 export GlossaryPresetsMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,

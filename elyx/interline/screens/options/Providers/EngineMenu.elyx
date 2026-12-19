@@ -5,9 +5,6 @@ import "screens/options/Providers/EngineDraft.elyx" as libEngineDraft
 import "screens/options/Providers/Compatible.elyx" as libCompatible
 
 export EngineMenu = frame {
-  meta: {
-    code: "src/react-app/components/settings/ProviderSettings.tsx#ProviderSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

@@ -1,5 +1,7 @@
-import "tokens/colors.elyx" as color
+import "controls/segments.elyx" as libSegments
+import "controls/buttons.elyx" as libButtons
 import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
 import "blocks/navigation.elyx" as libNavigation
 import "screens/options/General.elyx" as libGeneral
 import "screens/options/Subtitles.elyx" as libSubtitles
@@ -11,13 +13,9 @@ import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "controls/fields.elyx" as libFields
-import "resources/assets/plus.svg" as artPlus
 import "resources/assets/trash.svg" as artTrash
 
 export SiteRule = frame {
-  meta: {
-    code: "src/react-app/components/settings/SiteSettings.tsx#SiteSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -224,157 +222,10 @@ export SiteRule = frame {
             }
           }
 
-          siteDefaultLabel = frame {
+          siteDefaultLabel = frame : libSegments.siteMode {
+            props: {group: "sites", selected: 0},
             width: 1044px,
-            height: 37.7px,
-            fill: color.ui.track,
-            border: color.ui.trackBorder,
-            corner-radius: metric.radius.md,
-            overflow: .clip,
-            children: [
-              segmentedControlIndicator,
-              segmentedControlControl,
-              segmentedControlControl2,
-              segmentedControlControl3
-            ],
-
-            segmentedControlIndicator = frame {
-              left: 5px,
-              top: 5.04px,
-              width: 344.66px,
-              height: 27.91px,
-              fill: color.ui.selected,
-              shadow: [
-                {
-                  drop-shadow: {
-                    color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                    offset: point(0px, 1px),
-                    blur-radius: 2px,
-                    spread: 0px
-                  }
-                },
-                {
-                  drop-shadow: {
-                    color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                    offset: point(0px, 1px),
-                    blur-radius: 3px,
-                    spread: 0px
-                  }
-                }
-              ],
-              corner-radius: 5px
-            }
-
-            segmentedControlControl = frame {
-              left: 5px,
-              top: 5px,
-              width: 344.66px,
-              height: 27.7px,
-              children: siteModeManual,
-
-              siteModeManual = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.66px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 158.33px,
-                  top: 5.5px,
-                  width: 28px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.selectedText,
-                    contents: "手动",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
-
-            segmentedControlControl2 = frame {
-              left: 349.66px,
-              top: 5px,
-              width: 344.67px,
-              height: 27.7px,
-              children: siteModeAlways,
-
-              siteModeAlways = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.67px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 144.34px,
-                  top: 5.5px,
-                  width: 56px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.optionInk,
-                    contents: "自动翻译",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
-
-            segmentedControlControl3 = frame {
-              left: 694.34px,
-              top: 5px,
-              width: 344.66px,
-              height: 27.7px,
-              children: siteModeNever,
-
-              siteModeNever = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.66px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 151.32px,
-                  top: 5.5px,
-                  width: 42px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.optionInk,
-                    contents: "不翻译",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
+            height: 37.7px
           }
         }
 
@@ -450,57 +301,17 @@ export SiteRule = frame {
               }
             }
 
-            stylesRuleAdd = frame {
+            stylesRuleAdd = frame : libButtons.disabledAction {
+              props: {
+                disabled: .true,
+                label: "添加规则",
+                plus: .true,
+                variant: "light"
+              },
               left: 934px,
               top: 21.69px,
               width: 110px,
-              height: 36px,
-              fill: color.ui.disabled,
-              corner-radius: metric.radius.sm,
-              overflow: .clip,
-              children: buttonInner,
-
-              buttonInner = frame {
-                left: 13px,
-                top: 1px,
-                width: 78px,
-                height: 34px,
-                layout: {
-                  stack: {align-items: .center, item-gap: metric.space.small}
-                },
-                children: [buttonSection, buttonLabel],
-
-                buttonSection = frame {
-                  width: 12px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: glyph,
-
-                  glyph = asset {
-                    width: 12px,
-                    height: 12px,
-                    fill: color.ui.faint,
-                    contents: artPlus
-                  }
-                }
-
-                buttonLabel = frame {
-                  width: 56px,
-                  height: 34px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 8.5px,
-                    fill: color.ui.faint,
-                    contents: "添加规则",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.ui,
-                    font-style: "Semibold",
-                    line-height: 1.18
-                  }
-                }
-              }
+              height: 36px
             }
           }
 
@@ -586,159 +397,12 @@ export SiteRule = frame {
                           height: 56.59px,
                           children: segmentedControl,
 
-                          segmentedControl = frame {
+                          segmentedControl = frame : libSegments.siteMode {
+                            props: {group: "sites", selected: 1, size: "xs"},
                             left: 10px,
                             top: 12px,
                             width: 154px,
-                            height: 32.59px,
-                            fill: color.ui.track,
-                            border: color.ui.trackBorder,
-                            corner-radius: metric.radius.md,
-                            overflow: .clip,
-                            children: [
-                              segmentedControlIndicator,
-                              segmentedControlControl,
-                              segmentedControlControl2,
-                              segmentedControlControl3
-                            ],
-
-                            segmentedControlIndicator = frame {
-                              left: 41px,
-                              top: 5.07px,
-                              width: 60px,
-                              height: 22.88px,
-                              fill: color.ui.selected,
-                              shadow: [
-                                {
-                                  drop-shadow: {
-                                    color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                                    offset: point(0px, 1px),
-                                    blur-radius: 2px,
-                                    spread: 0px
-                                  }
-                                },
-                                {
-                                  drop-shadow: {
-                                    color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                                    offset: point(0px, 1px),
-                                    blur-radius: 3px,
-                                    spread: 0px
-                                  }
-                                }
-                              ],
-                              corner-radius: 5px
-                            }
-
-                            segmentedControlControl = frame {
-                              left: 5px,
-                              top: 5px,
-                              width: 36px,
-                              height: 22.59px,
-                              children: siteModeManual,
-
-                              siteModeManual = frame {
-                                left: 0px,
-                                top: 0px,
-                                width: 36px,
-                                height: 22.59px,
-                                corner-radius: 5px,
-                                overflow: .clip,
-                                children: segmentedControlInnerLabel,
-
-                                segmentedControlInnerLabel = frame {
-                                  left: 6px,
-                                  top: 4px,
-                                  width: 24px,
-                                  height: 14px,
-                                  children: label,
-
-                                  label = text {
-                                    left: 0px,
-                                    top: 0px,
-                                    fill: color.ui.optionInk,
-                                    contents: "手动",
-                                    font-size: metric.size.xs,
-                                    font-family: metric.family.ui,
-                                    font-style: "Semibold",
-                                    line-height: 1.17
-                                  }
-                                }
-                              }
-                            }
-
-                            segmentedControlControl2 = frame {
-                              left: 41px,
-                              top: 5px,
-                              width: 60px,
-                              height: 22.59px,
-                              children: siteModeAlways,
-
-                              siteModeAlways = frame {
-                                left: 0px,
-                                top: 0px,
-                                width: 60px,
-                                height: 22.59px,
-                                corner-radius: 5px,
-                                overflow: .clip,
-                                children: segmentedControlInnerLabel,
-
-                                segmentedControlInnerLabel = frame {
-                                  left: 6px,
-                                  top: 4px,
-                                  width: 48px,
-                                  height: 14px,
-                                  children: label,
-
-                                  label = text {
-                                    left: 0px,
-                                    top: 0px,
-                                    fill: color.ui.selectedText,
-                                    contents: "自动翻译",
-                                    font-size: metric.size.xs,
-                                    font-family: metric.family.ui,
-                                    font-style: "Semibold",
-                                    line-height: 1.17
-                                  }
-                                }
-                              }
-                            }
-
-                            segmentedControlControl3 = frame {
-                              left: 101px,
-                              top: 5px,
-                              width: 48px,
-                              height: 22.59px,
-                              children: siteModeNever,
-
-                              siteModeNever = frame {
-                                left: 0px,
-                                top: 0px,
-                                width: 48px,
-                                height: 22.59px,
-                                corner-radius: 5px,
-                                overflow: .clip,
-                                children: segmentedControlInnerLabel,
-
-                                segmentedControlInnerLabel = frame {
-                                  left: 6px,
-                                  top: 4px,
-                                  width: 36px,
-                                  height: 14px,
-                                  children: label,
-
-                                  label = text {
-                                    left: 0px,
-                                    top: 0px,
-                                    fill: color.ui.optionInk,
-                                    contents: "不翻译",
-                                    font-size: metric.size.xs,
-                                    font-family: metric.family.ui,
-                                    font-style: "Semibold",
-                                    line-height: 1.17
-                                  }
-                                }
-                              }
-                            }
+                            height: 32.59px
                           }
                         }
 

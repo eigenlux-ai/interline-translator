@@ -7,7 +7,6 @@ import "blocks/input.elyx" as libInput
 import "screens/input/WriteError.elyx" as libWriteError
 
 export WritingPending = frame {
-  meta: {code: "src/dom/input/indicator.ts#InputHint"},
   left: 0px,
   top: 0px,
   width: 1120px,

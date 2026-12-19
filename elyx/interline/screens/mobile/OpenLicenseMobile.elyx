@@ -13,9 +13,6 @@ import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
 
 export OpenLicenseMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/AboutSettings.tsx#AboutSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,

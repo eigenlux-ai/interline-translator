@@ -6,20 +6,16 @@ import "screens/options/Subtitles.elyx" as libSubtitles
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "screens/options/Glossary/Terms.elyx" as libTerms
 import "controls/fields.elyx" as libFields
-import "resources/assets/plus.svg" as artPlus
 import "screens/options/Glossary/Presets.elyx" as libPresets
 import "screens/options/Glossary/EmptySet.elyx" as libEmptySet
 
 export Glossary = frame {
-  meta: {
-    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -238,96 +234,46 @@ export Glossary = frame {
               children: inputInput,
 
               inputInput = frame : libFields.textField {
+                props: {placeholder: "例如：AI 术语集、建筑术语集"},
                 left: 0px,
                 top: 0px,
                 width: 590px,
                 connections[0].label: "输入名称并新建",
-                connections[0].target: libEmptySet.EmptySet,
-
-                value {
-                  contents: "例如：AI 术语集、建筑术语集",
-                  font-family: metric.family.ui
-                }
+                connections[0].target: libEmptySet.EmptySet
               }
             }
           }
 
-          createSet = frame {
+          createSet = frame : libButtons.disabledAction {
+            props: {
+              disabled: .true,
+              label: "新建术语集",
+              plus: .true,
+              variant: "light"
+            },
             left: 600px,
             top: 21.7px,
             width: 124px,
-            height: 36px,
-            fill: color.ui.disabled,
-            corner-radius: metric.radius.sm,
-            overflow: .clip,
-            children: buttonInner,
-
-            buttonInner = frame {
-              left: 13px,
-              top: 1px,
-              width: 92px,
-              height: 34px,
-              layout: {
-                stack: {align-items: .center, item-gap: metric.space.small}
-              },
-              children: [buttonSection, buttonLabel],
-
-              buttonSection = frame {
-                width: 12px,
-                height: 12px,
-                layout: {stack: {align-items: .center}},
-                children: glyph,
-
-                glyph = asset {
-                  width: 12px,
-                  height: 12px,
-                  fill: color.ui.faint,
-                  contents: artPlus
-                }
-              }
-
-              buttonLabel = frame {
-                width: 70px,
-                height: 34px,
-                children: label,
-
-                label = text {
-                  left: 0px,
-                  top: 8.5px,
-                  fill: color.ui.faint,
-                  contents: "新建术语集",
-                  font-size: metric.size.sm,
-                  font-family: metric.family.ui,
-                  font-style: "Semibold",
-                  line-height: 1.18
-                }
-              }
-            }
+            height: 36px
           }
 
           glossaryPresets = frame : libButtons.outlineAction {
+            props: {
+              label: "预设术语集（英译简中）",
+              size: "sm",
+              variant: "default"
+            },
             left: 734px,
             top: 21.7px,
             width: 192px,
-            padding-left: 0px,
-            padding-right: 0px,
-            connections[0].target: libPresets.Presets,
-
-            label {
-              contents: "预设术语集（英译简中）"
-            }
+            connections[0].target: libPresets.Presets
           }
 
           glossaryImport = frame : libButtons.outlineAction {
+            props: {label: "导入术语集", size: "sm", variant: "default"},
             left: 936px,
             top: 21.7px,
-            width: 108px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "导入术语集"
-            }
+            width: 108px
           }
         }
 
@@ -394,143 +340,35 @@ export Glossary = frame {
               },
               children: [button, button2, button3],
 
-              button = frame {
+              button = frame : libButtons.smallLightAction {
+                props: {
+                  label: "+ 计算机与 AI（英译简中）",
+                  size: "xs",
+                  variant: "light"
+                },
                 width: 176.45px,
                 height: 30px,
-                fill: color.ui.accentLight,
-                corner-radius: metric.radius.sm,
-                overflow: .clip,
-                connections: {target: libTerms.Terms},
-                children: buttonInner,
-
-                buttonInner = frame {
-                  left: 15px,
-                  top: 9px,
-                  width: 146.45px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: buttonLabel,
-
-                  buttonLabel = frame {
-                    width: 146.45px,
-                    height: 12px,
-                    children: [label, label2],
-
-                    label = text {
-                      left: 0px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "+ ",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-
-                    label2 = text {
-                      left: 11.08px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "计算机与 AI（英译简中）",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.17
-                    }
-                  }
-                }
+                connections[0].target: libTerms.Terms
               }
 
-              button2 = frame {
+              button2 = frame : libButtons.smallLightAction {
+                props: {
+                  label: "+ 金融与商贸（英译简中）",
+                  size: "xs",
+                  variant: "light"
+                },
                 width: 173.09px,
-                height: 30px,
-                fill: color.ui.accentLight,
-                corner-radius: metric.radius.sm,
-                overflow: .clip,
-                children: buttonInner,
-
-                buttonInner = frame {
-                  left: 15px,
-                  top: 9px,
-                  width: 143.09px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: buttonLabel,
-
-                  buttonLabel = frame {
-                    width: 143.09px,
-                    height: 12px,
-                    children: [label, label2],
-
-                    label = text {
-                      left: 0px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "+ ",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-
-                    label2 = text {
-                      left: 11.09px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "金融与商贸（英译简中）",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.17
-                    }
-                  }
-                }
+                height: 30px
               }
 
-              button3 = frame {
+              button3 = frame : libButtons.smallLightAction {
+                props: {
+                  label: "+ 医学与临床（英译简中）",
+                  size: "xs",
+                  variant: "light"
+                },
                 width: 173.09px,
-                height: 30px,
-                fill: color.ui.accentLight,
-                corner-radius: metric.radius.sm,
-                overflow: .clip,
-                children: buttonInner,
-
-                buttonInner = frame {
-                  left: 15px,
-                  top: 9px,
-                  width: 143.09px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: buttonLabel,
-
-                  buttonLabel = frame {
-                    width: 143.09px,
-                    height: 12px,
-                    children: [label, label2],
-
-                    label = text {
-                      left: 0px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "+ ",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-
-                    label2 = text {
-                      left: 11.08px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "医学与临床（英译简中）",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.17
-                    }
-                  }
-                }
+                height: 30px
               }
             }
           }

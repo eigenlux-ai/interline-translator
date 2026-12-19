@@ -2,18 +2,17 @@ import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "blocks/navigation.elyx" as libNavigation
 import "screens/options/Subtitles.elyx" as libSubtitles
+import "controls/segments.elyx" as libSegments
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
-import "resources/assets/selectArrows.svg" as artSelectArrows
-import "controls/segments.elyx" as libSegments
 import "screens/options/General/Languages.elyx" as libLanguages
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "resources/assets/modelStatus.svg" as artModelStatus
@@ -21,9 +20,6 @@ import "blocks/style-preview.elyx" as libStylePreview
 import "screens/options/General/InputLanguages.elyx" as libInputLanguages
 
 export General = frame {
-  meta: {
-    code: "src/react-app/components/settings/GeneralSettings.tsx#GeneralSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -318,11 +314,8 @@ export General = frame {
                     }
 
                     inputWrapper = frame : libFields.selectField {
-                      width: 251.17px,
-
-                      value {
-                        contents: "中文 (简体)"
-                      }
+                      props: {value: "中文 (简体)"},
+                      width: 251.17px
                     }
                   }
                 }
@@ -375,14 +368,11 @@ export General = frame {
                   }
 
                   inputWrapper = frame : libFields.selectField {
+                    props: {value: "跟随目标语言"},
                     left: 0px,
                     top: 47.7px,
                     width: 518.34px,
-                    connections[0].target: libEnglishSettings.EnglishSettings,
-
-                    value {
-                      contents: "跟随目标语言"
-                    }
+                    connections[0].target: libEnglishSettings.EnglishSettings
                   }
                 }
 
@@ -434,14 +424,10 @@ export General = frame {
                   }
 
                   inputWrapper = frame : libFields.selectField {
+                    props: {value: "Google Translate (free)"},
                     left: 0px,
                     top: 47.69px,
-                    width: 518.34px,
-
-                    value {
-                      contents: "Google Translate (free)",
-                      font-family: metric.family.latin
-                    }
+                    width: 518.34px
                   }
                 }
 
@@ -646,67 +632,12 @@ export General = frame {
                     }
                   }
 
-                  inputWrapper = frame {
+                  inputWrapper = frame : libFields.multiSelectField {
+                    props: {placeholder: "无"},
                     left: 0px,
                     top: 47.69px,
                     width: 518.34px,
-                    height: metric.control.height,
-                    children: [inputInput, inputSection],
-
-                    inputInput = frame {
-                      left: 0px,
-                      top: 0px,
-                      width: 518.34px,
-                      height: metric.control.height,
-                      fill: color.ui.control,
-                      border: color.ui.border,
-                      corner-radius: metric.radius.sm,
-                      overflow: .clip,
-                      children: multiSelectPillsList,
-
-                      multiSelectPillsList = frame {
-                        left: 13px,
-                        top: 6.5px,
-                        width: 470.34px,
-                        height: 22.4px,
-                        layout: {stack: {align-items: .center}},
-                        children: multiSelectInputField,
-
-                        multiSelectInputField = frame {
-                          width: 470.34px,
-                          height: 22.4px,
-                          children: value,
-
-                          value = text {
-                            left: 0px,
-                            top: 2.8px,
-                            fill: color.ui.faint,
-                            contents: "无",
-                            font-size: metric.size.sm,
-                            font-family: metric.family.ui,
-                            font-style: "Regular",
-                            line-height: 1.2
-                          }
-                        }
-                      }
-                    }
-
-                    inputSection = frame {
-                      left: 483.34px,
-                      top: 1px,
-                      width: 34px,
-                      height: 34px,
-                      layout: {stack: {align-items: .center}},
-                      padding: [0px, 0px, 0px, metric.space.xs],
-                      children: glyph,
-
-                      glyph = asset {
-                        width: 18px,
-                        height: 18px,
-                        fill: color.ui.soft,
-                        contents: artSelectArrows
-                      }
-                    }
+                    height: metric.control.height
                   }
                 }
               }
@@ -942,15 +873,11 @@ export General = frame {
                     }
 
                     inputWrapper = frame : libFields.selectField {
+                      props: {value: "English"},
                       left: 0px,
                       top: 65.7px,
                       width: 160px,
-                      connections[0].target: libInputLanguages.InputLanguages,
-
-                      value {
-                        contents: "English",
-                        font-family: metric.family.latin
-                      }
+                      connections[0].target: libInputLanguages.InputLanguages
                     }
                   }
 
@@ -1067,13 +994,12 @@ export General = frame {
                 }
 
                 downloadModel = frame : libButtons.compactSubtleAction {
-                  width: 74px,
-                  padding-left: 0px,
-                  padding-right: 0px,
-
-                  label {
-                    contents: "下载模型"
-                  }
+                  props: {
+                    label: "下载模型",
+                    size: "compact-sm",
+                    variant: "subtle"
+                  },
+                  width: 74px
                 }
               }
             }
@@ -1257,18 +1183,7 @@ export General = frame {
                     }
                   }
 
-                  simpleGrid = frame {
-                    width: 445.66px,
-                    height: 115.49px,
-                    layout: {
-                      stack: {align-items: .center, item-gap: metric.space.sm}
-                    },
-                    children: [choice, choice2],
-
-                    choice = frame : libStylePreview.kaiPreview {}
-
-                    choice2 = frame : libStylePreview.inheritPreview {}
-                  }
+                  simpleGrid = frame : libStylePreview.fontPreview {}
                 }
 
                 stack2 = frame {

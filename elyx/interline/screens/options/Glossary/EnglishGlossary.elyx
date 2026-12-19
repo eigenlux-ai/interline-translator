@@ -3,7 +3,6 @@ import "tokens/metrics.elyx" as metric
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/buttons.elyx" as libButtons
 import "controls/fields.elyx" as libFields
-import "resources/assets/plus.svg" as artPlus
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
 import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
 import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
@@ -14,9 +13,6 @@ import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
 import "blocks/navigation-english.elyx" as libNavigationEnglish
 
 export EnglishGlossary = frame {
-  meta: {
-    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -231,96 +227,43 @@ export EnglishGlossary = frame {
               children: inputInput,
 
               inputInput = frame : libFields.textField {
+                props: {placeholder: "e.g. AI terms, Architecture terms"},
                 left: 0px,
                 top: 0px,
-                width: 433.78px,
-
-                value {
-                  contents: "e.g. AI terms, Architecture terms"
-                }
+                width: 433.78px
               }
             }
           }
 
-          newSet = frame {
+          newSet = frame : libButtons.disabledAction {
+            props: {
+              disabled: .true,
+              label: "New set",
+              plus: .true,
+              variant: "light"
+            },
             left: 443.78px,
             top: 21.7px,
             width: 108.55px,
-            height: 36px,
-            fill: color.ui.disabled,
-            corner-radius: metric.radius.sm,
-            overflow: .clip,
-            children: buttonInner,
-
-            buttonInner = frame {
-              left: 13px,
-              top: 1px,
-              width: 76.55px,
-              height: 34px,
-              layout: {
-                stack: {align-items: .center, item-gap: metric.space.small}
-              },
-              children: [buttonSection, buttonLabel],
-
-              buttonSection = frame {
-                width: 12px,
-                height: 12px,
-                layout: {stack: {align-items: .center}},
-                children: glyph,
-
-                glyph = asset {
-                  width: 12px,
-                  height: 12px,
-                  fill: color.ui.faint,
-                  contents: artPlus
-                }
-              }
-
-              buttonLabel = frame {
-                width: 54.55px,
-                height: 34px,
-                children: label,
-
-                label = text {
-                  left: 0px,
-                  top: 8.5px,
-                  fill: color.ui.faint,
-                  contents: "New set",
-                  font-size: metric.size.sm,
-                  font-family: metric.family.latin,
-                  font-style: "Bold",
-                  line-height: 1.18
-                }
-              }
-            }
+            height: 36px
           }
 
           presetGlossariesEn = frame : libButtons.outlineAction {
+            props: {
+              label: "Preset glossaries (English → Simplified Chinese)",
+              size: "sm",
+              variant: "default"
+            },
             left: 562.33px,
             top: 21.7px,
-            width: 363.96px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "Preset glossaries (English → Simplified Chinese)",
-              font-family: metric.family.latin,
-              font-style: "Bold"
-            }
+            width: 363.96px
           }
 
           importSet = frame : libButtons.outlineAction {
+            props: {label: "Import set", size: "sm", variant: "default"},
             left: 936.29px,
             top: 21.7px,
-            width: 107.71px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "Import set",
-              font-family: metric.family.latin,
-              font-style: "Bold"
-            }
+            width: 107.71px
           }
         }
 
@@ -384,148 +327,40 @@ export EnglishGlossary = frame {
               height: 70px,
               children: [button, button2, button3],
 
-              button = frame {
+              button = frame : libButtons.smallLightAction {
+                props: {
+                  label: "+ Computing & AI (English → Simplified Chinese)",
+                  size: "xs",
+                  variant: "light"
+                },
                 left: 0px,
                 top: 0px,
                 width: 317.16px,
-                height: 30px,
-                fill: color.ui.accentLight,
-                corner-radius: metric.radius.sm,
-                overflow: .clip,
-                children: buttonInner,
-
-                buttonInner = frame {
-                  left: 15px,
-                  top: 9px,
-                  width: 287.16px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: buttonLabel,
-
-                  buttonLabel = frame {
-                    width: 287.16px,
-                    height: 12px,
-                    children: [label, label2],
-
-                    label = text {
-                      left: 0px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "+ ",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-
-                    label2 = text {
-                      left: 11.09px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "Computing & AI (English → Simplified Chinese)",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-                  }
-                }
+                height: 30px
               }
 
-              button2 = frame {
+              button2 = frame : libButtons.smallLightAction {
+                props: {
+                  label: "+ Finance & business (English → Simplified Chinese)",
+                  size: "xs",
+                  variant: "light"
+                },
                 left: 327.16px,
                 top: 0px,
                 width: 338.5px,
-                height: 30px,
-                fill: color.ui.accentLight,
-                corner-radius: metric.radius.sm,
-                overflow: .clip,
-                children: buttonInner,
-
-                buttonInner = frame {
-                  left: 15px,
-                  top: 9px,
-                  width: 308.5px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: buttonLabel,
-
-                  buttonLabel = frame {
-                    width: 308.5px,
-                    height: 12px,
-                    children: [label, label2],
-
-                    label = text {
-                      left: 0px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "+ ",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-
-                    label2 = text {
-                      left: 11.08px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "Finance & business (English → Simplified Chinese)",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-                  }
-                }
+                height: 30px
               }
 
-              button3 = frame {
+              button3 = frame : libButtons.smallLightAction {
+                props: {
+                  label: "+ Medicine & clinical practice (English → Simplified Chinese)",
+                  size: "xs",
+                  variant: "light"
+                },
                 left: 0px,
                 top: 40px,
                 width: 386.63px,
-                height: 30px,
-                fill: color.ui.accentLight,
-                corner-radius: metric.radius.sm,
-                overflow: .clip,
-                children: buttonInner,
-
-                buttonInner = frame {
-                  left: 15px,
-                  top: 9px,
-                  width: 356.63px,
-                  height: 12px,
-                  layout: {stack: {align-items: .center}},
-                  children: buttonLabel,
-
-                  buttonLabel = frame {
-                    width: 356.63px,
-                    height: 12px,
-                    children: [label, label2],
-
-                    label = text {
-                      left: 0px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "+ ",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-
-                    label2 = text {
-                      left: 11.09px,
-                      top: -1px,
-                      fill: color.ui.actionText,
-                      contents: "Medicine & clinical practice (English → Simplified Chinese)",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.17
-                    }
-                  }
-                }
+                height: 30px
               }
             }
           }

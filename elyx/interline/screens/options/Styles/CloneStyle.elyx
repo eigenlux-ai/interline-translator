@@ -3,9 +3,6 @@ import "screens/options/Styles.elyx" as libStyles
 import "blocks/dialogs.elyx" as libDialogs
 
 export CloneStyle = frame {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

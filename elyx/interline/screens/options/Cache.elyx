@@ -3,21 +3,18 @@ import "tokens/metrics.elyx" as metric
 import "blocks/navigation.elyx" as libNavigation
 import "screens/options/General.elyx" as libGeneral
 import "screens/options/Subtitles.elyx" as libSubtitles
+import "controls/segments.elyx" as libSegments
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
-import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
-import "controls/segments.elyx" as libSegments
 import "screens/options/Cache/CachePolicy.elyx" as libCachePolicy
 
 export Cache = frame {
-  meta: {
-    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -413,13 +410,13 @@ export Cache = frame {
               }
 
               cacheClear = frame : libButtons.disabledAction {
-                width: 66px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "清除"
-                }
+                props: {
+                  disabled: .true,
+                  label: "清除",
+                  size: "sm",
+                  variant: "light"
+                },
+                width: 66px
               }
             }
           }
@@ -505,13 +502,13 @@ export Cache = frame {
               }
 
               cacheClear = frame : libButtons.disabledAction {
-                width: 66px,
-                padding-left: 0px,
-                padding-right: 0px,
-
-                label {
-                  contents: "清除"
-                }
+                props: {
+                  disabled: .true,
+                  label: "清除",
+                  size: "sm",
+                  variant: "light"
+                },
+                width: 66px
               }
             }
           }
@@ -525,13 +522,14 @@ export Cache = frame {
           children: cacheClearAll,
 
           cacheClearAll = frame : libButtons.disabledAction {
-            width: 122px,
-            padding-left: 0px,
-            padding-right: 0px,
-
-            label {
-              contents: "清除全部缓存"
-            }
+            props: {
+              danger: .true,
+              disabled: .true,
+              label: "清除全部缓存",
+              size: "sm",
+              variant: "subtle"
+            },
+            width: 122px
           }
         }
       }

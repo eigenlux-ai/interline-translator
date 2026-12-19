@@ -2,9 +2,6 @@ import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 
 export bilingual = frame {
-  meta: {
-    code: "src/react-app/apps/video-subtitles/renderer.tsx#PlayerSubtitles"
-  },
   left: 0px,
   top: 0px,
   width: 1008px,

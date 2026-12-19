@@ -12,9 +12,6 @@ import "blocks/navigation-tablet.elyx" as libNavigationTablet
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
 
 export TabletAbout = frame {
-  meta: {
-    code: "src/react-app/components/settings/AboutSettings.tsx#AboutSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1024px,

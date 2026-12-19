@@ -5,9 +5,6 @@ import "controls/buttons.elyx" as libButtons
 import "screens/mobile/ResetDoneMobile.elyx" as libResetDoneMobile
 
 export ResetPromptMobile = frame {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 0px,
   width: 390px,
@@ -118,25 +115,20 @@ export ResetPromptMobile = frame {
         children: [cancel, backupResetConfirm],
 
         cancel = frame : libButtons.compactOutlineAction {
+          props: {label: "取消", size: "compact-sm", variant: "default"},
           width: 46px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libBackupMobile.BackupMobile,
-
-          label {
-            contents: "取消"
-          }
+          connections[0].target: libBackupMobile.BackupMobile
         }
 
         backupResetConfirm = frame : libButtons.compactDestructiveAction {
+          props: {
+            danger: .true,
+            label: "确认恢复默认",
+            size: "compact-sm",
+            variant: "filled"
+          },
           width: 102px,
-          padding-left: 0px,
-          padding-right: 0px,
-          connections[0].target: libResetDoneMobile.ResetDoneMobile,
-
-          label {
-            contents: "确认恢复默认"
-          }
+          connections[0].target: libResetDoneMobile.ResetDoneMobile
         }
       }
     }

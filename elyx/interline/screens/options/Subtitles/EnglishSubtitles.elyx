@@ -1,8 +1,9 @@
+import "controls/segments.elyx" as libSegments
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
-import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "controls/buttons.elyx" as libButtons
+import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
 import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
@@ -15,9 +16,6 @@ import "screens/options/About/EnglishAbout.elyx" as libEnglishAbout
 import "blocks/navigation-english.elyx" as libNavigationEnglish
 
 export EnglishSubtitles = frame {
-  meta: {
-    code: "src/react-app/components/settings/VideoSubtitleSettings.tsx#VideoSubtitleSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
@@ -428,14 +426,10 @@ export EnglishSubtitles = frame {
                 }
 
                 inputWrapper = frame : libFields.selectField {
+                  props: {value: "Follow global settings"},
                   left: 0px,
                   top: 47.7px,
-                  width: 514px,
-
-                  value {
-                    contents: "Follow global settings",
-                    font-family: metric.family.latin
-                  }
+                  width: 514px
                 }
               }
 
@@ -483,14 +477,10 @@ export EnglishSubtitles = frame {
                 }
 
                 inputWrapper = frame : libFields.selectField {
+                  props: {value: "Follow global settings"},
                   left: 0px,
                   top: 47.7px,
-                  width: 514px,
-
-                  value {
-                    contents: "Follow global settings",
-                    font-family: metric.family.latin
-                  }
+                  width: 514px
                 }
               }
             }
@@ -554,157 +544,10 @@ export EnglishSubtitles = frame {
             }
           }
 
-          displayLayer = frame {
+          displayLayer = frame : libSegments.subtitleMode {
+            props: {group: "subtitles", locale: "en", selected: 2},
             width: 1044px,
-            height: 37.7px,
-            fill: color.ui.track,
-            border: color.ui.trackBorder,
-            corner-radius: metric.radius.md,
-            overflow: .clip,
-            children: [
-              segmentedControlIndicator,
-              segmentedControlControl,
-              segmentedControlControl2,
-              segmentedControlControl3
-            ],
-
-            segmentedControlIndicator = frame {
-              left: 694.34px,
-              top: 5.04px,
-              width: 344.66px,
-              height: 27.91px,
-              fill: color.ui.selected,
-              shadow: [
-                {
-                  drop-shadow: {
-                    color: rgb(30.1961%, 20%, 10.1961%, 3.9216%),
-                    offset: point(0px, 1px),
-                    blur-radius: 2px,
-                    spread: 0px
-                  }
-                },
-                {
-                  drop-shadow: {
-                    color: rgb(33.3333%, 20%, 13.3333%, 5.8824%),
-                    offset: point(0px, 1px),
-                    blur-radius: 3px,
-                    spread: 0px
-                  }
-                }
-              ],
-              corner-radius: 5px
-            }
-
-            segmentedControlControl = frame {
-              left: 5px,
-              top: 5px,
-              width: 344.66px,
-              height: 27.7px,
-              children: originalOnly,
-
-              originalOnly = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.66px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 129.92px,
-                  top: 5.5px,
-                  width: 84.82px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.gloss,
-                    contents: "Original only",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
-
-            segmentedControlControl2 = frame {
-              left: 349.66px,
-              top: 5px,
-              width: 344.67px,
-              height: 27.7px,
-              children: translationOnly,
-
-              translationOnly = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.67px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 118.65px,
-                  top: 5.5px,
-                  width: 107.37px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.gloss,
-                    contents: "Translation only",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
-
-            segmentedControlControl3 = frame {
-              left: 694.34px,
-              top: 5px,
-              width: 344.66px,
-              height: 27.7px,
-              children: bilingual,
-
-              bilingual = frame {
-                left: 0px,
-                top: 0px,
-                width: 344.66px,
-                height: 27.7px,
-                corner-radius: 5px,
-                overflow: .clip,
-                children: segmentedControlInnerLabel,
-
-                segmentedControlInnerLabel = frame {
-                  left: 143.42px,
-                  top: 5.5px,
-                  width: 57.82px,
-                  height: 16.5px,
-                  children: label,
-
-                  label = text {
-                    left: 0px,
-                    top: 0px,
-                    fill: color.ui.accentInk,
-                    contents: "Bilingual",
-                    font-size: metric.size.sm,
-                    font-family: metric.family.latin,
-                    font-style: "Bold",
-                    line-height: 1.18
-                  }
-                }
-              }
-            }
+            height: 37.7px
           }
 
           languageOrder = frame {
@@ -731,12 +574,8 @@ export EnglishSubtitles = frame {
             }
 
             inputWrapper = frame : libFields.selectField {
-              width: 1044px,
-
-              value {
-                contents: "Translation below original",
-                font-family: metric.family.latin
-              }
+              props: {value: "Translation below original"},
+              width: 1044px
             }
           }
 
@@ -776,86 +615,10 @@ export EnglishSubtitles = frame {
                   }
                 }
 
-                inputWrapper = frame {
+                inputWrapper = frame : libFields.preferenceNumberField {
+                  props: {allowDecimal: .false, max: 64, min: 12, value: 22},
                   width: 337.33px,
-                  height: metric.control.height,
-                  children: [inputInput, inputSection],
-
-                  inputInput = frame {
-                    left: 0px,
-                    top: 0px,
-                    width: 337.33px,
-                    height: metric.control.height,
-                    fill: color.ui.control,
-                    border: color.ui.border,
-                    corner-radius: metric.radius.sm,
-                    children: value,
-
-                    value = text {
-                      left: 13px,
-                      top: 9.6px,
-                      fill: color.ui.ink,
-                      contents: "22",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.latin,
-                      font-style: "Regular",
-                      line-height: 1.2
-                    }
-                  }
-
-                  inputSection = frame {
-                    left: 312.33px,
-                    top: 1px,
-                    width: 24px,
-                    height: 34px,
-                    layout: {stack: {align-items: .center}},
-                    padding: [0px, 0px, 0px, 0.2px],
-                    children: numberInputControls,
-
-                    numberInputControls = frame {
-                      width: 23.8px,
-                      height: 34px,
-                      layout: {
-                        stack: {direction: .column, align-items: .center}
-                      },
-                      children: [numberInputControl, numberInputControl2],
-
-                      numberInputControl = frame {
-                        width: 23.8px,
-                        height: 17px,
-                        layout: {stack: {align-items: .center}},
-                        border: {color: color.ui.border, sides: .left},
-                        corner-radius: [0px, 5px, 0px, 0px],
-                        padding: [0px, 0px, 0px, 5.4px],
-                        children: glyph,
-
-                        glyph = asset {
-                          width: 14px,
-                          height: 14px,
-                          transform: [-1, 0, 14, 0, -1, 14],
-                          fill: color.ui.ink,
-                          contents: artNumberInputControl
-                        }
-                      }
-
-                      numberInputControl2 = frame {
-                        width: 23.8px,
-                        height: 17px,
-                        layout: {stack: {align-items: .center}},
-                        border: {color: color.ui.border, sides: .left},
-                        corner-radius: [0px, 0px, 5px, 0px],
-                        padding: [0px, 0px, 0px, 5.4px],
-                        children: glyph,
-
-                        glyph = asset {
-                          width: 14px,
-                          height: 14px,
-                          fill: color.ui.ink,
-                          contents: artNumberInputControl
-                        }
-                      }
-                    }
-                  }
+                  height: metric.control.height
                 }
               }
 
@@ -882,86 +645,10 @@ export EnglishSubtitles = frame {
                   }
                 }
 
-                inputWrapper = frame {
+                inputWrapper = frame : libFields.preferenceNumberField {
+                  props: {max: 60, min: 0, value: 10},
                   width: 337.34px,
-                  height: metric.control.height,
-                  children: [inputInput, inputSection],
-
-                  inputInput = frame {
-                    left: 0px,
-                    top: 0px,
-                    width: 337.34px,
-                    height: metric.control.height,
-                    fill: color.ui.control,
-                    border: color.ui.border,
-                    corner-radius: metric.radius.sm,
-                    children: value,
-
-                    value = text {
-                      left: 13px,
-                      top: 9.6px,
-                      fill: color.ui.ink,
-                      contents: "10",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.latin,
-                      font-style: "Regular",
-                      line-height: 1.2
-                    }
-                  }
-
-                  inputSection = frame {
-                    left: 312.33px,
-                    top: 1px,
-                    width: 24px,
-                    height: 34px,
-                    layout: {stack: {align-items: .center}},
-                    padding: [0px, 0px, 0px, 0.21px],
-                    children: numberInputControls,
-
-                    numberInputControls = frame {
-                      width: 23.8px,
-                      height: 34px,
-                      layout: {
-                        stack: {direction: .column, align-items: .center}
-                      },
-                      children: [numberInputControl, numberInputControl2],
-
-                      numberInputControl = frame {
-                        width: 23.8px,
-                        height: 17px,
-                        layout: {stack: {align-items: .center}},
-                        border: {color: color.ui.border, sides: .left},
-                        corner-radius: [0px, 5px, 0px, 0px],
-                        padding: [0px, 0px, 0px, 5.4px],
-                        children: glyph,
-
-                        glyph = asset {
-                          width: 14px,
-                          height: 14px,
-                          transform: [-1, 0, 14, 0, -1, 14],
-                          fill: color.ui.ink,
-                          contents: artNumberInputControl
-                        }
-                      }
-
-                      numberInputControl2 = frame {
-                        width: 23.8px,
-                        height: 17px,
-                        layout: {stack: {align-items: .center}},
-                        border: {color: color.ui.border, sides: .left},
-                        corner-radius: [0px, 0px, 5px, 0px],
-                        padding: [0px, 0px, 0px, 5.4px],
-                        children: glyph,
-
-                        glyph = asset {
-                          width: 14px,
-                          height: 14px,
-                          fill: color.ui.ink,
-                          contents: artNumberInputControl
-                        }
-                      }
-                    }
-                  }
+                  height: metric.control.height
                 }
               }
 
@@ -988,86 +675,16 @@ export EnglishSubtitles = frame {
                   }
                 }
 
-                inputWrapper = frame {
+                inputWrapper = frame : libFields.preferenceNumberField {
+                  props: {
+                    decimalScale: 2,
+                    max: 1,
+                    min: 0,
+                    step: 0.05,
+                    value: 0.75
+                  },
                   width: 337.34px,
-                  height: metric.control.height,
-                  children: [inputInput, inputSection],
-
-                  inputInput = frame {
-                    left: 0px,
-                    top: 0px,
-                    width: 337.34px,
-                    height: metric.control.height,
-                    fill: color.ui.control,
-                    border: color.ui.border,
-                    corner-radius: metric.radius.sm,
-                    children: value,
-
-                    value = text {
-                      left: 13px,
-                      top: 9.6px,
-                      fill: color.ui.ink,
-                      contents: "0.75",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.latin,
-                      font-style: "Regular",
-                      line-height: 1.2
-                    }
-                  }
-
-                  inputSection = frame {
-                    left: 312.34px,
-                    top: 1px,
-                    width: 24px,
-                    height: 34px,
-                    layout: {stack: {align-items: .center}},
-                    padding: [0px, 0px, 0px, 0.2px],
-                    children: numberInputControls,
-
-                    numberInputControls = frame {
-                      width: 23.8px,
-                      height: 34px,
-                      layout: {
-                        stack: {direction: .column, align-items: .center}
-                      },
-                      children: [numberInputControl, numberInputControl2],
-
-                      numberInputControl = frame {
-                        width: 23.8px,
-                        height: 17px,
-                        layout: {stack: {align-items: .center}},
-                        border: {color: color.ui.border, sides: .left},
-                        corner-radius: [0px, 5px, 0px, 0px],
-                        padding: [0px, 0px, 0px, 5.4px],
-                        children: glyph,
-
-                        glyph = asset {
-                          width: 14px,
-                          height: 14px,
-                          transform: [-1, 0, 14, 0, -1, 14],
-                          fill: color.ui.ink,
-                          contents: artNumberInputControl
-                        }
-                      }
-
-                      numberInputControl2 = frame {
-                        width: 23.8px,
-                        height: 17px,
-                        layout: {stack: {align-items: .center}},
-                        border: {color: color.ui.border, sides: .left},
-                        corner-radius: [0px, 0px, 5px, 0px],
-                        padding: [0px, 0px, 0px, 5.4px],
-                        children: glyph,
-
-                        glyph = asset {
-                          width: 14px,
-                          height: 14px,
-                          fill: color.ui.ink,
-                          contents: artNumberInputControl
-                        }
-                      }
-                    }
-                  }
+                  height: metric.control.height
                 }
               }
             }
@@ -1202,40 +819,27 @@ export EnglishSubtitles = frame {
             children: [exportSubtitleDiagn, manageCache, restoreVideoSubtitl],
 
             exportSubtitleDiagn = frame : libButtons.outlineAction {
-              width: 218.92px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                contents: "Export subtitle diagnostics",
-                font-family: metric.family.latin,
-                font-style: "Bold"
-              }
+              props: {
+                label: "Export subtitle diagnostics",
+                size: "sm",
+                variant: "default"
+              },
+              width: 218.92px
             }
 
             manageCache = frame : libButtons.lightAction {
+              props: {label: "Manage cache", size: "sm", variant: "light"},
               width: 135.52px,
-              padding-left: 0px,
-              padding-right: 0px,
-              connections[0].target: libEnglishCache.EnglishCache,
-
-              label {
-                contents: "Manage cache",
-                font-family: metric.family.latin,
-                font-style: "Bold"
-              }
+              connections[0].target: libEnglishCache.EnglishCache
             }
 
             restoreVideoSubtitl = frame : libButtons.outlineAction {
-              width: 243.79px,
-              padding-left: 0px,
-              padding-right: 0px,
-
-              label {
-                contents: "Restore video subtitle settings",
-                font-family: metric.family.latin,
-                font-style: "Bold"
-              }
+              props: {
+                label: "Restore video subtitle settings",
+                size: "sm",
+                variant: "default"
+              },
+              width: 243.79px
             }
           }
         }

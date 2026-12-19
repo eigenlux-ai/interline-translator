@@ -3,9 +3,9 @@ import "tokens/metrics.elyx" as metric
 import "screens/options/Glossary/Terms.elyx" as libTerms
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
+import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
-import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache/Cached.elyx" as libCached
 import "screens/options/Styles/SavedStyle.elyx" as libSavedStyle
 import "screens/options/Backup/ResetDone.elyx" as libResetDone
@@ -13,9 +13,6 @@ import "screens/options/Backup/ResetFailed.elyx" as libResetFailed
 
 @variants(includeCredentials, resetPreferences, removeCache, removeStyle)
 export removeGlossary = frame {
-  meta: {
-    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
-  },
   left: 0px,
   top: 0px,
   width: 240px,
@@ -101,25 +98,20 @@ export removeGlossary = frame {
       children: [cancel, deleteSet],
 
       cancel = frame : libButtons.compactOutlineAction {
+        props: {label: "取消", size: "compact-sm", variant: "default"},
         width: 46px,
-        padding-left: 0px,
-        padding-right: 0px,
-        connections[0].target: libTerms.Terms,
-
-        label {
-          contents: "取消"
-        }
+        connections[0].target: libTerms.Terms
       }
 
       deleteSet = frame : libButtons.compactDestructiveAction {
+        props: {
+          danger: .true,
+          label: "删除术语集",
+          size: "compact-sm",
+          variant: "filled"
+        },
         width: 88px,
-        padding-left: 0px,
-        padding-right: 0px,
-        connections[0].target: libGlossary.Glossary,
-
-        label {
-          contents: "删除术语集"
-        }
+        connections[0].target: libGlossary.Glossary
       }
     }
   }
@@ -135,9 +127,6 @@ export removeGlossary = frame {
 }
 
 export includeCredentials = frame : removeGlossary {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 396px,
   top: 0px,
   width: 280px,
@@ -214,20 +203,17 @@ export includeCredentials = frame : removeGlossary {
   }
 
   includeCredentialsBackupExportKeysConfirm3 = frame : libButtons.compactDestructiveAction {
-    width: 130px,
-    padding-left: 0px,
-    padding-right: 0px,
-
-    label {
-      contents: "确认包含凭据导出"
-    }
+    props: {
+      danger: .true,
+      label: "确认包含凭据导出",
+      size: "compact-sm",
+      variant: "filled"
+    },
+    width: 130px
   }
 }
 
 export resetPreferences = frame : removeGlossary {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 246px,
   width: 280px,
@@ -292,24 +278,21 @@ export resetPreferences = frame : removeGlossary {
   }
 
   resetPreferencesBackupResetConfirm2 = frame : libButtons.compactDestructiveAction {
+    props: {
+      danger: .true,
+      label: "确认恢复默认",
+      size: "compact-sm",
+      variant: "filled"
+    },
     width: 102px,
-    padding-left: 0px,
-    padding-right: 0px,
     connections[0].label: "恢复成功",
     connections[0].target: libResetDone.ResetDone,
     connections[1].label: "保存失败",
-    connections[1].target: libResetFailed.ResetFailed,
-
-    label {
-      contents: "确认恢复默认"
-    }
+    connections[1].target: libResetFailed.ResetFailed
   }
 }
 
 export removeCache = frame : removeGlossary {
-  meta: {
-    code: "src/react-app/components/settings/CacheSettings.tsx#CacheSettings"
-  },
   left: 396px,
   top: 246px,
 
@@ -343,21 +326,18 @@ export removeCache = frame : removeGlossary {
   }
 
   removeCacheCacheClearAll1 = frame : libButtons.compactDestructiveAction {
+    props: {
+      danger: .true,
+      label: "清除全部缓存",
+      size: "compact-sm",
+      variant: "filled"
+    },
     width: 102px,
-    padding-left: 0px,
-    padding-right: 0px,
-    connections[0].target: libCache.Cache,
-
-    label {
-      contents: "清除全部缓存"
-    }
+    connections[0].target: libCache.Cache
   }
 }
 
 export removeStyle = frame : removeGlossary {
-  meta: {
-    code: "src/react-app/components/settings/PromptStyleSettings.tsx#PromptStyleSettings"
-  },
   left: 0px,
   top: 492px,
 
@@ -391,9 +371,13 @@ export removeStyle = frame : removeGlossary {
   }
 
   removeStyleStylesDelete1 = frame : libButtons.compactDestructiveAction {
+    props: {
+      danger: .true,
+      label: "删除",
+      size: "compact-sm",
+      variant: "filled"
+    },
     width: 46px,
-    padding-left: 0px,
-    padding-right: 0px,
     connections[0].target: libStyles.Styles
   }
 }

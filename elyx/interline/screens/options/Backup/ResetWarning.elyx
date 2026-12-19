@@ -3,9 +3,6 @@ import "screens/options/Backup.elyx" as libBackup
 import "blocks/confirmations.elyx" as libConfirmations
 
 export ResetWarning = frame {
-  meta: {
-    code: "src/react-app/components/settings/BackupSettings.tsx#BackupSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

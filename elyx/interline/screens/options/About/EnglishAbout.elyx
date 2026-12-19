@@ -12,9 +12,6 @@ import "screens/options/Backup/EnglishBackup.elyx" as libEnglishBackup
 import "blocks/navigation-english.elyx" as libNavigationEnglish
 
 export EnglishAbout = frame {
-  meta: {
-    code: "src/react-app/components/settings/AboutSettings.tsx#AboutSettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,

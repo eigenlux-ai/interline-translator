@@ -4,9 +4,6 @@ import "screens/options/Glossary.elyx" as libGlossary
 import "screens/options/Glossary/Terms.elyx" as libTerms
 
 export Presets = frame {
-  meta: {
-    code: "src/react-app/components/settings/GlossarySettings.tsx#GlossarySettings"
-  },
   left: 0px,
   top: 0px,
   width: 1440px,
