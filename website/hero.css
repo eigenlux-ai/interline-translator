@@ -127,6 +127,8 @@
   }
   .language-switcher[open]::details-content {
     opacity: 1;
+    /* Make links focusable on the first frame. */
+    transition-property: opacity;
     transition-timing-function: var(--ease-out);
   }
   @media (scripting: none) {
