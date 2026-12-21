@@ -1,0 +1,133 @@
+export default {
+  lang: 'pt',
+  title: 'Interline — A web em dois idiomas',
+  description:
+    'Extensão de código aberto para Chrome e Firefox. Leia a tradução abaixo de cada parágrafo e traduza trechos selecionados ou rascunhos sem sair do campo.',
+  skip: 'Ir para o conteúdo',
+  nav: {
+    how: 'Exemplos',
+    engines: 'Motores',
+    faq: 'Dúvidas',
+    language: 'Idioma',
+    label: 'Navegação principal',
+    repo: 'GitHub',
+  },
+  installChrome: 'Para Chrome',
+  installFirefox: 'Para Firefox',
+  note: 'Grátis e de código aberto · Sem conta · Chrome 116+ e Firefox 140+ no computador',
+  mobileNote: 'Grátis e de código aberto · Sem conta\nNo computador · Chrome 116+ / Firefox 140+',
+  source: 'Ver código',
+  hero: {
+    eyebrow: 'TRADUTOR WEB DE CÓDIGO ABERTO',
+    title: 'Leia',
+    emphasis: 'em dois idiomas',
+    intro:
+      'Pressione Alt + T para ver a tradução abaixo de cada parágrafo.\nSe quiser só uma frase, selecione o trecho e clique no ícone de tradução.',
+    mobileIntro: 'Alt + T traduz a página. Para uma frase,\nselecione o texto e clique no ícone de tradução.',
+    explore: 'Ver exemplos',
+    benefits: ['Leitura bilíngue', 'Sem chave de API', 'Use sua própria IA'],
+    mobileBenefits: ['Leitura\nbilíngue', 'Sem chave\nde API', 'Sua própria\nIA'],
+    sample: {
+      name: 'ANOTAÇÕES',
+      mode: 'English → Português',
+      series: 'DO ALTO DA SERRA',
+      sourceLang: 'en',
+      title: 'Dusk in the valley',
+      original: 'At dusk, the wind died down. Only one window in the valley was lit.\nSmoke rose from the chimney.',
+      translation: 'Ao anoitecer, o vento acalmou. No vale, só uma janela estava iluminada.\nSubia fumaça da chaminé.',
+      mobileOriginal:
+        'At dusk, the wind died down. Only one window in the valley was lit. Smoke rose from the chimney.',
+      mobileTranslation:
+        'Ao anoitecer, o vento acalmou. No vale, só uma janela estava iluminada. Subia fumaça da chaminé.',
+    },
+  },
+  experienceLabel: '01 / EXEMPLOS',
+  experienceTitle: 'Três maneiras de traduzir',
+  experienceIntro: 'Fique na mesma página, sem copiar o texto para outra aba.',
+  tabs: [
+    {
+      label: 'Página',
+      title: 'Alterne os modos de leitura',
+      text: 'Leia os dois idiomas juntos ou mostre só o original ou só a tradução. Trocar de modo não envia uma nova solicitação de tradução.',
+      key: 'Alt + T',
+      hint: 'Ativar ou desativar a tradução da página',
+      alt: 'Interface real do Interline com a tradução abaixo de cada parágrafo do texto original',
+    },
+    {
+      label: 'Seleção',
+      title: 'Traduza uma palavra ou frase',
+      text: 'No cartão que se abre, você pode ler, copiar ou ouvir a tradução. Alguns motores de IA também oferecem notas de vocabulário.',
+      key: 'Selecione o texto',
+      hint: 'Clique no ícone de tradução',
+      alt: 'Cartão de tradução de seleção do Interline sobre uma página web',
+    },
+    {
+      label: 'Digitação',
+      title: 'Traduza o rascunho no próprio campo',
+      text: 'Ative a tradução em campos de texto e pressione a barra de espaço três vezes seguidas em um campo compatível para substituir o rascunho pela tradução. Você tem alguns segundos para desfazer a troca, e pode definir idiomas diferentes para ler e escrever.',
+      key: 'Espaço × 3',
+      hint: 'Traduzir o rascunho',
+      alt: 'Campo de texto no Interline com o rascunho traduzido e a opção de desfazer',
+    },
+  ],
+  screenshotNote: 'Captura da extensão · Texto de exemplo',
+  engineLabel: '02 / MOTORES DE TRADUÇÃO',
+  engineTitle: 'Google Tradutor\nou sua própria IA',
+  engineText:
+    'O Google Tradutor já vem pronto para usar. Com um serviço de IA, você personaliza a terminologia e o estilo.',
+  engineBasicLabel: 'GOOGLE TRADUTOR',
+  engineBasic: 'Sem chave de API',
+  engineBasicText: 'Instale o Interline e comece a traduzir.',
+  engineAILabel: 'SUA CHAVE DE API',
+  engineAI: 'Conecte seu serviço de IA',
+  engineAIText: 'Adicione sua chave de API para personalizar instruções, estilos de tradução e glossários.',
+  compatible:
+    'Também funciona com APIs compatíveis com OpenAI e Anthropic. Com a configuração adequada, você pode conectar serviços locais como o Ollama.',
+  cost: 'O motor integrado depende da sua conexão e da disponibilidade do serviço. Serviços de IA podem cobrar pelo uso da API, e a qualidade varia conforme o modelo e as configurações.',
+  trustLabel: '03 / CÓDIGO ABERTO E PRIVACIDADE',
+  trustTitle: 'Para onde vai o seu texto',
+  trust: [
+    [
+      'Licença MIT',
+      'O código-fonte é público. Você pode compilar e modificar o Interline ou contribuir com o projeto.',
+    ],
+    [
+      'Sem conta',
+      'O navegador guarda suas configurações e chaves de API. O Interline não coleta estatísticas de uso nem dados de telemetria.',
+    ],
+    [
+      'Envio direto',
+      'O navegador envia o texto diretamente ao provedor que você escolher. Com o motor integrado, quem recebe é o Google.',
+    ],
+  ],
+  privacy: 'Como os dados são tratados',
+  faqLabel: '04 / ANTES DE INSTALAR',
+  faqTitle: 'Dúvidas\nfrequentes',
+  faqs: [
+    [
+      'O Interline é gratuito?',
+      'Sim. O Interline é gratuito e de código aberto sob a licença MIT. O Google Tradutor integrado dispensa chave de API. Serviços de IA de terceiros podem cobrar pelo uso da API.',
+    ],
+    [
+      'Como começo a traduzir?',
+      'Instale o Interline pela Chrome Web Store ou pelo site de extensões do Firefox. Abra um artigo e use o botão flutuante, o menu do botão direito ou Alt + T. Clique no ícone do Interline na barra de ferramentas para escolher o idioma de leitura e o motor.',
+    ],
+    [
+      'Funciona em todas as páginas?',
+      'O Interline funciona no Chrome 116+ e no Firefox 140+ em computadores. Páginas restritas, como o gerenciador de extensões do navegador, não permitem tradução na página. Como o layout e os editores variam entre os sites, a compatibilidade não é garantida em todos os casos. Se encontrar algum problema, relate no GitHub.',
+    ],
+    [
+      'Quem recebe o texto da página?',
+      'As solicitações de tradução saem diretamente do navegador para o provedor escolhido, incluindo o Google no motor integrado. Recursos de IA podem incluir o título da página, trechos próximos e entradas do glossário como contexto. Ao ativar “Usar o contexto da página”, os primeiros 8.000 caracteres da página também são enviados. Cada provedor tem sua própria política de dados; veja os detalhes na política de privacidade.',
+    ],
+    [
+      'Posso mudar a aparência das traduções?',
+      'Sim. Escolha entre três modos de leitura, 10 estilos de tradução e tema claro ou escuro. Você também pode criar regras de tradução automática por site e importar ou exportar suas configurações. O arquivo JSON exportado inclui suas chaves de API, então mantenha-o em local seguro.',
+    ],
+  ],
+  closing: 'Experimente em um artigo',
+  closingText: 'Instale o Interline, abra um artigo em outro idioma e pressione Alt + T.',
+  footerTag: 'Extensão de código aberto para leitura bilíngue',
+  footer: ['Código-fonte', 'Relatar um problema', 'Política de privacidade'],
+  license: 'Licença MIT',
+};

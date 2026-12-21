@@ -1,54 +1,51 @@
-// Run in <head> before rendering so language selection happens before the page paints.
+// Run before paint. A dedicated locale URL is an explicit destination, while
+// the root also serves as the entry point for browser language negotiation.
 (() => {
-  const siteRoot = new URL('./', document.currentScript.src);
-  const storageKey = `interline:website-language:${siteRoot.pathname}`;
-  const current = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en';
+  const script = document.currentScript;
+  const root = new URL('./', script.src);
+  const storageKey = `interline:website-language:${root.pathname}`;
+  const current = script.dataset.locale;
+  const supported = new Set(script.dataset.locales.split(' '));
+
+  function resolveLocale(value) {
+    if (!value) return;
+    try {
+      const { language, region, script } = new Intl.Locale(value.replaceAll('_', '-'));
+      if (language === 'zh') {
+        const traditional = script ? script === 'Hant' : ['TW', 'HK', 'MO'].includes(region);
+        return traditional ? 'zh-TW' : 'zh';
+      }
+      if (supported.has(language)) return language;
+    } catch {
+      // Ignore invalid language tags and continue with the next preference.
+    }
+  }
+
   const url = new URL(window.location.href);
-  const isSupported = (value) => value === 'zh' || value === 'en';
-  const explicit = url.searchParams.get('lang');
-  let preferred;
-
-  if (isSupported(explicit)) {
-    preferred = explicit;
+  const explicit = resolveLocale(url.searchParams.get('lang'));
+  let preferred = explicit;
+  if (explicit) {
     try {
-      window.localStorage.setItem(storageKey, preferred);
+      window.localStorage.setItem(storageKey, explicit);
     } catch {
-      // The explicit URL still works when browser storage is unavailable.
+      // The query parameter still selects the language when storage is blocked.
     }
-  } else {
+  } else if (current === 'zh') {
     try {
-      const saved = window.localStorage.getItem(storageKey);
-      if (isSupported(saved)) preferred = saved;
+      preferred = resolveLocale(window.localStorage.getItem(storageKey));
     } catch {
-      // Private browsing or storage restrictions must not prevent navigation.
+      // Browser preferences work even when storage is disabled.
+    }
+    if (!preferred) {
+      const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+      preferred = languages.map(resolveLocale).find(Boolean) || 'en';
     }
   }
 
-  if (!preferred) {
-    const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-    preferred = languages.map((language) => language?.toLowerCase().split('-')[0]).find(isSupported) || 'en';
-  }
-
-  if (preferred !== current) {
-    const target = new URL(preferred === 'en' ? 'en/' : './', siteRoot);
+  if (preferred && preferred !== current) {
+    const target = new URL(preferred === 'zh' ? './' : `${preferred}/`, root);
     target.search = url.search;
     target.hash = url.hash;
     window.location.replace(target.href);
-    return;
   }
-
-  // Carry campaign parameters and the current section through a manual switch.
-  document.addEventListener('DOMContentLoaded', () => {
-    const link = document.querySelector('.language');
-    if (!link) return;
-    const updateLink = () => {
-      const target = new URL(link.href);
-      target.search = window.location.search;
-      target.searchParams.set('lang', current === 'zh' ? 'en' : 'zh');
-      target.hash = window.location.hash;
-      link.href = target.href;
-    };
-    updateLink();
-    window.addEventListener('hashchange', updateLink);
-  });
 })();

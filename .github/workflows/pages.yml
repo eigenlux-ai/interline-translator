@@ -5,12 +5,16 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'project.inlang/settings.json'
+      - 'src/data/models/lang.ts'
       - 'assets/store/**'
       - 'public/icon/128.png'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
       - 'website/**'
+      - 'project.inlang/settings.json'
+      - 'src/data/models/lang.ts'
       - 'assets/store/**'
       - 'public/icon/128.png'
       - '.github/workflows/pages.yml'
@@ -32,8 +36,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check website and product locales
+        run: node --experimental-strip-types website/check-locales.mjs
       - name: Build static website
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
         run: node website/build.mjs
+      - name: Check locale routes and generated pages
+        run: node --test website/website.test.mjs
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4

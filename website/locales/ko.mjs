@@ -1,0 +1,133 @@
+export default {
+  lang: 'ko',
+  title: 'Interline — 행간에 놓이는 번역',
+  description:
+    'Chrome과 Firefox에서 문단마다 원문 아래에 번역을 보여 주는 오픈 소스 확장 프로그램입니다. 선택한 문장이나 입력창에 쓴 글도 그 자리에서 바로 번역할 수 있습니다.',
+  skip: '본문으로 건너뛰기',
+  nav: {
+    how: '사용법',
+    engines: '번역 엔진',
+    faq: '자주 묻는 질문',
+    language: '언어',
+    label: '주요 메뉴',
+    repo: 'GitHub',
+  },
+  installChrome: 'Chrome에 추가',
+  installFirefox: 'Firefox에 추가',
+  note: '무료 오픈 소스 · 가입 불필요 · PC용 Chrome 116+ / Firefox 140+',
+  mobileNote: '무료 오픈 소스 · 가입 불필요\nPC에서 설치 · Chrome 116+ / Firefox 140+',
+  source: '소스 코드',
+  hero: {
+    eyebrow: '오픈 소스 웹 번역 확장 프로그램',
+    title: '행간에 놓이는',
+    emphasis: '번역',
+    intro:
+      'Alt + T를 누르면 문단마다 원문 아래에 번역이 나타납니다.\n한 문장만 번역하려면 해당 부분을 선택하고 번역 아이콘을 누르세요.',
+    mobileIntro: 'Alt + T로 페이지를 번역하세요.\n한 문장만 선택해 번역 아이콘을 눌러도 됩니다.',
+    explore: '예시 보기',
+    benefits: ['문단별 대조 읽기', 'API 키 없이 바로 사용', '원하는 AI 직접 연결'],
+    mobileBenefits: ['문단별\n대조 읽기', 'API 키 없이\n바로 사용', '원하는 AI\n직접 연결'],
+    sample: {
+      name: '산행 기록',
+      mode: 'English → 한국어',
+      series: '능선에서',
+      sourceLang: 'en',
+      title: 'Dusk in the valley',
+      original: 'At dusk, the wind died down. Only one window in the valley was lit.\nSmoke rose from the chimney.',
+      translation: '해 질 무렵 바람이 잦아들었다. 골짜기에 불이 켜진 창문은 하나뿐이었다.\n굴뚝에서 연기가 피어올랐다.',
+      mobileOriginal:
+        'At dusk, the wind died down. Only one window in the valley was lit. Smoke rose from the chimney.',
+      mobileTranslation:
+        '해 질 무렵 바람이 잦아들었다. 골짜기에 불이 켜진 창문은 하나뿐이었다. 굴뚝에서 연기가 피어올랐다.',
+    },
+  },
+  experienceLabel: '01 / 사용 예시',
+  experienceTitle: '세 가지 번역 방법',
+  experienceIntro: '글을 다른 탭으로 옮겨 붙여 넣지 않고, 읽던 페이지에서 그대로 번역할 수 있습니다.',
+  tabs: [
+    {
+      label: '페이지',
+      title: '읽기 화면 전환',
+      text: '원문과 번역을 함께 보거나, 원문이나 번역 중 하나만 골라 볼 수 있습니다. 화면을 전환해도 번역을 다시 요청하지 않습니다.',
+      key: 'Alt + T',
+      hint: '페이지 번역 켜기/끄기',
+      alt: '문단마다 원문 아래에 번역이 표시된 Interline 실제 화면',
+    },
+    {
+      label: '선택 영역',
+      title: '단어나 문장만 번역',
+      text: '팝업에서 번역문을 읽고 복사하거나 음성으로 들을 수 있습니다. 일부 AI 엔진에서는 어휘 해설도 함께 보여 줍니다.',
+      key: '텍스트 선택',
+      hint: '번역 아이콘 클릭',
+      alt: '웹페이지에서 선택한 텍스트의 번역을 보여 주는 Interline 팝업',
+    },
+    {
+      label: '입력창',
+      title: '입력창에서 초안 바로 번역',
+      text: '‘입력창 번역’을 켠 뒤 지원되는 입력창에서 스페이스바를 빠르게 세 번 누르면 초안이 번역문으로 바뀝니다. 몇 초 안에 원문으로 되돌릴 수 있습니다. 읽을 때와 쓸 때의 번역 언어는 따로 설정할 수 있습니다.',
+      key: '스페이스바 × 3',
+      hint: '초안 번역',
+      alt: '번역된 초안과 원문 복원 버튼이 표시된 Interline 입력창 화면',
+    },
+  ],
+  screenshotNote: '확장 프로그램 화면 · 예시 문구',
+  engineLabel: '02 / 번역 엔진',
+  engineTitle: 'Google 번역,\n또는 원하는 AI 서비스',
+  engineText:
+    'Google 번역은 설치 직후 바로 쓸 수 있습니다. 용어나 문체를 세밀하게 맞추고 싶다면 AI 서비스를 연결해 보세요.',
+  engineBasicLabel: 'GOOGLE 번역',
+  engineBasic: 'API 키 없이 번역',
+  engineBasicText: 'Interline을 설치하면 별도 설정 없이 바로 번역할 수 있습니다.',
+  engineAILabel: '내 API 키 사용',
+  engineAI: 'AI 서비스 연결',
+  engineAIText: 'API 키를 입력하면 프롬프트, 번역 스타일, 용어집을 직접 설정할 수 있습니다.',
+  compatible:
+    'OpenAI나 Anthropic 호환 엔드포인트도 지원합니다. 환경에 맞게 설정하면 Ollama 같은 로컬 서비스에도 연결할 수 있습니다.',
+  cost: '내장 엔진은 네트워크 환경과 제공업체 상태에 따라 동작이 달라질 수 있습니다. AI 서비스는 API 사용료가 부과될 수 있으며, 번역 품질은 모델과 설정에 따라 달라집니다.',
+  trustLabel: '03 / 오픈 소스와 개인정보',
+  trustTitle: '데이터를 처리하는 방식',
+  trust: [
+    [
+      'MIT 라이선스',
+      '소스 코드가 공개되어 있습니다. Interline을 직접 빌드하거나 수정하고, 개발에 기여할 수도 있습니다.',
+    ],
+    [
+      '계정 없이 사용',
+      '설정과 API 키는 브라우저에만 저장됩니다. Interline은 사용 통계나 원격 측정 데이터를 수집하지 않습니다.',
+    ],
+    [
+      '제공업체로 직접 전송',
+      '브라우저가 선택한 서비스 제공업체에 텍스트를 직접 보냅니다. 내장 엔진을 쓸 때는 Google로 전송됩니다.',
+    ],
+  ],
+  privacy: '개인정보 처리방침 보기',
+  faqLabel: '04 / 설치하기 전에',
+  faqTitle: '자주 묻는 질문',
+  faqs: [
+    [
+      'Interline은 무료인가요?',
+      '네. MIT 라이선스로 공개된 무료 오픈 소스 확장 프로그램입니다. 내장된 Google 번역에는 API 키가 필요하지 않으며, 외부 AI 서비스를 연결하면 제공업체에서 API 사용량에 따라 요금을 청구할 수 있습니다.',
+    ],
+    [
+      '번역은 어떻게 시작하나요?',
+      'Chrome 웹 스토어나 Firefox 부가 기능 사이트에서 Interline을 설치한 뒤 글을 여세요. 화면의 플로팅 번역 버튼, 마우스 오른쪽 버튼 메뉴, 또는 Alt + T로 번역할 수 있습니다. 브라우저 도구 모음의 Interline 아이콘을 누르면 읽을 언어와 엔진을 고를 수 있습니다.',
+    ],
+    [
+      '모든 웹페이지에서 쓸 수 있나요?',
+      'PC용 Chrome 116 이상과 Firefox 140 이상을 지원합니다. 확장 프로그램 관리 페이지처럼 브라우저가 접근을 제한하는 페이지에서는 페이지 번역을 쓸 수 없습니다. 사이트 구조와 편집기가 제각각이어서 모든 곳에서 호환이 보장되지는 않습니다. 문제가 있으면 GitHub에 알려 주세요.',
+    ],
+    [
+      '페이지의 텍스트는 어디로 전송되나요?',
+      '번역 요청은 브라우저에서 선택한 서비스로 직접 전송되며, 내장 엔진은 Google로 보냅니다. AI 기능은 문맥 파악을 위해 페이지 제목, 주변 문장, 용어집 항목을 함께 보낼 수 있습니다. ‘페이지 문맥 참조’를 켜면 본문 앞부분 8,000자를 추가로 전송합니다. 제공업체마다 데이터 처리 정책이 다르므로, 자세한 내용은 개인정보 처리방침을 참고하세요.',
+    ],
+    [
+      '번역문 표시 방식을 바꿀 수 있나요?',
+      '네. 읽기 화면 3가지와 번역 스타일 10가지, 밝은 테마와 어두운 테마 중에서 고를 수 있습니다. 사이트별 자동 번역 규칙을 정하고 설정을 내보내거나 가져올 수도 있습니다. 내보낸 설정 JSON 파일에는 API 키가 포함되어 있으니 안전하게 보관하세요.',
+    ],
+  ],
+  closing: '외국어 기사를 번역해 보세요',
+  closingText: 'Interline을 설치하고 외국어 기사를 연 뒤 Alt + T를 눌러 보세요.',
+  footerTag: '두 언어로 읽는 오픈 소스 웹 번역 확장 프로그램',
+  footer: ['소스 코드', '문제 신고', '개인정보 처리방침'],
+  license: 'MIT 라이선스',
+};
