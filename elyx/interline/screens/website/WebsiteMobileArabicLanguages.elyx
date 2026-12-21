@@ -1,0 +1,37 @@
+import "blocks/site-locale-views.elyx" as views
+import "blocks/site-language.elyx" as picker
+import "screens/website/WebsiteMobileArabic.elyx" as libWebsiteMobileArabic
+
+export WebsiteMobileArabicLanguages = frame {
+  width: 390px,
+  height: 844px,
+  overflow: .clip,
+  children: [home, outside, menu],
+
+  home = frame : views.arabicMobile {
+    left: 0px,
+    top: 0px,
+
+    header {
+      headerActions {
+        @with-variant(picker.expanded)
+        language {
+          connections[0].target: libWebsiteMobileArabic.WebsiteMobileArabic
+        }
+      }
+    }
+  }
+
+  outside = frame {
+    left: 0px,
+    top: 64px,
+    bottom: 0px,
+    width: 100%,
+    connections: {target: libWebsiteMobileArabic.WebsiteMobileArabic}
+  }
+
+  menu = frame : picker.arabicMobile {
+    left: 16px,
+    top: 58px
+  }
+}

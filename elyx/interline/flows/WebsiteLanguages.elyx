@@ -1,0 +1,128 @@
+import "screens/website/Website.elyx" as libWebsite
+import "screens/website/WebsiteLanguages.elyx" as libWebsiteLanguages
+import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
+import "screens/website/WebsiteMobileLanguages.elyx" as libWebsiteMobileLanguages
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteEnglishLanguages.elyx" as libWebsiteEnglishLanguages
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteMobileEnglishLanguages.elyx" as libWebsiteMobileEnglishLanguages
+import "screens/website/WebsiteGerman.elyx" as libWebsiteGerman
+import "screens/website/WebsiteMobileGerman.elyx" as libWebsiteMobileGerman
+import "screens/website/WebsiteJapanese.elyx" as libWebsiteJapanese
+import "screens/website/WebsiteMobileJapanese.elyx" as libWebsiteMobileJapanese
+import "screens/website/WebsiteArabic.elyx" as libWebsiteArabic
+import "screens/website/WebsiteMobileArabic.elyx" as libWebsiteMobileArabic
+import "screens/website/WebsiteGermanLanguages.elyx" as libWebsiteGermanLanguages
+import "screens/website/WebsiteMobileGermanLanguages.elyx" as libWebsiteMobileGermanLanguages
+import "screens/website/WebsiteJapaneseLanguages.elyx" as libWebsiteJapaneseLanguages
+import "screens/website/WebsiteMobileJapaneseLanguages.elyx" as libWebsiteMobileJapaneseLanguages
+import "screens/website/WebsiteArabicLanguages.elyx" as libWebsiteArabicLanguages
+import "screens/website/WebsiteMobileArabicLanguages.elyx" as libWebsiteMobileArabicLanguages
+
+Website = frame : libWebsite.Website {
+  left: 0px,
+  top: 0px,
+  height: 900px,
+  overflow: .clip
+}
+
+WebsiteLanguages = frame : libWebsiteLanguages.WebsiteLanguages {
+  left: 1740px,
+  top: 0px
+}
+
+WebsiteMobile = frame : libWebsiteMobile.WebsiteMobile {
+  left: 3540px,
+  top: 0px,
+  height: 844px,
+  overflow: .clip
+}
+
+WebsiteMobileLanguages = frame : libWebsiteMobileLanguages.WebsiteMobileLanguages {
+  left: 4130px,
+  top: 0px
+}
+
+WebsiteEnglish = frame : libWebsiteEnglish.WebsiteEnglish {
+  left: 0px,
+  top: 1110px,
+  height: 900px,
+  overflow: .clip
+}
+
+WebsiteEnglishLanguages = frame : libWebsiteEnglishLanguages.WebsiteEnglishLanguages {
+  left: 1740px,
+  top: 1110px
+}
+
+WebsiteMobileEnglish = frame : libWebsiteMobileEnglish.WebsiteMobileEnglish {
+  left: 3540px,
+  top: 1110px,
+  height: 844px,
+  overflow: .clip
+}
+
+WebsiteMobileEnglishLanguages = frame : libWebsiteMobileEnglishLanguages.WebsiteMobileEnglishLanguages {
+  left: 4130px,
+  top: 1110px
+}
+
+WebsiteGerman = frame : libWebsiteGerman.WebsiteGerman {
+  left: 0px,
+  top: 2220px
+}
+
+WebsiteGermanLanguages = frame : libWebsiteGermanLanguages.WebsiteGermanLanguages {
+  left: 1740px,
+  top: 2220px
+}
+
+WebsiteMobileGerman = frame : libWebsiteMobileGerman.WebsiteMobileGerman {
+  left: 3540px,
+  top: 2220px
+}
+
+WebsiteMobileGermanLanguages = frame : libWebsiteMobileGermanLanguages.WebsiteMobileGermanLanguages {
+  left: 4130px,
+  top: 2220px
+}
+
+WebsiteJapanese = frame : libWebsiteJapanese.WebsiteJapanese {
+  left: 0px,
+  top: 3330px
+}
+
+WebsiteJapaneseLanguages = frame : libWebsiteJapaneseLanguages.WebsiteJapaneseLanguages {
+  left: 1740px,
+  top: 3330px
+}
+
+WebsiteMobileJapanese = frame : libWebsiteMobileJapanese.WebsiteMobileJapanese {
+  left: 3540px,
+  top: 3330px
+}
+
+WebsiteMobileJapaneseLanguages = frame : libWebsiteMobileJapaneseLanguages.WebsiteMobileJapaneseLanguages {
+  left: 4130px,
+  top: 3330px
+}
+
+WebsiteArabic = frame : libWebsiteArabic.WebsiteArabic {
+  left: 0px,
+  top: 4440px
+}
+
+WebsiteArabicLanguages = frame : libWebsiteArabicLanguages.WebsiteArabicLanguages {
+  left: 1740px,
+  top: 4440px
+}
+
+WebsiteMobileArabic = frame : libWebsiteMobileArabic.WebsiteMobileArabic {
+  left: 3540px,
+  top: 4440px
+}
+
+WebsiteMobileArabicLanguages = frame : libWebsiteMobileArabicLanguages.WebsiteMobileArabicLanguages {
+  left: 4130px,
+  top: 4440px
+}

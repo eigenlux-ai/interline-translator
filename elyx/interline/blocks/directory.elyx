@@ -106,21 +106,37 @@ import "screens/player/Stalled.elyx" as libStalled
 import "screens/player/PlayerUnavailable.elyx" as libPlayerUnavailable
 import "screens/player/NoCaptions.elyx" as libNoCaptions
 import "screens/website/Website.elyx" as libWebsite
-import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
-import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
-import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
-import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
-import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
-import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
-import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
+import "screens/website/WebsiteLanguages.elyx" as libWebsiteLanguages
 import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
-import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
-import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
-import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
-import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
+import "screens/website/WebsiteMobileLanguages.elyx" as libWebsiteMobileLanguages
 import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
 import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
 import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteEnglishLanguages.elyx" as libWebsiteEnglishLanguages
+import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
+import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
+import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteMobileEnglishLanguages.elyx" as libWebsiteMobileEnglishLanguages
+import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
+import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
+import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
+import "screens/website/WebsiteGerman.elyx" as libWebsiteGerman
+import "screens/website/WebsiteMobileGerman.elyx" as libWebsiteMobileGerman
+import "screens/website/WebsiteJapanese.elyx" as libWebsiteJapanese
+import "screens/website/WebsiteMobileJapanese.elyx" as libWebsiteMobileJapanese
+import "screens/website/WebsiteArabic.elyx" as libWebsiteArabic
+import "screens/website/WebsiteMobileArabic.elyx" as libWebsiteMobileArabic
+import "screens/website/WebsiteGermanLanguages.elyx" as libWebsiteGermanLanguages
+import "screens/website/WebsiteMobileGermanLanguages.elyx" as libWebsiteMobileGermanLanguages
+import "screens/website/WebsiteJapaneseLanguages.elyx" as libWebsiteJapaneseLanguages
+import "screens/website/WebsiteMobileJapaneseLanguages.elyx" as libWebsiteMobileJapaneseLanguages
+import "screens/website/WebsiteArabicLanguages.elyx" as libWebsiteArabicLanguages
+import "screens/website/WebsiteMobileArabicLanguages.elyx" as libWebsiteMobileArabicLanguages
+import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
+import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
+import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
 import "screens/options/General/TabletSettings.elyx" as libTabletSettings
 import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
 import "screens/options/Styles/TabletStyles.elyx" as libTabletStyles
@@ -177,7 +193,7 @@ export directory = frame {
   left: 0px,
   top: 0px,
   width: 4720px,
-  height: 2114px,
+  height: 2460px,
   fill: color.ui.raised,
   border: color.ui.rule,
   corner-radius: metric.radius.lg,
@@ -379,6 +395,27 @@ export directory = frame {
     openCacheSavedMobileDrawer,
     openResetDoneMobileDrawer,
     openOpenLicenseMobileDrawer,
+    localesRule,
+    websiteLanguagesHeading,
+    openWebsiteLanguages,
+    openWebsiteMobileLanguages,
+    openWebsiteEnglishLanguages,
+    openWebsiteMobileEnglishLanguages,
+    websiteGermanHeading,
+    openWebsiteGerman,
+    openWebsiteGermanLanguages,
+    openWebsiteMobileGerman,
+    openWebsiteMobileGermanLanguages,
+    websiteJapaneseHeading,
+    openWebsiteJapanese,
+    openWebsiteJapaneseLanguages,
+    openWebsiteMobileJapanese,
+    openWebsiteMobileJapaneseLanguages,
+    websiteArabicHeading,
+    openWebsiteArabic,
+    openWebsiteArabicLanguages,
+    openWebsiteMobileArabic,
+    openWebsiteMobileArabicLanguages,
     designSystem
   ],
 
@@ -416,7 +453,7 @@ export directory = frame {
     top: 61px,
     right: 64px,
     fill: color.ui.soft,
-    contents: "169 个页面与状态",
+    contents: "185 个页面与状态",
     font-size: 40,
     font-family: metric.family.ui,
     font-style: "Regular"
@@ -3882,6 +3919,210 @@ export directory = frame {
       font-size: 31,
       font-family: metric.family.ui,
       font-style: "Regular"
+    }
+  }
+
+  localesRule = frame : headerRule {
+    top: 2100px
+  }
+
+  websiteLanguagesHeading = text : section1x1 {
+    left: 64px,
+    top: 2140px,
+    contents: "官网 · 语言菜单"
+  }
+
+  openWebsiteLanguages = frame : openWebsite {
+    left: 64px,
+    top: 2206px,
+    width: 1096px,
+    connections[0].target: libWebsiteLanguages.WebsiteLanguages,
+
+    label {
+      contents: "WebsiteLanguages"
+    }
+  }
+
+  openWebsiteMobileLanguages = frame : openWebsite {
+    left: 64px,
+    top: 2255px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileLanguages.WebsiteMobileLanguages,
+
+    label {
+      contents: "WebsiteMobileLanguages"
+    }
+  }
+
+  openWebsiteEnglishLanguages = frame : openWebsite {
+    left: 64px,
+    top: 2304px,
+    width: 1096px,
+    connections[0].target: libWebsiteEnglishLanguages.WebsiteEnglishLanguages,
+
+    label {
+      contents: "WebsiteEnglishLanguages"
+    }
+  }
+
+  openWebsiteMobileEnglishLanguages = frame : openWebsite {
+    left: 64px,
+    top: 2353px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileEnglishLanguages.WebsiteMobileEnglishLanguages,
+
+    label {
+      contents: "WebsiteMobileEnglishLanguages"
+    }
+  }
+
+  websiteGermanHeading = text : section1x1 {
+    left: 1216px,
+    top: 2140px,
+    contents: "官网 · 德语"
+  }
+
+  openWebsiteGerman = frame : openWebsite {
+    left: 1216px,
+    top: 2206px,
+    width: 1096px,
+    connections[0].target: libWebsiteGerman.WebsiteGerman,
+
+    label {
+      contents: "WebsiteGerman"
+    }
+  }
+
+  openWebsiteGermanLanguages = frame : openWebsite {
+    left: 1216px,
+    top: 2255px,
+    width: 1096px,
+    connections[0].target: libWebsiteGermanLanguages.WebsiteGermanLanguages,
+
+    label {
+      contents: "WebsiteGermanLanguages"
+    }
+  }
+
+  openWebsiteMobileGerman = frame : openWebsite {
+    left: 1216px,
+    top: 2304px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileGerman.WebsiteMobileGerman,
+
+    label {
+      contents: "WebsiteMobileGerman"
+    }
+  }
+
+  openWebsiteMobileGermanLanguages = frame : openWebsite {
+    left: 1216px,
+    top: 2353px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileGermanLanguages.WebsiteMobileGermanLanguages,
+
+    label {
+      contents: "WebsiteMobileGermanLanguages"
+    }
+  }
+
+  websiteJapaneseHeading = text : section1x1 {
+    left: 2368px,
+    top: 2140px,
+    contents: "官网 · 日语"
+  }
+
+  openWebsiteJapanese = frame : openWebsite {
+    left: 2368px,
+    top: 2206px,
+    width: 1096px,
+    connections[0].target: libWebsiteJapanese.WebsiteJapanese,
+
+    label {
+      contents: "WebsiteJapanese"
+    }
+  }
+
+  openWebsiteJapaneseLanguages = frame : openWebsite {
+    left: 2368px,
+    top: 2255px,
+    width: 1096px,
+    connections[0].target: libWebsiteJapaneseLanguages.WebsiteJapaneseLanguages,
+
+    label {
+      contents: "WebsiteJapaneseLanguages"
+    }
+  }
+
+  openWebsiteMobileJapanese = frame : openWebsite {
+    left: 2368px,
+    top: 2304px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileJapanese.WebsiteMobileJapanese,
+
+    label {
+      contents: "WebsiteMobileJapanese"
+    }
+  }
+
+  openWebsiteMobileJapaneseLanguages = frame : openWebsite {
+    left: 2368px,
+    top: 2353px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileJapaneseLanguages.WebsiteMobileJapaneseLanguages,
+
+    label {
+      contents: "WebsiteMobileJapaneseLanguages"
+    }
+  }
+
+  websiteArabicHeading = text : section1x1 {
+    left: 3520px,
+    top: 2140px,
+    contents: "官网 · 阿拉伯语"
+  }
+
+  openWebsiteArabic = frame : openWebsite {
+    left: 3520px,
+    top: 2206px,
+    width: 1096px,
+    connections[0].target: libWebsiteArabic.WebsiteArabic,
+
+    label {
+      contents: "WebsiteArabic"
+    }
+  }
+
+  openWebsiteArabicLanguages = frame : openWebsite {
+    left: 3520px,
+    top: 2255px,
+    width: 1096px,
+    connections[0].target: libWebsiteArabicLanguages.WebsiteArabicLanguages,
+
+    label {
+      contents: "WebsiteArabicLanguages"
+    }
+  }
+
+  openWebsiteMobileArabic = frame : openWebsite {
+    left: 3520px,
+    top: 2304px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileArabic.WebsiteMobileArabic,
+
+    label {
+      contents: "WebsiteMobileArabic"
+    }
+  }
+
+  openWebsiteMobileArabicLanguages = frame : openWebsite {
+    left: 3520px,
+    top: 2353px,
+    width: 1096px,
+    connections[0].target: libWebsiteMobileArabicLanguages.WebsiteMobileArabicLanguages,
+
+    label {
+      contents: "WebsiteMobileArabicLanguages"
     }
   }
 

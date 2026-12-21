@@ -1,0 +1,13 @@
+import "blocks/site-locale-views.elyx" as views
+
+export WebsiteMobileGerman = frame {
+  width: 390px,
+  height: 844px,
+  overflow: .clip,
+  children: home,
+
+  home = frame : views.germanMobile {
+    left: 0px,
+    top: 0px
+  }
+}

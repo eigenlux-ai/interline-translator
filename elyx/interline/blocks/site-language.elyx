@@ -1,0 +1,362 @@
+import "tokens/metrics.elyx" as metric
+import "tokens/website.elyx" as site
+import "resources/assets/globe.svg" as globeIcon
+import "resources/assets/chevronRegular.svg" as arrowIcon
+import "resources/assets/check.svg" as checkIcon
+import "screens/website/Website.elyx" as libWebsite
+import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteGerman.elyx" as libWebsiteGerman
+import "screens/website/WebsiteMobileGerman.elyx" as libWebsiteMobileGerman
+import "screens/website/WebsiteJapanese.elyx" as libWebsiteJapanese
+import "screens/website/WebsiteMobileJapanese.elyx" as libWebsiteMobileJapanese
+import "screens/website/WebsiteArabic.elyx" as libWebsiteArabic
+import "screens/website/WebsiteMobileArabic.elyx" as libWebsiteMobileArabic
+
+@variants(expanded)
+export trigger = frame {
+  left: 0px,
+  top: 0px,
+  height: metric.control.mobileNavItem,
+  layout: {stack: {align-items: .center, item-gap: metric.space.compact}},
+  children: [globe, label, chevron],
+
+  globe = asset {
+    width: metric.control.icon,
+    height: metric.control.icon,
+    fill: site.brand.muted,
+    contents: globeIcon
+  }
+
+  label = text {
+    fill: site.brand.ink,
+    contents: "简体中文",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: metric.leading.label
+  }
+
+  chevron = asset {
+    width: metric.control.icon,
+    height: metric.control.icon,
+    transform: [0, -1, 0, 1, 0, 0],
+    fill: site.brand.muted,
+    contents: arrowIcon
+  }
+}
+
+export expanded = frame : trigger {
+  left: 210px,
+  top: 0px,
+
+  globe {
+    fill[0].color: site.brand.accent
+  }
+
+  label {
+    fill[0].color: site.brand.accent
+  }
+
+  chevron {
+    fill[0].color: site.brand.accent,
+    transform: [0, 1, 0, -1, 0, 0]
+  }
+}
+
+@variants(current)
+export option = frame {
+  left: 0px,
+  top: 116px,
+  width: 160px,
+  height: metric.control.mobileNavItem,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: opacity(site.brand.accent, 0%),
+  corner-radius: metric.radius.sm,
+  padding: [0px, metric.space.sm],
+  children: [label, check],
+
+  label = text {
+    fill: site.brand.ink,
+    contents: "English",
+    font-size: 15,
+    font-family: metric.family.latin,
+    font-style: "Regular",
+    line-height: metric.leading.label
+  }
+
+  check = asset {
+    width: metric.control.icon,
+    height: metric.control.icon,
+    display: .none,
+    fill: site.brand.accent,
+    contents: checkIcon
+  }
+}
+
+export current = frame : option {
+  left: 230px,
+  top: 116px,
+  fill[0].color: opacity(site.brand.accent, 8%),
+
+  label {
+    fill[0].color: site.brand.accent,
+    font-style: "Bold"
+  }
+
+  check {
+    display: .visible
+  }
+}
+
+@variants(mobile, arabicDesktop)
+export menu = frame {
+  left: 0px,
+  top: 250px,
+  width: 344px,
+  layout: {grid: {columns: [1fr, 1fr], column-gap: metric.space.xs}},
+  fill: site.brand.page,
+  border: site.brand.divider,
+  shadow: {
+    drop-shadow: {
+      color: opacity(site.brand.ink, 14%),
+      offset: point(0px, 16px),
+      blur-radius: 44px,
+      spread: -8px
+    }
+  },
+  corner-radius: metric.radius.panel,
+  padding: metric.space.xs,
+  children: [
+    simplified,
+    traditional,
+    english,
+    japanese,
+    korean,
+    french,
+    german,
+    spanish,
+    russian,
+    portuguese,
+    italian,
+    arabic
+  ],
+
+  simplified = frame : option {
+    width: 100%,
+    connections[0].target: libWebsite.Website,
+
+    label {
+      contents: "简体中文",
+      font-family: metric.family.ui
+    }
+  }
+
+  traditional = frame : option {
+    width: 100%,
+
+    label {
+      contents: "繁體中文",
+      font-family: "PingFang TC"
+    }
+  }
+
+  english = frame : option {
+    width: 100%,
+    connections[0].target: libWebsiteEnglish.WebsiteEnglish
+  }
+
+  japanese = frame : option {
+    width: 100%,
+    connections[0].target: libWebsiteJapanese.WebsiteJapanese,
+
+    label {
+      contents: "日本語",
+      font-family: "Hiragino Sans",
+      font-style: "W3"
+    }
+  }
+
+  korean = frame : option {
+    width: 100%,
+
+    label {
+      contents: "한국어",
+      font-family: "Apple SD Gothic Neo"
+    }
+  }
+
+  french = frame : option {
+    width: 100%,
+
+    label {
+      contents: "Français"
+    }
+  }
+
+  german = frame : option {
+    width: 100%,
+    connections[0].target: libWebsiteGerman.WebsiteGerman,
+
+    label {
+      contents: "Deutsch"
+    }
+  }
+
+  spanish = frame : option {
+    width: 100%,
+
+    label {
+      contents: "Español"
+    }
+  }
+
+  russian = frame : option {
+    width: 100%,
+
+    label {
+      contents: "Русский"
+    }
+  }
+
+  portuguese = frame : option {
+    width: 100%,
+
+    label {
+      contents: "Português"
+    }
+  }
+
+  italian = frame : option {
+    width: 100%,
+
+    label {
+      contents: "Italiano"
+    }
+  }
+
+  arabic = frame : option {
+    width: 100%,
+    connections[0].target: libWebsiteArabic.WebsiteArabic,
+
+    label {
+      contents: "العربية",
+      font-family: "Geeza Pro"
+    }
+  }
+}
+
+export mobile = frame : menu {
+  left: 440px,
+  top: 250px,
+  width: 358px,
+
+  simplified {
+    connections[0].target: libWebsiteMobile.WebsiteMobile
+  }
+
+  english {
+    connections[0].target: libWebsiteMobileEnglish.WebsiteMobileEnglish
+  }
+
+  german {
+    connections[0].target: libWebsiteMobileGerman.WebsiteMobileGerman
+  }
+
+  japanese {
+    connections[0].target: libWebsiteMobileJapanese.WebsiteMobileJapanese
+  }
+
+  arabic {
+    connections[0].target: libWebsiteMobileArabic.WebsiteMobileArabic
+  }
+}
+
+export arabicDesktop = frame : menu {
+  left: 0px,
+  top: 630px,
+  overrides: [
+    move(menu.traditional, after = .nil),
+    move(menu.japanese, after = menu.simplified),
+    move(menu.french, after = menu.english),
+    move(menu.spanish, after = menu.korean),
+    move(menu.portuguese, after = menu.german),
+    move(menu.arabic, after = menu.russian)
+  ],
+
+  italian {
+    layout.stack.justify-content: .end
+  }
+
+  @with-variant(current)
+  arabic {
+    overrides: [move(option.check, after = .nil)]
+  }
+
+  russian {
+    layout.stack.justify-content: .end
+  }
+
+  portuguese {
+    layout.stack.justify-content: .end
+  }
+
+  german {
+    layout.stack.justify-content: .end
+  }
+
+  spanish {
+    layout.stack.justify-content: .end
+  }
+
+  korean {
+    layout.stack.justify-content: .end
+  }
+
+  french {
+    layout.stack.justify-content: .end
+  }
+
+  english {
+    layout.stack.justify-content: .end
+  }
+
+  japanese {
+    layout.stack.justify-content: .end
+  }
+
+  simplified {
+    layout.stack.justify-content: .end
+  }
+
+  traditional {
+    layout.stack.justify-content: .end
+  }
+}
+
+export arabicMobile = frame : arabicDesktop {
+  left: 440px,
+  top: 630px,
+  width: 358px,
+
+  simplified {
+    connections[0].target: libWebsiteMobile.WebsiteMobile
+  }
+
+  english {
+    connections[0].target: libWebsiteMobileEnglish.WebsiteMobileEnglish
+  }
+
+  german {
+    connections[0].target: libWebsiteMobileGerman.WebsiteMobileGerman
+  }
+
+  japanese {
+    connections[0].target: libWebsiteMobileJapanese.WebsiteMobileJapanese
+  }
+
+  arabic {
+    connections[0].target: libWebsiteMobileArabic.WebsiteMobileArabic
+  }
+}

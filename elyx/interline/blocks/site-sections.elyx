@@ -1,18 +1,18 @@
 import "tokens/metrics.elyx" as metric
 import "tokens/website.elyx" as site
 import "resources/assets/icon.png" as artIcon
-import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
-import "blocks/site-print.elyx" as print
-import "resources/assets/interline-daybreak.png" as daybreak
-import "resources/assets/interline-verses.svg" as verses
-import "resources/assets/interline-underline.svg" as penLine
-import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
-import "resources/assets/externalLink.svg" as artLink
-import "resources/assets/globe.svg" as artGlobe
+import "screens/website/WebsiteLanguages.elyx" as libWebsiteLanguages
+import "blocks/site-language.elyx" as languagePicker
 import "resources/assets/chevronRegular.svg" as artDown
 import "resources/assets/check.svg" as artCheck
-import "resources/assets/plusRegular.svg" as artPlus
+import "blocks/site-print.elyx" as print
+import "resources/assets/interline-daybreak.png" as daybreak
+import "resources/assets/interline-underline.svg" as penLine
 import "resources/assets/interline-dusk.png" as dusk
+import "resources/assets/externalLink.svg" as artLink
+import "resources/assets/plusRegular.svg" as artPlus
+import "resources/assets/interline-verses.svg" as verses
+import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
 
 export header = frame {
   left: 0px,
@@ -24,7 +24,7 @@ export header = frame {
   children: [interline, nav, headerActions],
 
   interline = frame {
-    width: 230px,
+    width: 260px,
     layout: {stack: {align-items: .center, item-gap: metric.space.small}},
     children: [logo, latinName, brandCn],
 
@@ -106,7 +106,7 @@ export header = frame {
   }
 
   headerActions = frame {
-    width: 230px,
+    width: 260px,
     layout: {
       stack: {
         justify-content: .end,
@@ -116,27 +116,8 @@ export header = frame {
     },
     children: [language, gitHub],
 
-    language = frame {
-      height: 44px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
-      connections: {target: libWebsiteEnglish.WebsiteEnglish},
-      children: [globe, label],
-
-      globe = asset {
-        width: 16px,
-        height: 16px,
-        fill: site.brand.muted,
-        contents: artGlobe
-      }
-
-      label = text {
-        fill: site.brand.ink,
-        contents: "English",
-        font-size: metric.size.sm,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: metric.leading.label
-      }
+    language = frame : languagePicker.trigger {
+      connections[0].target: libWebsiteLanguages.WebsiteLanguages
     }
 
     gitHub = frame {

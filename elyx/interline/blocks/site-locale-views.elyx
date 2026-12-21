@@ -1,0 +1,1265 @@
+import "blocks/site-language.elyx" as picker
+import "tokens/metrics.elyx" as metric
+import "tokens/website.elyx" as site
+import "blocks/site-print.elyx" as print
+import "blocks/site-sections.elyx" as desktop
+import "blocks/site-mobile.elyx" as mobile
+import "blocks/site-english.elyx" as desktopEnglish
+import "blocks/site-mobileenglish.elyx" as mobileEnglish
+import "screens/website/WebsiteGermanLanguages.elyx" as libWebsiteGermanLanguages
+import "screens/website/WebsiteMobileGermanLanguages.elyx" as libWebsiteMobileGermanLanguages
+import "screens/website/WebsiteJapaneseLanguages.elyx" as libWebsiteJapaneseLanguages
+import "screens/website/WebsiteMobileJapaneseLanguages.elyx" as libWebsiteMobileJapaneseLanguages
+import "screens/website/WebsiteArabicLanguages.elyx" as libWebsiteArabicLanguages
+import "screens/website/WebsiteMobileArabicLanguages.elyx" as libWebsiteMobileArabicLanguages
+
+@variants(japaneseDesktop, arabicDesktop)
+export chineseDesktop = frame {
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [morning, header, hero, benefits],
+
+  morning = frame : print.morning {
+    top: 0px,
+    ignore-stack: .true
+  }
+
+  header = frame : desktop.header {}
+
+  hero = frame : desktop.hero {}
+
+  benefits = frame : desktop.benefits {
+    fill[0].opacity: 0
+  }
+}
+
+@variants(japaneseMobile, arabicMobile)
+export chineseMobile = frame {
+  left: 1750px,
+  top: 0px,
+  width: 390px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [header, hero],
+
+  header = frame : mobile.header {}
+
+  hero = frame : mobile.hero {}
+}
+
+@variants(germanDesktop)
+export englishDesktop = frame {
+  left: 0px,
+  top: 1120px,
+  width: 1440px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [morning, header, hero, benefits],
+
+  morning = frame : print.morning {
+    top: 0px,
+    ignore-stack: .true
+  }
+
+  header = frame : desktopEnglish.header {}
+
+  hero = frame : desktopEnglish.hero {}
+
+  benefits = frame : desktopEnglish.benefits {
+    fill[0].opacity: 0
+  }
+}
+
+@variants(germanMobile)
+export englishMobile = frame {
+  left: 1750px,
+  top: 1120px,
+  width: 390px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [header, hero],
+
+  header = frame : mobileEnglish.header {}
+
+  hero = frame : mobileEnglish.hero {}
+}
+
+export germanDesktop = frame : englishDesktop {
+  left: 0px,
+  top: 2240px,
+
+  header {
+    headerActions {
+      language {
+        connections[0].target: libWebsiteGermanLanguages.WebsiteGermanLanguages,
+
+        label {
+          contents: "Deutsch",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+    }
+
+    nav {
+      experienceLink {
+        label {
+          contents: "Funktionen",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+
+      providerSectionTitle {
+        label {
+          contents: "Dienste",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+
+      faqLink {
+        label {
+          contents: "Fragen",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+    }
+  }
+
+  hero {
+    overview {
+      lead {
+        heading1 {
+          title {
+            contents: "Lesen",
+            font-size: 66,
+            font-family: metric.family.brand,
+            font-style: "Regular"
+          }
+
+          emphasis {
+            contents: "in zwei Sprachen",
+            font-size: 66,
+            font-family: metric.family.brand,
+            font-style: "Italic"
+          }
+        }
+
+        eyebrow {
+          contents: "QUELLOFFENER WEBÜBERSETZER",
+          font-family: metric.family.latin,
+          font-style: "Bold"
+        }
+
+        heroIntro {
+          contents: "Mit Alt + T erscheint die Übersetzung unter jedem Absatz.\nFür einzelne Sätze markieren Sie den Text und klicken auf das Übersetzungssymbol.",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+
+      getStarted {
+        download {
+          buttonRow {
+            addToChrome {
+              label {
+                contents: "Für Chrome",
+                font-family: metric.family.latin,
+                font-style: "Bold"
+              }
+            }
+
+            addToFirefox {
+              label {
+                contents: "Für Firefox",
+                font-family: metric.family.latin,
+                font-style: "Bold"
+              }
+            }
+          }
+
+          installNote {
+            contents: "Kostenlos und quelloffen · Ohne Konto · Chrome 116+ · Firefox 140+ (Desktop)",
+            font-family: metric.family.latin,
+            font-style: "Regular"
+          }
+        }
+      }
+    }
+
+    heroPreview {
+      runningTitle {
+        section {
+          contents: "NOTIZEN",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+
+        colophon {
+          readingMode {
+            contents: "English → Deutsch",
+            font-family: metric.family.latin,
+            font-style: "Regular"
+          }
+        }
+
+        series {
+          contents: "VOM BERGKAMM",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+
+      title {
+        contents: "Dusk in the valley"
+      }
+
+      readingExcerpt {
+        original {
+          contents: "At dusk, the wind died down. Only one window in the valley was lit.\nSmoke rose from the chimney."
+        }
+
+        translation {
+          content {
+            contents: "In der Dämmerung legte sich der Wind. Im Tal leuchtete nur ein Fenster.\nRauch stieg aus dem Schornstein.",
+            font-family: metric.family.brand,
+            font-style: "Regular"
+          }
+        }
+      }
+    }
+  }
+
+  benefits {
+    learnMore {
+      viewSource {
+        label {
+          contents: "Quellcode",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+
+      explore {
+        label {
+          contents: "Beispiele",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+    }
+
+    reading {
+      label {
+        contents: "Zweisprachig lesen",
+        font-family: metric.family.latin,
+        font-style: "Regular"
+      }
+    }
+
+    keyless {
+      label {
+        contents: "Ohne API-Schlüssel",
+        font-family: metric.family.latin,
+        font-style: "Regular"
+      }
+    }
+
+    providers {
+      label {
+        contents: "Eigene KI nutzen",
+        font-family: metric.family.latin,
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+export germanMobile = frame : englishMobile {
+  left: 1750px,
+  top: 2240px,
+
+  header {
+    headerActions {
+      language {
+        connections[0].target: libWebsiteMobileGermanLanguages.WebsiteMobileGermanLanguages,
+
+        label {
+          contents: "Deutsch",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+    }
+  }
+
+  hero {
+    learnMore {
+      layout.stack.item-gap: 12px,
+
+      viewSource {
+        label {
+          contents: "Quellcode",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+
+      explore {
+        label {
+          contents: "Beispiele",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+      }
+
+      padding-top: 71px
+    }
+
+    lead {
+      heading1 {
+        title {
+          contents: "Lesen",
+          font-size: 36,
+          font-family: metric.family.brand,
+          font-style: "Regular"
+        }
+
+        emphasis {
+          contents: "in zwei Sprachen",
+          font-size: 36,
+          font-family: metric.family.brand,
+          font-style: "Italic"
+        }
+      }
+
+      eyebrow {
+        contents: "QUELLOFFENER WEBÜBERSETZER",
+        font-family: metric.family.latin,
+        font-style: "Bold"
+      }
+
+      heroIntro {
+        contents: "Alt + T übersetzt die Seite. Für einzelne Sätze\nText markieren und auf das Symbol klicken.",
+        font-family: metric.family.latin,
+        font-style: "Regular"
+      }
+    }
+
+    getStarted {
+      buttonRow {
+        addToChrome {
+          label {
+            contents: "Für Chrome",
+            font-family: metric.family.latin,
+            font-style: "Bold"
+          }
+        }
+
+        addToFirefox {
+          label {
+            contents: "Für Firefox",
+            font-family: metric.family.latin,
+            font-style: "Bold"
+          }
+        }
+      }
+
+      installNote {
+        contents: "Kostenlos und quelloffen · Ohne Konto\nFür Desktop · Chrome 116+ / Firefox 140+",
+        font-family: metric.family.latin,
+        font-style: "Regular"
+      }
+    }
+
+    heroPreview {
+      runningTitle {
+        section {
+          contents: "NOTIZEN",
+          font-family: metric.family.latin,
+          font-style: "Regular"
+        }
+
+        colophon {
+          readingMode {
+            contents: "English → Deutsch",
+            font-family: metric.family.latin,
+            font-style: "Regular"
+          }
+        }
+      }
+
+      title {
+        contents: "Dusk in the valley"
+      }
+
+      readingExcerpt {
+        original {
+          contents: "At dusk, the wind died down. Only one window in the valley was lit. Smoke rose from the chimney."
+        }
+
+        translation {
+          content {
+            contents: "In der Dämmerung legte sich der Wind. Im Tal leuchtete nur ein Fenster. Rauch stieg aus dem Schornstein.",
+            font-family: metric.family.brand,
+            font-style: "Regular"
+          }
+        }
+      }
+    }
+
+    padding-top: 56px
+  }
+}
+
+export japaneseDesktop = frame : chineseDesktop {
+  left: 0px,
+  top: 3360px,
+
+  header {
+    headerActions {
+      language {
+        connections[0].target: libWebsiteJapaneseLanguages.WebsiteJapaneseLanguages,
+
+        label {
+          contents: "日本語",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+    }
+
+    nav {
+      experienceLink {
+        label {
+          contents: "使い方",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+
+      providerSectionTitle {
+        label {
+          contents: "翻訳エンジン",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+
+      faqLink {
+        label {
+          contents: "よくある質問",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+    }
+  }
+
+  hero {
+    overview {
+      lead {
+        heading1 {
+          proof {
+            width: 226px
+          }
+
+          title {
+            contents: "原文の下に",
+            font-size: 76,
+            font-family: "Hiragino Mincho ProN",
+            font-style: "W3"
+          }
+
+          emphasis {
+            contents: "訳文を",
+            font-size: 76,
+            font-family: "Hiragino Mincho ProN",
+            font-style: "W3"
+          }
+        }
+
+        eyebrow {
+          contents: "オープンソースのウェブ翻訳拡張機能",
+          font-family: "Hiragino Sans",
+          font-style: "W6",
+          letter-spacing: 0
+        }
+
+        heroIntro {
+          contents: "Alt + T で、段落ごとに原文の下へ訳文を表示。\n一文だけ訳したいときは、範囲を選んで翻訳アイコンをクリック。",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+
+      getStarted {
+        download {
+          buttonRow {
+            addToChrome {
+              label {
+                contents: "Chrome に追加",
+                font-family: "Hiragino Sans",
+                font-style: "W6"
+              }
+            }
+
+            addToFirefox {
+              label {
+                contents: "Firefox に追加",
+                font-family: "Hiragino Sans",
+                font-style: "W6"
+              }
+            }
+          }
+
+          installNote {
+            contents: "無料・オープンソース · アカウント不要 · PC 版 Chrome 116+ / Firefox 140+",
+            font-family: "Hiragino Sans",
+            font-style: "W3"
+          }
+        }
+      }
+    }
+
+    heroPreview {
+      runningTitle {
+        section {
+          contents: "山の手帖",
+          font-family: "Hiragino Sans",
+          font-style: "W3",
+          letter-spacing: 0
+        }
+
+        colophon {
+          readingMode {
+            contents: "English → 日本語",
+            font-family: "Hiragino Sans",
+            font-style: "W3"
+          }
+        }
+
+        series {
+          contents: "尾根から",
+          font-family: "Hiragino Sans",
+          font-style: "W3",
+          letter-spacing: 0
+        }
+      }
+
+      title {
+        contents: "Dusk in the valley"
+      }
+
+      readingExcerpt {
+        original {
+          contents: "At dusk, the wind died down. Only one window in the valley was lit.\nSmoke rose from the chimney."
+        }
+
+        translation {
+          content {
+            contents: "夕暮れに風がやんだ。谷間に明かりのともる窓は一つだけ。\n煙突から煙が立ちのぼっていた。",
+            font-family: "Hiragino Mincho ProN",
+            font-style: "W3"
+          }
+        }
+      }
+    }
+  }
+
+  benefits {
+    learnMore {
+      viewSource {
+        label {
+          contents: "ソースコード",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+
+      explore {
+        label {
+          contents: "使用例を見る",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+    }
+
+    reading {
+      label {
+        contents: "段落ごとに対訳を表示",
+        font-family: "Hiragino Sans",
+        font-style: "W3"
+      }
+    }
+
+    keyless {
+      label {
+        contents: "API キー不要",
+        font-family: "Hiragino Sans",
+        font-style: "W3"
+      }
+    }
+
+    providers {
+      label {
+        contents: "お使いの AI と連携",
+        font-family: "Hiragino Sans",
+        font-style: "W3"
+      }
+    }
+  }
+}
+
+export japaneseMobile = frame : chineseMobile {
+  left: 1750px,
+  top: 3360px,
+
+  header {
+    headerActions {
+      language {
+        connections[0].target: libWebsiteMobileJapaneseLanguages.WebsiteMobileJapaneseLanguages,
+
+        label {
+          contents: "日本語",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+    }
+  }
+
+  hero {
+    lead {
+      heading1 {
+        proof {
+          width: 115px
+        }
+
+        title {
+          contents: "原文の下に",
+          font-size: 39,
+          font-family: "Hiragino Mincho ProN",
+          font-style: "W3"
+        }
+
+        emphasis {
+          contents: "訳文を",
+          font-size: 39,
+          font-family: "Hiragino Mincho ProN",
+          font-style: "W3"
+        }
+      }
+
+      eyebrow {
+        contents: "オープンソースのウェブ翻訳拡張機能",
+        font-family: "Hiragino Sans",
+        font-style: "W6",
+        letter-spacing: 0
+      }
+
+      heroIntro {
+        contents: "Alt + T でページ全体を翻訳。\n一文だけなら、選択して翻訳アイコンをクリック。",
+        font-family: "Hiragino Sans",
+        font-style: "W3"
+      }
+    }
+
+    learnMore {
+      layout.stack.item-gap: 12px,
+
+      viewSource {
+        label {
+          contents: "ソースコード",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+
+      explore {
+        label {
+          contents: "使用例を見る",
+          font-family: "Hiragino Sans",
+          font-style: "W3"
+        }
+      }
+
+      padding-top: 91px
+    }
+
+    getStarted {
+      buttonRow {
+        addToChrome {
+          label {
+            contents: "Chrome に追加",
+            font-family: "Hiragino Sans",
+            font-style: "W6"
+          }
+        }
+
+        addToFirefox {
+          label {
+            contents: "Firefox に追加",
+            font-family: "Hiragino Sans",
+            font-style: "W6"
+          }
+        }
+      }
+
+      installNote {
+        contents: "無料・オープンソース · アカウント不要\nPC 版に追加 · Chrome 116+ / Firefox 140+",
+        font-family: "Hiragino Sans",
+        font-style: "W3"
+      }
+    }
+
+    heroPreview {
+      runningTitle {
+        section {
+          contents: "山の手帖",
+          font-family: "Hiragino Sans",
+          font-style: "W3",
+          letter-spacing: 0
+        }
+
+        colophon {
+          readingMode {
+            contents: "English → 日本語",
+            font-family: "Hiragino Sans",
+            font-style: "W3"
+          }
+        }
+      }
+
+      title {
+        contents: "Dusk in the valley"
+      }
+
+      readingExcerpt {
+        original {
+          contents: "At dusk, the wind died down. Only one window in the valley was lit. Smoke rose from the chimney."
+        }
+
+        translation {
+          content {
+            contents: "夕暮れに風がやんだ。谷間に明かりのともる窓は一つだけ。煙突から煙が立ちのぼっていた。",
+            font-family: "Hiragino Mincho ProN",
+            font-style: "W3"
+          }
+        }
+      }
+    }
+
+    padding-top: 62px
+  }
+}
+
+export arabicDesktop = frame : chineseDesktop {
+  left: 0px,
+  top: 4480px,
+
+  header {
+    overrides: [
+      move(desktop.header.nav, after = .nil),
+      move(desktop.header.headerActions, after = .nil)
+    ],
+
+    interline {
+      layout.stack.justify-content: .end
+    }
+
+    headerActions {
+      layout.stack.justify-content: .start,
+      overrides: [move(desktop.header.headerActions.gitHub, after = .nil)],
+
+      language {
+        overrides: [
+          move(picker.trigger.label, after = .nil),
+          move(picker.trigger.chevron, after = .nil)
+        ],
+        connections[0].target: libWebsiteArabicLanguages.WebsiteArabicLanguages,
+
+        label {
+          contents: "العربية",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+    }
+
+    nav {
+      overrides: [
+        move(desktop.header.nav.providerSectionTitle, after = .nil),
+        move(desktop.header.nav.faqLink, after = .nil)
+      ],
+
+      experienceLink {
+        label {
+          contents: "الاستخدام",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+
+      providerSectionTitle {
+        label {
+          contents: "المحرّكات",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+
+      faqLink {
+        label {
+          contents: "الأسئلة",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+    }
+  }
+
+  hero {
+    overview {
+      lead {
+        heading1 {
+          overrides: [
+            move(desktop.hero.overview.lead.heading1.emphasis, after = .nil)
+          ],
+
+          proof {
+            right: 220px,
+            bottom: 1px,
+            width: 300px
+          }
+
+          layout.stack.item-gap: 26px,
+
+          title {
+            contents: "الترجمة",
+            font-size: 76,
+            font-family: "Geeza Pro",
+            font-style: "Regular",
+            line-height: 1.28,
+            letter-spacing: 0
+          }
+
+          emphasis {
+            contents: "بين السطور",
+            font-size: 76,
+            font-family: "Geeza Pro",
+            font-style: "Regular",
+            line-height: 1.28,
+            letter-spacing: 0
+          }
+        }
+
+        eyebrow {
+          contents: "إضافة مفتوحة المصدر لترجمة الويب",
+          font-size: 16,
+          font-family: "Geeza Pro",
+          font-style: "Bold",
+          letter-spacing: 0
+        }
+
+        heroIntro {
+          contents: "⁧اضغط على ⁦Alt + T⁩ لتظهر الترجمة تحت كل فقرة.⁩\n⁧ولترجمة جملة واحدة، حدّدها وانقر على أيقونة الترجمة.⁩",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+
+      getStarted {
+        download {
+          buttonRow {
+            overrides: [
+              move(desktop.installation.buttonRow.addToFirefox, after = .nil)
+            ],
+
+            addToChrome {
+              overrides: [
+                move(
+                  desktop.installation.buttonRow.addToChrome.arrow,
+                  after = .nil
+                )
+              ],
+
+              label {
+                contents: "⁧أضف إلى ⁦Chrome⁩⁩",
+                font-family: "Geeza Pro",
+                font-style: "Bold"
+              }
+            }
+
+            addToFirefox {
+              overrides: [
+                move(
+                  desktop.installation.buttonRow.addToFirefox.arrow,
+                  after = .nil
+                )
+              ],
+
+              label {
+                contents: "⁧أضف إلى ⁦Firefox⁩⁩",
+                font-family: "Geeza Pro",
+                font-style: "Bold"
+              }
+            }
+          }
+
+          installNote {
+            contents: "⁧مجاني ومفتوح المصدر · بلا حساب · ⁦Chrome 116+⁩ و⁦Firefox 140+⁩ على الكمبيوتر⁩",
+            font-family: "Geeza Pro",
+            font-style: "Regular"
+          }
+        }
+      }
+    }
+
+    heroPreview {
+      runningTitle {
+        overrides: [
+          move(desktop.hero.heroPreview.runningTitle.colophon, after = .nil),
+          move(desktop.hero.heroPreview.runningTitle.series, after = .nil)
+        ],
+
+        section {
+          contents: "يوميات",
+          font-size: 16,
+          font-family: "Geeza Pro",
+          font-style: "Regular",
+          letter-spacing: 0,
+          align: .right
+        }
+
+        colophon {
+          overrides: [
+            move(
+              desktop.hero.heroPreview.runningTitle.colophon.readingMode,
+              after = .nil
+            )
+          ],
+
+          readingMode {
+            contents: "الإنجليزية ← العربية",
+            font-size: 16,
+            font-family: "Geeza Pro",
+            font-style: "Regular"
+          }
+        }
+
+        series {
+          contents: "من أعالي الجبل",
+          font-size: 16,
+          font-family: "Geeza Pro",
+          font-style: "Regular",
+          letter-spacing: 0,
+          align: .left
+        }
+      }
+
+      readingExcerpt {
+        translation {
+          margin {
+            left: 723px
+          }
+
+          content {
+            contents: "⁧عند الغسق، سكنت الريح. لم تكن في الوادي سوى نافذة واحدة مضاءة.⁩\n⁧وتصاعد الدخان من المدخنة.⁩",
+            font-family: "Geeza Pro",
+            align: .right
+          }
+
+          padding-left: 0px,
+          padding-right: 16px
+        }
+
+        original {
+          contents: "At dusk, the wind died down. Only one window in the valley was lit.\nSmoke rose from the chimney."
+        }
+      }
+
+      title {
+        contents: "Dusk in the valley"
+      }
+    }
+  }
+
+  benefits {
+    overrides: [
+      move(desktop.benefits.keyless, after = .nil),
+      move(desktop.benefits.providers, after = .nil),
+      move(desktop.benefits.learnMore, after = .nil)
+    ],
+
+    learnMore {
+      overrides: [
+        move(desktop.benefits.learnMore.divider, after = .nil),
+        move(desktop.benefits.learnMore.explore, after = .nil)
+      ],
+
+      viewSource {
+        overrides: [
+          move(desktop.benefits.learnMore.viewSource.arrow, after = .nil)
+        ],
+
+        label {
+          contents: "الشيفرة المصدرية",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+
+      explore {
+        overrides: [
+          move(desktop.benefits.learnMore.explore.arrow, after = .nil)
+        ],
+
+        label {
+          contents: "الأمثلة",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+    }
+
+    reading {
+      overrides: [move(desktop.benefits.reading.label, after = .nil)],
+
+      label {
+        contents: "قراءة بلغتين",
+        font-family: "Geeza Pro",
+        font-style: "Regular"
+      }
+    }
+
+    keyless {
+      overrides: [move(desktop.benefits.keyless.label, after = .nil)],
+
+      label {
+        contents: "⁧دون مفتاح ⁦API⁩⁩",
+        font-family: "Geeza Pro",
+        font-style: "Regular"
+      }
+    }
+
+    providers {
+      overrides: [move(desktop.benefits.providers.label, after = .nil)],
+
+      label {
+        contents: "نموذج ذكاء اصطناعي من اختيارك",
+        font-family: "Geeza Pro",
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+export arabicMobile = frame : chineseMobile {
+  left: 1750px,
+  top: 4480px,
+
+  header {
+    overrides: [move(mobile.header.headerActions, after = .nil)],
+
+    headerActions {
+      language {
+        overrides: [
+          move(picker.trigger.label, after = .nil),
+          move(picker.trigger.chevron, after = .nil)
+        ],
+        connections[0].target: libWebsiteMobileArabicLanguages.WebsiteMobileArabicLanguages,
+
+        label {
+          contents: "العربية",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+    }
+  }
+
+  hero {
+    padding-top: 53px,
+
+    lead {
+      heading1 {
+        overrides: [move(mobile.hero.lead.heading1.emphasis, after = .nil)],
+
+        proof {
+          right: 126px,
+          bottom: 6px,
+          width: 177px
+        }
+
+        layout.stack.item-gap: 12px,
+
+        title {
+          contents: "الترجمة",
+          font-size: 45,
+          font-family: "Geeza Pro",
+          font-style: "Regular",
+          line-height: 1.28,
+          letter-spacing: 0
+        }
+
+        emphasis {
+          contents: "بين السطور",
+          font-size: 45,
+          font-family: "Geeza Pro",
+          font-style: "Regular",
+          line-height: 1.28,
+          letter-spacing: 0
+        }
+      }
+
+      eyebrow {
+        contents: "إضافة مفتوحة المصدر لترجمة الويب",
+        font-size: 16,
+        font-family: "Geeza Pro",
+        font-style: "Bold",
+        letter-spacing: 0
+      }
+
+      heroIntro {
+        contents: "⁧اضغط على ⁦Alt + T⁩ لترجمة الصفحة،⁩\n⁧أو حدّد نصًا وانقر على أيقونة الترجمة.⁩",
+        font-family: "Geeza Pro",
+        font-style: "Regular"
+      }
+    }
+
+    getStarted {
+      buttonRow {
+        overrides: [
+          move(mobile.installation.buttonRow.addToFirefox, after = .nil)
+        ],
+
+        addToChrome {
+          overrides: [
+            move(mobile.installation.buttonRow.addToChrome.arrow, after = .nil)
+          ],
+
+          label {
+            contents: "⁧أضف إلى ⁦Chrome⁩⁩",
+            font-family: "Geeza Pro",
+            font-style: "Bold"
+          }
+        }
+
+        addToFirefox {
+          overrides: [
+            move(mobile.installation.buttonRow.addToFirefox.arrow, after = .nil)
+          ],
+
+          label {
+            contents: "⁧أضف إلى ⁦Firefox⁩⁩",
+            font-family: "Geeza Pro",
+            font-style: "Bold"
+          }
+        }
+      }
+
+      installNote {
+        contents: "⁧مجاني ومفتوح المصدر · بلا حساب⁩\n⁧للكمبيوتر · ⁦Chrome 116+ / Firefox 140+⁩⁩",
+        font-family: "Geeza Pro",
+        font-style: "Regular"
+      }
+    }
+
+    heroPreview {
+      runningTitle {
+        overrides: [
+          move(mobile.hero.heroPreview.runningTitle.colophon, after = .nil)
+        ],
+
+        section {
+          contents: "يوميات",
+          font-size: 16,
+          font-family: "Geeza Pro",
+          font-style: "Regular",
+          letter-spacing: 0
+        }
+
+        colophon {
+          overrides: [
+            move(
+              mobile.hero.heroPreview.runningTitle.colophon.readingMode,
+              after = .nil
+            )
+          ],
+
+          readingMode {
+            contents: "الإنجليزية ← العربية",
+            font-size: 16,
+            font-family: "Geeza Pro",
+            font-style: "Regular"
+          }
+        }
+      }
+
+      readingExcerpt {
+        translation {
+          margin {
+            left: 291px
+          }
+
+          content {
+            contents: "⁧عند الغسق، سكنت الريح. لم تكن في الوادي سوى نافذة واحدة مضاءة. وتصاعد الدخان من المدخنة.⁩",
+            font-family: "Geeza Pro",
+            align: .right
+          }
+
+          padding-left: 0px,
+          padding-right: 14px
+        }
+
+        original {
+          contents: "At dusk, the wind died down. Only one window in the valley was lit. Smoke rose from the chimney."
+        }
+      }
+
+      title {
+        contents: "Dusk in the valley"
+      }
+    }
+
+    learnMore {
+      layout.stack.item-gap: 12px,
+      padding-top: 103px,
+      overrides: [
+        move(mobile.hero.learnMore.divider, after = .nil),
+        move(mobile.hero.learnMore.explore, after = .nil)
+      ],
+
+      viewSource {
+        overrides: [move(mobile.hero.learnMore.viewSource.arrow, after = .nil)],
+
+        label {
+          contents: "الشيفرة المصدرية",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+
+      explore {
+        overrides: [move(mobile.hero.learnMore.explore.arrow, after = .nil)],
+
+        label {
+          contents: "الأمثلة",
+          font-family: "Geeza Pro",
+          font-style: "Regular"
+        }
+      }
+    }
+  }
+}

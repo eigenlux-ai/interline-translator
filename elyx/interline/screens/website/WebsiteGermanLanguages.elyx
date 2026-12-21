@@ -1,0 +1,40 @@
+import "blocks/site-locale-views.elyx" as views
+import "blocks/site-language.elyx" as picker
+import "screens/website/WebsiteGerman.elyx" as libWebsiteGerman
+
+export WebsiteGermanLanguages = frame {
+  width: 1440px,
+  height: 900px,
+  overflow: .clip,
+  children: [home, outside, menu],
+
+  home = frame : views.germanDesktop {
+    left: 0px,
+    top: 0px,
+
+    header {
+      headerActions {
+        @with-variant(picker.expanded)
+        language {
+          connections[0].target: libWebsiteGerman.WebsiteGerman
+        }
+      }
+    }
+  }
+
+  outside = frame {
+    left: 0px,
+    top: 84px,
+    bottom: 0px,
+    width: 100%,
+    connections: {target: libWebsiteGerman.WebsiteGerman}
+  }
+
+  menu = frame : picker.menu {
+    left: 828px,
+    top: 70px,
+
+    @with-variant(picker.current)
+    german {}
+  }
+}

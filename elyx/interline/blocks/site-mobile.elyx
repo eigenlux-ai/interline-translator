@@ -6,13 +6,13 @@ import "resources/assets/interline-daybreak.png" as daybreak
 import "resources/assets/interline-underline.svg" as penLine
 import "resources/assets/interline-dusk.png" as dusk
 import "resources/assets/icon.png" as artIcon
-import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
-import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
-import "resources/assets/externalLink.svg" as artLink
-import "resources/assets/globe.svg" as artGlobe
+import "screens/website/WebsiteMobileLanguages.elyx" as libWebsiteMobileLanguages
+import "blocks/site-language.elyx" as languagePicker
 import "resources/assets/chevronRegular.svg" as artDown
 import "resources/assets/check.svg" as artCheck
+import "resources/assets/externalLink.svg" as artLink
 import "resources/assets/plusRegular.svg" as artPlus
+import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
 
 // The header continues the same 1536 × 1024 daybreak crop as the hero.
 export header = frame {
@@ -63,27 +63,8 @@ export header = frame {
     layout: {stack: {align-items: .center, item-gap: metric.space.page}},
     children: language,
 
-    language = frame {
-      height: 44px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
-      connections: {target: libWebsiteMobileEnglish.WebsiteMobileEnglish},
-      children: [globe, label],
-
-      globe = asset {
-        width: 16px,
-        height: 16px,
-        fill: site.brand.muted,
-        contents: artGlobe
-      }
-
-      label = text {
-        fill: site.brand.ink,
-        contents: "English",
-        font-size: metric.size.sm,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: metric.leading.label
-      }
+    language = frame : languagePicker.trigger {
+      connections[0].target: libWebsiteMobileLanguages.WebsiteMobileLanguages
     }
   }
 }

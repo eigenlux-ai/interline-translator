@@ -1,0 +1,13 @@
+import "blocks/site-locale-views.elyx" as views
+
+export WebsiteMobileArabic = frame {
+  width: 390px,
+  height: 844px,
+  overflow: .clip,
+  children: home,
+
+  home = frame : views.arabicMobile {
+    left: 0px,
+    top: 0px
+  }
+}

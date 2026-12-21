@@ -1,0 +1,44 @@
+import "blocks/site-locale-views.elyx" as views
+import "blocks/site-language.elyx" as picker
+import "screens/website/WebsiteMobileJapanese.elyx" as libWebsiteMobileJapanese
+
+export WebsiteMobileJapaneseLanguages = frame {
+  width: 390px,
+  height: 844px,
+  overflow: .clip,
+  children: [home, outside, menu],
+
+  home = frame : views.japaneseMobile {
+    left: 0px,
+    top: 0px,
+
+    header {
+      headerActions {
+        @with-variant(picker.expanded)
+        language {
+          connections[0].target: libWebsiteMobileJapanese.WebsiteMobileJapanese
+        }
+      }
+    }
+  }
+
+  outside = frame {
+    left: 0px,
+    top: 64px,
+    bottom: 0px,
+    width: 100%,
+    connections: {target: libWebsiteMobileJapanese.WebsiteMobileJapanese}
+  }
+
+  menu = frame : picker.mobile {
+    left: 16px,
+    top: 58px,
+
+    @with-variant(picker.current)
+    japanese {
+      label {
+        font-style: "W6"
+      }
+    }
+  }
+}

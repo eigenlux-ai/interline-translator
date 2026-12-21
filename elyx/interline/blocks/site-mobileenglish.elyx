@@ -1,6 +1,6 @@
 import "tokens/metrics.elyx" as metric
 import "blocks/site-mobile.elyx" as base
-import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
+import "screens/website/WebsiteMobileEnglishLanguages.elyx" as libWebsiteMobileEnglishLanguages
 import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
 
 export header = frame : base.header {
@@ -9,11 +9,11 @@ export header = frame : base.header {
 
   headerActions {
     language {
-      connections[0].target: libWebsiteMobile.WebsiteMobile,
+      connections[0].target: libWebsiteMobileEnglishLanguages.WebsiteMobileEnglishLanguages,
 
       label {
-        contents: "简体中文",
-        font-family: metric.family.ui
+        contents: "English",
+        font-family: metric.family.latin
       }
     }
   }

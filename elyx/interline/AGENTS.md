@@ -68,6 +68,16 @@ When adding a screen, include it in the directory and its flow board.
   simulate swipe gestures and keyboard events.
 - `flows/Website.elyx` shows Chinese and English, desktop and mobile, the
   three experience tabs and an expanded FAQ.
+- `flows/WebsiteLanguages.elyx` pairs each closed language picker with its
+  open menu at desktop and mobile widths. The picker in
+  `blocks/site-language.elyx` shows all 12 native names. Five choices link
+  to prototype screens for Simplified Chinese, English, German, Japanese
+  and Arabic. The live website supports all 12 destinations. The trigger,
+  current choice and outside area return to the current language's home.
+- `blocks/site-locale-views.elyx` covers the first viewport for German
+  line lengths, Japanese type and Arabic right-to-left layout. Preserve
+  the left-to-right source excerpt and directional isolates in Arabic
+  copy when changing mixed-script text.
 - Keep all six ramps in `tokens/palette.elyx` and `code/palette.js` in sync.
   Change the appearance context to `dark` to inspect the dark palette.
   The host article and website have independent colors.

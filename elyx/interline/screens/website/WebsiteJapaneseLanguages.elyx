@@ -1,0 +1,44 @@
+import "blocks/site-locale-views.elyx" as views
+import "blocks/site-language.elyx" as picker
+import "screens/website/WebsiteJapanese.elyx" as libWebsiteJapanese
+
+export WebsiteJapaneseLanguages = frame {
+  width: 1440px,
+  height: 900px,
+  overflow: .clip,
+  children: [home, outside, menu],
+
+  home = frame : views.japaneseDesktop {
+    left: 0px,
+    top: 0px,
+
+    header {
+      headerActions {
+        @with-variant(picker.expanded)
+        language {
+          connections[0].target: libWebsiteJapanese.WebsiteJapanese
+        }
+      }
+    }
+  }
+
+  outside = frame {
+    left: 0px,
+    top: 84px,
+    bottom: 0px,
+    width: 100%,
+    connections: {target: libWebsiteJapanese.WebsiteJapanese}
+  }
+
+  menu = frame : picker.menu {
+    left: 828px,
+    top: 70px,
+
+    @with-variant(picker.current)
+    japanese {
+      label {
+        font-style: "W6"
+      }
+    }
+  }
+}

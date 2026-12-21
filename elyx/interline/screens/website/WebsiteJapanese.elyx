@@ -1,0 +1,13 @@
+import "blocks/site-locale-views.elyx" as views
+
+export WebsiteJapanese = frame {
+  width: 1440px,
+  height: 900px,
+  overflow: .clip,
+  children: home,
+
+  home = frame : views.japaneseDesktop {
+    left: 0px,
+    top: 0px
+  }
+}
