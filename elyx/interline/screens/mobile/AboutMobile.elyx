@@ -1,116 +1,40 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
+import "blocks/mobile-header.elyx" as libMobileHeader
+import "screens/mobile/drawers/AboutMobileDrawer.elyx" as libAboutMobileDrawer
 
 export AboutMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 6045px,
+  height: 5889px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libAboutMobileDrawer.AboutMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      overflow: .scroll,
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        left: -516.5px,
-        top: 4px,
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        left: -432.5px,
-        top: 4px,
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        left: -320.5px,
-        top: 4px,
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItemCount {
-        left: -208.5px,
-        top: 4px,
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        left: -92.94px,
-        top: 4px,
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItemCount {
-        left: 8.63px,
-        top: 4px,
-        connections[0].target: libSitesMobile.SitesMobile
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        left: 110.19px,
-        top: 4px,
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        left: 194.19px,
-        top: 4px,
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItemActive {
-        left: 278.19px,
-        top: 4px
-      }
+    title {
+      contents: "关于"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 5817.18px,
+    height: 5763.18px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -118,77 +42,37 @@ export AboutMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 5767.18px,
+      height: 5721.18px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 52px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 18px,
+        children: label,
 
-        groupLayer = frame {
-          width: 326px,
-          height: 52px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
-
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "关于",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 18px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "版本、项目链接与第三方许可声明。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "版本、项目链接与第三方许可声明。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -6355,7 +6239,7 @@ export AboutMobile = frame {
   }
 
   footer = frame : libNavigationMobile.signature {
-    left: 275.91px,
-    top: 6007.58px
+    left: 278.91px,
+    top: 5851.18px
   }
 }

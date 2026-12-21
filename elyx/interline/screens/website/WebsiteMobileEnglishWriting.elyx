@@ -9,21 +9,15 @@ export WebsiteMobileEnglishWriting = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 5457px,
+  layout: {stack: {direction: .column, align-items: .center}},
   fill: site.brand.page,
   overflow: .clip,
   children: [header, main, footer],
 
-  header = frame : libSiteMobileenglish.header {
-    left: 0px,
-    top: 0px
-  }
+  header = frame : libSiteMobileenglish.header {}
 
   main = frame {
-    left: 0px,
-    top: 75px,
     width: 390px,
-    height: 5148.48px,
     layout: {stack: {direction: .column, align-items: .center}},
     children: [hero, benefits, experience, engines, trust, faq, install],
 
@@ -33,428 +27,136 @@ export WebsiteMobileEnglishWriting = frame {
 
     experience = frame {
       width: 358px,
-      height: 1007.09px,
-      children: [sectionHeading, experience, panels],
+      layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+      padding: [60px, 0px],
+      children: [navigation, panels],
 
-      sectionHeading = frame {
-        left: 0px,
-        top: 70px,
-        width: 358px,
-        height: 191px,
-        layout: {
-          stack: {direction: .column, align-items: .center, item-gap: 18px}
-        },
-        children: [eyebrow, heading2, description],
+      navigation = frame : libSiteMobileenglish.experienceNav {
+        experienceTabs {
+          writing {
+            border[0].color: site.brand.accent,
 
-        eyebrow = frame {
-          width: 358px,
-          height: 18px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.accent,
-            contents: "01 / READ · UNDERSTAND · REPLY",
-            font-size: metric.size.xs,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.25,
-            letter-spacing: 15%
-          }
-        }
-
-        heading2 = frame {
-          width: 358px,
-          height: 81px,
-          children: [label, label2],
-
-          label = text {
-            left: 0px,
-            top: 2px,
-            fill: site.brand.ink,
-            contents: "A little closer ",
-            font-size: metric.size.article,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.17,
-            letter-spacing: -4%
-          }
-
-          label2 = text {
-            left: 0px,
-            top: 42.5px,
-            fill: site.brand.ink,
-            contents: "to understanding.",
-            font-size: metric.size.article,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.17,
-            letter-spacing: -4%
-          }
-        }
-
-        description = frame {
-          width: 358px,
-          height: 56px,
-          children: [label, label2],
-
-          label = text {
-            left: 0px,
-            top: 5px,
-            fill: site.brand.muted,
-            contents: "Follow your curiosity, from reading a page to ",
-            font-size: metric.size.md,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-
-          label2 = text {
-            left: 0px,
-            top: 33px,
-            fill: site.brand.muted,
-            contents: "writing a reply.",
-            font-size: metric.size.md,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-        }
-      }
-
-      experience = frame {
-        left: 0px,
-        top: 287px,
-        width: 358px,
-        height: 97.5px,
-        layout: {stack: {align-items: .center, item-gap: metric.space.control}},
-        border: {color: site.brand.divider, sides: .bottom},
-        children: [experienceTab, experienceTab2, experienceTab3],
-
-        experienceTab = frame {
-          width: 110px,
-          height: 97.5px,
-          connections: {target: libWebsiteMobileEnglish.WebsiteMobileEnglish},
-          children: [tabNumber, label],
-
-          tabNumber = frame {
-            left: 2px,
-            top: 16px,
-            width: 14.45px,
-            height: 14px,
-            opacity: 0.75,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 0px,
-              fill: site.brand.muted,
-              contents: "01",
-              font-size: metric.size.xs,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.17
+            label {
+              fill[0].color: site.brand.accent,
+              font-style: "Bold"
             }
-          }
 
-          label = text {
-            left: 2px,
-            top: 37px,
-            fill: site.brand.muted,
-            contents: "Read bilingually",
-            font-size: metric.size.caption,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.23
-          }
-        }
-
-        experienceTab2 = frame {
-          width: 110px,
-          height: 97.5px,
-          connections: {
-            target: libWebsiteMobileEnglishSelection.WebsiteMobileEnglishSelection
-          },
-          children: [tabNumber, label, label2],
-
-          tabNumber = frame {
-            left: 2px,
-            top: 16px,
-            width: 14.45px,
-            height: 14px,
-            opacity: 0.75,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 0px,
-              fill: site.brand.muted,
-              contents: "02",
-              font-size: metric.size.xs,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.17
+            tabNumber {
+              fill[0].color: site.brand.accent
             }
+
+            border[0].width: 2px
           }
 
-          label = text {
-            left: 2px,
-            top: 37px,
-            fill: site.brand.muted,
-            contents: "Understand a ",
-            font-size: metric.size.caption,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.23
+          selection {
+            connections[0].target: libWebsiteMobileEnglishSelection.WebsiteMobileEnglishSelection
           }
 
-          label2 = text {
-            left: 2px,
-            top: 59.75px,
-            fill: site.brand.muted,
-            contents: "sentence",
-            font-size: metric.size.caption,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.23
-          }
-        }
+          reading {
+            border[0].color: site.brand.divider,
+            connections[0].target: libWebsiteMobileEnglish.WebsiteMobileEnglish,
 
-        experienceTab3 = frame {
-          width: 110px,
-          height: 97.5px,
-          border: {color: site.brand.accent, width: 2px, sides: .bottom},
-          children: [tabNumber, label],
-
-          tabNumber = frame {
-            left: 2px,
-            top: 16px,
-            width: 14.45px,
-            height: 14px,
-            opacity: 0.75,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 0px,
-              fill: site.brand.accent,
-              contents: "03",
-              font-size: metric.size.xs,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.17
+            label {
+              fill[0].color: site.brand.muted,
+              font-style: "Medium"
             }
-          }
 
-          label = text {
-            left: 2px,
-            top: 37px,
-            fill: site.brand.accent,
-            contents: "Write in place",
-            font-size: metric.size.caption,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.23
+            tabNumber {
+              fill[0].color: site.brand.muted
+            }
+
+            border[0].width: 1
           }
         }
       }
 
       panels = frame {
-        left: 0px,
-        top: 384.5px,
         width: 358px,
-        height: 552.59px,
-        children: thinkInYourLanguag,
+        layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+        children: [figure, experienceCopy],
 
-        thinkInYourLanguag = frame {
-          left: 0px,
-          top: 0px,
+        figure = frame {
           width: 358px,
-          height: 552.59px,
-          layout: {
-            stack: {direction: .column, align-items: .center, item-gap: 25px}
-          },
-          padding: [28px, 0px, 0px],
-          children: [panelCopy, figure],
+          layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+          children: [screenshot, figcaption],
 
-          panelCopy = frame {
+          screenshot = frame {
             width: 358px,
-            height: 221.09px,
-            children: [heading3, description, shortcut],
+            layout: {stack: {direction: .column}},
+            fill: site.brand.surface,
+            border: site.brand.divider,
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            padding: 1px,
+            children: reply,
 
-            heading3 = frame {
-              left: 0px,
-              top: 0px,
-              width: 358px,
-              height: 69px,
-              children: [label, label2],
+            reply = frame {
+              width: 356px,
+              layout: {stack: {align-items: .center}},
+              children: [draft, fieldEdge],
 
-              label = text {
-                left: 0px,
-                top: 3px,
-                fill: site.brand.ink,
-                contents: "Think in your language. ",
-                font-size: 23,
-                font-family: metric.family.latin,
-                font-style: "Bold",
-                line-height: 1.17,
-                letter-spacing: -2.48%
-              }
+              draft = frame {
+                width: 330px,
+                height: 236px,
+                overflow: .clip,
+                children: image,
 
-              label2 = text {
-                left: 0px,
-                top: 37.5px,
-                fill: site.brand.ink,
-                contents: "Reply in another.",
-                font-size: 23,
-                font-family: metric.family.latin,
-                font-style: "Bold",
-                line-height: 1.17,
-                letter-spacing: -2.48%
-              }
-            }
-
-            description = frame {
-              left: 0px,
-              top: 87px,
-              width: 358px,
-              height: 84px,
-              children: [label, label2, label3],
-
-              label = text {
-                left: 0px,
-                top: 5px,
-                fill: site.brand.muted,
-                contents: "Write a draft, then press Space three times to ",
-                font-size: metric.size.md,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.12
-              }
-
-              label2 = text {
-                left: 0px,
-                top: 33px,
-                fill: site.brand.muted,
-                contents: "translate it in place. Set separate reading and ",
-                font-size: metric.size.md,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.12
-              }
-
-              label3 = text {
-                left: 0px,
-                top: 61px,
-                fill: site.brand.muted,
-                contents: "writing languages, with a temporary undo option.",
-                font-size: metric.size.md,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.12
-              }
-            }
-
-            shortcut = frame {
-              left: 0px,
-              top: 191px,
-              width: 358px,
-              height: 30.09px,
-              layout: {stack: {align-items: .center, item-gap: 13px}},
-              children: [kbd, span],
-
-              kbd = frame {
-                width: 94.45px,
-                height: 30.09px,
-                fill: site.brand.surface,
-                border: site.brand.tileBorder,
-                shadow: {
-                  drop-shadow: {
-                    color: site.brand.cardBorder,
-                    offset: point(0px, 2px),
-                    blur-radius: 0px,
-                    spread: 0px
-                  }
-                },
-                corner-radius: 5px,
-                children: label,
-
-                label = text {
-                  left: 12px,
-                  top: 7px,
-                  fill: site.brand.ink,
-                  contents: "Space × 3",
-                  font-size: metric.size.caption,
-                  font-family: metric.family.mono,
-                  font-style: "Regular",
-                  line-height: 1.15
+                image = asset {
+                  left: -66.25px,
+                  top: -205px,
+                  width: 800px,
+                  height: 500px,
+                  contents: artScreenshot4InputTranslationEnglish
                 }
               }
 
-              span = frame {
-                width: 195.52px,
-                height: 22.75px,
-                children: label,
+              fieldEdge = frame {
+                width: 26px,
+                height: 236px,
+                overflow: .clip,
+                children: image,
 
-                label = text {
-                  left: 0px,
-                  top: 3px,
-                  fill: site.brand.muted,
-                  contents: "Translate a draft in an input field",
-                  font-size: metric.size.caption,
-                  font-family: metric.family.latin,
-                  font-style: "Regular",
-                  line-height: 1.23
+                image = asset {
+                  left: -503.75px,
+                  top: -205px,
+                  width: 800px,
+                  height: 500px,
+                  contents: artScreenshot4InputTranslationEnglish
                 }
               }
             }
           }
 
-          figure = frame {
-            width: 358px,
-            height: 278.5px,
-            layout: {
-              stack: {
-                direction: .column,
-                align-items: .center,
-                item-gap: metric.space.sm
-              }
-            },
-            children: [screenshot, figcaption],
+          figcaption = text {
+            width: 100%,
+            fill: site.brand.muted,
+            contents: "Actual extension screenshots\nSample content for demonstration",
+            font-size: metric.size.caption,
+            font-family: metric.family.latin,
+            font-style: "Regular",
+            line-height: metric.leading.body,
+            align: .center
+          }
+        }
 
-            screenshot = asset {
-              width: 358px,
-              height: 224.5px,
-              contents: artScreenshot4InputTranslationEnglish
+        experienceCopy = frame : libSiteMobileenglish.experienceCopy {
+          heading3 {
+            contents: "Think in your language.\nReply in another."
+          }
+
+          description {
+            contents: "Write a draft, then press Space three times to translate it in place. Set separate reading and writing languages, with a temporary undo option."
+          }
+
+          shortcut {
+            kbd {
+              label {
+                contents: "Space × 3"
+              }
             }
 
-            figcaption = frame {
-              width: 358px,
-              height: 42px,
-              children: [label, label2],
-
-              label = text {
-                left: 74.2px,
-                top: 3px,
-                fill: site.brand.muted,
-                contents: "Actual extension screenshots · Sample content for ",
-                font-size: metric.size.xs,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.25
-              }
-
-              label2 = text {
-                left: 276.05px,
-                top: 24px,
-                fill: site.brand.muted,
-                contents: "demonstration",
-                font-size: metric.size.xs,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.25
-              }
+            action {
+              contents: "Translate a draft in an input field"
             }
           }
         }
@@ -470,8 +172,5 @@ export WebsiteMobileEnglishWriting = frame {
     install = frame : libSiteMobileenglish.install {}
   }
 
-  footer = frame : libSiteMobileenglish.footer {
-    left: 16px,
-    top: 5223.48px
-  }
+  footer = frame : libSiteMobileenglish.footer {}
 }

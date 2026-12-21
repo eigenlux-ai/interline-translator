@@ -9,11 +9,11 @@ import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
 import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
 import "screens/mobile/StylesMobile.elyx" as libStylesMobile
 import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
 import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
 import "screens/mobile/SitesMobile.elyx" as libSitesMobile
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
 import "screens/mobile/BackupMobile.elyx" as libBackupMobile
 import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "screens/reading/QuickSettings.elyx" as libQuickSettings

@@ -10,28 +10,46 @@ export GlossaryPresetsMobile = frame {
   height: 844px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [instance, menuDropdown],
+  children: [instance, triggerFocus, menuDropdown],
 
   instance = frame : libGlossaryMobile.GlossaryMobile {
     left: 0px,
     top: 0px
   }
 
+  triggerFocus = frame {
+    left: 163px,
+    top: 224.69px,
+    width: 198px,
+    height: 42px,
+    border: {color: color.ui.focus, width: 2px, position: .center},
+    corner-radius: metric.radius.md,
+    connections: {target: libGlossaryMobile.GlossaryMobile}
+  }
+
   menuDropdown = frame {
-    left: 135.13px,
-    top: 428.09px,
+    left: 138.13px,
+    top: 271.69px,
     width: 219.87px,
-    height: 115.07px,
+    height: 142px,
     layout: {stack: {direction: .column, align-items: .center}},
     fill: color.ui.raised,
-    border: color.ui.muted,
-    corner-radius: metric.radius.sm,
+    border: color.ui.hairStrong,
+    shadow: {
+      drop-shadow: {
+        color: opacity(color.primary.black, 16%),
+        offset: point(0px, 6px),
+        blur-radius: 18px,
+        spread: -4px
+      }
+    },
+    corner-radius: metric.radius.md,
     padding: [5px, 0px, 0px],
     children: [menuItem, menuItem2, menuItem3],
 
     menuItem = frame {
       width: 209.87px,
-      height: 35.02px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       connections: {target: libTermsMobile.TermsMobile},
@@ -90,7 +108,7 @@ export GlossaryPresetsMobile = frame {
 
     menuItem2 = frame {
       width: 209.87px,
-      height: 35.02px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
@@ -148,7 +166,7 @@ export GlossaryPresetsMobile = frame {
 
     menuItem3 = frame {
       width: 209.87px,
-      height: 35.02px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,

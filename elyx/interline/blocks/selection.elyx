@@ -1,5 +1,6 @@
-import "tokens/colors.elyx" as color
+import "controls/buttons.elyx" as libButtons
 import "tokens/metrics.elyx" as metric
+import "tokens/colors.elyx" as color
 import "resources/assets/volume.svg" as artVolume
 import "resources/assets/copy.svg" as artCopy
 import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
@@ -7,6 +8,7 @@ import "screens/selection/SelectionCard.elyx" as libSelectionCard
 import "screens/reading/Reading.elyx" as libReading
 import "screens/selection/WithNotes.elyx" as libWithNotes
 import "resources/assets/close.svg" as artClose
+import "resources/assets/petalLoader.svg" as artPetalLoader
 import "resources/assets/pin.svg" as artPin
 import "resources/assets/refresh.svg" as artRefresh
 import "screens/selection/Pinned.elyx" as libPinned
@@ -26,267 +28,169 @@ import "resources/assets/disclosureDown.svg" as artDisclosureDown
 export translationCard = frame {
   left: 0px,
   top: 0px,
-  width: 340px,
-  height: 92px,
+  width: 360px,
   layout: {stack: {direction: .column, align-items: .center}},
-  fill: color.ui.glass,
+  fill: color.ui.floatingPaper,
   border: color.ui.hair,
   shadow: [
     {
       drop-shadow: {
-        color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
-        offset: point(0px, 2px),
-        blur-radius: 4px,
-        spread: 0px
-      }
-    },
-    {
-      drop-shadow: {
-        color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
-        offset: point(0px, 16px),
-        blur-radius: 36px,
+        color: rgb(32.549%, 21.5686%, 12.9412%, 14%),
+        offset: point(0px, 12px),
+        blur-radius: 32px,
         spread: -8px
       }
     },
     {
       drop-shadow: {
-        color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
-        offset: point(0px, 4px),
-        blur-radius: 12px,
+        color: rgb(30.1961%, 20%, 10.1961%, 7%),
+        offset: point(0px, 2px),
+        blur-radius: 8px,
         spread: -2px
       }
     }
   ],
-  filter: {type: .background-blur, radius: 20px, saturation: 1.8},
   corner-radius: metric.radius.lg,
-  overflow: .clip,
-  padding: [1px, 0px, 0px],
+  padding: 1px,
   children: [selectionDragHandle, groupLayer],
 
   selectionDragHandle = frame {
-    width: 338px,
-    height: 39px,
-    border: {color: color.ui.hair, sides: .bottom},
+    width: 358px,
+    height: 48px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, metric.space.xs, 0px, metric.space.md],
     children: [row, row2],
 
     row = frame {
-      left: 16px,
-      top: 9px,
-      width: 86.75px,
-      height: 20px,
       layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
-      children: [groupLayer, badge],
+      children: [mark, badge],
 
-      groupLayer = frame {
-        width: 20px,
-        height: 20px,
+      mark = frame {
+        width: 24px,
+        height: 24px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         fill: color.ui.action,
-        corner-radius: metric.radius.xs,
+        corner-radius: metric.radius.sm,
         children: label,
 
         label = text {
-          left: 4px,
-          top: 1.5px,
           fill: color.ui.check,
           contents: "译",
-          font-size: metric.size.xs,
+          font-size: metric.size.md,
           font-family: metric.family.kai,
           font-style: "Regular",
-          line-height: 1.38
+          line-height: metric.leading.label
         }
       }
 
-      badge = frame {
-        width: 58.75px,
-        height: 20px,
-        corner-radius: metric.radius.pill,
-        overflow: .clip,
-        children: badgeLabel,
-
-        badgeLabel = frame {
-          left: 11px,
-          top: 1px,
-          width: 36.75px,
-          height: 18px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 2px,
-            fill: color.ui.soft,
-            contents: "仅译文",
-            font-size: metric.size.xs,
-            font-family: metric.family.ui,
-            font-style: "Semibold",
-            line-height: 1.17,
-            letter-spacing: 2.08%
-          }
-        }
+      badge = text {
+        fill: color.ui.soft,
+        contents: "仅译文",
+        font-size: metric.size.caption,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: metric.leading.label
       }
     }
 
     row2 = frame {
-      left: 202px,
-      top: 8px,
-      width: 126px,
-      height: 22px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
+      layout: {stack: {align-items: .center, item-gap: metric.space.hair}},
       children: [selSpeak, selCopy, translateAgain, selPin, close],
 
       selSpeak = frame {
-        width: 22px,
-        height: 22px,
-        layout: {stack: {align-items: .center}},
+        width: 34px,
+        height: 34px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         corner-radius: metric.radius.sm,
-        overflow: .clip,
-        padding: [0px, 0px, 0px, 1px],
-        children: actionIconIcon,
+        children: glyph,
 
-        actionIconIcon = frame {
-          width: 20px,
-          height: 20px,
-          layout: {stack: {align-items: .center}},
-          padding: [0px, 0px, 0px, metric.space.hair],
-          children: glyph,
-
-          glyph = asset {
-            width: metric.control.icon,
-            height: metric.control.icon,
-            fill: color.ui.ink,
-            contents: artVolume
-          }
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.gloss,
+          contents: artVolume
         }
       }
 
       selCopy = frame {
-        width: 22px,
-        height: 22px,
-        layout: {stack: {align-items: .center}},
+        width: 34px,
+        height: 34px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         corner-radius: metric.radius.sm,
-        overflow: .clip,
-        padding: [0px, 0px, 0px, 1px],
-        children: actionIconIcon,
+        children: glyph,
 
-        actionIconIcon = frame {
-          width: 20px,
-          height: 20px,
-          layout: {stack: {align-items: .center}},
-          padding: [0px, 0px, 0px, metric.space.hair],
-          children: glyph,
-
-          glyph = asset {
-            width: metric.control.icon,
-            height: metric.control.icon,
-            fill: color.ui.ink,
-            contents: artCopy
-          }
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.gloss,
+          contents: artCopy
         }
       }
 
       translateAgain = frame {
-        width: 22px,
-        height: 22px,
-        layout: {stack: {align-items: .center}},
+        width: 34px,
+        height: 34px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         corner-radius: metric.radius.sm,
-        overflow: .clip,
-        padding: [0px, 0px, 0px, 1px],
         connections: {target: libSelectionLoading.SelectionLoading},
-        children: actionIconIcon,
+        children: glyph,
 
-        actionIconIcon = frame {
-          width: 20px,
-          height: 20px,
-          layout: {stack: {align-items: .center}},
-          padding: [0px, 0px, 0px, metric.space.hair],
-          children: glyph,
-
-          glyph = asset {
-            width: metric.control.icon,
-            height: metric.control.icon,
-            fill: color.ui.ink,
-            contents: artRefresh
-          }
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.gloss,
+          contents: artRefresh
         }
       }
 
       selPin = frame {
-        width: 22px,
-        height: 22px,
-        layout: {stack: {align-items: .center}},
+        width: 34px,
+        height: 34px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         corner-radius: metric.radius.sm,
-        overflow: .clip,
-        padding: [0px, 0px, 0px, 1px],
         connections: {target: libPinned.Pinned},
-        children: actionIconIcon,
+        children: glyph,
 
-        actionIconIcon = frame {
-          width: 20px,
-          height: 20px,
-          layout: {stack: {align-items: .center}},
-          padding: [0px, 0px, 0px, metric.space.hair],
-          children: glyph,
-
-          glyph = asset {
-            width: metric.control.icon,
-            height: metric.control.icon,
-            fill: color.ui.ink,
-            contents: artPin
-          }
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.gloss,
+          contents: artPin
         }
       }
 
       close = frame {
-        width: 22px,
-        height: 22px,
-        layout: {stack: {align-items: .center}},
+        width: 34px,
+        height: 34px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         corner-radius: metric.radius.sm,
-        overflow: .clip,
-        padding: [0px, 0px, 0px, 1px],
         connections: {target: libReading.Reading},
-        children: actionIconIcon,
+        children: glyph,
 
-        actionIconIcon = frame {
-          width: 20px,
-          height: 20px,
-          layout: {stack: {align-items: .center}},
-          padding: [0px, 0px, 0px, metric.space.hair],
-          children: glyph,
-
-          glyph = asset {
-            width: metric.control.icon,
-            height: metric.control.icon,
-            fill: color.ui.ink,
-            contents: artClose
-          }
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.gloss,
+          contents: artClose
         }
       }
     }
   }
 
   groupLayer = frame {
-    width: 338px,
-    height: 51px,
-    overflow: .clip,
+    width: 358px,
+    layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+    padding: [metric.space.tiny, metric.space.md, metric.space.md],
     children: description,
 
-    description = frame {
-      left: 16px,
-      top: 12px,
-      width: 306px,
-      height: 27px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: color.ui.gloss,
-        contents: "用另一种语言阅读会打开新的视野。",
-        font-size: 15,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.4,
-        letter-spacing: 1%
-      }
+    description = text {
+      width: 100%,
+      fill: color.ui.ink,
+      contents: "用另一种语言阅读会打开新的视野。",
+      font-size: metric.size.xl,
+      font-family: metric.family.kai,
+      font-style: "Regular",
+      line-height: metric.leading.body
     }
   }
 }
@@ -297,39 +201,13 @@ export pinnedCard = frame : translationCard {
 
   selectionDragHandle {
     row2 {
-      overrides: [
-        insert(
-          pinnedCardSelUnpin1,
-          after = translationCard.selectionDragHandle.row2.translateAgain
-        ),
-        remove(translationCard.selectionDragHandle.row2.selPin)
-      ]
-    }
-  }
+      selPin {
+        fill[0].color: color.ui.accentLight,
+        connections[0].target: libSelectionCard.SelectionCard,
 
-  pinnedCardSelUnpin1 = frame {
-    width: 22px,
-    height: 22px,
-    layout: {stack: {align-items: .center}},
-    fill: color.ui.accentLight,
-    corner-radius: metric.radius.sm,
-    overflow: .clip,
-    padding: [0px, 0px, 0px, 1px],
-    connections: {target: libSelectionCard.SelectionCard},
-    children: actionIconIcon,
-
-    actionIconIcon = frame {
-      width: 20px,
-      height: 20px,
-      layout: {stack: {align-items: .center}},
-      padding: [0px, 0px, 0px, metric.space.hair],
-      children: glyph,
-
-      glyph = asset {
-        width: metric.control.icon,
-        height: metric.control.icon,
-        fill: color.ui.actionText,
-        contents: artPin
+        glyph {
+          fill[0].color: color.ui.accentInk
+        }
       }
     }
   }
@@ -338,25 +216,21 @@ export pinnedCard = frame : translationCard {
 export pendingCard = frame : translationCard {
   left: 0px,
   top: 326px,
-  height: 157.59px,
 
   groupLayer {
     overrides: [
       insert(pendingCardGroupLayer1, after = .nil),
       remove(translationCard.groupLayer.description)
-    ],
-    height: 116.59px
+    ]
   }
 
   selectionDragHandle {
     row2 {
       overrides: [
-        remove(translationCard.selectionDragHandle.row2.translateAgain),
         remove(translationCard.selectionDragHandle.row2.selCopy),
+        remove(translationCard.selectionDragHandle.row2.translateAgain),
         remove(translationCard.selectionDragHandle.row2.selSpeak)
       ],
-      left: 280px,
-      width: 48px,
 
       selPin {
         connections[0]: .nil
@@ -365,101 +239,25 @@ export pendingCard = frame : translationCard {
   }
 
   pendingCardGroupLayer1 = frame {
-    left: 16px,
-    top: 12px,
-    width: 306px,
-    height: 92.59px,
-    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
-    padding: [metric.space.tiny, 0px, 0px],
-    children: [skeleton, skeleton2, skeleton3, description],
+    width: 326px,
+    height: metric.control.small,
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    children: [glyph, description],
 
-    skeleton = frame {
-      width: 275.4px,
-      height: 14px,
-      corner-radius: metric.radius.sm,
-      overflow: .clip,
-      children: [indicator, detail],
-
-      indicator = frame {
-        left: 0px,
-        top: 0px,
-        width: 275.4px,
-        height: 14px,
-        fill: color.ui.paper
-      }
-
-      detail = frame {
-        left: 0px,
-        top: 0px,
-        width: 275.4px,
-        height: 14px,
-        fill: color.ui.switchOff
-      }
+    glyph = asset {
+      width: 18px,
+      height: 18px,
+      fill: color.ui.accentInk,
+      contents: artPetalLoader
     }
 
-    skeleton2 = frame {
-      width: 229.5px,
-      height: 14px,
-      corner-radius: metric.radius.sm,
-      overflow: .clip,
-      children: [indicator, detail],
-
-      indicator = frame {
-        left: 0px,
-        top: 0px,
-        width: 229.5px,
-        height: 14px,
-        fill: color.ui.paper
-      }
-
-      detail = frame {
-        left: 0px,
-        top: 0px,
-        width: 229.5px,
-        height: 14px,
-        fill: color.ui.switchOff
-      }
-    }
-
-    skeleton3 = frame {
-      width: 153px,
-      height: 14px,
-      corner-radius: metric.radius.sm,
-      overflow: .clip,
-      children: [indicator, detail],
-
-      indicator = frame {
-        left: 0px,
-        top: 0px,
-        width: 153px,
-        height: 14px,
-        fill: color.ui.paper
-      }
-
-      detail = frame {
-        left: 0px,
-        top: 0px,
-        width: 153px,
-        height: 14px,
-        fill: color.ui.switchOff
-      }
-    }
-
-    description = frame {
-      width: 306px,
-      height: 18.59px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1px,
-        fill: color.ui.soft,
-        contents: "翻译中…",
-        font-size: metric.size.xs,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.38
-      }
+    description = text {
+      fill: color.ui.soft,
+      contents: "翻译中…",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.label
     }
   }
 }
@@ -467,25 +265,21 @@ export pendingCard = frame : translationCard {
 export errorCard = frame : translationCard {
   left: 490px,
   top: 326px,
-  height: 86.7px,
 
   groupLayer {
     overrides: [
       insert(errorCardRow1, after = .nil),
       remove(translationCard.groupLayer.description)
-    ],
-    height: 45.7px
+    ]
   }
 
   selectionDragHandle {
     row2 {
       overrides: [
-        remove(translationCard.selectionDragHandle.row2.translateAgain),
         remove(translationCard.selectionDragHandle.row2.selCopy),
+        remove(translationCard.selectionDragHandle.row2.translateAgain),
         remove(translationCard.selectionDragHandle.row2.selSpeak)
       ],
-      left: 280px,
-      width: 48px,
 
       selPin {
         connections[0]: .nil
@@ -494,49 +288,24 @@ export errorCard = frame : translationCard {
   }
 
   errorCardRow1 = frame {
-    left: 16px,
-    top: 12px,
-    width: 306px,
-    height: 21.7px,
+    width: 326px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
     children: [description, commonRetry],
 
-    description = frame {
-      left: 0px,
-      top: 0.7px,
-      width: 224px,
-      height: 20.3px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1.5px,
-        fill: color.ui.selectionError,
-        contents: "翻译服务暂时不可用，请稍后重试。",
-        font-size: metric.size.sm,
-        font-family: metric.family.ui,
-        font-style: "Regular",
-        line-height: 1.18
-      }
+    description = text {
+      width: 244px,
+      fill: color.ui.selectionError,
+      contents: "翻译服务暂时不可用，请稍后重试。",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.body
     }
 
-    commonRetry = frame {
-      left: 230px,
-      top: -4px,
-      width: 40px,
-      height: 29.7px,
-      connections: {target: libSelectionLoading.SelectionLoading},
-      children: label,
-
-      label = text {
-        left: 6px,
-        top: 6.5px,
-        fill: color.ui.accentInk,
-        contents: "重试",
-        font-size: metric.size.sm,
-        font-family: metric.family.ui,
-        font-style: "Medium",
-        line-height: 1.18
-      }
+    commonRetry = frame : libButtons.lightAction {
+      props: {label: "重试", size: "sm", variant: "light"},
+      width: 66px,
+      connections[0].target: libSelectionLoading.SelectionLoading
     }
   }
 }
@@ -544,29 +313,6 @@ export errorCard = frame : translationCard {
 export annotate = frame : translationCard {
   left: 0px,
   top: 652px,
-  height: 137.8px,
-
-  groupLayer {
-    overrides: [
-      insert(
-        annotateGroupLayer1,
-        after = translationCard.groupLayer.description
-      )
-    ],
-    height: 96.8px,
-    layout.stack.direction: .column,
-    layout.stack.align-items: .center,
-    layout.stack.item-gap: metric.space.sm,
-    padding-top: metric.space.sm,
-    padding-left: 0px,
-    padding-bottom: 0px,
-    padding-right: 0px,
-
-    description {
-      left: .nil,
-      top: .nil
-    }
-  }
 
   selectionDragHandle {
     row2 {
@@ -576,55 +322,55 @@ export annotate = frame : translationCard {
     }
   }
 
+  groupLayer {
+    overrides: [
+      insert(
+        annotateGroupLayer1,
+        after = translationCard.groupLayer.description
+      )
+    ]
+  }
+
   annotateGroupLayer1 = frame {
-    width: 306px,
-    height: 33.8px,
+    width: 326px,
+    layout: {stack: {direction: .column, item-gap: metric.space.tiny}},
     border: {color: color.ui.hair, sides: .top},
+    padding: [metric.space.compact, 0px, 0px],
     children: selNotes,
 
     selNotes = frame {
-      left: -6px,
-      top: 7.7px,
-      width: 61.37px,
-      height: 26.59px,
+      width: 326px,
+      height: metric.control.height,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
       connections: {target: libNotesLoading.NotesLoading},
-      children: [glyph, notesDisclosure],
-
-      glyph = asset {
-        left: 6px,
-        top: 7.3px,
-        width: 12px,
-        height: 12px,
-        fill: color.ui.accentInk,
-        contents: artSparkles
-      }
+      children: [notesDisclosure, caret],
 
       notesDisclosure = frame {
-        left: 22px,
-        top: 5px,
-        width: 33.37px,
-        height: 16.5px,
-        children: [label, caret],
+        layout: {stack: {align-items: .center, item-gap: metric.space.compact}},
+        children: [glyph, label],
+
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.accentInk,
+          contents: artSparkles
+        }
 
         label = text {
-          left: 0px,
-          top: 0px,
           fill: color.ui.accentInk,
           contents: "注释",
-          font-size: metric.size.xs,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.38
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Medium",
+          line-height: metric.leading.label
         }
+      }
 
-        caret = asset {
-          left: 27px,
-          top: 4px,
-          width: 9px,
-          height: 9px,
-          fill: color.ui.accentInk,
-          contents: artDisclosureRight
-        }
+      caret = asset {
+        width: 14px,
+        height: 14px,
+        fill: color.ui.accentInk,
+        contents: artDisclosureRight
       }
     }
   }
@@ -633,29 +379,6 @@ export annotate = frame : translationCard {
 export pendingNotes = frame : translationCard {
   left: 490px,
   top: 652px,
-  height: 216.39px,
-
-  groupLayer {
-    overrides: [
-      insert(
-        pendingNotesGroupLayer1,
-        after = translationCard.groupLayer.description
-      )
-    ],
-    height: 175.39px,
-    layout.stack.direction: .column,
-    layout.stack.align-items: .center,
-    layout.stack.item-gap: metric.space.sm,
-    padding-top: metric.space.sm,
-    padding-left: 0px,
-    padding-bottom: 0px,
-    padding-right: 0px,
-
-    description {
-      left: .nil,
-      top: .nil
-    }
-  }
 
   selectionDragHandle {
     row2 {
@@ -665,141 +388,78 @@ export pendingNotes = frame : translationCard {
     }
   }
 
+  groupLayer {
+    overrides: [
+      insert(
+        pendingNotesGroupLayer1,
+        after = translationCard.groupLayer.description
+      )
+    ]
+  }
+
   pendingNotesGroupLayer1 = frame {
-    width: 306px,
-    height: 112.39px,
+    width: 326px,
+    layout: {stack: {direction: .column, item-gap: metric.space.tiny}},
     border: {color: color.ui.hair, sides: .top},
+    padding: [metric.space.compact, 0px, 0px],
     children: [selNotes, groupLayer],
 
     selNotes = frame {
-      left: -6px,
-      top: 7.7px,
-      width: 62.66px,
-      height: 26.59px,
+      width: 326px,
+      height: metric.control.height,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
       connections: {target: libWithNotes.WithNotes},
-      children: [glyph, notesDisclosure],
-
-      glyph = asset {
-        left: 6px,
-        top: 7.3px,
-        width: 12px,
-        height: 12px,
-        fill: color.ui.accentInk,
-        contents: artSparkles
-      }
+      children: [notesDisclosure, caret],
 
       notesDisclosure = frame {
-        left: 22px,
-        top: 5px,
-        width: 34.66px,
-        height: 16.5px,
-        children: [label, caret],
+        layout: {stack: {align-items: .center, item-gap: metric.space.compact}},
+        children: [glyph, label],
+
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.accentInk,
+          contents: artSparkles
+        }
 
         label = text {
-          left: 0px,
-          top: 0px,
           fill: color.ui.accentInk,
           contents: "注释",
-          font-size: metric.size.xs,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.38
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Medium",
+          line-height: metric.leading.label
         }
+      }
 
-        caret = asset {
-          left: 27px,
-          top: 4px,
-          width: 9px,
-          height: 9px,
-          fill: color.ui.accentInk,
-          contents: artDisclosureDown
-        }
+      caret = asset {
+        width: 14px,
+        height: 14px,
+        fill: color.ui.accentInk,
+        contents: artDisclosureDown
       }
     }
 
     groupLayer = frame {
-      left: 0px,
-      top: 39.8px,
-      width: 306px,
-      height: 72.59px,
-      fill: rgb(80%, 30.1961%, 20%, 3.9216%),
-      border: color.ui.hair,
-      corner-radius: metric.radius.sm,
-      children: groupLayer,
+      width: 326px,
+      height: 50px,
+      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+      children: [glyph, description],
 
-      groupLayer = frame {
-        left: 9px,
-        top: 9px,
-        width: 288px,
-        height: 54.59px,
-        layout: {stack: {direction: .column, item-gap: metric.space.tiny}},
-        padding: [metric.space.hair, 0px, 0px],
-        children: [skeleton, skeleton2, description],
+      glyph = asset {
+        width: 18px,
+        height: 18px,
+        fill: color.ui.accentInk,
+        contents: artPetalLoader
+      }
 
-        skeleton = frame {
-          width: 230.4px,
-          height: 12px,
-          corner-radius: metric.radius.sm,
-          overflow: .clip,
-          children: [indicator, detail],
-
-          indicator = frame {
-            left: 0px,
-            top: 0px,
-            width: 230.4px,
-            height: 12px,
-            fill: color.ui.paper
-          }
-
-          detail = frame {
-            left: 0px,
-            top: 0px,
-            width: 230.4px,
-            height: 12px,
-            fill: color.ui.switchOff
-          }
-        }
-
-        skeleton2 = frame {
-          width: 172.8px,
-          height: 12px,
-          corner-radius: metric.radius.sm,
-          overflow: .clip,
-          children: [indicator, detail],
-
-          indicator = frame {
-            left: 0px,
-            top: 0px,
-            width: 172.8px,
-            height: 12px,
-            fill: color.ui.paper
-          }
-
-          detail = frame {
-            left: 0px,
-            top: 0px,
-            width: 172.8px,
-            height: 12px,
-            fill: color.ui.switchOff
-          }
-        }
-
-        description = frame {
-          width: 288px,
-          height: 18.59px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: color.ui.soft,
-            contents: "正在生成注释…",
-            font-size: metric.size.xs,
-            font-family: metric.family.kai,
-            font-style: "Regular",
-            line-height: 1.38
-          }
-        }
+      description = text {
+        fill: color.ui.soft,
+        contents: "正在生成注释…",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: metric.leading.label
       }
     }
   }
@@ -808,29 +468,6 @@ export pendingNotes = frame : translationCard {
 export annotationCard = frame : translationCard {
   left: 0px,
   top: 978px,
-  height: 209.39px,
-
-  groupLayer {
-    overrides: [
-      insert(
-        annotationCardGroupLayer1,
-        after = translationCard.groupLayer.description
-      )
-    ],
-    height: 168.39px,
-    layout.stack.direction: .column,
-    layout.stack.align-items: .center,
-    layout.stack.item-gap: metric.space.sm,
-    padding-top: metric.space.sm,
-    padding-left: 0px,
-    padding-bottom: 0px,
-    padding-right: 0px,
-
-    description {
-      left: .nil,
-      top: .nil
-    }
-  }
 
   selectionDragHandle {
     row2 {
@@ -840,134 +477,89 @@ export annotationCard = frame : translationCard {
     }
   }
 
+  groupLayer {
+    overrides: [
+      insert(
+        annotationCardGroupLayer1,
+        after = translationCard.groupLayer.description
+      )
+    ]
+  }
+
   annotationCardGroupLayer1 = frame {
-    width: 306px,
-    height: 105.39px,
+    width: 326px,
+    layout: {stack: {direction: .column, item-gap: metric.space.tiny}},
     border: {color: color.ui.hair, sides: .top},
+    padding: [metric.space.compact, 0px, 0px],
     children: [selNotes, groupLayer],
 
     selNotes = frame {
-      left: -6px,
-      top: 7.7px,
-      width: 62.66px,
-      height: 26.59px,
+      width: 326px,
+      height: metric.control.height,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
       connections: {target: libWithNotes.WithNotes},
-      children: [glyph, notesDisclosure],
-
-      glyph = asset {
-        left: 6px,
-        top: 7.3px,
-        width: 12px,
-        height: 12px,
-        fill: color.ui.accentInk,
-        contents: artSparkles
-      }
+      children: [notesDisclosure, caret],
 
       notesDisclosure = frame {
-        left: 22px,
-        top: 5px,
-        width: 34.66px,
-        height: 16.5px,
-        children: [label, caret],
+        layout: {stack: {align-items: .center, item-gap: metric.space.compact}},
+        children: [glyph, label],
+
+        glyph = asset {
+          width: metric.control.icon,
+          height: metric.control.icon,
+          fill: color.ui.accentInk,
+          contents: artSparkles
+        }
 
         label = text {
-          left: 0px,
-          top: 0px,
           fill: color.ui.accentInk,
           contents: "注释",
-          font-size: metric.size.xs,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.38
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Medium",
+          line-height: metric.leading.label
         }
+      }
 
-        caret = asset {
-          left: 27px,
-          top: 4px,
-          width: 9px,
-          height: 9px,
-          fill: color.ui.accentInk,
-          contents: artDisclosureDown
-        }
+      caret = asset {
+        width: 14px,
+        height: 14px,
+        fill: color.ui.accentInk,
+        contents: artDisclosureDown
       }
     }
 
     groupLayer = frame {
-      left: 0px,
-      top: 39.8px,
-      width: 306px,
-      height: 65.59px,
-      fill: rgb(80%, 30.1961%, 20%, 3.9216%),
-      border: color.ui.hair,
-      corner-radius: metric.radius.sm,
-      children: description,
+      width: 326px,
+      layout: {stack: {direction: .column, item-gap: metric.space.tiny}},
+      children: [meaning, translation],
 
-      description = frame {
-        left: 9px,
-        top: 9px,
-        width: 288px,
-        height: 47.59px,
-        children: [span, label, span2, label2],
+      meaning = text {
+        fill: color.ui.ink,
+        subrange: {
+          range: [0, 10],
+          font-style: "Medium",
+          fill: color.ui.accentInk
+        },
+        contents: "「opens up」在这里表示带来新的可能。",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: metric.leading.reading
+      }
 
-        span = frame {
-          left: 0px,
-          top: 1.5px,
-          width: 79.52px,
-          height: 20px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 0px,
-            fill: color.ui.soft,
-            contents: "「opens up」",
-            font-size: metric.size.sm,
-            font-family: metric.family.kai,
-            font-style: "Regular",
-            line-height: 1.43
-          }
-        }
-
-        label = text {
-          left: 79.53px,
-          top: 1.5px,
-          fill: color.ui.soft,
-          contents: "在这里表示带来新的可能。用",
-          font-size: metric.size.sm,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.43
-        }
-
-        span2 = frame {
-          left: 0px,
-          top: 25.29px,
-          width: 84px,
-          height: 20px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 0px,
-            fill: color.ui.soft,
-            contents: "「打开视野」",
-            font-size: metric.size.sm,
-            font-family: metric.family.kai,
-            font-style: "Regular",
-            line-height: 1.43
-          }
-        }
-
-        label2 = text {
-          left: 84px,
-          top: 25.29px,
-          fill: color.ui.soft,
-          contents: "可以保留原文的比喻。",
-          font-size: metric.size.sm,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.43
-        }
+      translation = text {
+        fill: color.ui.ink,
+        subrange: {
+          range: [1, 7],
+          font-style: "Medium",
+          fill: color.ui.accentInk
+        },
+        contents: "用「打开视野」可以保留原文的比喻。",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: metric.leading.reading
       }
     }
   }

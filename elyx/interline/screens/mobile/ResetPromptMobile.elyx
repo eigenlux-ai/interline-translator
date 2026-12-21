@@ -19,12 +19,12 @@ export ResetPromptMobile = frame {
   }
 
   popoverDropdown = frame {
-    left: 29px,
-    top: 443.9px,
+    left: 78px,
+    top: 235.5px,
     width: 280px,
-    height: 122.89px,
+    height: 142.89px,
     fill: color.ui.raised,
-    border: color.ui.muted,
+    border: color.ui.hairStrong,
     shadow: [
       {
         drop-shadow: {
@@ -51,19 +51,19 @@ export ResetPromptMobile = frame {
         }
       }
     ],
-    corner-radius: metric.radius.sm,
+    corner-radius: metric.radius.panel,
     children: [stack, popoverArrow],
 
     stack = frame {
       left: 17px,
       top: 13px,
       width: 246px,
-      height: 96.89px,
+      height: 116.89px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.small
+          item-gap: metric.space.sm
         }
       },
       children: [description, row],
@@ -110,36 +110,56 @@ export ResetPromptMobile = frame {
       row = frame {
         width: 246px,
         height: .auto,
-        layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-        padding: [0px, 0px, 0px, 88px],
+        layout: {
+          stack: {
+            justify-content: .end,
+            align-items: .center,
+            item-gap: metric.space.small
+          }
+        },
         children: [cancel, backupResetConfirm],
 
-        cancel = frame : libButtons.compactOutlineAction {
-          props: {label: "取消", size: "compact-sm", variant: "default"},
-          width: 46px,
-          connections[0].target: libBackupMobile.BackupMobile
+        cancel = frame {
+          width: 66px,
+          height: metric.control.mobileNavItem,
+          layout: {stack: {align-items: .center}},
+          connections: {target: libBackupMobile.BackupMobile},
+          children: action,
+
+          action = frame : libButtons.outlineAction {
+            props: {label: "取消", size: "sm", variant: "default"},
+            width: 66px
+          }
         }
 
-        backupResetConfirm = frame : libButtons.compactDestructiveAction {
-          props: {
-            danger: .true,
-            label: "确认恢复默认",
-            size: "compact-sm",
-            variant: "filled"
-          },
-          width: 102px,
-          connections[0].target: libResetDoneMobile.ResetDoneMobile
+        backupResetConfirm = frame {
+          width: 122px,
+          height: metric.control.mobileNavItem,
+          layout: {stack: {align-items: .center}},
+          connections: {target: libResetDoneMobile.ResetDoneMobile},
+          children: action,
+
+          action = frame : libButtons.destructiveAction {
+            props: {
+              danger: .true,
+              label: "确认恢复默认",
+              size: "sm",
+              variant: "filled"
+            },
+            width: 122px
+          }
         }
       }
     }
 
     popoverArrow = frame {
-      left: 4.55px,
-      top: -3.95px,
+      left: 201px,
+      top: -4px,
       width: 9.9px,
       height: 9.9px,
+      transform: [0.7071, -0.7071, 0, 0.7071, 0.7071, 0],
       fill: color.ui.raised,
-      border: {color: color.ui.muted, sides: [.top, .left]}
+      border: {color: color.ui.hairStrong, sides: [.top, .left]}
     }
   }
 }

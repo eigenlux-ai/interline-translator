@@ -1,6 +1,7 @@
-import "controls/segments.elyx" as libSegments
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "controls/segments.elyx" as libSegments
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
@@ -137,7 +138,7 @@ export EnglishCache = frame {
               fill: color.ui.ink,
               contents: "Translation cache",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -154,7 +155,7 @@ export EnglishCache = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "Translations are stored locally so revisited pages appear instantly without using quota again. Clear them here if a translation turns out poorly.",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -163,10 +164,8 @@ export EnglishCache = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -209,13 +208,13 @@ export EnglishCache = frame {
               switchTrack = frame : libSwitches.switchOn {}
 
               switchLabelWrapper = frame {
-                width: 170.16px,
+                width: 180px,
                 height: 20px,
                 layout: {stack: {direction: .column, align-items: .center}},
                 children: switchLabel,
 
                 switchLabel = frame {
-                  width: 170.16px,
+                  width: 180px,
                   height: 20px,
                   children: label,
 
@@ -226,7 +225,7 @@ export EnglishCache = frame {
                     contents: "Enable translation cache",
                     font-size: metric.size.sm,
                     font-family: metric.family.latin,
-                    font-style: "Regular",
+                    font-style: "Bold",
                     line-height: 1.18
                   }
                 }
@@ -252,7 +251,7 @@ export EnglishCache = frame {
                 contents: "Cache duration",
                 font-size: metric.size.sm,
                 font-family: metric.family.latin,
-                font-style: "Medium",
+                font-style: "Bold",
                 line-height: 1.18
               }
             }
@@ -282,7 +281,7 @@ export EnglishCache = frame {
                 contents: "Expiry",
                 font-size: metric.size.sm,
                 font-family: metric.family.latin,
-                font-style: "Medium",
+                font-style: "Bold",
                 line-height: 1.18
               }
             }
@@ -327,8 +326,7 @@ export EnglishCache = frame {
           panel = frame {
             width: 1044px,
             height: 98.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 
@@ -419,8 +417,7 @@ export EnglishCache = frame {
           panel2 = frame {
             width: 1044px,
             height: 98.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 

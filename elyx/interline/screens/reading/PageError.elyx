@@ -1,7 +1,9 @@
-import "tokens/metrics.elyx" as metric
+import "screens/reading/Translating.elyx" as libTranslating
 import "blocks/reading-sample.elyx" as libReadingSample
+import "tokens/metrics.elyx" as metric
 import "screens/reading/Reading.elyx" as libReading
 import "controls/seal.elyx" as libSeal
+import "controls/buttons.elyx" as libButtons
 
 export PageError = frame {
   left: 0px,
@@ -17,193 +19,43 @@ export PageError = frame {
     top: 0px
   }
 
-  article = frame {
+  article = frame : libReadingSample.translated {
     left: 52px,
     top: 77px,
-    width: 690px,
-    height: 399.95px,
-    children: [heading1, description, description2, description3],
 
-    heading1 = frame {
-      left: 0px,
-      top: 0px,
-      width: 690px,
-      height: 37.5px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "A slower way to read",
-        font-size: metric.size.article,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.13
-      }
+    description2 {
+      overrides: [
+        insert(recovery, after = libReadingSample.translated.description2.label),
+        remove(libReadingSample.translated.description2.notranslate)
+      ]
     }
 
-    description = frame {
-      left: 0px,
-      top: 61.5px,
-      width: 690px,
-      height: 123.28px,
-      children: [label, label2, notranslate],
+    recovery = frame {
+      width: 100%,
+      height: 66px,
+      layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
+      children: [message, retryPage],
 
-      label = text {
-        left: 0px,
-        top: 4.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "Reading in another language opens up new perspectives. Keeping the original beside ",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
+      message = text {
+        fill: rgb(69.4118%, 16.0784%, 21.5686%),
+        contents: "⚠︎ 翻译服务暂时不可用，请稍后重试。",
+        font-size: metric.size.md,
+        font-family: metric.family.ui,
         font-style: "Regular",
-        line-height: 1.14
+        line-height: metric.leading.reading
       }
 
-      label2 = text {
-        left: 0px,
-        top: 34.2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "its translation helps you notice the details without losing your place.",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-
-      notranslate = frame {
-        left: 0px,
-        top: 63.89px,
-        width: 690px,
-        height: 59.39px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 2px,
-          fill: rgb(16.0784%, 14.5098%, 11.7647%),
-          contents: "用另一种语言阅读会打开新的视野。把原文和译文放在一起，既能留意细节，也不容易",
-          font-size: metric.size.lg,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.39
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 31.7px,
-          fill: rgb(16.0784%, 14.5098%, 11.7647%),
-          contents: "读丢位置。",
-          font-size: metric.size.lg,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.39
-        }
-      }
-    }
-
-    description2 = frame {
-      left: 0px,
-      top: 198.78px,
-      width: 690px,
-      height: 63.89px,
-      children: [label, notranslate],
-
-      label = text {
-        left: 0px,
-        top: 4.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "Some words need more context to make sense.",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-
-      notranslate = frame {
-        left: 0px,
-        top: 34.2px,
-        width: 690px,
-        height: 29.7px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 2px,
-          fill: rgb(16.0784%, 14.5098%, 11.7647%),
-          contents: "⚠︎ 翻译服务暂时不可用，请稍后重试。",
-          font-size: metric.size.lg,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.39
-        }
-      }
-    }
-
-    description3 = frame {
-      left: 0px,
-      top: 276.67px,
-      width: 690px,
-      height: 123.28px,
-      children: [label, label2, notranslate],
-
-      label = text {
-        left: 0px,
-        top: 4.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution ",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-
-      label2 = text {
-        left: 0px,
-        top: 34.2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "can make reading better for everyone.",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-
-      notranslate = frame {
-        left: 0px,
-        top: 63.89px,
-        width: 690px,
-        height: 59.39px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 2px,
-          fill: rgb(16.0784%, 14.5098%, 11.7647%),
-          contents: "开源工具邀请我们参与其中。一个问题、一个想法，或是一点小小的贡献，都能让每个",
-          font-size: metric.size.lg,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.39
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 31.7px,
-          fill: rgb(16.0784%, 14.5098%, 11.7647%),
-          contents: "人读得更好。",
-          font-size: metric.size.lg,
-          font-family: metric.family.kai,
-          font-style: "Regular",
-          line-height: 1.39
-        }
+      retryPage = frame : libButtons.outlineAction {
+        props: {label: "重新翻译此页", size: "sm", variant: "default"},
+        width: 122px,
+        connections[0].route: [{y: -21px, near: 480px}],
+        connections[0].target: libTranslating.Translating
       }
     }
   }
 
   readingNote = frame : libReadingSample.readingNote {
-    left: 868px,
+    left: 858px,
     top: 104px
   }
 
@@ -215,7 +67,7 @@ export PageError = frame {
     children: activeSeal,
 
     activeSeal = frame : libSeal.activeSeal {
-      left: 21px,
+      left: 0px,
       top: 0px,
       connections[0].target: libReading.Reading
     }

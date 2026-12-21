@@ -18,7 +18,8 @@ export createStyle = frame {
   width: 620px,
   height: 610.29px,
   layout: {stack: {direction: .column, align-items: .center}},
-  fill: color.ui.paper,
+  fill: color.ui.raised,
+  border: color.ui.hairStrong,
   shadow: [
     {
       drop-shadow: {
@@ -45,41 +46,42 @@ export createStyle = frame {
       }
     }
   ],
-  corner-radius: metric.radius.sm,
+  corner-radius: metric.radius.lg,
   overflow: .scroll,
   children: [modalHeader, modalBody],
 
   modalHeader = frame {
     width: 620px,
     height: 60px,
-    layout: {stack: {align-items: .center, item-gap: 501px}},
-    fill: color.ui.paper,
-    corner-radius: [metric.radius.sm, metric.radius.sm, 0px, 0px],
-    padding: [0px, 0px, 0px, metric.space.md],
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: color.ui.raised,
+    corner-radius: [metric.radius.lg, metric.radius.lg, 0px, 0px],
+    padding: [0px, metric.space.xs, 0px, metric.space.md],
     children: [modalTitle, close],
 
     modalTitle = frame {
-      width: 64px,
-      height: 16px,
+      width: 72px,
+      height: 20px,
       children: label,
 
       label = text {
         left: 0px,
-        top: -1.5px,
+        top: -0.5px,
         fill: color.ui.ink,
         contents: "新建风格",
-        font-size: metric.size.md,
+        font-size: metric.size.lg,
         font-family: metric.family.ui,
-        font-style: "Regular",
+        font-style: "Semibold",
         line-height: 1.19
       }
     }
 
     close = frame {
-      width: 28px,
-      height: 28px,
-      layout: {stack: {align-items: .center}},
-      padding: [0px, 0px, 0px, 4.2px],
+      width: metric.control.height,
+      height: metric.control.height,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: color.ui.badge,
+      corner-radius: metric.radius.md,
       connections: {target: libStyles.Styles},
       children: glyph,
 
@@ -903,14 +905,12 @@ export disableCache = frame : createStyle {
     width: 440px,
 
     modalTitle {
-      width: 96px,
+      width: 108px,
 
       label {
         contents: "保存缓存设置"
       }
     }
-
-    layout.stack.item-gap: 289px
   }
 
   disableCacheCacheConfirmCount1 = frame {
@@ -921,7 +921,7 @@ export disableCache = frame : createStyle {
     label = text {
       left: 0px,
       top: 1.5px,
-      fill: color.ui.ink,
+      fill: color.ui.errorInk,
       contents: "将删除：7 条",
       font-size: metric.size.sm,
       font-family: metric.family.ui,
@@ -1018,14 +1018,12 @@ export httpValidation = frame : createStyle {
     width: 440px,
 
     modalTitle {
-      width: 129.45px,
+      width: 150px,
 
       label {
         contents: "通过 HTTP 验证？"
       }
     }
-
-    layout.stack.item-gap: 255.55px
   }
 
   httpValidationDescription1 = frame {

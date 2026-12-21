@@ -10,21 +10,15 @@ export WebsiteFAQ = frame {
   left: 0px,
   top: 0px,
   width: 1440px,
-  height: 4839px,
+  layout: {stack: {direction: .column, align-items: .center}},
   fill: site.brand.page,
   overflow: .clip,
   children: [header, main, footer],
 
-  header = frame : libSiteSections.header {
-    left: 0px,
-    top: 0px
-  }
+  header = frame : libSiteSections.header {}
 
   main = frame {
-    left: 0px,
-    top: 89px,
     width: 1440px,
-    height: 4603.52px,
     layout: {stack: {direction: .column, align-items: .center}},
     children: [hero, benefits, experience, engines, trust, faq, install],
 
@@ -34,439 +28,75 @@ export WebsiteFAQ = frame {
 
     experience = frame {
       width: 1160px,
-      height: 984.06px,
-      children: [sectionHeading, experienceTabs, panels],
+      layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+      padding: [96px, 0px, 72px],
+      children: [navigation, panels],
 
-      sectionHeading = frame {
-        left: 0px,
-        top: 108px,
-        width: 760px,
-        height: 141.39px,
-        layout: {
-          stack: {direction: .column, align-items: .center, item-gap: 18px}
-        },
-        children: [eyebrow, heading2, description],
-
-        eyebrow = frame {
-          width: 760px,
-          height: 18px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.accent,
-            contents: "01 / 阅读 · 理解 · 表达",
-            font-size: metric.size.xs,
-            font-family: metric.family.ui,
-            font-style: "Semibold",
-            line-height: 1.25,
-            letter-spacing: 15%
-          }
-        }
-
-        heading2 = frame {
-          width: 760px,
-          height: 59.39px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 3px,
-            fill: site.brand.ink,
-            contents: "让语言，少一点距离。",
-            font-size: 44,
-            font-family: metric.family.ui,
-            font-style: "Semibold",
-            line-height: 1.18,
-            letter-spacing: -4%
-          }
-        }
-
-        description = frame {
-          width: 760px,
-          height: 28px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 5px,
-            fill: site.brand.muted,
-            contents: "顺着你的阅读节奏，从读懂一页，到写下一句。",
-            font-size: metric.size.md,
-            font-family: metric.family.ui,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-        }
-      }
-
-      experienceTabs = frame {
-        left: 0px,
-        top: 291.39px,
-        width: 1160px,
-        height: 62px,
-        layout: {stack: {align-items: .center, item-gap: metric.space.xl}},
-        border: {color: site.brand.divider, sides: .bottom},
-        children: [experienceTab, experienceTab2, experienceTab3],
-
-        experienceTab = frame {
-          width: 370.66px,
-          height: 62px,
-          border: {color: site.brand.accent, width: 2px, sides: .bottom},
-          connections: {target: libWebsite.Website},
-          children: [tabNumber, label, tabArrow],
-
-          tabNumber = frame {
-            left: 2px,
-            top: 23px,
-            width: 14.45px,
-            height: 14px,
-            opacity: 0.75,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 0px,
-              fill: site.brand.accent,
-              contents: "01",
-              font-size: metric.size.xs,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.17
-            }
+      navigation = frame : libSiteSections.experienceNav {
+        experienceTabs {
+          writing {
+            connections[0].target: libWebsiteWriting.WebsiteWriting
           }
 
-          label = text {
-            left: 28.45px,
-            top: 21px,
-            fill: site.brand.accent,
-            contents: "双语阅读",
-            font-size: metric.size.md,
-            font-family: metric.family.ui,
-            font-style: "Regular",
-            line-height: 1.12
+          selection {
+            connections[0].target: libWebsiteSelection.WebsiteSelection
           }
 
-          tabArrow = frame {
-            left: 356.73px,
-            top: 16px,
-            width: 11.92px,
-            height: 28px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 5px,
-              fill: site.brand.accent,
-              contents: "↗",
-              font-size: metric.size.md,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.12
-            }
-          }
-        }
-
-        experienceTab2 = frame {
-          width: 370.67px,
-          height: 62px,
-          connections: {target: libWebsiteSelection.WebsiteSelection},
-          children: [tabNumber, label, tabArrow],
-
-          tabNumber = frame {
-            left: 2px,
-            top: 23px,
-            width: 14.45px,
-            height: 14px,
-            opacity: 0.75,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 0px,
-              fill: site.brand.muted,
-              contents: "02",
-              font-size: metric.size.xs,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
-
-          label = text {
-            left: 28.45px,
-            top: 21px,
-            fill: site.brand.muted,
-            contents: "划词理解",
-            font-size: metric.size.md,
-            font-family: metric.family.ui,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-
-          tabArrow = frame {
-            left: 356.75px,
-            top: 16px,
-            width: 11.92px,
-            height: 28px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 5px,
-              fill: site.brand.muted,
-              contents: "↗",
-              font-size: metric.size.md,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.12
-            }
-          }
-        }
-
-        experienceTab3 = frame {
-          width: 370.66px,
-          height: 62px,
-          connections: {target: libWebsiteWriting.WebsiteWriting},
-          children: [tabNumber, label, tabArrow],
-
-          tabNumber = frame {
-            left: 2px,
-            top: 23px,
-            width: 14.45px,
-            height: 14px,
-            opacity: 0.75,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 0px,
-              fill: site.brand.muted,
-              contents: "03",
-              font-size: metric.size.xs,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
-
-          label = text {
-            left: 28.45px,
-            top: 21px,
-            fill: site.brand.muted,
-            contents: "原地表达",
-            font-size: metric.size.md,
-            font-family: metric.family.ui,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-
-          tabArrow = frame {
-            left: 356.73px,
-            top: 16px,
-            width: 11.92px,
-            height: 28px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 5px,
-              fill: site.brand.muted,
-              contents: "↗",
-              font-size: metric.size.md,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.12
-            }
+          reading {
+            connections[0].target: libWebsite.Website
           }
         }
       }
 
       panels = frame {
-        left: 0px,
-        top: 353.39px,
         width: 1160px,
-        height: 522.67px,
-        children: experiencePanel,
+        min-height: 486px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [figure, experienceCopy],
 
-        experiencePanel = frame {
-          left: 0px,
-          top: 0px,
-          width: 1160px,
-          height: 522.67px,
-          children: [panelCopy, figure],
+        figure = frame {
+          width: 722px,
+          layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+          children: [screenshot, figcaption],
 
-          panelCopy = frame {
-            left: 0px,
-            top: 157.91px,
-            width: 386.5px,
-            height: 244.84px,
-            children: [featureIndex, heading3, description, shortcut],
+          screenshot = frame {
+            width: 722px,
+            layout: {stack: {direction: .column}},
+            fill: site.brand.surface,
+            border: site.brand.divider,
+            corner-radius: metric.radius.sm,
+            overflow: .clip,
+            padding: 1px,
+            children: reading,
 
-            featureIndex = frame {
-              left: 0px,
-              top: 1px,
-              width: 34.86px,
-              height: 28px,
-              border: site.brand.shortcutBorder,
-              children: label,
+            reading = frame {
+              width: 720px,
+              height: 373px,
+              overflow: .clip,
+              children: image,
 
-              label = text {
-                left: 9px,
-                top: 6px,
-                fill: site.brand.accent,
-                contents: "01",
-                font-size: metric.size.sm,
-                font-family: metric.family.mono,
-                font-style: "Regular",
-                line-height: 1.14
-              }
-            }
-
-            heading3 = frame {
-              left: 0px,
-              top: 49px,
-              width: 386.5px,
-              height: 36px,
-              children: label,
-
-              label = text {
-                left: 0px,
-                top: 4px,
-                fill: site.brand.ink,
-                contents: "看见译文，也看见原意。",
-                font-size: metric.size.brand,
-                font-family: metric.family.ui,
-                font-style: "Semibold",
-                line-height: 1.17,
-                letter-spacing: -2.5%
-              }
-            }
-
-            description = frame {
-              left: 0px,
-              top: 103px,
-              width: 386.5px,
-              height: 56px,
-              children: [label, label2],
-
-              label = text {
-                left: 0px,
-                top: 5px,
-                fill: site.brand.muted,
-                contents: "原文与译文逐段相邻，不必在两个窗口间来回切换。双",
-                font-size: metric.size.md,
-                font-family: metric.family.ui,
-                font-style: "Regular",
-                line-height: 1.12
-              }
-
-              label2 = text {
-                left: 0px,
-                top: 33px,
-                fill: site.brand.muted,
-                contents: "语、仅译文、仅原文，按自己的习惯阅读。",
-                font-size: metric.size.md,
-                font-family: metric.family.ui,
-                font-style: "Regular",
-                line-height: 1.12
-              }
-            }
-
-            shortcut = frame {
-              left: 0px,
-              top: 184px,
-              width: 386.5px,
-              height: 60.84px,
-              layout: {stack: {direction: .column, item-gap: metric.space.xs}},
-              children: [kbd, span],
-
-              kbd = frame {
-                width: 78.8px,
-                height: 30.09px,
-                fill: site.brand.surface,
-                border: site.brand.tileBorder,
-                shadow: {
-                  drop-shadow: {
-                    color: site.brand.cardBorder,
-                    offset: point(0px, 2px),
-                    blur-radius: 0px,
-                    spread: 0px
-                  }
-                },
-                corner-radius: 5px,
-                children: label,
-
-                label = text {
-                  left: 12px,
-                  top: 7px,
-                  fill: site.brand.ink,
-                  contents: "Alt + T",
-                  font-size: metric.size.caption,
-                  font-family: metric.family.mono,
-                  font-style: "Regular",
-                  line-height: 1.15
-                }
-              }
-
-              span = frame {
-                width: 104px,
-                height: 22.75px,
-                children: label,
-
-                label = text {
-                  left: 0px,
-                  top: 3px,
-                  fill: site.brand.muted,
-                  contents: "在网页上开始翻译",
-                  font-size: metric.size.caption,
-                  font-family: metric.family.ui,
-                  font-style: "Regular",
-                  line-height: 1.23
-                }
+              image = asset {
+                left: -59.294px,
+                top: -112.072px,
+                width: 834.027px,
+                height: 521.267px,
+                contents: artScreenshot1Bilingual
               }
             }
           }
 
-          figure = frame {
-            left: 438.5px,
-            top: 38px,
-            width: 721.48px,
-            height: 484.67px,
-            layout: {
-              stack: {
-                direction: .column,
-                align-items: .center,
-                item-gap: metric.space.sm
-              }
-            },
-            children: [screenshot, figcaption],
-
-            screenshot = asset {
-              width: 721.48px,
-              height: 451.67px,
-              contents: artScreenshot1Bilingual
-            }
-
-            figcaption = frame {
-              width: 721.48px,
-              height: 21px,
-              children: label,
-
-              label = text {
-                left: 543.17px,
-                top: 3px,
-                fill: site.brand.muted,
-                contents: "真实扩展截图 · 示例内容用于演示",
-                font-size: metric.size.xs,
-                font-family: metric.family.ui,
-                font-style: "Regular",
-                line-height: 1.25
-              }
-            }
+          figcaption = text {
+            width: 100%,
+            fill: site.brand.muted,
+            contents: "真实扩展截图 · 示例内容用于演示",
+            font-size: metric.size.caption,
+            font-family: metric.family.ui,
+            font-style: "Regular",
+            line-height: metric.leading.body
           }
         }
+
+        experienceCopy = frame : libSiteSections.experienceCopy {}
       }
     }
 
@@ -474,316 +104,27 @@ export WebsiteFAQ = frame {
 
     trust = frame : libSiteSections.trust {}
 
-    faq = frame {
-      width: 1160px,
-      height: 621.47px,
-      layout: {stack: {item-gap: 65px}},
-      border: {color: site.brand.divider, sides: .top},
-      padding: [77px, 0px, 0px],
-      children: [groupLayer, faqList],
+    faq = frame : libSiteSections.faq {
+      faqList {
+        price {
+          summary {
+            connections[0].target: libWebsite.Website,
 
-      groupLayer = frame {
-        width: 398.17px,
-        height: 434.47px,
-        layout: {
-          stack: {direction: .column, align-items: .center, item-gap: 18px}
-        },
-        children: [eyebrow, heading2],
-
-        eyebrow = frame {
-          width: 398.17px,
-          height: 18px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.accent,
-            contents: "开始之前",
-            font-size: metric.size.xs,
-            font-family: metric.family.ui,
-            font-style: "Semibold",
-            line-height: 1.25,
-            letter-spacing: 15%
-          }
-        }
-
-        heading2 = frame {
-          width: 398.17px,
-          height: 59.39px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 3px,
-            fill: site.brand.ink,
-            contents: "你可能想知道",
-            font-size: 44,
-            font-family: metric.family.ui,
-            font-style: "Semibold",
-            line-height: 1.18,
-            letter-spacing: -4%
-          }
-        }
-      }
-
-      faqList = frame {
-        width: 696.83px,
-        height: 434.47px,
-        layout: {stack: {direction: .column, align-items: .center}},
-        children: [details, details2, details3, details4, details5],
-
-        details = frame {
-          width: 696.83px,
-          height: 148.09px,
-          layout: {stack: {direction: .column, align-items: .center}},
-          border: {color: site.brand.divider, sides: [.top, .bottom]},
-          padding: [1px, 0px, 0px],
-          children: [summary, description],
-
-          summary = frame {
-            width: 696.83px,
-            height: 70.59px,
-            connections: {target: libWebsite.Website},
-            children: [label, faqPlus],
-
-            label = text {
-              left: 0px,
-              top: 26px,
-              fill: site.brand.ink,
-              contents: "行间免费吗？",
-              font-size: metric.size.md,
-              font-family: metric.family.ui,
-              font-style: "Medium",
-              line-height: 1.12
+            question {
+              fill[0].color: site.brand.accent
             }
 
-            faqPlus = frame {
-              left: 675.36px,
-              top: 20.48px,
-              width: 29.63px,
-              height: 29.63px,
-              children: label,
+            expand {
+              display: .none
+            }
 
-              label = text {
-                left: 1.12px,
-                top: 0.71px,
-                fill: site.brand.accent,
-                contents: "+",
-                font-size: metric.size.subtitle,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.26
-              }
+            collapse {
+              display: .visible
             }
           }
 
-          description = frame {
-            width: 696.83px,
-            height: 75.5px,
-            children: [label, label2],
-
-            label = text {
-              left: 0px,
-              top: 4px,
-              fill: site.brand.muted,
-              contents: "行间的代码以 MIT 协议免费开放，内置 Google Translate 引擎无需 API Key。若使用自己的 AI 服",
-              font-size: 15,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.2
-            }
-
-            label2 = text {
-              left: 0px,
-              top: 30.25px,
-              fill: site.brand.muted,
-              contents: "务，服务商可能按用量收费。",
-              font-size: 15,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.2
-            }
-          }
-        }
-
-        details2 = frame {
-          width: 696.83px,
-          height: 71.59px,
-          border: {color: site.brand.divider, sides: .bottom},
-          children: summary,
-
-          summary = frame {
-            left: 0px,
-            top: 0px,
-            width: 696.83px,
-            height: 70.59px,
-            children: [label, faqPlus],
-
-            label = text {
-              left: 0px,
-              top: 26px,
-              fill: site.brand.ink,
-              contents: "安装后怎么开始？",
-              font-size: metric.size.md,
-              font-family: metric.family.ui,
-              font-style: "Medium",
-              line-height: 1.12
-            }
-
-            faqPlus = frame {
-              left: 683.52px,
-              top: 21px,
-              width: 13.31px,
-              height: 28.59px,
-              children: label,
-
-              label = text {
-                left: 0px,
-                top: 1px,
-                fill: site.brand.muted,
-                contents: "+",
-                font-size: metric.size.subtitle,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.18
-              }
-            }
-          }
-        }
-
-        details3 = frame {
-          width: 696.83px,
-          height: 71.59px,
-          border: {color: site.brand.divider, sides: .bottom},
-          children: summary,
-
-          summary = frame {
-            left: 0px,
-            top: 0px,
-            width: 696.83px,
-            height: 70.59px,
-            children: [label, faqPlus],
-
-            label = text {
-              left: 0px,
-              top: 26px,
-              fill: site.brand.ink,
-              contents: "所有网页都可以翻译吗？",
-              font-size: metric.size.md,
-              font-family: metric.family.ui,
-              font-style: "Medium",
-              line-height: 1.12
-            }
-
-            faqPlus = frame {
-              left: 683.52px,
-              top: 21px,
-              width: 13.31px,
-              height: 28.59px,
-              children: label,
-
-              label = text {
-                left: 0px,
-                top: 1px,
-                fill: site.brand.muted,
-                contents: "+",
-                font-size: metric.size.subtitle,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.18
-              }
-            }
-          }
-        }
-
-        details4 = frame {
-          width: 696.83px,
-          height: 71.59px,
-          border: {color: site.brand.divider, sides: .bottom},
-          children: summary,
-
-          summary = frame {
-            left: 0px,
-            top: 0px,
-            width: 696.83px,
-            height: 70.59px,
-            children: [label, faqPlus],
-
-            label = text {
-              left: 0px,
-              top: 26px,
-              fill: site.brand.ink,
-              contents: "网页内容会发送到哪里？",
-              font-size: metric.size.md,
-              font-family: metric.family.ui,
-              font-style: "Medium",
-              line-height: 1.12
-            }
-
-            faqPlus = frame {
-              left: 683.52px,
-              top: 21px,
-              width: 13.31px,
-              height: 28.59px,
-              children: label,
-
-              label = text {
-                left: 0px,
-                top: 1px,
-                fill: site.brand.muted,
-                contents: "+",
-                font-size: metric.size.subtitle,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.18
-              }
-            }
-          }
-        }
-
-        details5 = frame {
-          width: 696.83px,
-          height: 71.59px,
-          border: {color: site.brand.divider, sides: .bottom},
-          children: summary,
-
-          summary = frame {
-            left: 0px,
-            top: 0px,
-            width: 696.83px,
-            height: 70.59px,
-            children: [label, faqPlus],
-
-            label = text {
-              left: 0px,
-              top: 26px,
-              fill: site.brand.ink,
-              contents: "可以调整译文的样式吗？",
-              font-size: metric.size.md,
-              font-family: metric.family.ui,
-              font-style: "Medium",
-              line-height: 1.12
-            }
-
-            faqPlus = frame {
-              left: 683.52px,
-              top: 21px,
-              width: 13.31px,
-              height: 28.59px,
-              children: label,
-
-              label = text {
-                left: 0px,
-                top: 1px,
-                fill: site.brand.muted,
-                contents: "+",
-                font-size: metric.size.subtitle,
-                font-family: metric.family.latin,
-                font-style: "Regular",
-                line-height: 1.18
-              }
-            }
+          answer {
+            display: .visible
           }
         }
       }
@@ -792,8 +133,5 @@ export WebsiteFAQ = frame {
     install = frame : libSiteSections.install {}
   }
 
-  footer = frame : libSiteSections.footer {
-    left: 140px,
-    top: 4692.52px
-  }
+  footer = frame : libSiteSections.footer {}
 }

@@ -1,3 +1,4 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
@@ -137,7 +138,7 @@ export EnglishStyles = frame {
               fill: color.ui.ink,
               contents: "Translation styles",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -154,7 +155,7 @@ export EnglishStyles = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "Shape tone, register, and word choice with natural language — the active style applies to page, selection, and input translation alike.",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -163,10 +164,8 @@ export EnglishStyles = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -206,8 +205,8 @@ export EnglishStyles = frame {
                 width: 1044px,
                 height: 85px,
                 layout: {stack: {align-items: .center}},
-                fill: color.ui.selection,
-                border: color.ui.rule,
+                fill: color.ui.accentLight,
+                border: color.ui.accentInk,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: radio,
@@ -285,7 +284,8 @@ export EnglishStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -383,7 +383,8 @@ export EnglishStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -481,7 +482,8 @@ export EnglishStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -579,7 +581,8 @@ export EnglishStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -678,8 +681,8 @@ export EnglishStyles = frame {
           layout: {stack: {align-items: .center}},
           children: newStyle,
 
-          newStyle = frame : libButtons.lightAction {
-            props: {label: "New style", size: "sm", variant: "light"},
+          newStyle = frame : libButtons.primaryAction {
+            props: {label: "New style", size: "sm", variant: "filled"},
             width: 104.23px
           }
         }
@@ -708,7 +711,7 @@ export EnglishStyles = frame {
               contents: "Per-site style rules",
               font-size: metric.size.sm,
               font-family: metric.family.latin,
-              font-style: "Medium",
+              font-style: "Bold",
               line-height: 1.18
             }
           }
@@ -870,7 +873,7 @@ export EnglishStyles = frame {
                       contents: "Expert mode",
                       font-size: metric.size.sm,
                       font-family: metric.family.latin,
-                      font-style: "Regular",
+                      font-style: "Bold",
                       line-height: 1.18
                     }
                   }

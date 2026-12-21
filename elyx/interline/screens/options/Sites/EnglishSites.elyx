@@ -1,7 +1,8 @@
+import "blocks/navigation.elyx" as libNavigation
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
 import "controls/segments.elyx" as libSegments
 import "controls/buttons.elyx" as libButtons
-import "tokens/metrics.elyx" as metric
-import "tokens/colors.elyx" as color
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/fields.elyx" as libFields
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
@@ -137,7 +138,7 @@ export EnglishSites = frame {
               fill: color.ui.ink,
               contents: "Site control",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -154,7 +155,7 @@ export EnglishSites = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "Choose a default translation behavior and add rules for individual sites.",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -163,10 +164,8 @@ export EnglishSites = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -205,7 +204,7 @@ export EnglishSites = frame {
               contents: "Default for all sites",
               font-size: metric.size.sm,
               font-family: metric.family.latin,
-              font-style: "Medium",
+              font-style: "Bold",
               line-height: 1.18
             }
           }
@@ -241,7 +240,7 @@ export EnglishSites = frame {
               contents: "Per-site rules",
               font-size: metric.size.sm,
               font-family: metric.family.latin,
-              font-style: "Medium",
+              font-style: "Bold",
               line-height: 1.18
             }
           }

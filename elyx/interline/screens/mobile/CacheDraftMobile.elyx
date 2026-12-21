@@ -1,119 +1,43 @@
-import "controls/segments.elyx" as libSegments
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "controls/segments.elyx" as libSegments
 import "controls/buttons.elyx" as libButtons
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "controls/switches.elyx" as libSwitches
+import "blocks/mobile-header.elyx" as libMobileHeader
 import "screens/mobile/CacheSavedMobile.elyx" as libCacheSavedMobile
+import "screens/mobile/drawers/CacheDraftMobileDrawer.elyx" as libCacheDraftMobileDrawer
 
 export CacheDraftMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 1041px,
+  height: 884px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libCacheDraftMobileDrawer.CacheDraftMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      overflow: .scroll,
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        left: -451.5px,
-        top: 4px,
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        left: -367.5px,
-        top: 4px,
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        left: -255.5px,
-        top: 4px,
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItem {
-        left: -143.5px,
-        top: 4px,
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        left: -45.5px,
-        top: 4px,
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItem {
-        left: 56.06px,
-        top: 4px,
-        connections[0].target: libSitesMobile.SitesMobile
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItemActive {
-        left: 140.06px,
-        top: 4px
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        left: 224.06px,
-        top: 4px,
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        left: 308.06px,
-        top: 4px,
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    title {
+      contents: "翻译缓存"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 812.58px,
+    height: 758.58px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -121,88 +45,48 @@ export CacheDraftMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 762.58px,
+      height: 716.58px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 70px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 36px,
+        children: [label, label2],
 
-        groupLayer = frame {
-          width: 326px,
-          height: 70px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "已翻译的内容会缓存在本地，再次访问时直接显示，",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
 
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "翻译缓存",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 36px,
-            children: [label, label2],
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "已翻译的内容会缓存在本地，再次访问时直接显示，不重复消",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-
-            label2 = text {
-              left: 0px,
-              top: 20px,
-              fill: color.ui.soft,
-              contents: "耗额度。若译文不理想，可在此清除。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label2 = text {
+          left: 0px,
+          top: 20px,
+          fill: color.ui.soft,
+          contents: "不重复消耗额度。若译文不理想，可在此清除。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -264,7 +148,7 @@ export CacheDraftMobile = frame {
                     contents: "启用翻译缓存",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
-                    font-style: "Regular",
+                    font-style: "Semibold",
                     line-height: 1.18
                   }
                 }
@@ -290,7 +174,7 @@ export CacheDraftMobile = frame {
                 contents: "缓存时长",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -320,7 +204,7 @@ export CacheDraftMobile = frame {
                 contents: "过期方式",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -374,20 +258,34 @@ export CacheDraftMobile = frame {
 
             row = frame {
               width: 172px,
-              height: .auto,
+              height: metric.control.height,
               layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
               children: [cacheDiscard, save],
 
-              cacheDiscard = frame : libButtons.outlineAction {
-                props: {label: "撤销更改", size: "sm", variant: "default"},
+              cacheDiscard = frame {
                 width: 94px,
-                connections[0].target: libCacheMobile.CacheMobile
+                height: metric.control.mobileNavItem,
+                layout: {stack: {align-items: .center}},
+                connections: {target: libCacheMobile.CacheMobile},
+                children: action,
+
+                action = frame : libButtons.outlineAction {
+                  props: {label: "撤销更改", size: "sm", variant: "default"},
+                  width: 94px
+                }
               }
 
-              save = frame : libButtons.primaryAction {
-                props: {label: "保存", size: "sm", variant: "filled"},
+              save = frame {
                 width: 66px,
-                connections[0].target: libCacheSavedMobile.CacheSavedMobile
+                height: metric.control.mobileNavItem,
+                layout: {stack: {align-items: .center}},
+                connections: {target: libCacheSavedMobile.CacheSavedMobile},
+                children: action,
+
+                action = frame : libButtons.primaryAction {
+                  props: {label: "保存", size: "sm", variant: "filled"},
+                  width: 66px
+                }
               }
             }
           }
@@ -408,8 +306,7 @@ export CacheDraftMobile = frame {
           panel = frame {
             width: 326px,
             height: 146.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 
@@ -500,8 +397,7 @@ export CacheDraftMobile = frame {
           panel2 = frame {
             width: 326px,
             height: 146.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 
@@ -613,7 +509,7 @@ export CacheDraftMobile = frame {
   }
 
   footer = frame : libNavigationMobile.signature {
-    left: 275.91px,
-    top: 1002.98px
+    left: 278.91px,
+    top: 846.58px
   }
 }

@@ -7,52 +7,70 @@ export LanguageMenuMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 2436px,
+  height: 2280px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [instance, popoverDropdown],
+  children: [instance, triggerFocus, popoverDropdown],
 
   instance = frame : libGeneralMobile.GeneralMobile {
     left: 0px,
     top: 0px
   }
 
-  popoverDropdown = frame {
-    left: 29px,
-    top: 384.49px,
+  triggerFocus = frame {
+    left: 32px,
+    top: 184.1px,
     width: 326px,
-    height: 230px,
-    fill: color.ui.raised,
-    border: color.ui.muted,
+    height: metric.control.height,
+    border: {color: color.ui.focus, width: 2px, position: .center},
     corner-radius: metric.radius.sm,
+    connections: {target: libGeneralMobile.GeneralMobile}
+  }
+
+  popoverDropdown = frame {
+    left: 32px,
+    top: 228.09px,
+    width: 326px,
+    height: 274px,
+    fill: color.ui.raised,
+    border: color.ui.hairStrong,
+    shadow: {
+      drop-shadow: {
+        color: opacity(color.primary.black, 16%),
+        offset: point(0px, 6px),
+        blur-radius: 18px,
+        spread: -4px
+      }
+    },
+    corner-radius: metric.radius.md,
     children: selectOptions,
 
     selectOptions = frame {
       left: 5px,
       top: 5px,
       width: 320px,
-      height: 220px,
+      height: 264px,
       children: groupLayer,
 
       groupLayer = frame {
         left: 0px,
         top: 0px,
         width: 320px,
-        height: 220px,
+        height: 264px,
         layout: {stack: {align-items: .center}},
         overflow: .clip,
         children: groupLayer,
 
         groupLayer = frame {
           width: 320px,
-          height: 220px,
+          height: 264px,
           layout: {stack: {direction: .column, align-items: .center}},
           overflow: .clip,
           children: scrollArea,
 
           scrollArea = frame {
             width: 320px,
-            height: 220px,
+            height: 264px,
             overflow: .scroll,
             children: scrollAreaViewport,
 
@@ -60,14 +78,14 @@ export LanguageMenuMobile = frame {
               left: 0px,
               top: 0px,
               width: 320px,
-              height: 220px,
+              height: 264px,
               children: scrollAreaContent,
 
               scrollAreaContent = frame {
                 left: 0px,
                 top: 0px,
                 width: 316px,
-                height: 438.04px,
+                height: 572px,
                 layout: {stack: {direction: .column, align-items: .center}},
                 children: [
                   settingsSourceAuto,
@@ -87,10 +105,12 @@ export LanguageMenuMobile = frame {
 
                 settingsSourceAuto = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {
                     stack: {align-items: .center, item-gap: metric.space.xs}
                   },
+                  fill: color.ui.accentLight,
+                  corner-radius: metric.radius.sm,
                   padding: [0px, 0px, 0px, metric.space.small],
                   connections: {target: libGeneralMobile.GeneralMobile},
                   children: [glyph, span],
@@ -98,7 +118,7 @@ export LanguageMenuMobile = frame {
                   glyph = asset {
                     width: 11.2px,
                     height: 11.2px,
-                    fill: color.ui.ink,
+                    fill: color.ui.accentInk,
                     contents: artSelectedCheck
                   }
 
@@ -110,7 +130,7 @@ export LanguageMenuMobile = frame {
                     label = text {
                       left: 0px,
                       top: 2.5px,
-                      fill: color.ui.ink,
+                      fill: color.ui.accentInk,
                       contents: "自动检测",
                       font-size: metric.size.sm,
                       font-family: metric.family.ui,
@@ -122,7 +142,7 @@ export LanguageMenuMobile = frame {
 
                 english = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -147,7 +167,7 @@ export LanguageMenuMobile = frame {
 
                 selectOption = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -172,7 +192,7 @@ export LanguageMenuMobile = frame {
 
                 selectOption2 = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -197,7 +217,7 @@ export LanguageMenuMobile = frame {
 
                 selectOption3 = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -222,7 +242,7 @@ export LanguageMenuMobile = frame {
 
                 selectOption4 = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -247,7 +267,7 @@ export LanguageMenuMobile = frame {
 
                 franAis = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -272,7 +292,7 @@ export LanguageMenuMobile = frame {
 
                 deutsch = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -297,7 +317,7 @@ export LanguageMenuMobile = frame {
 
                 espaOl = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -322,7 +342,7 @@ export LanguageMenuMobile = frame {
 
                 selectOption5 = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -347,7 +367,7 @@ export LanguageMenuMobile = frame {
 
                 portuguS = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -372,7 +392,7 @@ export LanguageMenuMobile = frame {
 
                 italiano = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,
@@ -397,7 +417,7 @@ export LanguageMenuMobile = frame {
 
                 selectOption6 = frame {
                   width: 316px,
-                  height: 33.7px,
+                  height: metric.control.mobileNavItem,
                   layout: {stack: {align-items: .center}},
                   padding: [0px, 0px, 0px, metric.space.small],
                   children: span,

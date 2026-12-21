@@ -1,101 +1,42 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
 import "controls/buttons.elyx" as libButtons
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
 import "screens/mobile/CreateStyleMobile.elyx" as libCreateStyleMobile
+import "blocks/mobile-header.elyx" as libMobileHeader
+import "screens/mobile/drawers/StylesMobileDrawer.elyx" as libStylesMobileDrawer
 
 export StylesMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 1301px,
+  height: 1144px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libStylesMobileDrawer.StylesMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      layout: {stack: {item-gap: metric.space.tiny}},
-      overflow: .scroll,
-      padding: [metric.space.tiny, 0px, 0px, metric.space.hair],
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItemActive {}
-
-      glossaryTab = frame : libNavigationMobile.glossaryItem {
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItem {
-        connections[0].target: libSitesMobile.SitesMobile
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    title {
+      contents: "翻译风格"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 1072.69px,
+    height: 1018.69px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -103,88 +44,48 @@ export StylesMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 1022.69px,
+      height: 976.69px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 70px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 36px,
+        children: [label, label2],
 
-        groupLayer = frame {
-          width: 326px,
-          height: 70px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "用自然语言控制译文的语气、文风与用词——",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
 
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "翻译风格",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 36px,
-            children: [label, label2],
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "用自然语言控制译文的语气、文风与用词——所选风格在整",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-
-            label2 = text {
-              left: 0px,
-              top: 20px,
-              fill: color.ui.soft,
-              contents: "页、划词与输入翻译中一并生效。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label2 = text {
+          left: 0px,
+          top: 20px,
+          fill: color.ui.soft,
+          contents: "所选风格在整页、划词与输入翻译中一并生效。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -229,8 +130,8 @@ export StylesMobile = frame {
                 width: 326px,
                 height: 85px,
                 layout: {stack: {align-items: .center}},
-                fill: color.ui.selection,
-                border: color.ui.rule,
+                fill: color.ui.accentLight,
+                border: color.ui.accentInk,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: radio,
@@ -251,7 +152,7 @@ export StylesMobile = frame {
                     radioInner = frame : libSwitches.radioOn {}
 
                     radioLabelWrapper = frame {
-                      width: 246px,
+                      width: 254px,
                       height: 51px,
                       layout: {
                         stack: {
@@ -263,7 +164,7 @@ export StylesMobile = frame {
                       children: [stylePlainName, radioDescription],
 
                       stylePlainName = frame {
-                        width: 246px,
+                        width: 254px,
                         height: 20px,
                         children: label,
 
@@ -274,13 +175,13 @@ export StylesMobile = frame {
                           contents: "忠实原文",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
 
                       radioDescription = frame {
-                        width: 246px,
+                        width: 254px,
                         height: 18px,
                         children: label,
 
@@ -306,7 +207,8 @@ export StylesMobile = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -350,7 +252,7 @@ export StylesMobile = frame {
                           contents: "口语自然",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -402,7 +304,8 @@ export StylesMobile = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -446,7 +349,7 @@ export StylesMobile = frame {
                           contents: "学术严谨",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -498,7 +401,8 @@ export StylesMobile = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -542,7 +446,7 @@ export StylesMobile = frame {
                           contents: "技术文档",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -594,7 +498,8 @@ export StylesMobile = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -638,7 +543,7 @@ export StylesMobile = frame {
                           contents: "文学润色",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -689,14 +594,21 @@ export StylesMobile = frame {
 
         row = frame {
           width: 326px,
-          height: .auto,
+          height: metric.control.height,
           layout: {stack: {align-items: .center}},
           children: createStyle,
 
-          createStyle = frame : libButtons.lightAction {
-            props: {label: "新建风格", size: "sm", variant: "light"},
+          createStyle = frame {
             width: 94px,
-            connections[0].target: libCreateStyleMobile.CreateStyleMobile
+            height: metric.control.mobileNavItem,
+            layout: {stack: {align-items: .center}},
+            connections: {target: libCreateStyleMobile.CreateStyleMobile},
+            children: action,
+
+            action = frame : libButtons.primaryAction {
+              props: {label: "新建风格", size: "sm", variant: "filled"},
+              width: 94px
+            }
           }
         }
 
@@ -724,7 +636,7 @@ export StylesMobile = frame {
               contents: "网站专属翻译风格",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -820,7 +732,7 @@ export StylesMobile = frame {
                   contents: "翻译风格",
                   font-size: metric.size.sm,
                   font-family: metric.family.ui,
-                  font-style: "Medium",
+                  font-style: "Semibold",
                   line-height: 1.18
                 }
               }
@@ -897,7 +809,7 @@ export StylesMobile = frame {
                       contents: "专家模式",
                       font-size: metric.size.sm,
                       font-family: metric.family.ui,
-                      font-style: "Regular",
+                      font-style: "Semibold",
                       line-height: 1.18
                     }
                   }
@@ -939,7 +851,7 @@ export StylesMobile = frame {
   }
 
   footer = frame : libNavigationMobile.signature {
-    left: 275.91px,
-    top: 1263.09px
+    left: 278.91px,
+    top: 1106.69px
   }
 }

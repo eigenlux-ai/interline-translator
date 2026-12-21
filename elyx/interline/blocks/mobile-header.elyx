@@ -1,0 +1,67 @@
+import "blocks/navigation.elyx" as rail
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
+import "controls/buttons.elyx" as buttons
+import "resources/assets/menu.svg" as artMenu
+
+export header = frame {
+  doc: "Keep the header pinned while settings scroll. Dismissing the menu restores focus to its button and preserves the scroll position.",
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: metric.control.navItem,
+  layout: {stack: {align-items: .center, item-gap: metric.space.compact}},
+  fill: color.ui.paper,
+  padding: [0px, 0px, 0px, metric.space.compact],
+  children: [menuButton, title, divider],
+
+  menuButton = frame {
+    meta: {
+      ariaLabel: "打开设置菜单",
+      role: "button",
+      tooltip: "打开设置菜单"
+    },
+    width: metric.control.mobileNavItem,
+    height: metric.control.mobileNavItem,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    children: glyph,
+
+    glyph = asset {
+      width: metric.space.xl,
+      height: metric.space.xl,
+      fill: color.ui.ink,
+      contents: artMenu
+    }
+  }
+
+  title = text {
+    fill: color.ui.ink,
+    contents: "设置",
+    font-size: metric.size.subtitle,
+    font-family: metric.family.song,
+    font-style: "Bold",
+    line-height: metric.leading.heading,
+    letter-spacing: -2.5%
+  }
+
+  divider = frame : rail.sectionRule {
+    left: 0px,
+    top: 55px,
+    width: 390px,
+    ignore-stack: .true
+  }
+}
+
+export addEngine = frame {
+  left: 0px,
+  top: 140px,
+  width: 102px,
+  height: metric.control.mobileNavItem,
+  layout: {stack: {align-items: .center}},
+  children: action,
+
+  action = frame : buttons.primaryAction {
+    props: {label: "添加引擎", size: "sm", variant: "filled"},
+    width: 102px
+  }
+}

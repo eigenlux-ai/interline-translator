@@ -1,3 +1,4 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
@@ -136,7 +137,7 @@ export EnglishGlossary = frame {
               fill: color.ui.ink,
               contents: "Glossary",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -152,8 +153,8 @@ export EnglishGlossary = frame {
               left: 0px,
               top: 2px,
               fill: color.ui.soft,
-              contents: "Specify preferred translations for terms. Only entries matching the source text are added to AI prompts; unused entries add no tokens. You can limit each set to specific sites using the ",
-              font-size: metric.size.xs,
+              contents: "Specify preferred translations for terms. Only entries matching the source text are added to AI prompts; unused entries add no tokens. ",
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -163,8 +164,8 @@ export EnglishGlossary = frame {
               left: 0px,
               top: 20px,
               fill: color.ui.soft,
-              contents: "same patterns as site rules.",
-              font-size: metric.size.xs,
+              contents: "You can limit each set to specific sites using the same patterns as site rules.",
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -173,10 +174,8 @@ export EnglishGlossary = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -216,7 +215,7 @@ export EnglishGlossary = frame {
                 contents: "Set name",
                 font-size: metric.size.sm,
                 font-family: metric.family.latin,
-                font-style: "Medium",
+                font-style: "Bold",
                 line-height: 1.18
               }
             }
@@ -270,8 +269,7 @@ export EnglishGlossary = frame {
         panel = frame {
           width: 1044px,
           height: 206.3px,
-          fill: color.ui.paper,
-          border: color.ui.rule,
+          fill: color.ui.badge,
           corner-radius: metric.radius.panel,
           children: stack,
 

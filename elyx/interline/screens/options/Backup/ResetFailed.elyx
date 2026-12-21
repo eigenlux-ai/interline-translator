@@ -10,11 +10,13 @@ import "screens/options/Providers.elyx" as libProviders
 import "screens/options/Sites.elyx" as libSites
 import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
+import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
 import "resources/assets/notificationIcon.svg" as artNotificationIcon
 import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
 import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
+import "screens/options/Backup/ResetDone.elyx" as libResetDone
 
 export ResetFailed = frame {
   left: 0px,
@@ -150,8 +152,8 @@ export ResetFailed = frame {
               fill: color.ui.ink,
               contents: "备份与重置",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -167,7 +169,7 @@ export ResetFailed = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "将设置导出为 JSON 文件，默认不包含 API 密钥、自定义请求头和引擎地址中的查询参数；也可从文件恢复设置。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -176,10 +178,8 @@ export ResetFailed = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -214,8 +214,8 @@ export ResetFailed = frame {
               },
               children: [backupExport, backupExportKeys, backupImport],
 
-              backupExport = frame : libButtons.lightAction {
-                props: {label: "导出配置", size: "sm", variant: "light"},
+              backupExport = frame : libButtons.primaryAction {
+                props: {label: "导出配置", size: "sm", variant: "filled"},
                 width: 94px
               }
 
@@ -251,8 +251,8 @@ export ResetFailed = frame {
           dropzone = frame {
             width: 1044px,
             height: 128.3px,
-            fill: color.ui.paper,
-            border: {color: color.ui.border, dash: [4px, 3px]},
+            fill: color.ui.reading,
+            border: {color: color.ui.border, dash: [6px, 4px]},
             corner-radius: metric.radius.panel,
             children: stack,
 
@@ -273,12 +273,12 @@ export ResetFailed = frame {
               glyph = asset {
                 width: 24px,
                 height: 24px,
-                fill: color.ui.soft,
+                fill: color.ui.accentInk,
                 contents: artArchive
               }
 
               description = frame {
-                width: 199.5px,
+                width: 204px,
                 height: 20.3px,
                 children: label,
 
@@ -362,7 +362,7 @@ export ResetFailed = frame {
                     left: 0px,
                     top: 2.5px,
                     fill: color.ui.previewInk,
-                    contents: "设置保存失败：Storage unavailable",
+                    contents: "恢复默认设置失败：Storage unavailable",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
                     font-style: "Regular",
@@ -386,9 +386,9 @@ export ResetFailed = frame {
     left: 1089px,
     top: 202.5px,
     width: 280px,
-    height: 122.89px,
+    height: 138.89px,
     fill: color.ui.control,
-    border: color.ui.muted,
+    border: color.ui.hairStrong,
     shadow: [
       {
         drop-shadow: {
@@ -415,19 +415,19 @@ export ResetFailed = frame {
         }
       }
     ],
-    corner-radius: metric.radius.sm,
+    corner-radius: metric.radius.panel,
     children: [stack, popoverArrow],
 
     stack = frame {
       left: 17px,
       top: 13px,
       width: 246px,
-      height: 96.89px,
+      height: 112.89px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.small
+          item-gap: metric.space.md
         }
       },
       children: [description, row],
@@ -474,34 +474,43 @@ export ResetFailed = frame {
       row = frame {
         width: 246px,
         height: .auto,
-        layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-        padding: [0px, 0px, 0px, 88px],
+        layout: {
+          stack: {
+            justify-content: .end,
+            align-items: .center,
+            item-gap: metric.space.small
+          }
+        },
         children: [cancel, backupResetConfirm],
 
-        cancel = frame : libButtons.compactOutlineAction {
-          props: {label: "取消", size: "compact-sm", variant: "default"},
-          width: 46px
+        cancel = frame : libButtons.outlineAction {
+          props: {label: "取消", size: "sm", variant: "default"},
+          width: 66px,
+          connections[0].target: libBackup.Backup
         }
 
-        backupResetConfirm = frame : libButtons.compactDestructiveAction {
+        backupResetConfirm = frame : libButtons.destructiveAction {
           props: {
             danger: .true,
-            label: "确认恢复默认",
-            size: "compact-sm",
+            label: "重试恢复默认",
+            size: "sm",
             variant: "filled"
           },
-          width: 102px
+          width: 122px,
+          connections[0].label: "重试成功",
+          connections[0].target: libResetDone.ResetDone
         }
       }
     }
 
     popoverArrow = frame {
-      left: 265.55px,
-      top: -3.95px,
+      left: 214px,
+      top: -4px,
       width: 9.9px,
       height: 9.9px,
+      transform: [0.7071, -0.7071, 0, 0.7071, 0.7071, 0],
       fill: color.ui.control,
-      border: {color: color.ui.muted, sides: [.top, .left]}
+      border: {color: color.ui.hairStrong, sides: [.top, .left]}
     }
   }
 }

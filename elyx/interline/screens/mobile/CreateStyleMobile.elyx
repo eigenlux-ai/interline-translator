@@ -9,7 +9,7 @@ export CreateStyleMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 1301px,
+  height: 1144px,
   fill: color.ui.paper,
   overflow: .clip,
   children: [instance, modalOverlay, modalInner],
@@ -22,25 +22,25 @@ export CreateStyleMobile = frame {
   modalOverlay = frame {
     left: 0px,
     top: 0px,
-    width: 384px,
-    height: 844px,
+    width: 100%,
+    height: 100%,
     fill: color.ui.scrim
   }
 
   modalInner = frame {
     left: 0px,
     top: 0px,
-    width: 384px,
+    width: 100%,
     height: 844px,
-    layout: {stack: {align-items: .center}},
-    padding: [0px, 0px, 0px, 19.5px],
+    layout: {stack: {justify-content: .center, align-items: .center}},
     children: modalContent,
 
     modalContent = frame {
       width: 345px,
       height: 693.38px,
       layout: {stack: {direction: .column, align-items: .center}},
-      fill: color.ui.paper,
+      fill: color.ui.raised,
+      border: color.ui.hairStrong,
       shadow: [
         {
           drop-shadow: {
@@ -67,41 +67,42 @@ export CreateStyleMobile = frame {
           }
         }
       ],
-      corner-radius: metric.radius.sm,
+      corner-radius: metric.radius.lg,
       overflow: .scroll,
       children: [modalHeader, modalBody],
 
       modalHeader = frame {
         width: 345px,
         height: 60px,
-        layout: {stack: {align-items: .center, item-gap: 226px}},
-        fill: color.ui.paper,
-        corner-radius: [metric.radius.sm, metric.radius.sm, 0px, 0px],
-        padding: [0px, 0px, 0px, metric.space.md],
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        fill: color.ui.raised,
+        corner-radius: [metric.radius.lg, metric.radius.lg, 0px, 0px],
+        padding: [0px, metric.space.xs, 0px, metric.space.md],
         children: [modalTitle, close],
 
         modalTitle = frame {
-          width: 64px,
-          height: 16px,
+          width: 72px,
+          height: 20px,
           children: label,
 
           label = text {
             left: 0px,
-            top: -1.5px,
+            top: -0.5px,
             fill: color.ui.ink,
             contents: "新建风格",
-            font-size: metric.size.md,
+            font-size: metric.size.lg,
             font-family: metric.family.ui,
-            font-style: "Regular",
+            font-style: "Semibold",
             line-height: 1.19
           }
         }
 
         close = frame {
-          width: 28px,
-          height: 28px,
-          layout: {stack: {align-items: .center}},
-          padding: [0px, 0px, 0px, 4.2px],
+          width: metric.control.mobileNavItem,
+          height: metric.control.mobileNavItem,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: color.ui.badge,
+          corner-radius: metric.radius.md,
           connections: {target: libStylesMobile.StylesMobile},
           children: glyph,
 
@@ -236,8 +237,8 @@ export CreateStyleMobile = frame {
                     size: "compact-sm",
                     variant: "subtle"
                   },
-                  left: 64px,
-                  top: 0px,
+                  left: 0px,
+                  top: 30px,
                   width: 75.8px
                 }
 
@@ -248,8 +249,8 @@ export CreateStyleMobile = frame {
                     size: "compact-sm",
                     variant: "subtle"
                   },
-                  left: 143.8px,
-                  top: 0px,
+                  left: 85px,
+                  top: 30px,
                   width: 75.8px
                 }
 
@@ -260,8 +261,8 @@ export CreateStyleMobile = frame {
                     size: "compact-sm",
                     variant: "subtle"
                   },
-                  left: 223.59px,
-                  top: 0px,
+                  left: 170px,
+                  top: 30px,
                   width: 61.35px
                 }
 
@@ -272,7 +273,7 @@ export CreateStyleMobile = frame {
                     size: "compact-sm",
                     variant: "subtle"
                   },
-                  left: 0px,
+                  left: 241px,
                   top: 30px,
                   width: 68.58px
                 }
@@ -664,17 +665,24 @@ export CreateStyleMobile = frame {
 
           row = frame {
             width: 313px,
-            height: .auto,
+            height: metric.control.height,
             layout: {
               stack: {align-items: .center, item-gap: metric.space.small}
             },
             padding: [0px, 0px, 0px, 171px],
             children: [cancel, save],
 
-            cancel = frame : libButtons.subtleAction {
-              props: {label: "取消", size: "sm", variant: "subtle"},
+            cancel = frame {
               width: 66px,
-              connections[0].target: libStylesMobile.StylesMobile
+              height: metric.control.mobileNavItem,
+              layout: {stack: {align-items: .center}},
+              connections: {target: libStylesMobile.StylesMobile},
+              children: action,
+
+              action = frame : libButtons.subtleAction {
+                props: {label: "取消", size: "sm", variant: "subtle"},
+                width: 66px
+              }
             }
 
             save = frame : libButtons.disabledAction {

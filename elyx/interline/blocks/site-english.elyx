@@ -1,2308 +1,566 @@
 import "tokens/metrics.elyx" as metric
-import "tokens/website.elyx" as site
-import "resources/assets/icon.png" as artIcon
+import "blocks/site-sections.elyx" as base
 import "screens/website/Website.elyx" as libWebsite
-import "resources/assets/global/screenshot-1-bilingual.png" as artScreenshot1BilingualEnglish
 import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
 
-export header = frame {
+export header = frame : base.header {
   left: 0px,
   top: 0px,
-  width: 1440px,
-  height: 89px,
-  fill: site.brand.header,
-  border: {color: site.brand.divider, sides: .bottom},
-  children: container,
 
-  container = frame {
-    left: 140px,
-    top: 0px,
-    width: 1160px,
-    height: 88px,
-    layout: {stack: {align-items: .center, item-gap: 259.06px}},
-    children: [interline, nav, headerActions],
+  headerActions {
+    language {
+      connections[0].target: libWebsite.Website,
 
-    interline = frame {
-      width: 176.53px,
-      height: 36.75px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-      children: [logo, span],
-
-      logo = asset {
-        width: 34px,
-        height: 34px,
-        contents: artIcon
+      label {
+        contents: "简体中文",
+        font-family: metric.family.ui
       }
+    }
+  }
 
-      span = frame {
-        width: 132.53px,
-        height: 36.75px,
-        children: [label, brandCn],
-
-        label = text {
-          left: 0px,
-          top: 6px,
-          fill: site.brand.ink,
-          contents: "Interline ",
-          font-size: 21,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.14,
-          letter-spacing: -2.86%
-        }
-
-        brandCn = frame {
-          left: 86.72px,
-          top: 9px,
-          width: 45.81px,
-          height: 21px,
-          border: {color: site.brand.outline, sides: .left},
-          children: label,
-
-          label = text {
-            left: 11px,
-            top: 0px,
-            fill: site.brand.ink,
-            contents: "行间",
-            font-size: metric.size.lg,
-            font-family: metric.family.ui,
-            font-style: "Medium",
-            line-height: 1.17,
-            letter-spacing: -3.33%
-          }
-        }
+  nav {
+    faqLink {
+      label {
+        contents: "FAQ",
+        font-family: metric.family.latin
       }
     }
 
-    nav = frame {
-      width: 287.75px,
-      height: 24.5px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.page}},
-      children: [experience, translationEngines, fAQ],
-
-      experience = frame {
-        width: 71.52px,
-        height: 24.5px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.muted,
-          contents: "Experience",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.21
-        }
-      }
-
-      translationEngines = frame {
-        width: 125.39px,
-        height: 24.5px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.muted,
-          contents: "Translation engines",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.21
-        }
-      }
-
-      fAQ = frame {
-        width: 26.84px,
-        height: 24.5px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.muted,
-          contents: "FAQ",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.21
-        }
+    providerSectionTitle {
+      label {
+        contents: "Translation engines",
+        font-family: metric.family.latin
       }
     }
 
-    headerActions = frame {
-      width: 177.61px,
-      height: 40.5px,
-      layout: {stack: {align-items: .center, item-gap: 22px}},
-      children: [language, gitHub],
-
-      language = frame {
-        width: 56px,
-        height: 24.5px,
-        connections: {target: libWebsite.Website},
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.ink,
-          contents: "简体中文",
-          font-size: metric.size.sm,
-          font-family: metric.family.ui,
-          font-style: "Regular",
-          line-height: 1.21
-        }
-      }
-
-      gitHub = frame {
-        width: 99.61px,
-        height: 40.5px,
-        border: site.brand.divider,
-        corner-radius: metric.radius.sm,
-        children: [label, span],
-
-        label = text {
-          left: 15px,
-          top: 11px,
-          fill: site.brand.ink,
-          contents: "GitHub ",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.21
-        }
-
-        span = frame {
-          left: 64.05px,
-          top: 11px,
-          width: 20.56px,
-          height: 17px,
-          children: label,
-
-          label = text {
-            left: 10px,
-            top: 0px,
-            fill: site.brand.ink,
-            contents: "↗",
-            font-size: metric.size.sm,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.21
-          }
-        }
+    experienceLink {
+      label {
+        contents: "Experience",
+        font-family: metric.family.latin
       }
     }
   }
 }
 
-export hero = frame {
+export hero = frame : base.hero {
   left: 0px,
-  top: 189px,
-  width: 1160px,
-  height: 1286.5px,
-  children: [
-    eyebrow,
-    heading1,
-    heroIntro,
-    buttonRow,
-    installNote,
-    exploreInterline,
-    heroPreview
-  ],
+  top: 200px,
 
-  eyebrow = frame {
-    left: 0px,
-    top: 76px,
-    width: 1160px,
-    height: 18px,
-    children: [statusDot, label],
-
-    statusDot = frame {
-      left: 388.53px,
-      top: 5.5px,
-      width: 7px,
-      height: 7px,
-      fill: site.brand.accent,
-      shadow: {
-        drop-shadow: {
-          color: site.brand.buttonShadow,
-          offset: point(0px, 0px),
-          blur-radius: 0px,
-          spread: 4px
-        }
-      },
-      corner-radius: metric.radius.pill
-    }
-
-    label = text {
-      left: 405.53px,
-      top: 1px,
-      fill: site.brand.muted,
-      contents: "INTERLINE · OPEN-SOURCE BILINGUAL READING",
-      font-size: metric.size.xs,
-      font-family: metric.family.latin,
-      font-style: "Bold",
-      line-height: 1.25,
-      letter-spacing: 15%
-    }
-  }
-
-  heading1 = frame {
-    left: 0px,
-    top: 120px,
-    width: 1160px,
-    height: 191.88px,
-    children: [label, span],
-
-    label = text {
-      left: 210.31px,
-      top: 2px,
-      fill: site.brand.ink,
-      contents: "Read beyond language.",
-      font-size: 78,
-      font-family: metric.family.latin,
-      font-style: "Bold",
-      line-height: 1.17,
-      letter-spacing: -6%
-    }
-
-    span = frame {
-      left: 312.09px,
-      top: 97.94px,
-      width: 535.81px,
-      height: 91px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 0px,
-        fill: site.brand.accent,
-        contents: "Keep the original.",
-        font-size: 78,
+  overview {
+    lead {
+      eyebrow {
+        contents: "INTERLINE · OPEN-SOURCE BILINGUAL READING",
         font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.17,
-        letter-spacing: -6%
-      }
-    }
-  }
-
-  heroIntro = frame {
-    left: 0px,
-    top: 337.88px,
-    width: 1160px,
-    height: 68.38px,
-    children: [label, label2],
-
-    label = text {
-      left: 330.41px,
-      top: 6px,
-      fill: site.brand.muted,
-      contents: "Translations that follow your reading. Words that travel further.",
-      font-size: metric.size.lg,
-      font-family: metric.family.latin,
-      font-style: "Regular",
-      line-height: 1.17
-    }
-
-    label2 = text {
-      left: 336.66px,
-      top: 40.18px,
-      fill: site.brand.muted,
-      contents: "From an article to a reply, stay on the page you’re already on.",
-      font-size: metric.size.lg,
-      font-family: metric.family.latin,
-      font-style: "Regular",
-      line-height: 1.17
-    }
-  }
-
-  buttonRow = frame {
-    left: 0px,
-    top: 436.25px,
-    width: 1160px,
-    height: 52.25px,
-    layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
-    padding: [0px, 0px, 0px, 296.45px],
-    children: [addToChrome, addToFirefox, viewSource],
-
-    addToChrome = frame {
-      width: 190.22px,
-      height: 52.25px,
-      fill: site.brand.accent,
-      shadow: {
-        drop-shadow: {
-          color: site.brand.buttonGlow,
-          offset: point(0px, 3px),
-          blur-radius: 0px,
-          spread: 0px
-        }
-      },
-      corner-radius: 7px,
-      children: [label, span],
-
-      label = text {
-        left: 24px,
-        top: 17px,
-        fill: site.brand.surface,
-        contents: "Add to Chrome",
-        font-size: 15,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.2
+        font-style: "Bold"
       }
 
-      span = frame {
-        left: 151.38px,
-        top: 16.13px,
-        width: 14.84px,
-        height: 20px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: -2px,
-          fill: site.brand.surface,
-          contents: "↗",
-          font-size: metric.size.xl,
-          font-family: metric.family.latin,
+      heading1 {
+        title {
+          contents: "Read beyond language.",
+          font-size: 54,
+          font-family: metric.family.brand,
           font-style: "Regular",
-          line-height: 1.15
+          line-height: 1.17
         }
+
+        emphasis {
+          contents: "Keep the original.",
+          font-size: 64,
+          font-family: metric.family.brand,
+          font-style: "Italic",
+          line-height: 1.17
+        }
+      }
+
+      heroIntro {
+        contents: "Translations that follow your reading. Words that travel further.\nFrom an article to a reply, stay on the page you’re already on.",
+        font-size: 17,
+        font-family: metric.family.latin
       }
     }
 
-    addToFirefox = frame {
-      width: 182.61px,
-      height: 52.25px,
-      fill: site.brand.accent,
-      shadow: {
-        drop-shadow: {
-          color: site.brand.buttonGlow,
-          offset: point(0px, 3px),
-          blur-radius: 0px,
-          spread: 0px
-        }
-      },
-      corner-radius: 7px,
-      children: [label, span],
-
-      label = text {
-        left: 24px,
-        top: 17px,
-        fill: site.brand.surface,
-        contents: "Add to Firefox",
-        font-size: 15,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.2
-      }
-
-      span = frame {
-        left: 143.77px,
-        top: 16.13px,
-        width: 14.84px,
-        height: 20px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: -2px,
-          fill: site.brand.surface,
-          contents: "↗",
-          font-size: metric.size.xl,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.15
-        }
-      }
-    }
-
-    viewSource = frame {
-      width: 170.27px,
-      height: 52.25px,
-      fill: site.brand.surface,
-      border: site.brand.divider,
-      corner-radius: 7px,
-      children: [label, span],
-
-      label = text {
-        left: 24px,
-        top: 17px,
-        fill: site.brand.ink,
-        contents: "View source",
-        font-size: 15,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.2
-      }
-
-      span = frame {
-        left: 131.42px,
-        top: 16.13px,
-        width: 14.84px,
-        height: 20px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: -2px,
-          fill: site.brand.ink,
-          contents: "↗",
-          font-size: metric.size.xl,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.15
-        }
-      }
-    }
-  }
-
-  installNote = frame {
-    left: 0px,
-    top: 501.5px,
-    width: 1160px,
-    height: 21px,
-    children: label,
-
-    label = text {
-      left: 361.11px,
-      top: 3px,
-      fill: site.brand.muted,
-      contents: "Free & open source · No account · Chrome 116+ · Firefox 140+ (desktop)",
-      font-size: metric.size.xs,
-      font-family: metric.family.latin,
-      font-style: "Regular",
-      line-height: 1.25,
-      letter-spacing: 3.5%
-    }
-  }
-
-  exploreInterline = frame {
-    left: 518.14px,
-    top: 562.5px,
-    width: 123.7px,
-    height: 22.75px,
-    children: [label, span],
-
-    label = text {
-      left: 0px,
-      top: 3px,
-      fill: site.brand.muted,
-      contents: "Explore Interline",
-      font-size: metric.size.caption,
-      font-family: metric.family.latin,
-      font-style: "Regular",
-      line-height: 1.23
-    }
-
-    span = frame {
-      left: 113.61px,
-      top: 0px,
-      width: 10.09px,
-      height: 22.75px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.accent,
-        contents: "↓",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.23
-      }
-    }
-  }
-
-  heroPreview = frame {
-    left: 75px,
-    top: 618.5px,
-    width: 1010px,
-    height: 668px,
-    layout: {stack: {direction: .column, align-items: .center}},
-    border: {color: site.brand.separator, sides: [.top, .left, .right]},
-    shadow: {
-      drop-shadow: {
-        color: site.brand.shadow,
-        offset: point(0px, 16px),
-        blur-radius: 70px,
-        spread: 0px
-      }
-    },
-    corner-radius: [metric.radius.panel, metric.radius.panel, 0px, 0px],
-    overflow: .clip,
-    padding: [1px, 0px, 0px],
-    children: [windowBar, screenshot],
-
-    windowBar = frame {
-      width: 1008px,
-      height: 37px,
-      fill: site.brand.browserChrome,
-      border: {color: site.brand.browserEdge, sides: .bottom},
-      children: [windowDots, span, span2],
-
-      windowDots = frame {
-        left: 16px,
-        top: 10.13px,
-        width: 45.89px,
-        height: 15.75px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 2px,
-          fill: site.brand.windowDots,
-          contents: "● ● ●",
-          font-size: 9,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.22,
-          letter-spacing: 33.33%
-        }
-      }
-
-      span = frame {
-        left: 449.95px,
-        top: 7.5px,
-        width: 144.83px,
-        height: 21px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.secondary,
-          contents: "Interline · Read bilingually",
-          font-size: metric.size.xs,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.25
-        }
-      }
-
-      span2 = frame {
-        left: 982.83px,
-        top: 7.5px,
-        width: 9.17px,
-        height: 21px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.secondary,
-          contents: "↗",
-          font-size: metric.size.xs,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.25
-        }
-      }
-    }
-
-    screenshot = asset {
-      width: 1008px,
-      height: 630px,
-      contents: artScreenshot1BilingualEnglish
-    }
-  }
-}
-
-export benefits = frame {
-  left: 0px,
-  top: 1575.5px,
-  width: 1440px,
-  height: 70.5px,
-  fill: site.brand.surface,
-  border: {color: site.brand.divider, sides: [.top, .bottom]},
-  children: container,
-
-  container = frame {
-    left: 140px,
-    top: 1px,
-    width: 1160px,
-    height: 68.5px,
-    layout: {stack: {align-items: .center, item-gap: 196.07px}},
-    padding: [0px, 0px, 0px, 88.03px],
-    children: [span, span2, span3],
-
-    span = frame {
-      width: 236.69px,
-      height: 24.5px,
-      children: [check, label],
-
-      check = frame {
-        left: 0px,
-        top: 3px,
-        width: 11.98px,
-        height: 17px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.accent,
-          contents: "✓",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.21
-        }
-      }
-
-      label = text {
-        left: 23.99px,
-        top: 3px,
-        fill: site.brand.muted,
-        contents: "Original and translation, together",
-        font-size: metric.size.sm,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.21
-      }
-    }
-
-    span2 = frame {
-      width: 178.27px,
-      height: 24.5px,
-      children: [check, label],
-
-      check = frame {
-        left: 0px,
-        top: 3px,
-        width: 11.98px,
-        height: 17px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.accent,
-          contents: "✓",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.21
-        }
-      }
-
-      label = text {
-        left: 23.98px,
-        top: 3px,
-        fill: site.brand.muted,
-        contents: "Start without an API key",
-        font-size: metric.size.sm,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.21
-      }
-    }
-
-    span3 = frame {
-      width: 176.81px,
-      height: 24.5px,
-      children: [check, label],
-
-      check = frame {
-        left: 0px,
-        top: 3px,
-        width: 11.98px,
-        height: 17px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.accent,
-          contents: "✓",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.21
-        }
-      }
-
-      label = text {
-        left: 23.99px,
-        top: 3px,
-        fill: site.brand.muted,
-        contents: "Your choice of AI model",
-        font-size: metric.size.sm,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.21
-      }
-    }
-  }
-}
-
-export engines = frame {
-  left: 0px,
-  top: 1746px,
-  width: 1440px,
-  height: 774.25px,
-  fill: site.brand.section,
-  border: {color: site.brand.inverseRule, sides: [.top, .bottom]},
-  children: container,
-
-  container = frame {
-    left: 140px,
-    top: 91px,
-    width: 1160px,
-    height: 592.25px,
-    layout: {stack: {item-gap: 100px}},
-    children: [engineHeading, engineOptions],
-
-    engineHeading = frame {
-      width: 481.81px,
-      height: 301.78px,
-      children: [eyebrow, heading2, description, viewSource],
-
-      eyebrow = frame {
-        left: 0px,
-        top: 14px,
-        width: 481.81px,
-        height: 18px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 1px,
-          fill: site.brand.accent,
-          contents: "02 / YOUR CHOICE",
-          font-size: metric.size.xs,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.25,
-          letter-spacing: 15%
-        }
-      }
-
-      heading2 = frame {
-        left: 0px,
-        top: 50px,
-        width: 481.81px,
-        height: 118.78px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.ink,
-          contents: "Ready to read.",
-          font-size: 44,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.18,
-          letter-spacing: -4%
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 62.39px,
-          fill: site.brand.ink,
-          contents: "Room to make it yours.",
-          font-size: 44,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.18,
-          letter-spacing: -4%
-        }
-      }
-
-      description = frame {
-        left: 0px,
-        top: 192.78px,
-        width: 350px,
-        height: 56px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 5px,
-          fill: site.brand.muted,
-          contents: "Start with the built-in engine. Connect your own ",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 33px,
-          fill: site.brand.muted,
-          contents: "AI service when you want more control.",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-      }
-
-      viewSource = frame {
-        left: 0px,
-        top: 276.78px,
-        width: 113.23px,
-        height: 24.5px,
-        children: [label, span],
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.accent,
-          contents: "View source",
-          font-size: metric.size.sm,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.21
-        }
-
-        span = frame {
-          left: 102.36px,
-          top: 0px,
-          width: 10.88px,
-          height: 24.5px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 3px,
-            fill: site.brand.accent,
-            contents: "↗",
-            font-size: metric.size.sm,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.21
-          }
-        }
-      }
-    }
-
-    engineOptions = frame {
-      width: 578.19px,
-      height: 592.25px,
-      children: [engineBasic, engineAi, engineNote],
-
-      engineBasic = frame {
-        left: 0px,
-        top: 0px,
-        width: 578.19px,
-        height: 200px,
-        fill: site.brand.surface,
-        border: site.brand.inverseLabel,
-        corner-radius: metric.radius.lg,
-        children: [optionTop, heading3, description],
-
-        optionTop = frame {
-          left: 31px,
-          top: 29px,
-          width: 516.19px,
-          height: 23px,
-          layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-          children: [optionMarker, span],
-
-          optionMarker = frame {
-            width: 23px,
-            height: 23px,
-            border: site.brand.ink,
-            corner-radius: metric.radius.pill,
-            children: label,
-
-            label = text {
-              left: 7.64px,
-              top: 5px,
-              fill: site.brand.ink,
-              contents: "A",
-              font-size: metric.size.compact,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.18,
-              letter-spacing: 9.82%
-            }
-          }
-
-          span = frame {
-            width: 139.8px,
-            height: 21px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 3px,
-              fill: site.brand.ink,
-              contents: "GOOGLE TRANSLATE",
-              font-size: metric.size.xs,
+    getStarted {
+      download {
+        buttonRow {
+          addToChrome {
+            label {
+              contents: "Add to Chrome",
               font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.25,
-              letter-spacing: 9%
-            }
-          }
-        }
-
-        heading3 = frame {
-          left: 31px,
-          top: 67px,
-          width: 516.19px,
-          height: 36px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 4px,
-            fill: site.brand.ink,
-            contents: "Ready out of the box",
-            font-size: metric.size.brand,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.17,
-            letter-spacing: -2.5%
-          }
-        }
-
-        description = frame {
-          left: 31px,
-          top: 115px,
-          width: 516.19px,
-          height: 56px,
-          children: [label, label2],
-
-          label = text {
-            left: 0px,
-            top: 5px,
-            fill: site.brand.muted,
-            contents: "Built-in Google Translate needs no API key. Open an article and ",
-            font-size: metric.size.md,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-
-          label2 = text {
-            left: 0px,
-            top: 33px,
-            fill: site.brand.muted,
-            contents: "start reading.",
-            font-size: metric.size.md,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-        }
-      }
-
-      engineAi = frame {
-        left: 0px,
-        top: 214px,
-        width: 578.19px,
-        height: 320.25px,
-        fill: site.brand.closing,
-        corner-radius: metric.radius.lg,
-        children: [optionTop, heading3, description, providers, small],
-
-        optionTop = frame {
-          left: 30px,
-          top: 28px,
-          width: 518.19px,
-          height: 23px,
-          layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-          children: [optionMarker, span],
-
-          optionMarker = frame {
-            width: 23px,
-            height: 23px,
-            border: site.brand.inverseHint,
-            corner-radius: metric.radius.pill,
-            children: label,
-
-            label = text {
-              left: 7.64px,
-              top: 5px,
-              fill: site.brand.inverseHint,
-              contents: "B",
-              font-size: metric.size.compact,
-              font-family: metric.family.mono,
-              font-style: "Regular",
-              line-height: 1.18,
-              letter-spacing: 9.82%
+              font-style: "Bold"
             }
           }
 
-          span = frame {
-            width: 152.11px,
-            height: 21px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 3px,
-              fill: site.brand.inverseHint,
-              contents: "BRING YOUR OWN KEY",
-              font-size: metric.size.xs,
+          addToFirefox {
+            label {
+              contents: "Add to Firefox",
               font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.25,
-              letter-spacing: 9%
+              font-style: "Bold"
             }
           }
         }
 
-        heading3 = frame {
-          left: 30px,
-          top: 66px,
-          width: 518.19px,
-          height: 36px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 4px,
-            fill: site.brand.surface,
-            contents: "Bring your own AI",
-            font-size: metric.size.brand,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.17,
-            letter-spacing: -2.5%
-          }
-        }
-
-        description = frame {
-          left: 30px,
-          top: 114px,
-          width: 518.19px,
-          height: 56px,
-          children: [label, label2],
-
-          label = text {
-            left: 0px,
-            top: 5px,
-            fill: site.brand.inverseMuted,
-            contents: "Connect your API key and customize prompts, translation styles, and ",
-            font-size: metric.size.md,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-
-          label2 = text {
-            left: 0px,
-            top: 33px,
-            fill: site.brand.inverseMuted,
-            contents: "glossaries for the words you work with.",
-            font-size: metric.size.md,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.12
-          }
-        }
-
-        providers = frame {
-          left: 30px,
-          top: 192px,
-          width: 518.19px,
-          height: 34.75px,
-          layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
-          children: [span, span2, span3, span4],
-
-          span = frame {
-            width: 70.77px,
-            height: 34.75px,
-            border: site.brand.footerLink,
-            corner-radius: metric.radius.xs,
-            children: label,
-
-            label = text {
-              left: 13px,
-              top: 9px,
-              fill: site.brand.surface,
-              contents: "OpenAI",
-              font-size: metric.size.caption,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.23
-            }
-          }
-
-          span2 = frame {
-            width: 84.91px,
-            height: 34.75px,
-            border: site.brand.footerLink,
-            corner-radius: metric.radius.xs,
-            children: label,
-
-            label = text {
-              left: 13px,
-              top: 9px,
-              fill: site.brand.surface,
-              contents: "Anthropic",
-              font-size: metric.size.caption,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.23
-            }
-          }
-
-          span3 = frame {
-            width: 68px,
-            height: 34.75px,
-            border: site.brand.footerLink,
-            corner-radius: metric.radius.xs,
-            children: label,
-
-            label = text {
-              left: 13px,
-              top: 9px,
-              fill: site.brand.surface,
-              contents: "Gemini",
-              font-size: metric.size.caption,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.23
-            }
-          }
-
-          span4 = frame {
-            width: 98.8px,
-            height: 34.75px,
-            border: site.brand.footerLink,
-            corner-radius: metric.radius.xs,
-            children: label,
-
-            label = text {
-              left: 13px,
-              top: 9px,
-              fill: site.brand.surface,
-              contents: "OpenRouter",
-              font-size: metric.size.caption,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.23
-            }
-          }
-        }
-
-        small = frame {
-          left: 30px,
-          top: 246.75px,
-          width: 518.19px,
-          height: 45.5px,
-          children: [label, label2],
-
-          label = text {
-            left: 0px,
-            top: 3px,
-            fill: site.brand.inverseMuted,
-            contents: "Also supports OpenAI / Anthropic-compatible services, including local services such ",
-            font-size: metric.size.caption,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.23
-          }
-
-          label2 = text {
-            left: 0px,
-            top: 25.75px,
-            fill: site.brand.inverseMuted,
-            contents: "as Ollama when configured appropriately.",
-            font-size: metric.size.caption,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.23
-          }
-        }
-      }
-
-      engineNote = frame {
-        left: 0px,
-        top: 550.25px,
-        width: 578.19px,
-        height: 42px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.muted,
-          contents: "Built-in online translation depends on network and provider availability. AI providers may charge API ",
-          font-size: metric.size.xs,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.25
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 24px,
-          fill: site.brand.muted,
-          contents: "fees. Quality depends on your model and configuration.",
-          font-size: metric.size.xs,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.25
-        }
-      }
-    }
-  }
-}
-
-export trust = frame {
-  left: 0px,
-  top: 2620.25px,
-  width: 1160px,
-  height: 582.39px,
-  children: [sectionHeading, trustGrid, seeHowDataIsHandl],
-
-  sectionHeading = frame {
-    left: 0px,
-    top: 108px,
-    width: 760px,
-    height: 95.39px,
-    layout: {stack: {direction: .column, align-items: .center, item-gap: 18px}},
-    children: [eyebrow, heading2],
-
-    eyebrow = frame {
-      width: 760px,
-      height: 18px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1px,
-        fill: site.brand.accent,
-        contents: "03 / OPEN & TRANSPARENT",
-        font-size: metric.size.xs,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.25,
-        letter-spacing: 15%
-      }
-    }
-
-    heading2 = frame {
-      width: 760px,
-      height: 59.39px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.ink,
-        contents: "Your reading. In your hands.",
-        font-size: 44,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.18,
-        letter-spacing: -4%
-      }
-    }
-  }
-
-  trustGrid = frame {
-    left: 0px,
-    top: 245.39px,
-    width: 1160px,
-    height: 176px,
-    layout: {stack: {align-items: .center, item-gap: 45px}},
-    children: [article, article2, article3],
-
-    article = frame {
-      width: 356.66px,
-      height: 176px,
-      border: {color: site.brand.divider, sides: .top},
-      children: [trustSymbol, heading3, description],
-
-      trustSymbol = frame {
-        left: 0px,
-        top: 28px,
-        width: 356.66px,
-        height: 50px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.accent,
-          contents: "</>",
-          font-size: 26,
-          font-family: metric.family.mono,
-          font-style: "Regular",
-          line-height: 1.15
-        }
-      }
-
-      heading3 = frame {
-        left: 0px,
-        top: 78px,
-        width: 356.66px,
-        height: 30px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.ink,
-          contents: "MIT licensed. Fully open.",
-          font-size: metric.size.xl,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.15,
-          letter-spacing: -2.5%
-        }
-      }
-
-      description = frame {
-        left: 0px,
-        top: 120px,
-        width: 356.66px,
-        height: 56px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 5px,
-          fill: site.brand.muted,
-          contents: "Inspect the source, build it yourself, adapt it, or ",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 33px,
-          fill: site.brand.muted,
-          contents: "contribute an improvement.",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-      }
-    }
-
-    article2 = frame {
-      width: 356.67px,
-      height: 176px,
-      border: {color: site.brand.divider, sides: .top},
-      children: [trustSymbol, heading3, description],
-
-      trustSymbol = frame {
-        left: 0px,
-        top: 28px,
-        width: 356.67px,
-        height: 50px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.accent,
-          contents: "◎",
-          font-size: 26,
-          font-family: metric.family.mono,
-          font-style: "Regular",
-          line-height: 1.15
-        }
-      }
-
-      heading3 = frame {
-        left: 0px,
-        top: 78px,
-        width: 356.67px,
-        height: 30px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.ink,
-          contents: "No account needed",
-          font-size: metric.size.xl,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.15,
-          letter-spacing: -2.5%
-        }
-      }
-
-      description = frame {
-        left: 0px,
-        top: 120px,
-        width: 356.67px,
-        height: 56px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 5px,
-          fill: site.brand.muted,
-          contents: "No behavioral analytics or telemetry. Settings ",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 33px,
-          fill: site.brand.muted,
-          contents: "and API keys stay in your local browser storage.",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-      }
-    }
-
-    article3 = frame {
-      width: 356.66px,
-      height: 176px,
-      border: {color: site.brand.divider, sides: .top},
-      children: [trustSymbol, heading3, description],
-
-      trustSymbol = frame {
-        left: 0px,
-        top: 28px,
-        width: 356.66px,
-        height: 50px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.accent,
-          contents: "↗",
-          font-size: 26,
-          font-family: metric.family.mono,
-          font-style: "Regular",
-          line-height: 1.15
-        }
-      }
-
-      heading3 = frame {
-        left: 0px,
-        top: 78px,
-        width: 356.66px,
-        height: 30px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.ink,
-          contents: "Direct to your provider",
-          font-size: metric.size.xl,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.15,
-          letter-spacing: -2.5%
-        }
-      }
-
-      description = frame {
-        left: 0px,
-        top: 120px,
-        width: 356.66px,
-        height: 56px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 5px,
-          fill: site.brand.muted,
-          contents: "No Interline translation relay server. Text goes ",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 33px,
-          fill: site.brand.muted,
-          contents: "directly to the translation provider you choose.",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-      }
-    }
-  }
-
-  seeHowDataIsHandl = frame {
-    left: 0px,
-    top: 449.39px,
-    width: 194.16px,
-    height: 24.5px,
-    children: [label, span],
-
-    label = text {
-      left: 0px,
-      top: 3px,
-      fill: site.brand.accent,
-      contents: "See how data is handled",
-      font-size: metric.size.sm,
-      font-family: metric.family.latin,
-      font-style: "Bold",
-      line-height: 1.21
-    }
-
-    span = frame {
-      left: 183.28px,
-      top: 0px,
-      width: 10.88px,
-      height: 24.5px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.accent,
-        contents: "↗",
-        font-size: metric.size.sm,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.21
-      }
-    }
-  }
-}
-
-export faq = frame {
-  left: 0px,
-  top: 3302.64px,
-  width: 1160px,
-  height: 545.97px,
-  layout: {stack: {item-gap: 65px}},
-  border: {color: site.brand.divider, sides: .top},
-  padding: [77px, 0px, 0px],
-  children: [groupLayer, faqList],
-
-  groupLayer = frame {
-    width: 398.17px,
-    height: 358.97px,
-    layout: {stack: {direction: .column, align-items: .center, item-gap: 18px}},
-    children: [eyebrow, heading2],
-
-    eyebrow = frame {
-      width: 398.17px,
-      height: 18px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1px,
-        fill: site.brand.accent,
-        contents: "BEFORE YOU BEGIN",
-        font-size: metric.size.xs,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.25,
-        letter-spacing: 15%
-      }
-    }
-
-    heading2 = frame {
-      width: 398.17px,
-      height: 59.39px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.ink,
-        contents: "A few things to know",
-        font-size: 44,
-        font-family: metric.family.latin,
-        font-style: "Bold",
-        line-height: 1.18,
-        letter-spacing: -4%
-      }
-    }
-  }
-
-  faqList = frame {
-    width: 696.83px,
-    height: 358.97px,
-    layout: {stack: {direction: .column, align-items: .center}},
-    children: [details, details2, details3, details4, details5],
-
-    details = frame {
-      width: 696.83px,
-      height: 72.59px,
-      border: {color: site.brand.divider, sides: [.top, .bottom]},
-      children: isInterlineFree,
-
-      isInterlineFree = frame {
-        left: 0px,
-        top: 1px,
-        width: 696.83px,
-        height: 70.59px,
-        connections: {target: libWebsiteEnglishFAQ.WebsiteEnglishFAQ},
-        children: [label, faqPlus],
-
-        label = text {
-          left: 0px,
-          top: 26px,
-          fill: site.brand.ink,
-          contents: "Is Interline free?",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Medium",
-          line-height: 1.12
-        }
-
-        faqPlus = frame {
-          left: 683.52px,
-          top: 21px,
-          width: 13.31px,
-          height: 28.59px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.muted,
-            contents: "+",
-            font-size: metric.size.subtitle,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.18
-          }
-        }
-      }
-    }
-
-    details2 = frame {
-      width: 696.83px,
-      height: 71.59px,
-      border: {color: site.brand.divider, sides: .bottom},
-      children: howDoIGetStarted,
-
-      howDoIGetStarted = frame {
-        left: 0px,
-        top: 0px,
-        width: 696.83px,
-        height: 70.59px,
-        children: [label, faqPlus],
-
-        label = text {
-          left: 0px,
-          top: 26px,
-          fill: site.brand.ink,
-          contents: "How do I get started?",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Medium",
-          line-height: 1.12
-        }
-
-        faqPlus = frame {
-          left: 683.52px,
-          top: 21px,
-          width: 13.31px,
-          height: 28.59px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.muted,
-            contents: "+",
-            font-size: metric.size.subtitle,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.18
-          }
-        }
-      }
-    }
-
-    details3 = frame {
-      width: 696.83px,
-      height: 71.59px,
-      border: {color: site.brand.divider, sides: .bottom},
-      children: doesItWorkOnEvery,
-
-      doesItWorkOnEvery = frame {
-        left: 0px,
-        top: 0px,
-        width: 696.83px,
-        height: 70.59px,
-        children: [label, faqPlus],
-
-        label = text {
-          left: 0px,
-          top: 26px,
-          fill: site.brand.ink,
-          contents: "Does it work on every webpage?",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Medium",
-          line-height: 1.12
-        }
-
-        faqPlus = frame {
-          left: 683.52px,
-          top: 21px,
-          width: 13.31px,
-          height: 28.59px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.muted,
-            contents: "+",
-            font-size: metric.size.subtitle,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.18
-          }
-        }
-      }
-    }
-
-    details4 = frame {
-      width: 696.83px,
-      height: 71.59px,
-      border: {color: site.brand.divider, sides: .bottom},
-      children: whereDoesMyPageCo,
-
-      whereDoesMyPageCo = frame {
-        left: 0px,
-        top: 0px,
-        width: 696.83px,
-        height: 70.59px,
-        children: [label, faqPlus],
-
-        label = text {
-          left: 0px,
-          top: 26px,
-          fill: site.brand.ink,
-          contents: "Where does my page content go?",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Medium",
-          line-height: 1.12
-        }
-
-        faqPlus = frame {
-          left: 683.52px,
-          top: 21px,
-          width: 13.31px,
-          height: 28.59px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.muted,
-            contents: "+",
-            font-size: metric.size.subtitle,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.18
-          }
-        }
-      }
-    }
-
-    details5 = frame {
-      width: 696.83px,
-      height: 71.59px,
-      border: {color: site.brand.divider, sides: .bottom},
-      children: canIChangeHowTran,
-
-      canIChangeHowTran = frame {
-        left: 0px,
-        top: 0px,
-        width: 696.83px,
-        height: 70.59px,
-        children: [label, faqPlus],
-
-        label = text {
-          left: 0px,
-          top: 26px,
-          fill: site.brand.ink,
-          contents: "Can I change how translations look?",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Medium",
-          line-height: 1.12
-        }
-
-        faqPlus = frame {
-          left: 683.52px,
-          top: 21px,
-          width: 13.31px,
-          height: 28.59px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: site.brand.muted,
-            contents: "+",
-            font-size: metric.size.subtitle,
-            font-family: metric.family.latin,
-            font-style: "Regular",
-            line-height: 1.18
-          }
-        }
-      }
-    }
-  }
-}
-
-export install = frame {
-  left: 0px,
-  top: 3948.61px,
-  width: 1440px,
-  height: 356.09px,
-  fill: site.brand.closing,
-  children: container,
-
-  container = frame {
-    left: 140px,
-    top: 0px,
-    width: 1160px,
-    height: 356.09px,
-    layout: {stack: {align-items: .center, item-gap: 283.64px}},
-    children: [groupLayer, groupLayer2],
-
-    groupLayer = frame {
-      width: 438.59px,
-      height: 204.09px,
-      children: [eyebrow, heading2, description],
-
-      eyebrow = frame {
-        left: 0px,
-        top: 0px,
-        width: 438.59px,
-        height: 18px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 1px,
-          fill: site.brand.footerRule,
-          contents: "INTERLINE · 行间",
-          font-size: metric.size.xs,
-          font-family: metric.family.ui,
-          font-style: "Semibold",
-          line-height: 1.25,
-          letter-spacing: 15%
-        }
-      }
-
-      heading2 = frame {
-        left: 0px,
-        top: 40px,
-        width: 438.59px,
-        height: 116.09px,
-        children: [label, label2],
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.surface,
-          contents: "Your next great read.",
-          font-size: 43,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.19,
-          letter-spacing: -4%
-        }
-
-        label2 = text {
-          left: 0px,
-          top: 61.05px,
-          fill: site.brand.surface,
-          contents: "A little less out of reach.",
-          font-size: 43,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.19,
-          letter-spacing: -4%
-        }
-      }
-
-      description = frame {
-        left: 0px,
-        top: 176.1px,
-        width: 438.59px,
-        height: 28px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 5px,
-          fill: site.brand.footerRule,
-          contents: "Install Interline. Open the page you’ve been meaning to read.",
-          font-size: metric.size.md,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.12
-        }
-      }
-    }
-
-    groupLayer2 = frame {
-      width: 437.77px,
-      height: 93.25px,
-      layout: {
-        stack: {
-          direction: .column,
-          align-items: .center,
-          item-gap: metric.space.lg
-        }
-      },
-      children: [buttonRow, installNote],
-
-      buttonRow = frame {
-        width: 437.77px,
-        height: 52.25px,
-        layout: {stack: {align-items: .center, item-gap: metric.space.sm}},
-        children: [addToChrome, addToFirefox],
-
-        addToChrome = frame {
-          width: 190.22px,
-          height: 52.25px,
-          fill: site.brand.surface,
-          shadow: {
-            drop-shadow: {
-              color: site.brand.buttonGlow,
-              offset: point(0px, 3px),
-              blur-radius: 0px,
-              spread: 0px
-            }
-          },
-          corner-radius: 7px,
-          children: [label, span],
-
-          label = text {
-            left: 24px,
-            top: 17px,
-            fill: site.brand.closing,
-            contents: "Add to Chrome",
-            font-size: 15,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.2
-          }
-
-          span = frame {
-            left: 151.38px,
-            top: 16.13px,
-            width: 14.84px,
-            height: 20px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: -2px,
-              fill: site.brand.closing,
-              contents: "↗",
-              font-size: metric.size.xl,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.15
-            }
-          }
-        }
-
-        addToFirefox = frame {
-          width: 182.61px,
-          height: 52.25px,
-          fill: site.brand.surface,
-          shadow: {
-            drop-shadow: {
-              color: site.brand.buttonGlow,
-              offset: point(0px, 3px),
-              blur-radius: 0px,
-              spread: 0px
-            }
-          },
-          corner-radius: 7px,
-          children: [label, span],
-
-          label = text {
-            left: 24px,
-            top: 17px,
-            fill: site.brand.closing,
-            contents: "Add to Firefox",
-            font-size: 15,
-            font-family: metric.family.latin,
-            font-style: "Bold",
-            line-height: 1.2
-          }
-
-          span = frame {
-            left: 143.77px,
-            top: 16.13px,
-            width: 14.84px,
-            height: 20px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: -2px,
-              fill: site.brand.closing,
-              contents: "↗",
-              font-size: metric.size.xl,
-              font-family: metric.family.latin,
-              font-style: "Regular",
-              line-height: 1.15
-            }
-          }
-        }
-      }
-
-      installNote = frame {
-        width: 437.77px,
-        height: 21px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: site.brand.footerRule,
+        installNote {
           contents: "Free & open source · No account · Chrome 116+ · Firefox 140+ (desktop)",
-          font-size: metric.size.xs,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.25,
-          letter-spacing: 3.5%
+          font-family: metric.family.latin
         }
+      }
+
+      learnMore {
+        viewSource {
+          label {
+            contents: "View source",
+            font-family: metric.family.latin
+          }
+        }
+
+        explore {
+          label {
+            contents: "Explore Interline",
+            font-family: metric.family.latin
+          }
+        }
+      }
+    }
+  }
+
+  heroPreview {
+    title {
+      contents: "Lire pour comprendre"
+    }
+
+    readingExcerpt {
+      original {
+        contents: "Lire dans une autre langue ouvre de nouvelles perspectives. Garder le texte et sa traduction côte à côte aide à suivre les nuances."
+      }
+
+      translation {
+        content {
+          contents: "Reading in another language opens up new perspectives. Keeping the text and its translation side by side helps keep track of nuances.",
+          font-size: metric.size.brand,
+          font-family: metric.family.palatino,
+          font-style: "Italic",
+          line-height: 1.45
+        }
+      }
+    }
+
+    colophon {
+      readingMode {
+        contents: "Interline · Read bilingually",
+        font-family: metric.family.latin
       }
     }
   }
 }
 
-export footer = frame {
+export benefits = frame : base.benefits {
   left: 0px,
-  top: 4404.7px,
-  width: 1160px,
-  height: 146.75px,
-  layout: {stack: {align-items: .center, item-gap: 434.52px}},
-  children: [groupLayer, footerLinks],
+  top: 1050px,
 
-  groupLayer = frame {
-    width: 279.14px,
-    height: 66.75px,
-    layout: {stack: {direction: .column, item-gap: 14.25px}},
-    children: [interline, description],
+  reading {
+    label {
+      contents: "Original and translation, together",
+      font-family: metric.family.latin
+    }
+  }
 
-    interline = frame {
-      width: 156.23px,
-      height: 31.5px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-      children: [logo, span],
+  keyless {
+    label {
+      contents: "Start without an API key",
+      font-family: metric.family.latin
+    }
+  }
 
-      logo = asset {
-        width: 28px,
-        height: 28px,
-        contents: artIcon
+  providers {
+    label {
+      contents: "Your choice of AI model",
+      font-family: metric.family.latin
+    }
+  }
+}
+
+export experienceNav = frame : base.experienceNav {
+  left: 0px,
+  top: 1250px,
+
+  sectionHeading {
+    chapter {
+      eyebrow {
+        contents: "01 / READ · UNDERSTAND · REPLY",
+        font-family: metric.family.latin,
+        font-style: "Bold"
       }
 
-      span = frame {
-        width: 118.23px,
-        height: 31.5px,
-        children: [label, brandCn],
-
-        label = text {
-          left: 0px,
-          top: 5px,
-          fill: site.brand.ink,
-          contents: "Interline ",
-          font-size: metric.size.lg,
-          font-family: metric.family.latin,
-          font-style: "Bold",
-          line-height: 1.17,
-          letter-spacing: -3.33%
-        }
-
-        brandCn = frame {
-          left: 76.42px,
-          top: 7px,
-          width: 41.81px,
-          height: 18px,
-          border: {color: site.brand.outline, sides: .left},
-          children: label,
-
-          label = text {
-            left: 11px,
-            top: 0px,
-            fill: site.brand.ink,
-            contents: "行间",
-            font-size: metric.size.md,
-            font-family: metric.family.ui,
-            font-style: "Medium",
-            line-height: 1.12,
-            letter-spacing: -3.75%
-          }
-        }
+      heading2 {
+        contents: "A little closer to understanding.",
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        letter-spacing: -4%
       }
     }
 
-    description = frame {
-      width: 279.14px,
-      height: 21px,
-      children: label,
+    description {
+      contents: "Follow your curiosity,\nfrom reading a page to writing a reply.",
+      font-family: metric.family.latin
+    }
+  }
 
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.muted,
-        contents: "Read beyond language. Keep the original in sight.",
-        font-size: metric.size.xs,
+  experienceTabs {
+    reading {
+      label {
+        contents: "Read bilingually",
         font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.25
+        font-style: "Bold"
+      }
+    }
+
+    selection {
+      label {
+        contents: "Understand a sentence",
+        font-family: metric.family.latin
+      }
+    }
+
+    writing {
+      label {
+        contents: "Write in place",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export experienceCopy = frame : base.experienceCopy {
+  left: 0px,
+  top: 1600px,
+
+  heading3 {
+    contents: "See the translation.\nKeep the meaning in sight.",
+    font-size: 32,
+    font-family: metric.family.brand,
+    font-style: "Regular",
+    letter-spacing: -4%
+  }
+
+  description {
+    contents: "Read the original and translation side by side, paragraph by paragraph. Switch between bilingual, translation-only, and original-only views.",
+    font-family: metric.family.latin
+  }
+
+  shortcut {
+    action {
+      contents: "Start translating a webpage",
+      font-family: metric.family.latin
+    }
+  }
+}
+
+export engines = frame : base.engines {
+  left: 0px,
+  top: 2100px,
+
+  engineHeading {
+    eyebrow {
+      contents: "02 / YOUR CHOICE",
+      font-family: metric.family.latin,
+      font-style: "Bold"
+    }
+
+    heading2 {
+      contents: "Ready to read.\nRoom to make it yours.",
+      font-family: metric.family.brand,
+      font-style: "Regular",
+      letter-spacing: -4%
+    }
+
+    description {
+      contents: "Start with the built-in engine. Connect your own AI service when you want more control.",
+      font-family: metric.family.latin
+    }
+
+    viewSource {
+      label {
+        contents: "View source",
+        font-family: metric.family.latin,
+        font-style: "Bold"
       }
     }
   }
 
-  footerLinks = frame {
-    width: 446.34px,
-    height: 22.75px,
-    layout: {stack: {align-items: .center, item-gap: 25px}},
-    children: [sourceCode, reportAnIssue, privacyPolicy, license],
-
-    sourceCode = frame {
-      width: 91.06px,
-      height: 22.75px,
-      children: [label, span],
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.ink,
-        contents: "Source code",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
+  engineOptions {
+    engineBasic {
+      heading3 {
+        contents: "Ready out of the box",
+        font-family: metric.family.brand,
         font-style: "Regular",
-        line-height: 1.23
+        letter-spacing: -4%
       }
 
-      span = frame {
-        left: 81.2px,
-        top: 3px,
-        width: 9.86px,
-        height: 16px,
-        children: label,
+      description {
+        contents: "Built-in Google Translate needs no API key. Open an article and start reading.",
+        font-family: metric.family.latin
+      }
+    }
 
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.ink,
-          contents: "↗",
-          font-size: metric.size.caption,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.23
+    engineAi {
+      heading3 {
+        contents: "Bring your own AI",
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        letter-spacing: -4%
+      }
+
+      description {
+        contents: "Connect your API key and customize prompts, translation styles, and glossaries for the words you work with.",
+        font-family: metric.family.latin
+      }
+
+      compatibility {
+        contents: "Also supports OpenAI / Anthropic-compatible services, including local services such as Ollama when configured appropriately.",
+        font-family: metric.family.latin
+      }
+    }
+
+    conditions {
+      engineNote {
+        contents: "Built-in online translation depends on network and provider availability. AI providers may charge API fees. Quality depends on your model and configuration.",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export trust = frame : base.trust {
+  left: 0px,
+  top: 3250px,
+
+  sectionHeading {
+    chapter {
+      eyebrow {
+        contents: "03 / OPEN & TRANSPARENT",
+        font-family: metric.family.latin,
+        font-style: "Bold"
+      }
+
+      heading2 {
+        contents: "Your reading. In your hands.",
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        letter-spacing: -4%
+      }
+    }
+
+    dataLink {
+      label {
+        contents: "See how data is handled",
+        font-family: metric.family.latin,
+        font-style: "Bold"
+      }
+    }
+  }
+
+  trustGrid {
+    openSource {
+      heading3 {
+        contents: "MIT licensed. Fully open.",
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        letter-spacing: -4%
+      }
+
+      description {
+        contents: "Inspect the source, build it yourself, adapt it, or contribute an improvement.",
+        font-family: metric.family.latin
+      }
+    }
+
+    storage {
+      heading3 {
+        contents: "No account needed",
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        letter-spacing: -4%
+      }
+
+      description {
+        contents: "No behavioral analytics or telemetry. Settings and API keys stay in your local browser storage.",
+        font-family: metric.family.latin
+      }
+    }
+
+    routing {
+      heading3 {
+        contents: "Direct to your provider",
+        font-family: metric.family.brand,
+        font-style: "Regular",
+        letter-spacing: -4%
+      }
+
+      description {
+        contents: "No Interline translation relay server. Text goes directly to the translation provider you choose.",
+        font-family: metric.family.latin
+      }
+    }
+  }
+}
+
+export faq = frame : base.faq {
+  left: 0px,
+  top: 4000px,
+
+  faqList {
+    price {
+      summary {
+        connections[0].target: libWebsiteEnglishFAQ.WebsiteEnglishFAQ,
+
+        question {
+          contents: "Is Interline free?",
+          font-family: metric.family.latin
+        }
+      }
+
+      answer {
+        description {
+          contents: "Interline’s code is free under the MIT license. Built-in Google Translate needs no API key. If you connect an AI service, your provider may charge for API usage.",
+          font-family: metric.family.latin
         }
       }
     }
 
-    reportAnIssue = frame {
-      width: 108.64px,
-      height: 22.75px,
-      children: [label, span],
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.ink,
-        contents: "Report an issue",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.23
-      }
-
-      span = frame {
-        left: 98.78px,
-        top: 3px,
-        width: 9.86px,
-        height: 16px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.ink,
-          contents: "↗",
-          font-size: metric.size.caption,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.23
+    style {
+      summary {
+        question {
+          contents: "Can I change how translations look?",
+          font-family: metric.family.latin
         }
       }
     }
 
-    privacyPolicy = frame {
-      width: 98.63px,
-      height: 22.75px,
-      children: [label, span],
-
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.ink,
-        contents: "Privacy policy",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.23
-      }
-
-      span = frame {
-        left: 88.77px,
-        top: 3px,
-        width: 9.86px,
-        height: 16px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 0px,
-          fill: site.brand.ink,
-          contents: "↗",
-          font-size: metric.size.caption,
-          font-family: metric.family.latin,
-          font-style: "Regular",
-          line-height: 1.23
+    content {
+      summary {
+        question {
+          contents: "Where does my page content go?",
+          font-family: metric.family.latin
         }
       }
     }
 
-    license = frame {
-      width: 73.02px,
-      height: 22.75px,
-      children: label,
+    pages {
+      summary {
+        question {
+          contents: "Does it work on every webpage?",
+          font-family: metric.family.latin
+        }
+      }
+    }
 
-      label = text {
-        left: 0px,
-        top: 3px,
-        fill: site.brand.muted,
-        contents: "MIT License",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.23
+    start {
+      summary {
+        question {
+          contents: "How do I get started?",
+          font-family: metric.family.latin
+        }
+      }
+    }
+  }
+
+  chapter {
+    heading2 {
+      contents: "A few things\nto know",
+      font-family: metric.family.brand,
+      font-style: "Regular",
+      letter-spacing: -4%
+    }
+
+    eyebrow {
+      contents: "BEFORE YOU BEGIN",
+      font-family: metric.family.latin,
+      font-style: "Bold"
+    }
+  }
+}
+
+export install = frame : base.install {
+  left: 0px,
+  top: 4900px,
+
+  download {
+    installNote {
+      contents: "Free & open source · No account · Chrome 116+ · Firefox 140+ (desktop)",
+      font-family: metric.family.latin
+    }
+
+    buttonRow {
+      addToFirefox {
+        label {
+          contents: "Add to Firefox",
+          font-family: metric.family.latin,
+          font-style: "Bold"
+        }
+      }
+
+      addToChrome {
+        label {
+          contents: "Add to Chrome",
+          font-family: metric.family.latin,
+          font-style: "Bold"
+        }
+      }
+    }
+  }
+
+  invitation {
+    description {
+      contents: "Install Interline. Open the page you’ve been meaning to read.",
+      font-family: metric.family.latin
+    }
+
+    heading2 {
+      contents: "Your next great read.\nA little less out of reach.",
+      font-family: metric.family.brand,
+      font-style: "Regular",
+      letter-spacing: -4%
+    }
+
+    eyebrow {
+      font-family: metric.family.latin,
+      font-style: "Bold"
+    }
+  }
+}
+
+export footer = frame : base.footer {
+  left: 0px,
+  top: 5450px,
+
+  container {
+    identity {
+      description {
+        contents: "Read beyond language. Keep the original in sight.",
+        font-family: metric.family.latin
+      }
+    }
+
+    footerLinks {
+      source {
+        label {
+          contents: "Source code",
+          font-family: metric.family.latin
+        }
+      }
+
+      report {
+        label {
+          contents: "Report an issue",
+          font-family: metric.family.latin
+        }
+      }
+
+      privacy {
+        label {
+          contents: "Privacy policy",
+          font-family: metric.family.latin
+        }
       }
     }
   }

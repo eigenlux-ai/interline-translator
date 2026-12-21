@@ -6,18 +6,18 @@ import "screens/input/Writing.elyx" as libWriting
 export translating = frame {
   left: 0px,
   top: 0px,
-  width: 99px,
-  height: 29.5px,
+  width: 108px,
+  height: metric.control.height,
   children: pill,
 
   pill = frame {
     left: 0px,
     top: 0px,
-    width: 99px,
-    height: 29.5px,
+    width: 108px,
+    height: metric.control.height,
     layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
-    fill: color.ui.glass,
-    border: rgb(13.7255%, 10.9804%, 8.2353%, 14.1176%),
+    fill: color.ui.floatingPaper,
+    border: color.ui.hair,
     shadow: [
       {
         drop-shadow: {
@@ -36,33 +36,24 @@ export translating = frame {
         }
       }
     ],
-    filter: {type: .background-blur, radius: 12px},
-    corner-radius: 8px,
+    corner-radius: metric.radius.md,
     padding: [0px, 0px, 0px, 13px],
     children: [glyph, span],
 
     glyph = asset {
-      width: 13px,
-      height: 13px,
-      fill: color.ui.seal,
+      width: 16px,
+      height: 16px,
+      fill: color.ui.accentInk,
       contents: artPetalLoader
     }
 
-    span = frame {
-      width: 52px,
-      height: 19.5px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 0.5px,
-        fill: color.ui.hintInk,
-        contents: "翻译中…",
-        font-size: metric.size.caption,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.42
-      }
+    span = text {
+      fill: color.ui.hintInk,
+      contents: "翻译中…",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.label
     }
   }
 }
@@ -70,17 +61,17 @@ export translating = frame {
 export undoTranslation = frame {
   left: 0px,
   top: 105px,
-  width: 131.45px,
-  height: 29.5px,
+  width: 148px,
+  height: metric.control.height,
   children: pill,
 
   pill = frame {
     left: 0px,
     top: 0px,
-    width: 131.45px,
-    height: 29.5px,
-    fill: color.ui.glass,
-    border: rgb(13.7255%, 10.9804%, 8.2353%, 14.1176%),
+    width: 148px,
+    height: metric.control.height,
+    fill: color.ui.floatingPaper,
+    border: color.ui.hair,
     shadow: [
       {
         drop-shadow: {
@@ -99,24 +90,23 @@ export undoTranslation = frame {
         }
       }
     ],
-    filter: {type: .background-blur, radius: 12px},
-    corner-radius: 8px,
+    corner-radius: metric.radius.md,
     connections: {target: libWriting.Writing},
     children: [span, label, kbd],
 
     span = frame {
       left: 13px,
-      top: 5px,
-      width: 13px,
-      height: 19.5px,
+      top: 8px,
+      width: 16px,
+      height: 21px,
       children: label,
 
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.hintInk,
+        fill: color.ui.accentInk,
         contents: "↩",
-        font-size: metric.size.caption,
+        font-size: metric.size.sm,
         font-family: metric.family.brand,
         font-style: "Regular",
         line-height: 1.42
@@ -124,28 +114,29 @@ export undoTranslation = frame {
     }
 
     label = text {
-      left: 34px,
-      top: 5.5px,
-      fill: color.ui.hintInk,
+      left: 36px,
+      top: 8px,
+      fill: color.ui.ink,
       contents: "还原原文",
-      font-size: metric.size.caption,
-      font-family: metric.family.kai,
-      font-style: "Regular",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Medium",
       line-height: 1.42
     }
 
     kbd = frame {
-      left: 94px,
-      top: 5.35px,
-      width: 24.45px,
-      height: 18.8px,
-      border: color.ui.hintInk,
+      left: 102px,
+      top: 7px,
+      width: 32px,
+      height: metric.control.tiny,
+      fill: color.ui.badge,
+      border: color.ui.hair,
       corner-radius: metric.radius.xs,
       children: label,
 
       label = text {
-        left: 5px,
-        top: 2px,
+        left: 8px,
+        top: 4px,
         fill: color.ui.hintInk,
         contents: "⌘Z",
         font-size: metric.size.xs,
@@ -160,17 +151,17 @@ export undoTranslation = frame {
 export failedTranslation = frame {
   left: 0px,
   top: 210px,
-  width: 169px,
-  height: 29.5px,
+  width: 184px,
+  height: metric.control.height,
   children: pill,
 
   pill = frame {
     left: 0px,
     top: 0px,
-    width: 169px,
-    height: 29.5px,
-    fill: color.ui.glass,
-    border: rgb(13.7255%, 10.9804%, 8.2353%, 14.1176%),
+    width: 184px,
+    height: metric.control.height,
+    fill: color.ui.floatingPaper,
+    border: color.ui.hair,
     shadow: [
       {
         drop-shadow: {
@@ -189,19 +180,162 @@ export failedTranslation = frame {
         }
       }
     ],
-    filter: {type: .background-blur, radius: 12px},
-    corner-radius: 8px,
+    corner-radius: metric.radius.md,
     children: label,
 
     label = text {
-      left: 13px,
-      top: 5.5px,
-      fill: color.ui.errorInk,
+      left: 16px,
+      top: 8px,
+      fill: color.ui.selectionError,
       contents: "翻译失败，已保留原文。",
-      font-size: metric.size.caption,
-      font-family: metric.family.kai,
-      font-style: "Regular",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Medium",
       line-height: 1.42
+    }
+  }
+}
+
+// The host's keyboard hint stays on the same paper as the writing sample.
+export writingShortcut = frame {
+  left: 0px,
+  top: 320px,
+  layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+  children: [shortcut, attribution],
+
+  shortcut = frame {
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    children: [keys, targetLanguage],
+
+    keys = frame {
+      layout: {stack: {align-items: .center}},
+      fill: rgb(98%, 97%, 95%),
+      border: rgb(84.3137%, 79.6078%, 73.3333%),
+      corner-radius: metric.radius.sm,
+      padding: [metric.space.tiny, metric.space.xs],
+      children: label,
+
+      label = text {
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "Space × 3",
+        font-size: metric.size.caption,
+        font-family: metric.family.mono,
+        font-style: "Regular",
+        line-height: metric.leading.label
+      }
+    }
+
+    targetLanguage = text {
+      fill: rgb(16.0784%, 14.5098%, 11.7647%),
+      contents: "→   English",
+      font-size: metric.size.sm,
+      font-family: metric.family.latin,
+      font-style: "Medium",
+      line-height: metric.leading.label
+    }
+  }
+
+  attribution = text {
+    fill: rgb(38.4314%, 34.5098%, 30.5882%),
+    contents: "Interline · In-place input translation",
+    font-size: metric.size.caption,
+    font-family: metric.family.latin,
+    font-style: "Regular",
+    line-height: metric.leading.label
+  }
+}
+
+// The host discussion and draft stay in place through translation, retry and undo.
+export replyForm = frame {
+  left: 490px,
+  top: 0px,
+  width: 690px,
+  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+  children: [heading, editor, postReply],
+
+  heading = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+    children: [heading1, hint],
+
+    heading1 = text {
+      fill: rgb(16.0784%, 14.5098%, 11.7647%),
+      contents: "Join the conversation",
+      font-size: 36,
+      font-family: metric.family.brand,
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+
+    hint = text {
+      fill: rgb(38.4314%, 34.5098%, 30.5882%),
+      contents: "A local sample discussion · Your draft stays here until you choose to post.",
+      font-size: metric.size.sm,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: metric.leading.body
+    }
+  }
+
+  editor = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+    children: [yourReply, textarea, feedback],
+
+    yourReply = text {
+      fill: rgb(16.0784%, 14.5098%, 11.7647%),
+      contents: "Your reply",
+      font-size: metric.size.md,
+      font-family: metric.family.latin,
+      font-style: "Medium",
+      line-height: metric.leading.label
+    }
+
+    textarea = frame {
+      width: 100%,
+      min-height: 148px,
+      layout: {stack: {direction: .column}},
+      fill: rgb(98%, 97%, 95%),
+      border: rgb(84.3137%, 79.6078%, 73.3333%),
+      corner-radius: metric.radius.md,
+      padding: metric.space.lg,
+      children: value,
+
+      value = text {
+        width: 100%,
+        fill: rgb(16.0784%, 14.5098%, 11.7647%),
+        contents: "感谢你的建议！我会补充一个更清晰的示例。",
+        font-size: metric.size.xl,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: metric.leading.body
+      }
+    }
+
+    feedback = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between}},
+      children: hint2,
+
+      hint2 = frame : writingShortcut {}
+    }
+  }
+
+  postReply = frame {
+    height: 42px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: rgb(18.8235%, 16.8627%, 13.7255%),
+    corner-radius: metric.radius.md,
+    padding: [0px, metric.space.lg],
+    children: label,
+
+    label = text {
+      fill: .white,
+      contents: "Post reply",
+      font-size: metric.size.sm,
+      font-family: metric.family.latin,
+      font-style: "Medium",
+      line-height: metric.leading.label
     }
   }
 }

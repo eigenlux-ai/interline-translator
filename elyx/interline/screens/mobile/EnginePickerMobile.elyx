@@ -7,25 +7,43 @@ export EnginePickerMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 864px,
+  height: 844px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [instance, openAIAnthropicGoogle],
+  children: [instance, triggerFocus, openAIAnthropicGoogle],
 
   instance = frame : libProvidersMobile.ProvidersMobile {
     left: 0px,
     top: 0px
   }
 
+  triggerFocus = frame {
+    left: 270px,
+    top: 7px,
+    width: 108px,
+    height: 42px,
+    border: {color: color.ui.focus, width: 2px, position: .center},
+    corner-radius: metric.radius.md,
+    connections: {target: libProvidersMobile.ProvidersMobile}
+  }
+
   openAIAnthropicGoogle = frame {
-    left: 5px,
-    top: 315.4px,
-    width: 380px,
-    height: 220.14px,
+    left: 15px,
+    top: 54px,
+    width: 360px,
+    height: 290px,
     layout: {stack: {direction: .column, align-items: .center}},
     fill: color.ui.raised,
-    border: color.ui.muted,
-    corner-radius: metric.radius.sm,
+    border: color.ui.hairStrong,
+    shadow: {
+      drop-shadow: {
+        color: opacity(color.primary.black, 16%),
+        offset: point(0px, 6px),
+        blur-radius: 18px,
+        spread: -4px
+      }
+    },
+    corner-radius: metric.radius.md,
     padding: [5px, 0px, 0px],
     children: [
       openAI,
@@ -37,15 +55,15 @@ export EnginePickerMobile = frame {
     ],
 
     openAI = frame {
-      width: 370px,
-      height: 35.02px,
+      width: 350px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       connections: {target: libEngineDraftMobile.EngineDraftMobile},
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 346px,
+        width: 326px,
         height: 21.7px,
         children: label,
 
@@ -63,14 +81,14 @@ export EnginePickerMobile = frame {
     }
 
     anthropic = frame {
-      width: 370px,
-      height: 35.02px,
+      width: 350px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 346px,
+        width: 326px,
         height: 21.7px,
         children: label,
 
@@ -88,14 +106,14 @@ export EnginePickerMobile = frame {
     }
 
     googleGemini = frame {
-      width: 370px,
-      height: 35.02px,
+      width: 350px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 346px,
+        width: 326px,
         height: 21.7px,
         children: label,
 
@@ -113,14 +131,14 @@ export EnginePickerMobile = frame {
     }
 
     openRouter = frame {
-      width: 370px,
-      height: 35.02px,
+      width: 350px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 346px,
+        width: 326px,
         height: 21.7px,
         children: label,
 
@@ -138,14 +156,14 @@ export EnginePickerMobile = frame {
     }
 
     openAICompatibleOl = frame {
-      width: 370px,
-      height: 35.02px,
+      width: 350px,
+      height: metric.control.mobileNavItem,
       layout: {stack: {align-items: .center}},
       padding: [0px, 0px, 0px, metric.space.sm],
       children: menuItemLabel,
 
       menuItemLabel = frame {
-        width: 346px,
+        width: 326px,
         height: 21.7px,
         children: label,
 
@@ -163,14 +181,20 @@ export EnginePickerMobile = frame {
     }
 
     anthropicCompatible = frame {
-      width: 370px,
-      height: 35.02px,
-      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+      width: 350px,
+      height: 60px,
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          item-gap: metric.space.tiny
+        }
+      },
       padding: [0px, 0px, 0px, metric.space.sm],
       children: [menuItemLabel, menuItemSection],
 
       menuItemLabel = frame {
-        width: 263px,
+        width: 326px,
         height: 21.7px,
         children: label,
 

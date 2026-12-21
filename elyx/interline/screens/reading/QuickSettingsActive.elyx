@@ -23,13 +23,13 @@ export QuickSettingsActive = frame {
   }
 
   readingNote = frame : libReadingSample.readingNote {
-    left: 868px,
+    left: 858px,
     top: 104px
   }
 
   translatedPanel = frame : libTranslation.translatedPanel {
-    left: 738px,
-    top: 158px
+    left: 742px,
+    top: 14px
   }
 
   launcher = frame {

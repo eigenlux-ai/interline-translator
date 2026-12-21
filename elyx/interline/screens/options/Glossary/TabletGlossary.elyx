@@ -1,3 +1,4 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/options/General/TabletSettings.elyx" as libTabletSettings
@@ -28,7 +29,7 @@ export TabletGlossary = frame {
 
   navFrame = frame {
     left: 24px,
-    top: 233.39px,
+    top: 163px,
     width: metric.control.tabletRail,
     height: 552px,
     children: nav,
@@ -146,8 +147,8 @@ export TabletGlossary = frame {
               fill: color.ui.ink,
               contents: "术语表",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -162,8 +163,8 @@ export TabletGlossary = frame {
               left: 0px,
               top: 2px,
               fill: color.ui.soft,
-              contents: "为术语指定译法。只有在原文中匹配到的条目才会加入 AI 提示词，未使用的条目不增加 token 用量。每个术语集可限定适用网站，",
-              font-size: metric.size.xs,
+              contents: "为术语指定译法。只有在原文中匹配到的条目才会加入 AI 提示词，未使用的条目不增加 token 用量。",
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -173,8 +174,8 @@ export TabletGlossary = frame {
               left: 0px,
               top: 20px,
               fill: color.ui.soft,
-              contents: "匹配方式与网站规则相同。",
-              font-size: metric.size.xs,
+              contents: "每个术语集可限定适用网站，匹配方式与网站规则相同。",
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -183,10 +184,8 @@ export TabletGlossary = frame {
         }
       }
 
-      divider = frame {
-        width: 704px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 704px
       }
 
       stack = frame {
@@ -231,7 +230,7 @@ export TabletGlossary = frame {
                 contents: "术语集名称",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -285,8 +284,7 @@ export TabletGlossary = frame {
         panel = frame {
           width: 704px,
           height: 166.3px,
-          fill: color.ui.paper,
-          border: color.ui.rule,
+          fill: color.ui.badge,
           corner-radius: metric.radius.panel,
           children: stack,
 
@@ -317,9 +315,9 @@ export TabletGlossary = frame {
             }
 
             description2 = frame {
-              left: 143.09px,
+              left: 139px,
               top: 42.29px,
-              width: 367.83px,
+              width: 376px,
               height: 18px,
               children: label,
 

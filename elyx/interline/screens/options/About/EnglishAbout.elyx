@@ -1,3 +1,4 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
@@ -135,7 +136,7 @@ export EnglishAbout = frame {
               fill: color.ui.ink,
               contents: "About",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -152,7 +153,7 @@ export EnglishAbout = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "Version, project links and third-party notices.",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -161,10 +162,8 @@ export EnglishAbout = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {

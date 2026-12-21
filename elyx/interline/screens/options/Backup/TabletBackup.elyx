@@ -1,5 +1,7 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "resources/assets/archive.svg" as artArchive
 import "screens/options/General/TabletSettings.elyx" as libTabletSettings
 import "controls/buttons.elyx" as libButtons
 import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
@@ -10,7 +12,6 @@ import "screens/options/Sites/TabletSites.elyx" as libTabletSites
 import "screens/options/Cache/TabletCache.elyx" as libTabletCache
 import "screens/options/About/TabletAbout.elyx" as libTabletAbout
 import "blocks/navigation-tablet.elyx" as libNavigationTablet
-import "resources/assets/archive.svg" as artArchive
 
 export TabletBackup = frame {
   left: 0px,
@@ -28,7 +29,7 @@ export TabletBackup = frame {
 
   navFrame = frame {
     left: 24px,
-    top: 233.39px,
+    top: 163px,
     width: metric.control.tabletRail,
     height: 552px,
     children: nav,
@@ -146,8 +147,8 @@ export TabletBackup = frame {
               fill: color.ui.ink,
               contents: "备份与重置",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -163,7 +164,7 @@ export TabletBackup = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "将设置导出为 JSON 文件，默认不包含 API 密钥、自定义请求头和引擎地址中的查询参数；也可从文件恢复设置。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -172,10 +173,8 @@ export TabletBackup = frame {
         }
       }
 
-      divider = frame {
-        width: 704px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 704px
       }
 
       stack = frame {
@@ -210,8 +209,8 @@ export TabletBackup = frame {
               },
               children: [backupExport, backupExportKeys, backupImport],
 
-              backupExport = frame : libButtons.lightAction {
-                props: {label: "导出配置", size: "sm", variant: "light"},
+              backupExport = frame : libButtons.primaryAction {
+                props: {label: "导出配置", size: "sm", variant: "filled"},
                 width: 94px
               }
 
@@ -244,8 +243,8 @@ export TabletBackup = frame {
           dropzone = frame {
             width: 704px,
             height: 128.3px,
-            fill: color.ui.paper,
-            border: {color: color.ui.border, dash: [4px, 3px]},
+            fill: color.ui.reading,
+            border: {color: color.ui.border, dash: [6px, 4px]},
             corner-radius: metric.radius.panel,
             children: stack,
 
@@ -266,12 +265,12 @@ export TabletBackup = frame {
               glyph = asset {
                 width: 24px,
                 height: 24px,
-                fill: color.ui.soft,
+                fill: color.ui.accentInk,
                 contents: artArchive
               }
 
               description = frame {
-                width: 199.5px,
+                width: 204px,
                 height: 20.3px,
                 children: label,
 

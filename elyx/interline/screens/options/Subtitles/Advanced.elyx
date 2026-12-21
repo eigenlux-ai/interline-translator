@@ -1,6 +1,7 @@
-import "controls/segments.elyx" as libSegments
+import "blocks/style-preview.elyx" as libStylePreview
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "controls/segments.elyx" as libSegments
 import "blocks/navigation.elyx" as libNavigation
 import "screens/options/General.elyx" as libGeneral
 import "screens/options/Subtitles.elyx" as libSubtitles
@@ -151,8 +152,8 @@ export Advanced = frame {
               fill: color.ui.ink,
               contents: "视频字幕",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -168,7 +169,7 @@ export Advanced = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "独立翻译 YouTube 字幕，默认不自动开启。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -177,10 +178,8 @@ export Advanced = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -246,7 +245,7 @@ export Advanced = frame {
                     contents: "启用视频字幕",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
-                    font-style: "Regular",
+                    font-style: "Semibold",
                     line-height: 1.18
                   }
                 }
@@ -257,8 +256,7 @@ export Advanced = frame {
           panel = frame {
             width: 1044px,
             height: 116px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: stack,
 
@@ -333,13 +331,13 @@ export Advanced = frame {
                   switchTrack = frame : libSwitches.switchOff {}
 
                   switchLabelWrapper = frame {
-                    width: 144.5px,
+                    width: 152px,
                     height: 20px,
                     layout: {stack: {direction: .column, align-items: .center}},
                     children: switchLabel,
 
                     switchLabel = frame {
-                      width: 144.5px,
+                      width: 152px,
                       height: 20px,
                       children: label,
 
@@ -555,7 +553,7 @@ export Advanced = frame {
               contents: "显示",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -713,9 +711,15 @@ export Advanced = frame {
           videoSubtitlesPreview = frame {
             width: 1044px,
             height: 220px,
-            corner-radius: 8px,
+            corner-radius: metric.radius.md,
             overflow: .clip,
-            children: groupLayer,
+            children: [stage, groupLayer],
+
+            stage = frame : libStylePreview.subtitleStage {
+              left: 0px,
+              top: 0px,
+              width: 100%
+            }
 
             groupLayer = frame {
               left: 0px,

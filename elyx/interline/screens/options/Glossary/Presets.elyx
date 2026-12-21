@@ -10,11 +10,21 @@ export Presets = frame {
   height: 960px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [instance, menuDropdown],
+  children: [instance, triggerFocus, menuDropdown],
 
   instance = frame : libGlossary.Glossary {
     left: 0px,
     top: 0px
+  }
+
+  triggerFocus = frame {
+    left: 1056px,
+    top: 173.7px,
+    width: 198px,
+    height: 42px,
+    border: {color: color.ui.focus, width: 2px, position: .center},
+    corner-radius: metric.radius.md,
+    connections: {target: libGlossary.Glossary}
   }
 
   menuDropdown = frame {
@@ -23,9 +33,17 @@ export Presets = frame {
     width: 219.87px,
     height: 115.07px,
     layout: {stack: {direction: .column, align-items: .center}},
-    fill: color.ui.control,
-    border: color.ui.muted,
-    corner-radius: metric.radius.sm,
+    fill: color.ui.raised,
+    border: color.ui.hairStrong,
+    shadow: {
+      drop-shadow: {
+        color: opacity(color.primary.black, 16%),
+        offset: point(0px, 6px),
+        blur-radius: 18px,
+        spread: -4px
+      }
+    },
+    corner-radius: metric.radius.md,
     padding: [5px, 0px, 0px],
     children: [menuItem, menuItem2, menuItem3],
 

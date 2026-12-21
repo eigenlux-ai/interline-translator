@@ -1,103 +1,46 @@
-import "controls/segments.elyx" as libSegments
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "blocks/style-preview.elyx" as libStylePreview
+import "controls/segments.elyx" as libSegments
 import "controls/buttons.elyx" as libButtons
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
-import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "controls/switches.elyx" as libSwitches
+import "blocks/mobile-header.elyx" as libMobileHeader
 import "controls/fields.elyx" as libFields
+import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "screens/mobile/RequestsMobile.elyx" as libRequestsMobile
+import "screens/mobile/drawers/SubtitlesMobileDrawer.elyx" as libSubtitlesMobileDrawer
 
 export SubtitlesMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 1560px,
+  height: 1403px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libSubtitlesMobileDrawer.SubtitlesMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      layout: {stack: {item-gap: metric.space.tiny}},
-      overflow: .scroll,
-      padding: [metric.space.tiny, 0px, 0px, metric.space.hair],
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItemActive {}
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItem {
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItem {
-        connections[0].target: libSitesMobile.SitesMobile
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    title {
+      contents: "视频字幕"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 1331.96px,
+    height: 1277.96px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -105,77 +48,37 @@ export SubtitlesMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 1281.96px,
+      height: 1235.96px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 52px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 18px,
+        children: label,
 
-        groupLayer = frame {
-          width: 326px,
-          height: 52px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
-
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "视频字幕",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 18px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "独立翻译 YouTube 字幕，默认不自动开启。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "独立翻译 YouTube 字幕，默认不自动开启。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -241,7 +144,7 @@ export SubtitlesMobile = frame {
                     contents: "启用视频字幕",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
-                    font-style: "Regular",
+                    font-style: "Semibold",
                     line-height: 1.18
                   }
                 }
@@ -252,8 +155,7 @@ export SubtitlesMobile = frame {
           panel = frame {
             width: 326px,
             height: 134px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: stack,
 
@@ -328,13 +230,13 @@ export SubtitlesMobile = frame {
                   switchTrack = frame : libSwitches.switchOff {}
 
                   switchLabelWrapper = frame {
-                    width: 144.5px,
+                    width: 152px,
                     height: 20px,
                     layout: {stack: {direction: .column, align-items: .center}},
                     children: switchLabel,
 
                     switchLabel = frame {
-                      width: 144.5px,
+                      width: 152px,
                       height: 20px,
                       children: label,
 
@@ -567,7 +469,7 @@ export SubtitlesMobile = frame {
               contents: "显示",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -731,9 +633,15 @@ export SubtitlesMobile = frame {
           videoSubtitlesPreview = frame {
             width: 326px,
             height: 220px,
-            corner-radius: 8px,
+            corner-radius: metric.radius.md,
             overflow: .clip,
-            children: groupLayer,
+            children: [stage, groupLayer],
+
+            stage = frame : libStylePreview.subtitleStage {
+              left: 0px,
+              top: 0px,
+              width: 100%
+            }
 
             groupLayer = frame {
               left: 0px,
@@ -759,10 +667,10 @@ export SubtitlesMobile = frame {
                   children: [label, label2],
 
                   label = text {
-                    left: 21.11px,
+                    left: 82px,
                     top: 2.5px,
                     fill: color.ui.onAction,
-                    contents: "A small step opens a new ",
+                    contents: "A small step ",
                     font-size: metric.size.subtitle,
                     font-family: metric.family.latin,
                     font-style: "Regular",
@@ -770,10 +678,10 @@ export SubtitlesMobile = frame {
                   }
 
                   label2 = text {
-                    left: 112.09px,
+                    left: 46px,
                     top: 34.4px,
                     fill: color.ui.onAction,
-                    contents: "world.",
+                    contents: "opens a new world.",
                     font-size: metric.size.subtitle,
                     font-family: metric.family.latin,
                     font-style: "Regular",
@@ -787,10 +695,10 @@ export SubtitlesMobile = frame {
                   children: [label, label2],
 
                   label = text {
-                    left: 9px,
+                    left: 75px,
                     top: 2.5px,
                     fill: color.ui.onAction,
-                    contents: "迈出一小步，发现全新的世",
+                    contents: "迈出一小步，",
                     font-size: metric.size.subtitle,
                     font-family: metric.family.ui,
                     font-style: "Semibold",
@@ -798,10 +706,10 @@ export SubtitlesMobile = frame {
                   }
 
                   label2 = text {
-                    left: 119px,
+                    left: 53px,
                     top: 34.39px,
                     fill: color.ui.onAction,
-                    contents: "界。",
+                    contents: "发现全新的世界。",
                     font-size: metric.size.subtitle,
                     font-family: metric.family.ui,
                     font-style: "Semibold",
@@ -917,7 +825,7 @@ export SubtitlesMobile = frame {
   }
 
   footer = frame : libNavigationMobile.automaticSave {
-    left: 197.91px,
-    top: 1522.36px
+    left: 194.91px,
+    top: 1365.96px
   }
 }

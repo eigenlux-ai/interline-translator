@@ -146,8 +146,8 @@ export License = frame {
               fill: color.ui.ink,
               contents: "关于",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -163,7 +163,7 @@ export License = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "版本、项目链接与第三方许可声明。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -172,10 +172,8 @@ export License = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {

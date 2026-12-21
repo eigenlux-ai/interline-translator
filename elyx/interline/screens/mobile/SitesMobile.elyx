@@ -1,18 +1,13 @@
+import "blocks/navigation.elyx" as libNavigation
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
 import "controls/segments.elyx" as libSegments
 import "controls/buttons.elyx" as libButtons
-import "tokens/metrics.elyx" as metric
-import "tokens/colors.elyx" as color
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "controls/fields.elyx" as libFields
 import "screens/mobile/SiteRuleMobile.elyx" as libSiteRuleMobile
+import "blocks/mobile-header.elyx" as libMobileHeader
+import "screens/mobile/drawers/SitesMobileDrawer.elyx" as libSitesMobileDrawer
 
 export SitesMobile = frame {
   left: 0px,
@@ -21,98 +16,27 @@ export SitesMobile = frame {
   height: 844px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libSitesMobileDrawer.SitesMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      overflow: .scroll,
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        left: -367.5px,
-        top: 4px,
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        left: -283.5px,
-        top: 4px,
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        left: -171.5px,
-        top: 4px,
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItem {
-        left: -59.5px,
-        top: 4px,
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        left: 38.5px,
-        top: 4px,
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItemActive {
-        left: 140.06px,
-        top: 4px
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        left: 224.06px,
-        top: 4px,
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        left: 308.06px,
-        top: 4px,
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        left: 392.06px,
-        top: 4px,
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    title {
+      contents: "网站翻译规则"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 310.98px,
+    height: 256.98px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -120,77 +44,37 @@ export SitesMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 260.98px,
+      height: 214.98px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 52px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 18px,
+        children: label,
 
-        groupLayer = frame {
-          width: 326px,
-          height: 52px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
-
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "网站翻译规则",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 18px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "设置默认翻译方式，也可为特定网站单独指定规则。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "设置默认翻译方式，也可为特定网站单独指定规则。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -229,7 +113,7 @@ export SitesMobile = frame {
               contents: "所有站点的默认行为",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -265,7 +149,7 @@ export SitesMobile = frame {
               contents: "网站专属规则",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -333,7 +217,7 @@ export SitesMobile = frame {
   }
 
   footer = frame : libNavigationMobile.automaticSave {
-    left: 197.91px,
-    top: 501.38px
+    left: 194.91px,
+    top: 344.98px
   }
 }

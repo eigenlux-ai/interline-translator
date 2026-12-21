@@ -148,8 +148,8 @@ export CacheSaved = frame {
               fill: color.ui.ink,
               contents: "翻译缓存",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -165,7 +165,7 @@ export CacheSaved = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "已翻译的内容会缓存在本地，再次访问时直接显示，不重复消耗额度。若译文不理想，可在此清除。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -174,10 +174,8 @@ export CacheSaved = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -239,7 +237,7 @@ export CacheSaved = frame {
                     contents: "启用翻译缓存",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
-                    font-style: "Regular",
+                    font-style: "Semibold",
                     line-height: 1.18
                   }
                 }
@@ -265,7 +263,7 @@ export CacheSaved = frame {
                 contents: "缓存时长",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -295,7 +293,7 @@ export CacheSaved = frame {
                 contents: "过期方式",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -340,8 +338,7 @@ export CacheSaved = frame {
           panel = frame {
             width: 1044px,
             height: 98.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 
@@ -432,8 +429,7 @@ export CacheSaved = frame {
           panel2 = frame {
             width: 1044px,
             height: 98.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 

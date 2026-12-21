@@ -9,15 +9,32 @@
   text-align: start;
 }
 
-/* Elyx reserves extra line height for Chinese fallback glyphs. Keep the
-   last line and border inside the measured settings grid. */
+.elyx-typefaces[lang='zh'] {
+  container-type: inline-size;
+}
+
+/* Keep both sample lines inside the measured settings grid. */
 .elyx-typefaces[lang='zh'] .elyx-typeface {
   padding-block: 8px;
 }
 
+@container (max-width: 500px) {
+  .elyx-typefaces[lang='zh'] .elyx-typeface {
+    padding: 16px 8px;
+  }
+}
+
+/* Break the couplet at the comma on narrow cards. */
+@container (max-width: 350px) {
+  .elyx-typefaces[lang='zh'] .elyx-typeface > span:last-child {
+    max-width: 8em;
+  }
+}
+
 .elyx-typeface[aria-pressed='true'] {
-  border-color: var(--mantine-color-cinnabarLight-7);
-  box-shadow: inset 0 0 0 1px var(--mantine-color-cinnabarLight-7);
+  background: var(--mantine-color-cinnabar-light);
+  border-color: var(--interline-accent-ink);
+  box-shadow: inset 0 0 0 1px var(--interline-accent-ink);
 }
 
 .elyx-typeface-heading {

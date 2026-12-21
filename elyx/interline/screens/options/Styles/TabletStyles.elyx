@@ -1,3 +1,4 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "screens/options/General/TabletSettings.elyx" as libTabletSettings
@@ -29,7 +30,7 @@ export TabletStyles = frame {
 
   navFrame = frame {
     left: 24px,
-    top: 233.39px,
+    top: 163px,
     width: metric.control.tabletRail,
     height: 552px,
     children: nav,
@@ -147,8 +148,8 @@ export TabletStyles = frame {
               fill: color.ui.ink,
               contents: "翻译风格",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -164,7 +165,7 @@ export TabletStyles = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "用自然语言控制译文的语气、文风与用词——所选风格在整页、划词与输入翻译中一并生效。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -173,10 +174,8 @@ export TabletStyles = frame {
         }
       }
 
-      divider = frame {
-        width: 704px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 704px
       }
 
       stack = frame {
@@ -216,8 +215,8 @@ export TabletStyles = frame {
                 width: 704px,
                 height: 85px,
                 layout: {stack: {align-items: .center}},
-                fill: color.ui.selection,
-                border: color.ui.rule,
+                fill: color.ui.accentLight,
+                border: color.ui.accentInk,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: radio,
@@ -238,7 +237,7 @@ export TabletStyles = frame {
                     radioInner = frame : libSwitches.radioOn {}
 
                     radioLabelWrapper = frame {
-                      width: 246px,
+                      width: 254px,
                       height: 51px,
                       layout: {
                         stack: {
@@ -250,7 +249,7 @@ export TabletStyles = frame {
                       children: [stylePlainName, radioDescription],
 
                       stylePlainName = frame {
-                        width: 246px,
+                        width: 254px,
                         height: 20px,
                         children: label,
 
@@ -261,13 +260,13 @@ export TabletStyles = frame {
                           contents: "忠实原文",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
 
                       radioDescription = frame {
-                        width: 246px,
+                        width: 254px,
                         height: 18px,
                         children: label,
 
@@ -295,7 +294,8 @@ export TabletStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -339,7 +339,7 @@ export TabletStyles = frame {
                           contents: "口语自然",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -393,7 +393,8 @@ export TabletStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -437,7 +438,7 @@ export TabletStyles = frame {
                           contents: "学术严谨",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -491,7 +492,8 @@ export TabletStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -535,7 +537,7 @@ export TabletStyles = frame {
                           contents: "技术文档",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -589,7 +591,8 @@ export TabletStyles = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -633,7 +636,7 @@ export TabletStyles = frame {
                           contents: "文学润色",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -688,8 +691,8 @@ export TabletStyles = frame {
           layout: {stack: {align-items: .center}},
           children: createStyle,
 
-          createStyle = frame : libButtons.lightAction {
-            props: {label: "新建风格", size: "sm", variant: "light"},
+          createStyle = frame : libButtons.primaryAction {
+            props: {label: "新建风格", size: "sm", variant: "filled"},
             width: 94px
           }
         }
@@ -718,7 +721,7 @@ export TabletStyles = frame {
               contents: "网站专属翻译风格",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -803,7 +806,7 @@ export TabletStyles = frame {
                   contents: "翻译风格",
                   font-size: metric.size.sm,
                   font-family: metric.family.ui,
-                  font-style: "Medium",
+                  font-style: "Semibold",
                   line-height: 1.18
                 }
               }
@@ -880,7 +883,7 @@ export TabletStyles = frame {
                       contents: "专家模式",
                       font-size: metric.size.sm,
                       font-family: metric.family.ui,
-                      font-style: "Regular",
+                      font-style: "Semibold",
                       line-height: 1.18
                     }
                   }

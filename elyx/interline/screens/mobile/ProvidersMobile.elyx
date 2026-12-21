@@ -1,118 +1,51 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
 import "controls/buttons.elyx" as libButtons
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "controls/switches.elyx" as libSwitches
 import "resources/assets/plus.svg" as artPlus
 import "screens/mobile/EnginePickerMobile.elyx" as libEnginePickerMobile
+import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
+import "blocks/mobile-header.elyx" as libMobileHeader
+import "screens/mobile/drawers/ProvidersMobileDrawer.elyx" as libProvidersMobileDrawer
 
 export ProvidersMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 864px,
+  height: 844px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
+    overrides: [insert(providerAdd, after = libMobileHeader.header.title)],
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libProvidersMobileDrawer.ProvidersMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      overflow: .scroll,
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
+    title {
+      contents: "翻译引擎"
+    }
 
-      generalTab = frame : libNavigationMobile.generalItem {
-        left: -275px,
-        top: 4px,
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        left: -191px,
-        top: 4px,
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        left: -79px,
-        top: 4px,
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItem {
-        left: 33px,
-        top: 4px,
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItemActive {
-        left: 131px,
-        top: 4px
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItem {
-        left: 232.56px,
-        top: 4px,
-        connections[0].target: libSitesMobile.SitesMobile
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        left: 316.56px,
-        top: 4px,
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        left: 400.56px,
-        top: 4px,
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        left: 484.56px,
-        top: 4px,
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    providerAdd = frame : libMobileHeader.addEngine {
+      left: 273px,
+      top: metric.space.compact,
+      ignore-stack: .true,
+      connections[0].target: libEnginePickerMobile.EnginePickerMobile
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 636.09px,
+    height: 568.09px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -120,105 +53,59 @@ export ProvidersMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 586.09px,
+      height: 526.09px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 112px,
-        layout: {stack: {direction: .column, item-gap: metric.space.sm}},
-        children: [groupLayer, providerAdd],
+        height: 36px,
+        children: [label, label2],
 
-        groupLayer = frame {
-          width: 326px,
-          height: 70px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
-
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "翻译引擎",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 36px,
-            children: [label, label2],
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "使用内置免费引擎，或自备 API 密钥接入 AI 服务。兼容的本",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-
-            label2 = text {
-              left: 0px,
-              top: 20px,
-              fill: color.ui.soft,
-              contents: "地服务可能无需密钥。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "使用内置免费引擎，或自备 API 密钥接入 AI 服务。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
 
-        providerAdd = frame : libButtons.smallLightAction {
-          props: {label: "添加引擎", size: "xs", variant: "light"},
-          width: 78px,
-          connections[0].target: libEnginePickerMobile.EnginePickerMobile
+        label2 = text {
+          left: 0px,
+          top: 20px,
+          fill: color.ui.soft,
+          contents: "兼容的本地服务可能无需密钥。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
         width: 326px,
-        height: 441.09px,
+        height: 469.09px,
         layout: {stack: {direction: .column, align-items: .center}},
         children: stack,
 
         stack = frame {
           width: 326px,
-          height: 441.09px,
+          height: 469.09px,
           layout: {
             stack: {
               direction: .column,
@@ -230,9 +117,8 @@ export ProvidersMobile = frame {
 
           panel = frame {
             width: 326px,
-            height: 292.3px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            height: 328.3px,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: stack,
 
@@ -240,7 +126,7 @@ export ProvidersMobile = frame {
               left: 17px,
               top: 17px,
               width: 292px,
-              height: 258.3px,
+              height: 294.3px,
               layout: {
                 stack: {
                   direction: .column,
@@ -268,7 +154,7 @@ export ProvidersMobile = frame {
                     contents: "添加引擎",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
-                    font-style: "Medium",
+                    font-style: "Semibold",
                     line-height: 1.18
                   }
 
@@ -290,7 +176,7 @@ export ProvidersMobile = frame {
                     contents: "快捷添加",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
-                    font-style: "Medium",
+                    font-style: "Semibold",
                     line-height: 1.18
                   }
                 }
@@ -326,7 +212,7 @@ export ProvidersMobile = frame {
 
               row2 = frame {
                 width: 292px,
-                height: 182px,
+                height: 218px,
                 children: [
                   openAI,
                   anthropic,
@@ -336,86 +222,117 @@ export ProvidersMobile = frame {
                   anthropicCompatible
                 ],
 
-                openAI = frame : libButtons.smallOutlineAction {
-                  props: {
-                    label: "OpenAI",
-                    plus: .true,
-                    size: "xs",
-                    variant: "default"
-                  },
+                openAI = frame {
                   left: 0px,
                   top: 0px,
-                  width: 90.94px,
-                  height: 30px
+                  width: 141px,
+                  height: metric.control.mobileNavItem,
+                  layout: {stack: {align-items: .center}},
+                  connections: {target: libEngineDraftMobile.EngineDraftMobile},
+                  children: action,
+
+                  action = frame : libButtons.outlineAction {
+                    props: {
+                      label: "OpenAI",
+                      plus: .true,
+                      size: "sm",
+                      variant: "default"
+                    },
+                    width: 141px
+                  }
                 }
 
-                anthropic = frame : libButtons.smallOutlineAction {
-                  props: {
-                    label: "Anthropic",
-                    plus: .true,
-                    size: "xs",
-                    variant: "default"
-                  },
-                  left: 100.94px,
+                anthropic = frame {
+                  left: 151px,
                   top: 0px,
-                  width: 105.41px,
-                  height: 30px
+                  width: 141px,
+                  height: metric.control.mobileNavItem,
+                  layout: {stack: {align-items: .center}},
+                  children: action,
+
+                  action = frame : libButtons.outlineAction {
+                    props: {
+                      label: "Anthropic",
+                      plus: .true,
+                      size: "sm",
+                      variant: "default"
+                    },
+                    width: 141px
+                  }
                 }
 
-                googleGemini = frame : libButtons.smallOutlineAction {
-                  props: {
-                    label: "Google Gemini",
-                    plus: .true,
-                    size: "xs",
-                    variant: "default"
-                  },
+                googleGemini = frame {
                   left: 0px,
-                  top: 40px,
-                  width: 133.31px,
-                  height: 30px
+                  top: 52px,
+                  width: 141px,
+                  height: metric.control.mobileNavItem,
+                  layout: {stack: {align-items: .center}},
+                  children: action,
+
+                  action = frame : libButtons.outlineAction {
+                    props: {
+                      label: "Google Gemini",
+                      plus: .true,
+                      size: "sm",
+                      variant: "default"
+                    },
+                    width: 141px
+                  }
                 }
 
-                openRouter = frame : libButtons.smallOutlineAction {
-                  props: {
-                    label: "OpenRouter",
-                    plus: .true,
-                    size: "xs",
-                    variant: "default"
-                  },
-                  left: 143.31px,
-                  top: 40px,
-                  width: 118.2px,
-                  height: 30px
+                openRouter = frame {
+                  left: 151px,
+                  top: 52px,
+                  width: 141px,
+                  height: metric.control.mobileNavItem,
+                  layout: {stack: {align-items: .center}},
+                  children: action,
+
+                  action = frame : libButtons.outlineAction {
+                    props: {
+                      label: "OpenRouter",
+                      plus: .true,
+                      size: "sm",
+                      variant: "default"
+                    },
+                    width: 141px
+                  }
                 }
 
-                openAICompatibleOl = frame : libButtons.smallOutlineAction {
-                  props: {
-                    label: "OpenAI-compatible (Ollama/custom)",
-                    plus: .true,
-                    size: "xs",
-                    variant: "default"
-                  },
+                openAICompatibleOl = frame {
                   left: 0px,
-                  top: 80px,
-                  width: 264.38px,
-                  height: 30px
+                  top: 104px,
+                  width: 292px,
+                  height: metric.control.mobileNavItem,
+                  layout: {stack: {align-items: .center}},
+                  children: action,
+
+                  action = frame : libButtons.outlineAction {
+                    props: {
+                      label: "OpenAI-compatible (Ollama/custom)",
+                      plus: .true,
+                      size: "sm",
+                      variant: "default"
+                    },
+                    width: 292px
+                  }
                 }
 
                 anthropicCompatible = frame {
                   left: 0px,
-                  top: 120px,
+                  top: 156px,
                   width: 292px,
                   height: 62px,
                   fill: color.ui.raised,
-                  border: color.ui.border,
+                  border: color.ui.hairStrong,
                   corner-radius: metric.radius.sm,
                   overflow: .clip,
                   children: buttonInner,
 
                   buttonInner = frame {
-                    left: 10.33px,
-                    top: 7px,
-                    width: 266.67px,
+                    left: 9px,
+                    top: 6px,
+                    width: 274px,
                     height: 48px,
                     layout: {
                       stack: {
@@ -426,21 +343,21 @@ export ProvidersMobile = frame {
                     children: [buttonSection, buttonLabel],
 
                     buttonSection = frame {
-                      width: 12px,
-                      height: 12px,
+                      width: 14px,
+                      height: 14px,
                       layout: {stack: {align-items: .center}},
                       children: glyph,
 
                       glyph = asset {
-                        width: 12px,
-                        height: 12px,
+                        width: 14px,
+                        height: 14px,
                         fill: color.ui.ink,
                         contents: artPlus
                       }
                     }
 
                     buttonLabel = frame {
-                      width: 244.67px,
+                      width: 240px,
                       height: 48px,
                       children: [label, label2, badge],
 
@@ -449,26 +366,26 @@ export ProvidersMobile = frame {
                         top: -1px,
                         fill: color.ui.ink,
                         contents: "Anthropic-compatible ",
-                        font-size: metric.size.xs,
+                        font-size: metric.size.sm,
                         font-family: metric.family.latin,
-                        font-style: "Bold",
+                        font-style: "Medium",
                         line-height: 1.17
                       }
 
                       label2 = text {
                         left: 0px,
-                        top: 11px,
+                        top: 15px,
                         fill: color.ui.ink,
                         contents: "(Kimi/GLM/custom)",
-                        font-size: metric.size.xs,
+                        font-size: metric.size.sm,
                         font-family: metric.family.latin,
-                        font-style: "Bold",
+                        font-style: "Medium",
                         line-height: 1.17
                       }
 
                       badge = frame {
                         left: 0px,
-                        top: 30px,
+                        top: 34px,
                         width: 79.25px,
                         height: 18px,
                         fill: color.ui.disabled,
@@ -505,7 +422,7 @@ export ProvidersMobile = frame {
 
           card = frame {
             width: 326px,
-            height: 124.8px,
+            height: 116.8px,
             layout: {stack: {direction: .column, align-items: .center}},
             fill: color.ui.raised,
             border: color.ui.rule,
@@ -516,7 +433,7 @@ export ProvidersMobile = frame {
 
             stack = frame {
               width: 292px,
-              height: 90.8px,
+              height: 82.8px,
               layout: {
                 stack: {
                   direction: .column,
@@ -528,15 +445,17 @@ export ProvidersMobile = frame {
 
               row = frame {
                 width: 292px,
-                height: 60.8px,
-                layout: {stack: {direction: .column, item-gap: metric.space.md}},
+                height: 52.8px,
+                layout: {
+                  stack: {justify-content: .space-between, align-items: .center}
+                },
                 children: [row, groupLayer],
 
                 row = frame {
-                  width: 250.21px,
-                  height: 24.8px,
+                  width: 220px,
+                  height: 46.8px,
                   layout: {
-                    stack: {align-items: .center, item-gap: metric.space.small}
+                    stack: {direction: .column, item-gap: metric.space.tiny}
                   },
                   children: [description, description2],
 
@@ -625,7 +544,7 @@ export ProvidersMobile = frame {
   }
 
   footer = frame : libNavigationMobile.signature {
-    left: 275.91px,
-    top: 826.49px
+    left: 278.91px,
+    top: 656.09px
   }
 }

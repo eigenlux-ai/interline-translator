@@ -13,11 +13,11 @@ export blendSample = frame {
   layout: {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
-  fill: color.ui.raised,
-  border: color.ui.seal,
+  fill: color.ui.accentLight,
+  border: color.ui.accentInk,
   shadow: {
     inner-shadow: {
-      color: color.ui.seal,
+      color: color.ui.accentInk,
       offset: point(0px, 0px),
       blur-radius: 0px,
       spread: 1px
@@ -84,7 +84,7 @@ export blendSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -120,7 +120,7 @@ export dimSample = frame {
   height: 88.39px,
   layout: {stack: {direction: .column, align-items: .center, item-gap: 8.41px}},
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -140,7 +140,7 @@ export dimSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "淡化",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -165,7 +165,7 @@ export dimSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -204,7 +204,7 @@ export underlineSample = frame {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -224,7 +224,7 @@ export underlineSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "下划线",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -249,7 +249,7 @@ export underlineSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -295,7 +295,7 @@ export dashedSample = frame {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -315,7 +315,7 @@ export dashedSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "虚线",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -340,7 +340,7 @@ export dashedSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -390,7 +390,7 @@ export dottedSample = frame {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -410,7 +410,7 @@ export dottedSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "点线",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -435,7 +435,7 @@ export dottedSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -485,7 +485,7 @@ export wavySample = frame {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -505,7 +505,7 @@ export wavySample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "波浪线",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -530,7 +530,7 @@ export wavySample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -577,7 +577,7 @@ export highlightSample = frame {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -597,7 +597,7 @@ export highlightSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "高亮",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -622,7 +622,7 @@ export highlightSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -634,7 +634,7 @@ export highlightSample = frame {
     gloss = frame {
       width: 114.8px,
       height: 19.59px,
-      fill: rgb(75.6863%, 24.3137%, 17.2549%, 16.0784%),
+      fill: opacity(color.ui.accent, 16%),
       corner-radius: 2.1px,
       children: label,
 
@@ -666,7 +666,7 @@ export blockquoteSample = frame {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -686,7 +686,7 @@ export blockquoteSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "引用竖线",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -711,7 +711,7 @@ export blockquoteSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -723,11 +723,7 @@ export blockquoteSample = frame {
     gloss = frame {
       width: 125.5px,
       height: 19.59px,
-      border: {
-        color: rgb(76.4706%, 25.098%, 16.4706%, 54.902%),
-        width: 3px,
-        sides: .left
-      },
+      border: {color: opacity(color.ui.accent, 64%), width: 3px, sides: .left},
       children: label,
 
       label = text {
@@ -754,7 +750,7 @@ export cardSample = frame {
     stack: {direction: .column, align-items: .center, item-gap: metric.space.xs}
   },
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -774,7 +770,7 @@ export cardSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "卡片",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -799,7 +795,7 @@ export cardSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -811,7 +807,7 @@ export cardSample = frame {
     gloss = frame {
       width: 129.5px,
       height: 30.09px,
-      fill: rgb(74.902%, 25.098%, 14.902%, 7.8431%),
+      fill: color.ui.wash,
       corner-radius: 5.25px,
       children: label,
 
@@ -837,7 +833,7 @@ export blurSample = frame {
   height: 98.48px,
   layout: {stack: {direction: .column, align-items: .center, item-gap: 18.5px}},
   fill: color.ui.raised,
-  border: color.ui.hair,
+  border: color.ui.cardBorder,
   corner-radius: metric.radius.md,
   overflow: .clip,
   padding: [13px, 0px, 0px],
@@ -857,7 +853,7 @@ export blurSample = frame {
       label = text {
         left: 0px,
         top: 0.5px,
-        fill: color.ui.faint,
+        fill: color.ui.ink,
         contents: "模糊",
         font-size: metric.size.xs,
         font-family: metric.family.ui,
@@ -882,7 +878,7 @@ export blurSample = frame {
       label = text {
         left: 0px,
         top: 1px,
-        fill: color.ui.faint,
+        fill: color.ui.soft,
         contents: "Source text",
         font-size: metric.size.xs,
         font-family: metric.family.latin,
@@ -1069,7 +1065,7 @@ export mobileHighlightSample = frame : highlightSample {
   height: 107.58px,
   layout.stack.align-items: .center,
   layout.stack.direction: .column,
-  layout.stack.item-gap: 27.59px,
+  layout.stack.item-gap: 17.8px,
 
   span {
     gloss {
@@ -1100,49 +1096,26 @@ export mobileBlockquoteSample = frame : blockquoteSample {
   height: 107.58px,
   layout.stack.align-items: .center,
   layout.stack.direction: .column,
-  layout.stack.item-gap: metric.space.xs,
-
-  choiceHeader {
-    width: 125px
-  }
+  layout.stack.item-gap: 17.8px,
 
   span {
+    gloss {
+      label {
+        left: 10px
+      }
+
+      width: 125px
+    }
+
     width: 125px,
 
     span {
       width: 125px
     }
-
-    gloss {
-      width: 125px,
-      height: 39.19px,
-      overrides: [
-        insert(
-          mobileBlockquoteSampleLabel21,
-          after = blockquoteSample.span.gloss.label
-        )
-      ],
-
-      label {
-        contents: "在此预览译文样"
-      }
-    }
-
-    height: 57.98px,
-    layout.stack.direction: .column,
-    layout.stack.align-items: .center,
-    layout.stack.item-gap: metric.space.hair
   }
 
-  mobileBlockquoteSampleLabel21 = text {
-    left: 13.5px,
-    top: 19.09px,
-    fill: color.ui.gloss,
-    contents: "式",
-    font-size: metric.size.sm,
-    font-family: metric.family.kai,
-    font-style: "Regular",
-    line-height: 1.43
+  choiceHeader {
+    width: 125px
   }
 }
 
@@ -1153,46 +1126,26 @@ export mobileCardSample = frame : cardSample {
   height: 118.08px,
   layout.stack.align-items: .center,
   layout.stack.direction: .column,
-  layout.stack.item-gap: metric.space.xs,
-
-  choiceHeader {
-    width: 125px
-  }
+  layout.stack.item-gap: 17.8px,
 
   span {
+    gloss {
+      label {
+        left: 6.5px
+      }
+
+      width: 125px
+    }
+
     width: 125px,
 
     span {
       width: 125px
     }
-
-    gloss {
-      width: 125px,
-      height: 49.69px,
-      overrides: [
-        insert(mobileCardSampleLabel21, after = cardSample.span.gloss.label)
-      ],
-
-      label {
-        contents: "在此预览译文样"
-      }
-    }
-
-    height: 68.48px,
-    layout.stack.direction: .column,
-    layout.stack.align-items: .center,
-    layout.stack.item-gap: metric.space.hair
   }
 
-  mobileCardSampleLabel21 = text {
-    left: 8.75px,
-    top: 24.35px,
-    fill: color.ui.gloss,
-    contents: "式",
-    font-size: metric.size.sm,
-    font-family: metric.family.kai,
-    font-style: "Regular",
-    line-height: 1.43
+  choiceHeader {
+    width: 125px
   }
 }
 
@@ -1203,7 +1156,7 @@ export mobileBlurSample = frame : blurSample {
   height: 118.08px,
   layout.stack.align-items: .center,
   layout.stack.direction: .column,
-  layout.stack.item-gap: 38.1px,
+  layout.stack.item-gap: 23px,
 
   choiceHeader {
     width: 125px
@@ -1950,7 +1903,7 @@ export englishBlurSample = frame : blurSample {
   height: 118.08px,
   layout.stack.align-items: .center,
   layout.stack.direction: .column,
-  layout.stack.item-gap: 38.1px,
+  layout.stack.item-gap: 23px,
 
   span {
     gloss {
@@ -1993,4 +1946,75 @@ export englishFontPreview = frame : fontPreview {
   left: 4280px,
   top: 630px,
   height: 137.89px
+}
+
+export subtitleStage = frame {
+  left: 0px,
+  top: 960px,
+  width: 1044px,
+  height: 220px,
+  fill: [
+    color.ui.stage,
+    {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(0%, opacity(color.ui.onAction, 6%)),
+          stop(55%, opacity(color.ui.onAction, 34%)),
+          stop(100%, opacity(color.ui.onAction, 12%))
+        ]
+      }
+    },
+    {
+      radial-gradient: {
+        at: point(73%, 28%),
+        angle: 0deg,
+        radius: [82%, 130%],
+        stops: [
+          stop(0%, opacity(color.ui.sealFace, 80%)),
+          stop(50%, opacity(color.ui.accentInk, 32%)),
+          stop(100%, opacity(color.ui.accentInk, 0%))
+        ]
+      }
+    }
+  ],
+  corner-radius: metric.radius.md,
+  overflow: .clip,
+  children: [sun, easternRidge, westernRidge, foreground],
+
+  sun = shape {
+    left: 71%,
+    top: 22px,
+    width: 34px,
+    height: 34px,
+    fill: color.ui.sealFace,
+    type: .ellipse
+  }
+
+  easternRidge = shape {
+    left: 35%,
+    top: 60px,
+    width: 109%,
+    height: 178%,
+    fill: opacity(color.ui.stage, 42%),
+    type: .ellipse
+  }
+
+  westernRidge = shape {
+    left: -42%,
+    top: 42px,
+    width: 112%,
+    height: 198%,
+    fill: opacity(color.ui.stage, 60%),
+    type: .ellipse
+  }
+
+  foreground = shape {
+    left: 7%,
+    top: 104px,
+    width: 172%,
+    height: 215%,
+    fill: opacity(color.ui.stage, 82%),
+    type: .ellipse
+  }
 }

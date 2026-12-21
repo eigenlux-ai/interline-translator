@@ -1,6 +1,7 @@
-import "controls/segments.elyx" as libSegments
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "controls/segments.elyx" as libSegments
 import "screens/options/General/TabletSettings.elyx" as libTabletSettings
 import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
@@ -29,7 +30,7 @@ export TabletCache = frame {
 
   navFrame = frame {
     left: 24px,
-    top: 233.39px,
+    top: 163px,
     width: metric.control.tabletRail,
     height: 552px,
     children: nav,
@@ -147,8 +148,8 @@ export TabletCache = frame {
               fill: color.ui.ink,
               contents: "翻译缓存",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -164,7 +165,7 @@ export TabletCache = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "已翻译的内容会缓存在本地，再次访问时直接显示，不重复消耗额度。若译文不理想，可在此清除。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -173,10 +174,8 @@ export TabletCache = frame {
         }
       }
 
-      divider = frame {
-        width: 704px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 704px
       }
 
       stack = frame {
@@ -236,7 +235,7 @@ export TabletCache = frame {
                     contents: "启用翻译缓存",
                     font-size: metric.size.sm,
                     font-family: metric.family.ui,
-                    font-style: "Regular",
+                    font-style: "Semibold",
                     line-height: 1.18
                   }
                 }
@@ -262,7 +261,7 @@ export TabletCache = frame {
                 contents: "缓存时长",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -292,7 +291,7 @@ export TabletCache = frame {
                 contents: "过期方式",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -337,8 +336,7 @@ export TabletCache = frame {
           panel = frame {
             width: 704px,
             height: 98.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 
@@ -429,8 +427,7 @@ export TabletCache = frame {
           panel2 = frame {
             width: 704px,
             height: 98.8px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: row,
 

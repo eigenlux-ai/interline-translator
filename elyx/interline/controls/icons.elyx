@@ -1,6 +1,5 @@
 import "tokens/metrics.elyx" as metric
 import "tokens/colors.elyx" as color
-import "tokens/palette.elyx" as palette
 import "resources/assets/swap.svg" as artSwap
 import "resources/assets/gear.svg" as artGear
 import "resources/assets/copy.svg" as artCopy
@@ -37,7 +36,8 @@ export icons = frame {
   top: 0px,
   width: 1210px,
   height: 696px,
-  fill: color.primary.white,
+  fill: color.ui.raised,
+  border: color.ui.rule,
   corner-radius: metric.radius.sheet,
   children: [
     title,
@@ -76,9 +76,9 @@ export icons = frame {
   title = text {
     left: 36px,
     top: 26px,
-    fill: palette.sand.shade9,
+    fill: color.ui.ink,
     contents: "图标 · Icons",
-    font-size: 24,
+    font-size: metric.size.brand,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
@@ -101,12 +101,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artSwap
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "SwapIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -131,12 +131,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artGear
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "GearIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -161,12 +161,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artCopy
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "CopyIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -191,12 +191,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artCheck
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "CheckIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -221,12 +221,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artChevron
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "ChevronIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -251,12 +251,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artEngine
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "EngineIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -281,12 +281,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artGlobe
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "GlobeIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -311,12 +311,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artArchive
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "ArchiveIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -341,12 +341,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artBrush
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "BrushIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -371,12 +371,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artBook
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "BookIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -401,12 +401,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artSparkles
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "SparklesIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -431,12 +431,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artTranslate
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "TranslateIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -461,12 +461,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artSearch
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "SearchIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -491,12 +491,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artTrash
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "TrashIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -521,12 +521,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artPlus
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "PlusIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -551,12 +551,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artSliders
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "SlidersIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -581,12 +581,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artCheckCircle
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "CheckCircleIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -611,12 +611,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artAlertCircle
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "AlertCircleIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -641,12 +641,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artInfoCircle
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "InfoCircleIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -671,12 +671,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artCaptions
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "CaptionsIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -701,12 +701,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artExternalLink
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "ExternalLinkIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -731,12 +731,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artPin
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "PinIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -761,12 +761,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artVolume
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "VolumeIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -791,12 +791,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artRefresh
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "RefreshIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -821,12 +821,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artClose
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "CloseIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -851,12 +851,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artEye
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "EyeIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -881,12 +881,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artEyeOff
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "EyeOffIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -911,12 +911,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artKey
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "KeyIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -941,12 +941,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artDatabase
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "DatabaseIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono
@@ -971,12 +971,12 @@ export icons = frame {
     glyph = asset {
       width: 28px,
       height: 28px,
-      fill: color.primary.black,
+      fill: color.ui.ink,
       contents: artLockOpen
     }
 
     caption = text {
-      fill: palette.sand.shade7,
+      fill: color.ui.soft,
       contents: "LockOpenIcon",
       font-size: metric.size.sm,
       font-family: metric.family.mono

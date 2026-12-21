@@ -151,8 +151,8 @@ export Compatible = frame {
               fill: color.ui.ink,
               contents: "翻译引擎",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -168,7 +168,7 @@ export Compatible = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "使用内置免费引擎，或自备 API 密钥接入 AI 服务。兼容的本地服务可能无需密钥。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -176,8 +176,8 @@ export Compatible = frame {
           }
         }
 
-        providerAdd = frame : libButtons.smallLightAction {
-          props: {label: "添加引擎", size: "xs", variant: "light"},
+        providerAdd = frame : libButtons.smallPrimaryAction {
+          props: {label: "添加引擎", size: "xs", variant: "filled"},
           left: 966px,
           top: 27px,
           width: 78px,
@@ -185,10 +185,8 @@ export Compatible = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -568,7 +566,7 @@ export Compatible = frame {
                         top: 2px,
                         fill: color.ui.ink,
                         contents: "名称",
-                        font-size: metric.size.xs,
+                        font-size: metric.size.caption,
                         font-family: metric.family.ui,
                         font-style: "Medium",
                         line-height: 1.17
@@ -606,7 +604,7 @@ export Compatible = frame {
                         top: 2px,
                         fill: color.ui.ink,
                         contents: "API 基础地址（可选）",
-                        font-size: metric.size.xs,
+                        font-size: metric.size.caption,
                         font-family: metric.family.ui,
                         font-style: "Medium",
                         line-height: 1.17
@@ -660,7 +658,7 @@ export Compatible = frame {
                         top: 2px,
                         fill: color.ui.ink,
                         contents: "API 密钥",
-                        font-size: metric.size.xs,
+                        font-size: metric.size.caption,
                         font-family: metric.family.ui,
                         font-style: "Medium",
                         line-height: 1.17
@@ -695,7 +693,7 @@ export Compatible = frame {
                         top: 2px,
                         fill: color.ui.ink,
                         contents: "附加请求头（可选）",
-                        font-size: metric.size.xs,
+                        font-size: metric.size.caption,
                         font-family: metric.family.ui,
                         font-style: "Medium",
                         line-height: 1.17
@@ -841,7 +839,7 @@ export Compatible = frame {
                             contents: "模型参数",
                             font-size: metric.size.sm,
                             font-family: metric.family.ui,
-                            font-style: "Medium",
+                            font-style: "Semibold",
                             line-height: 1.18
                           }
                         }
@@ -867,7 +865,7 @@ export Compatible = frame {
                         contents: "请先选择模型，再验证连接以启用。",
                         font-size: metric.size.xs,
                         font-family: metric.family.ui,
-                        font-style: "Regular",
+                        font-style: "Medium",
                         line-height: 1.17
                       }
                     }

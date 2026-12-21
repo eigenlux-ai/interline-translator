@@ -148,8 +148,8 @@ export Sites = frame {
               fill: color.ui.ink,
               contents: "网站翻译规则",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -165,7 +165,7 @@ export Sites = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "设置默认翻译方式，也可为特定网站单独指定规则。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -174,10 +174,8 @@ export Sites = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -216,7 +214,7 @@ export Sites = frame {
               contents: "所有站点的默认行为",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -252,7 +250,7 @@ export Sites = frame {
               contents: "网站专属规则",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }

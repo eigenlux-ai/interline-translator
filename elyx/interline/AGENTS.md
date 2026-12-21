@@ -55,6 +55,17 @@ When adding a screen, include it in the directory and its flow board.
   and `flows/EnglishSettings.elyx` each show all nine sections. See
   `flows/MobileDetails.elyx` for narrow actions and `flows/Licenses.elyx`
   and `flows/LocalizedLicenses.elyx` for long lists.
+- `flows/MobileNavigation.elyx` shows the mobile settings drawer. The menu
+  button in `blocks/mobile-header.elyx` opens the matching screen in
+  `screens/mobile/drawers/`. Keep the original screen intact beneath the
+  scrim and panel from `blocks/navigation-mobile.elyx`. Close, the scrim and
+  the active row return to that exact screen, including any draft. The other
+  eight rows open their sections. Menus and dialogs inherit the header of
+  the screen behind them.
+- The drawer frames are static snapshots. Connections show tap destinations.
+  The panel metadata describes motion, reduced motion, focus and scroll
+  behavior for implementation. These examples do not run animations or
+  simulate swipe gestures and keyboard events.
 - `flows/Website.elyx` shows Chinese and English, desktop and mobile, the
   three experience tabs and an expanded FAQ.
 - Keep all six ramps in `tokens/palette.elyx` and `code/palette.js` in sync.

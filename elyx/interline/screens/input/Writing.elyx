@@ -1,4 +1,4 @@
-import "tokens/metrics.elyx" as metric
+import "blocks/input.elyx" as libInput
 import "blocks/reading-sample.elyx" as libReadingSample
 import "screens/input/WritingPending.elyx" as libWritingPending
 import "screens/reading/Bilingual.elyx" as libBilingual
@@ -19,151 +19,20 @@ export Writing = frame {
     top: 0px
   }
 
-  article = frame {
+  article = frame : libInput.replyForm {
     left: 52px,
     top: 77px,
-    width: 690px,
-    height: 432.39px,
-    children: [heading1, hint, yourReply, textarea, hint2, postReply],
 
-    heading1 = frame {
-      left: 0px,
-      top: 0px,
-      width: 690px,
-      height: 37.5px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "Join the conversation",
-        font-size: metric.size.article,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.13
-      }
-    }
-
-    hint = frame {
-      left: 0px,
-      top: 61.5px,
-      width: 690px,
-      height: 20.8px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 2.5px,
-        fill: rgb(50.5882%, 45.8824%, 39.6078%),
-        contents: "A local sample discussion · Your draft stays here until you choose to post.",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.15
-      }
-    }
-
-    yourReply = frame {
-      left: 0px,
-      top: 107.3px,
-      width: 690px,
-      height: 15px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 0px,
-        fill: rgb(50.5882%, 45.8824%, 39.6078%),
-        contents: "Your reply",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.15
-      }
-    }
-
-    textarea = frame {
-      left: 0px,
-      top: 134.3px,
-      width: 690px,
-      height: 150px,
-      fill: rgb(100%, 99.2157%, 97.2549%),
-      border: rgb(84.3137%, 79.6078%, 73.3333%),
-      corner-radius: metric.radius.md,
-      overflow: .clip,
-      connections: {
-        target: libWritingPending.WritingPending,
-        label: "Space × 3"
-      },
-      children: value,
-
-      value = text {
-        left: 21px,
-        top: 22px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "感谢你的建议！我会补充一个更清晰的示例。",
-        font-size: 19,
-        font-family: metric.family.ui,
-        font-style: "Regular",
-        line-height: 1.2
-      }
-    }
-
-    hint2 = frame {
-      left: 0px,
-      top: 320.3px,
-      width: 690px,
-      height: 41.59px,
-      children: [label, label2],
-
-      label = text {
-        left: 0px,
-        top: 2.5px,
-        fill: rgb(50.5882%, 45.8824%, 39.6078%),
-        contents: "Space × 3   →   English",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.15
-      }
-
-      label2 = text {
-        left: 0px,
-        top: 23.29px,
-        fill: rgb(50.5882%, 45.8824%, 39.6078%),
-        contents: "Interline · In-place input translation",
-        font-size: metric.size.caption,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.15
-      }
-    }
-
-    postReply = frame {
-      left: 0px,
-      top: 391.89px,
-      width: 108.55px,
-      height: 40.5px,
-      fill: rgb(18.8235%, 16.8627%, 13.7255%),
-      corner-radius: 7px,
-      children: label,
-
-      label = text {
-        left: 22px,
-        top: 12px,
-        fill: .white,
-        contents: "Post reply",
-        font-size: metric.size.sm,
-        font-family: metric.family.latin,
-        font-style: "Regular",
-        line-height: 1.18
+    editor {
+      textarea {
+        connections[0].target: libWritingPending.WritingPending,
+        connections[0].label: "Space × 3"
       }
     }
   }
 
   draftNote = frame : libReadingSample.draftNote {
-    left: 868px,
+    left: 858px,
     top: 104px
   }
 
@@ -171,7 +40,7 @@ export Writing = frame {
     left: 1078px,
     top: 623.2px,
     width: 34px,
-    height: 34px,
+    height: 72px,
     children: [activeSeal, panelTrigger],
 
     activeSeal = frame : libSeal.activeSeal {
@@ -181,9 +50,18 @@ export Writing = frame {
     }
 
     panelTrigger = frame : libSeal.panelTrigger {
-      left: 6px,
-      top: 41px,
-      connections[0].target: libQuickSettings.QuickSettings
+      left: 2px,
+      top: 42px,
+      width: 30px,
+      height: 30px,
+      connections[0].target: libQuickSettings.QuickSettings,
+
+      glyph {
+        left: 7px,
+        top: 7px,
+        width: 16px,
+        height: 16px
+      }
     }
   }
 }

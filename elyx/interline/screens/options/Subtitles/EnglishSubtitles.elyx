@@ -1,6 +1,8 @@
-import "controls/segments.elyx" as libSegments
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "blocks/style-preview.elyx" as libStylePreview
+import "controls/segments.elyx" as libSegments
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/buttons.elyx" as libButtons
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
@@ -139,7 +141,7 @@ export EnglishSubtitles = frame {
               fill: color.ui.ink,
               contents: "Video subtitles",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -156,7 +158,7 @@ export EnglishSubtitles = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "Translate YouTube subtitles independently from web pages. Automatic translation is off by default.",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -165,10 +167,8 @@ export EnglishSubtitles = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -217,13 +217,13 @@ export EnglishSubtitles = frame {
               switchTrack = frame : libSwitches.switchOn {}
 
               switchLabelWrapper = frame {
-                width: 153.45px,
+                width: 164px,
                 height: 20px,
                 layout: {stack: {direction: .column, align-items: .center}},
                 children: switchLabel,
 
                 switchLabel = frame {
-                  width: 153.45px,
+                  width: 164px,
                   height: 20px,
                   children: label,
 
@@ -234,7 +234,7 @@ export EnglishSubtitles = frame {
                     contents: "Enable video subtitles",
                     font-size: metric.size.sm,
                     font-family: metric.family.latin,
-                    font-style: "Regular",
+                    font-style: "Bold",
                     line-height: 1.18
                   }
                 }
@@ -245,8 +245,7 @@ export EnglishSubtitles = frame {
           panel = frame {
             width: 1044px,
             height: 116px,
-            fill: color.ui.paper,
-            border: color.ui.rule,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             children: stack,
 
@@ -539,7 +538,7 @@ export EnglishSubtitles = frame {
               contents: "Display",
               font-size: metric.size.sm,
               font-family: metric.family.latin,
-              font-style: "Medium",
+              font-style: "Bold",
               line-height: 1.18
             }
           }
@@ -693,9 +692,15 @@ export EnglishSubtitles = frame {
           subtitlePreview = frame {
             width: 1044px,
             height: 220px,
-            corner-radius: 8px,
+            corner-radius: metric.radius.md,
             overflow: .clip,
-            children: groupLayer,
+            children: [stage, groupLayer],
+
+            stage = frame : libStylePreview.subtitleStage {
+              left: 0px,
+              top: 0px,
+              width: 100%
+            }
 
             groupLayer = frame {
               left: 0px,

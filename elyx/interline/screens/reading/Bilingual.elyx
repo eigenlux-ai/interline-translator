@@ -23,7 +23,7 @@ export Bilingual = frame {
   }
 
   readingNote = frame : libReadingSample.readingNote {
-    left: 868px,
+    left: 858px,
     top: 104px
   }
 
@@ -31,7 +31,7 @@ export Bilingual = frame {
     left: 1078px,
     top: 623.2px,
     width: 34px,
-    height: 34px,
+    height: 72px,
     children: [activeSeal, panelTrigger],
 
     activeSeal = frame : libSeal.activeSeal {
@@ -41,9 +41,18 @@ export Bilingual = frame {
     }
 
     panelTrigger = frame : libSeal.panelTrigger {
-      left: 6px,
-      top: 41px,
-      connections[0].target: libQuickSettingsActive.QuickSettingsActive
+      left: 2px,
+      top: 42px,
+      width: 30px,
+      height: 30px,
+      connections[0].target: libQuickSettingsActive.QuickSettingsActive,
+
+      glyph {
+        left: 7px,
+        top: 7px,
+        width: 16px,
+        height: 16px
+      }
     }
   }
 }

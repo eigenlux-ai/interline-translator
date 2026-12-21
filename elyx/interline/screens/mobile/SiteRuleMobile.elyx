@@ -1,19 +1,14 @@
+import "blocks/navigation.elyx" as libNavigation
+import "tokens/colors.elyx" as color
+import "tokens/metrics.elyx" as metric
 import "controls/segments.elyx" as libSegments
 import "controls/buttons.elyx" as libButtons
-import "tokens/metrics.elyx" as metric
-import "tokens/colors.elyx" as color
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
 import "screens/mobile/SitesMobile.elyx" as libSitesMobile
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "controls/fields.elyx" as libFields
+import "blocks/mobile-header.elyx" as libMobileHeader
 import "resources/assets/trash.svg" as artTrash
+import "screens/mobile/drawers/SiteRuleMobileDrawer.elyx" as libSiteRuleMobileDrawer
 
 export SiteRuleMobile = frame {
   left: 0px,
@@ -22,98 +17,27 @@ export SiteRuleMobile = frame {
   height: 844px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libSiteRuleMobileDrawer.SiteRuleMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      overflow: .scroll,
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        left: -367.5px,
-        top: 4px,
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        left: -283.5px,
-        top: 4px,
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        left: -171.5px,
-        top: 4px,
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItem {
-        left: -59.5px,
-        top: 4px,
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        left: 38.5px,
-        top: 4px,
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItemCountActive {
-        left: 140.06px,
-        top: 4px
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        left: 241.63px,
-        top: 4px,
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        left: 325.63px,
-        top: 4px,
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        left: 409.63px,
-        top: 4px,
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    title {
+      contents: "网站翻译规则"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 387.58px,
+    height: 333.58px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -121,77 +45,37 @@ export SiteRuleMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 337.58px,
+      height: 291.58px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 52px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 18px,
+        children: label,
 
-        groupLayer = frame {
-          width: 326px,
-          height: 52px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
-
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "网站翻译规则",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 18px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "设置默认翻译方式，也可为特定网站单独指定规则。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "设置默认翻译方式，也可为特定网站单独指定规则。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -230,7 +114,7 @@ export SiteRuleMobile = frame {
               contents: "所有站点的默认行为",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -266,7 +150,7 @@ export SiteRuleMobile = frame {
               contents: "网站专属规则",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -351,39 +235,39 @@ export SiteRuleMobile = frame {
                 tableScrollContainerScrollContainerInner = frame {
                   left: 0px,
                   top: 0px,
-                  width: 480px,
+                  width: 326px,
                   height: 56.59px,
                   children: tableTable,
 
                   tableTable = frame {
                     left: 0px,
                     top: 0px,
-                    width: 480px,
+                    width: 326px,
                     height: 56.59px,
                     children: tableTbody,
 
                     tableTbody = frame {
                       left: 0px,
                       top: 0px,
-                      width: 480px,
+                      width: 326px,
                       height: 56.59px,
                       children: tableTr,
 
                       tableTr = frame {
                         left: 0px,
                         top: 0px,
-                        width: 480px,
+                        width: 326px,
                         height: 56.59px,
                         layout: {stack: {align-items: .center}},
                         children: [tableTd, tableTd2, tableTd3],
 
                         tableTd = frame {
-                          width: 192px,
+                          width: 120px,
                           height: 56.59px,
                           children: code,
 
                           code = frame {
-                            left: 10px,
+                            left: 0px,
                             top: 18.45px,
                             width: 109.92px,
                             height: 22px,
@@ -406,13 +290,13 @@ export SiteRuleMobile = frame {
                         }
 
                         tableTd2 = frame {
-                          width: 240px,
+                          width: 170px,
                           height: 56.59px,
                           children: segmentedControl,
 
                           segmentedControl = frame : libSegments.siteMode {
                             props: {group: "sites", selected: 1, size: "xs"},
-                            left: 10px,
+                            left: 0px,
                             top: 12px,
                             width: 154px,
                             height: 32.59px
@@ -420,19 +304,19 @@ export SiteRuleMobile = frame {
                         }
 
                         tableTd3 = frame {
-                          width: 48px,
+                          width: 36px,
                           height: 56.59px,
                           children: actionIcon,
 
                           actionIcon = frame {
-                            left: 10px,
-                            top: 14.3px,
-                            width: 28px,
-                            height: 28px,
+                            left: 0px,
+                            top: 10.3px,
+                            width: 36px,
+                            height: 36px,
                             layout: {stack: {align-items: .center}},
                             corner-radius: metric.radius.sm,
                             overflow: .clip,
-                            padding: [0px, 0px, 0px, 1px],
+                            padding: [0px, 0px, 0px, 5px],
                             connections: {target: libSitesMobile.SitesMobile},
                             children: actionIconIcon,
 
@@ -465,7 +349,7 @@ export SiteRuleMobile = frame {
   }
 
   footer = frame : libNavigationMobile.automaticSave {
-    left: 197.91px,
-    top: 577.98px
+    left: 194.91px,
+    top: 421.58px
   }
 }

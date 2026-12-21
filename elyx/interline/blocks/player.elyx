@@ -1,9 +1,10 @@
+import "controls/segments.elyx" as libSegments
 import "controls/fields.elyx" as libFields
 import "tokens/metrics.elyx" as metric
 import "tokens/colors.elyx" as color
 import "screens/player/Playing.elyx" as libPlaying
 import "screens/player/PlayerPanel.elyx" as libPlayerPanel
-import "resources/assets/close2.svg" as artClose2
+import "resources/assets/close.svg" as artClose
 import "screens/player/TranslatedCaptions.elyx" as libTranslatedCaptions
 import "screens/player/OriginalCaptions.elyx" as libOriginalCaptions
 import "controls/switches.elyx" as libSwitches
@@ -16,92 +17,74 @@ export subtitleControls = frame {
   left: 0px,
   top: 0px,
   width: 328px,
-  height: 453.81px,
-  fill: color.ui.paper,
+  height: .auto,
+  layout: {stack: {direction: .column}},
+  fill: color.ui.floatingPaper,
   border: color.ui.hair,
   shadow: [
     {
       drop-shadow: {
-        color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
-        offset: point(0px, 2px),
-        blur-radius: 4px,
-        spread: 0px
-      }
-    },
-    {
-      drop-shadow: {
-        color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
-        offset: point(0px, 16px),
-        blur-radius: 36px,
+        color: rgb(32.549%, 21.5686%, 12.9412%, 14%),
+        offset: point(0px, 12px),
+        blur-radius: 32px,
         spread: -8px
       }
     },
     {
       drop-shadow: {
-        color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
-        offset: point(0px, 4px),
-        blur-radius: 12px,
+        color: rgb(30.1961%, 20%, 10.1961%, 7%),
+        offset: point(0px, 2px),
+        blur-radius: 8px,
         spread: -2px
       }
     }
   ],
   corner-radius: metric.radius.lg,
   overflow: .scroll,
+  padding: 1px,
   children: stack,
 
   stack = frame {
-    left: 1px,
-    top: 1px,
     width: 326px,
-    height: 451.81px,
+    height: .auto,
     layout: {stack: {direction: .column, align-items: .center}},
     children: [header, fields, footer],
 
     header = frame {
       width: 326px,
-      height: 61px,
-      layout: {stack: {item-gap: 194px}},
-      border: {color: color.ui.hair, sides: .bottom},
-      padding: [16.05px, 0px, 0px, metric.space.md],
+      height: 54px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      padding: [0px, metric.space.xs, 0px, metric.space.md],
       children: [description, close],
 
-      description = frame {
-        width: 72px,
-        height: 27.89px,
-        children: label,
-
-        label = text {
-          left: 0px,
-          top: 3px,
-          fill: color.ui.ink,
-          contents: "视频字幕",
-          font-size: metric.size.lg,
-          font-family: metric.family.ui,
-          font-style: "Semibold",
-          line-height: 1.17
-        }
+      description = text {
+        fill: color.ui.ink,
+        contents: "视频字幕",
+        font-size: metric.size.lg,
+        font-family: metric.family.ui,
+        font-style: "Semibold",
+        line-height: metric.leading.label
       }
 
       close = frame {
-        width: 28px,
-        height: 28px,
-        layout: {stack: {align-items: .center}},
-        padding: [0px, 0px, 0px, 4.2px],
+        width: metric.control.height,
+        height: metric.control.height,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         connections: {target: libPlaying.Playing},
         children: glyph,
 
         glyph = asset {
-          width: 19.59px,
-          height: 19.59px,
-          fill: color.ui.optionInk,
-          contents: artClose2
+          width: 18px,
+          height: 18px,
+          fill: color.ui.soft,
+          contents: artClose
         }
       }
     }
 
     fields = frame {
       width: 326px,
-      height: 309.02px,
+      height: .auto,
       layout: {
         stack: {
           direction: .column,
@@ -109,7 +92,7 @@ export subtitleControls = frame {
           item-gap: metric.space.md
         }
       },
-      padding: [metric.space.md, 0px, 0px],
+      padding: [metric.space.tiny, 0px, metric.space.sm],
       children: [
         displayLabel,
         settingsTargetLabel,
@@ -119,188 +102,147 @@ export subtitleControls = frame {
 
       displayLabel = frame {
         width: 294px,
-        height: 55.14px,
+        height: .auto,
         layout: {stack: {direction: .column, item-gap: metric.space.tiny}},
         padding: [1px, 0px, 0px],
         children: [displayLabel, inputWrapper],
 
         displayLabel = frame {
-          width: 26px,
+          width: 28px,
           height: 20.14px,
           children: label,
 
           label = text {
             left: 0px,
             top: 2px,
-            fill: color.ui.soft,
+            fill: color.ui.ink,
             contents: "显示",
-            font-size: metric.size.caption,
+            font-size: metric.size.sm,
             font-family: metric.family.ui,
             font-style: "Medium",
             line-height: 1.23
           }
         }
 
-        inputWrapper = frame : libFields.selectField {
-          props: {size: "xs", value: "双语对照"},
+        inputWrapper = frame {
           width: 294px,
-          height: 30px,
-          connections[0].label: "仅译文",
-          connections[0].target: libTranslatedCaptions.TranslatedCaptions,
-          connections[1].label: "仅原文",
-          connections[1].target: libOriginalCaptions.OriginalCaptions
+          height: 37.7px,
+          children: [mode, original, translated],
+
+          mode = frame : libSegments.subtitleMode {
+            props: {group: "subtitles", locale: "zh", selected: 2, size: "sm"},
+            left: 0px,
+            top: 0px,
+            width: 294px
+          }
+
+          // Each mode has its own destination above the static Mantine preview.
+          original = frame {
+            left: 0px,
+            top: 0px,
+            width: 98px,
+            height: 37.7px,
+            connections: {
+              target: libOriginalCaptions.OriginalCaptions,
+              label: "仅原文"
+            }
+          }
+
+          translated = frame {
+            left: 98px,
+            top: 0px,
+            width: 98px,
+            height: 37.7px,
+            connections: {
+              target: libTranslatedCaptions.TranslatedCaptions,
+              label: "仅译文"
+            }
+          }
         }
       }
 
       settingsTargetLabel = frame {
         width: 294px,
-        height: 76.94px,
-        children: [settingsTargetLabel, inputWrapper, description],
+        layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+        children: [label, inputWrapper, description],
 
-        settingsTargetLabel = frame {
-          left: 0px,
-          top: 1px,
-          width: 52px,
-          height: 20.14px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 2px,
-            fill: color.ui.soft,
-            contents: "目标语言",
-            font-size: metric.size.caption,
-            font-family: metric.family.ui,
-            font-style: "Medium",
-            line-height: 1.23
-          }
+        label = text {
+          fill: color.ui.ink,
+          contents: "目标语言",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Medium",
+          line-height: metric.leading.label
         }
 
         inputWrapper = frame : libFields.selectField {
-          props: {size: "xs", value: "跟随全局设置"},
-          left: 0px,
-          top: 25.14px,
+          props: {size: "sm", value: "跟随全局设置"},
           width: 294px,
-          height: 30px
+          height: metric.control.height
         }
 
-        description = frame {
-          left: 0px,
-          top: 60.14px,
-          width: 294px,
-          height: 16.8px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 0px,
-            fill: color.ui.soft,
-            contents: "当前生效：中文 (简体)",
-            font-size: metric.size.xs,
-            font-family: metric.family.ui,
-            font-style: "Regular",
-            line-height: 1.25
-          }
+        description = text {
+          fill: color.ui.soft,
+          contents: "当前生效：中文 (简体)",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: metric.leading.label
         }
       }
 
       settingsDefaultProvider = frame {
         width: 294px,
-        height: 76.94px,
-        children: [settingsDefaultProvider, inputWrapper, description],
+        layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+        children: [label, inputWrapper, description],
 
-        settingsDefaultProvider = frame {
-          left: 0px,
-          top: 1px,
-          width: 78px,
-          height: 20.14px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 2px,
-            fill: color.ui.soft,
-            contents: "默认翻译引擎",
-            font-size: metric.size.caption,
-            font-family: metric.family.ui,
-            font-style: "Medium",
-            line-height: 1.23
-          }
+        label = text {
+          fill: color.ui.ink,
+          contents: "默认翻译引擎",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Medium",
+          line-height: metric.leading.label
         }
 
         inputWrapper = frame : libFields.selectField {
-          props: {size: "xs", value: "跟随全局设置"},
-          left: 0px,
-          top: 25.14px,
+          props: {size: "sm", value: "跟随全局设置"},
           width: 294px,
-          height: 30px
+          height: metric.control.height
         }
 
-        description = frame {
-          left: 0px,
-          top: 60.14px,
-          width: 294px,
-          height: 16.8px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 0px,
-            fill: color.ui.soft,
-            contents: "当前生效：Google Translate (free)",
-            font-size: metric.size.xs,
-            font-family: metric.family.ui,
-            font-style: "Regular",
-            line-height: 1.25
-          }
+        description = text {
+          fill: color.ui.soft,
+          contents: "当前生效：Google Translate (free)",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: metric.leading.label
         }
       }
 
       switch = frame {
         width: 294px,
-        height: 20px,
-        children: videoSubtitlesPreferHuman,
+        height: metric.control.small,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [videoSubtitlesPreferHuman, switchTrack],
 
-        videoSubtitlesPreferHuman = frame {
-          left: 0px,
-          top: 0px,
-          width: 294px,
-          height: 20px,
-          layout: {stack: {align-items: .center}},
-          children: [switchTrack, switchLabelWrapper],
-
-          switchTrack = frame : libSwitches.switchOff {}
-
-          switchLabelWrapper = frame {
-            width: 168px,
-            height: 20px,
-            layout: {stack: {direction: .column, align-items: .center}},
-            children: switchLabel,
-
-            switchLabel = frame {
-              width: 168px,
-              height: 20px,
-              children: label,
-
-              label = text {
-                left: 12px,
-                top: 2px,
-                fill: color.ui.ink,
-                contents: "优先使用目标语言人工字幕",
-                font-size: metric.size.caption,
-                font-family: metric.family.ui,
-                font-style: "Regular",
-                line-height: 1.23
-              }
-            }
-          }
+        videoSubtitlesPreferHuman = text {
+          fill: color.ui.ink,
+          contents: "优先使用目标语言人工字幕",
+          font-size: metric.size.sm,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: metric.leading.label
         }
+
+        switchTrack = frame : libSwitches.switchOff {}
       }
     }
 
     footer = frame {
       width: 326px,
-      height: 81.8px,
+      height: .auto,
       layout: {
         stack: {
           direction: .column,
@@ -309,66 +251,48 @@ export subtitleControls = frame {
         }
       },
       border: {color: color.ui.hair, sides: .top},
-      padding: [13px, 0px, 0px],
+      padding: [metric.space.sm, 0px, metric.space.md],
       children: [row, row2],
 
       row = frame {
         width: 294px,
-        height: 16.8px,
-        layout: {stack: {align-items: .center, item-gap: 207.55px}},
+        layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
         children: [description, description2],
 
-        description = frame {
-          width: 72px,
-          height: 16.8px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 0px,
-            fill: color.ui.soft,
-            contents: "当前字幕语言",
-            font-size: metric.size.xs,
-            font-family: metric.family.ui,
-            font-style: "Regular",
-            line-height: 1.25
-          }
+        description = text {
+          fill: color.ui.soft,
+          contents: "当前字幕语言",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: metric.leading.label
         }
 
-        description2 = frame {
-          width: 14.45px,
-          height: 16.8px,
-          children: label,
-
-          label = text {
-            left: 0px,
-            top: 1px,
-            fill: color.ui.ink,
-            contents: "en",
-            font-size: metric.size.xs,
-            font-family: metric.family.mono,
-            font-style: "Regular",
-            line-height: 1.17
-          }
+        description2 = text {
+          fill: color.ui.ink,
+          contents: "en",
+          font-size: metric.size.caption,
+          font-family: metric.family.mono,
+          font-style: "Regular",
+          line-height: metric.leading.label
         }
       }
 
       row2 = frame {
         width: 294px,
         height: .auto,
-        layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-        padding: [0px, 0px, 0px, 80px],
-        children: [videoSubtitlesRetranslate, videoSubtitlesMore],
+        layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+        children: [videoSubtitlesMore, videoSubtitlesRetranslate],
 
-        videoSubtitlesRetranslate = frame : libButtons.smallLightAction {
-          props: {label: "重新翻译字幕", size: "xs", variant: "light"},
-          width: 102px,
+        videoSubtitlesRetranslate = frame : libButtons.primaryAction {
+          props: {label: "重新翻译字幕", size: "sm", variant: "filled"},
+          width: 143px,
           connections[0].target: libPlayerLoading.PlayerLoading
         }
 
-        videoSubtitlesMore = frame : libButtons.smallSubtleAction {
-          props: {label: "更多字幕设置", size: "xs", variant: "subtle"},
-          width: 102px,
+        videoSubtitlesMore = frame : libButtons.lightAction {
+          props: {label: "更多字幕设置", size: "sm", variant: "light"},
+          width: 143px,
           connections[0].target: libSubtitles.Subtitles
         }
       }
@@ -380,90 +304,68 @@ export slowTranslation = frame {
   left: 495px,
   top: 0px,
   width: 360px,
-  height: 94.14px,
   layout: {
-    stack: {
-      direction: .column,
-      align-items: .center,
-      item-gap: metric.space.small
-    }
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.sm}
   },
-  fill: color.ui.paper,
+  fill: color.ui.floatingPaper,
   border: color.ui.hair,
   shadow: [
     {
       drop-shadow: {
-        color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
-        offset: point(0px, 2px),
-        blur-radius: 4px,
-        spread: 0px
-      }
-    },
-    {
-      drop-shadow: {
-        color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
-        offset: point(0px, 16px),
-        blur-radius: 36px,
+        color: rgb(32.549%, 21.5686%, 12.9412%, 14%),
+        offset: point(0px, 12px),
+        blur-radius: 32px,
         spread: -8px
       }
     },
     {
       drop-shadow: {
-        color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
-        offset: point(0px, 4px),
-        blur-radius: 12px,
+        color: rgb(30.1961%, 20%, 10.1961%, 7%),
+        offset: point(0px, 2px),
+        blur-radius: 8px,
         spread: -2px
       }
     }
   ],
   corner-radius: metric.radius.lg,
-  overflow: .clip,
-  padding: [17px, 0px, 0px],
+  padding: [17px, 0px],
   children: [videoSubtitlesSlow, row],
 
-  videoSubtitlesSlow = frame {
+  videoSubtitlesSlow = text {
     width: 326px,
-    height: 20.14px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: 2px,
-      fill: color.ui.ink,
-      contents: "字幕翻译跟不上播放，是否暂停并缓冲译文？",
-      font-size: metric.size.caption,
-      font-family: metric.family.ui,
-      font-style: "Regular",
-      line-height: 1.23
-    }
+    fill: color.ui.ink,
+    contents: "字幕翻译跟不上播放，是否暂停并缓冲译文？",
+    font-size: metric.size.md,
+    font-family: metric.family.ui,
+    font-style: "Medium",
+    line-height: metric.leading.label
   }
 
   row = frame {
     width: 326px,
-    height: .auto,
-    layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
     children: [
-      videoSubtitlesBufferAction,
+      videoSubtitlesDismissSlow,
       videoSubtitlesChangeEngine,
-      videoSubtitlesDismissSlow
+      videoSubtitlesBufferAction
     ],
 
-    videoSubtitlesBufferAction = frame : libButtons.smallPrimaryAction {
-      props: {label: "暂停并缓冲", size: "xs", variant: "filled"},
-      width: 90px,
-      connections[0].target: libBuffering.Buffering
+    videoSubtitlesDismissSlow = frame : libButtons.subtleAction {
+      props: {label: "暂不处理", size: "sm", variant: "subtle"},
+      width: 99px,
+      connections[0].target: libPlaying.Playing
     }
 
-    videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
-      props: {label: "更换引擎", size: "xs", variant: "default"},
-      width: 78px,
+    videoSubtitlesChangeEngine = frame : libButtons.outlineAction {
+      props: {label: "更换引擎", size: "sm", variant: "default"},
+      width: 99px,
       connections[0].target: libPlayerPanel.PlayerPanel
     }
 
-    videoSubtitlesDismissSlow = frame : libButtons.smallSubtleAction {
-      props: {label: "暂不处理", size: "xs", variant: "subtle"},
-      width: 78px,
-      connections[0].target: libPlaying.Playing
+    videoSubtitlesBufferAction = frame : libButtons.primaryAction {
+      props: {label: "暂停并缓冲", size: "sm", variant: "filled"},
+      width: 112px,
+      connections[0].target: libBuffering.Buffering
     }
   }
 }
@@ -472,125 +374,90 @@ export bufferProgress = frame {
   left: 990px,
   top: 0px,
   width: 360px,
-  height: 135.53px,
-  fill: color.ui.paper,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.sm}
+  },
+  fill: color.ui.floatingPaper,
   border: color.ui.hair,
   shadow: [
     {
       drop-shadow: {
-        color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
-        offset: point(0px, 2px),
-        blur-radius: 4px,
-        spread: 0px
-      }
-    },
-    {
-      drop-shadow: {
-        color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
-        offset: point(0px, 16px),
-        blur-radius: 36px,
+        color: rgb(32.549%, 21.5686%, 12.9412%, 14%),
+        offset: point(0px, 12px),
+        blur-radius: 32px,
         spread: -8px
       }
     },
     {
       drop-shadow: {
-        color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
-        offset: point(0px, 4px),
-        blur-radius: 12px,
+        color: rgb(30.1961%, 20%, 10.1961%, 7%),
+        offset: point(0px, 2px),
+        blur-radius: 8px,
         spread: -2px
       }
     }
   ],
   corner-radius: metric.radius.lg,
-  overflow: .clip,
+  padding: [17px, 0px],
   children: [videoSubtitlesBuffering, bufferProgress, row],
 
-  videoSubtitlesBuffering = frame {
-    left: 17px,
-    top: 17px,
+  videoSubtitlesBuffering = text {
     width: 326px,
-    height: 20.14px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: 2px,
-      fill: color.ui.ink,
-      contents: "正在准备接下来的译文…",
-      font-size: metric.size.caption,
-      font-family: metric.family.ui,
-      font-style: "Regular",
-      line-height: 1.23
-    }
+    fill: color.ui.ink,
+    contents: "正在准备接下来的译文…",
+    font-size: metric.size.md,
+    font-family: metric.family.ui,
+    font-style: "Medium",
+    line-height: metric.leading.label
   }
 
   bufferProgress = frame {
-    left: 17px,
-    top: 45.14px,
     width: 326px,
-    height: 33.39px,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .center,
-        item-gap: metric.space.compact
-      }
-    },
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
     children: [span, progress],
 
-    span = frame {
-      width: 326px,
-      height: 17.39px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1px,
-        fill: color.ui.ink,
-        contents: "已翻译 3 / 10 条字幕",
-        font-size: metric.size.xs,
-        font-family: metric.family.ui,
-        font-style: "Regular",
-        line-height: 1.25
-      }
+    span = text {
+      fill: color.ui.soft,
+      contents: "已翻译 3 / 10 条字幕",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.label
     }
 
     progress = frame {
       width: 326px,
-      height: 6px,
-      fill: color.ui.switchOff,
+      height: metric.space.compact,
+      fill: color.ui.track,
       corner-radius: metric.radius.xs,
       children: progressValue,
 
       progressValue = frame {
         left: 0px,
         top: 0px,
-        width: 97.8px,
-        height: 6px,
-        fill: color.ui.action,
+        width: 30%,
+        height: metric.space.compact,
+        fill: color.ui.accentInk,
         corner-radius: metric.radius.xs
       }
     }
   }
 
   row = frame {
-    left: 17px,
-    top: 88.53px,
     width: 326px,
-    height: .auto,
-    layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-    children: [videoSubtitlesResume, videoSubtitlesChangeEngine],
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    children: [videoSubtitlesChangeEngine, videoSubtitlesResume],
 
-    videoSubtitlesResume = frame : libButtons.smallPrimaryAction {
-      props: {label: "继续播放", size: "xs", variant: "filled"},
-      width: 78px,
-      connections[0].target: libPlaying.Playing
+    videoSubtitlesChangeEngine = frame : libButtons.lightAction {
+      props: {label: "更换引擎", size: "sm", variant: "light"},
+      width: 159px,
+      connections[0].target: libPlayerPanel.PlayerPanel
     }
 
-    videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
-      props: {label: "更换引擎", size: "xs", variant: "default"},
-      width: 78px,
-      connections[0].target: libPlayerPanel.PlayerPanel
+    videoSubtitlesResume = frame : libButtons.primaryAction {
+      props: {label: "继续播放", size: "sm", variant: "filled"},
+      width: 159px,
+      connections[0].target: libPlaying.Playing
     }
   }
 }
@@ -599,130 +466,95 @@ export retryBuffer = frame {
   left: 0px,
   top: 630px,
   width: 360px,
-  height: 135.53px,
-  fill: color.ui.paper,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.sm}
+  },
+  fill: color.ui.floatingPaper,
   border: color.ui.hair,
   shadow: [
     {
       drop-shadow: {
-        color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
-        offset: point(0px, 2px),
-        blur-radius: 4px,
-        spread: 0px
-      }
-    },
-    {
-      drop-shadow: {
-        color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
-        offset: point(0px, 16px),
-        blur-radius: 36px,
+        color: rgb(32.549%, 21.5686%, 12.9412%, 14%),
+        offset: point(0px, 12px),
+        blur-radius: 32px,
         spread: -8px
       }
     },
     {
       drop-shadow: {
-        color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
-        offset: point(0px, 4px),
-        blur-radius: 12px,
+        color: rgb(30.1961%, 20%, 10.1961%, 7%),
+        offset: point(0px, 2px),
+        blur-radius: 8px,
         spread: -2px
       }
     }
   ],
   corner-radius: metric.radius.lg,
-  overflow: .clip,
+  padding: [17px, 0px],
   children: [videoSubtitlesBufferStalled, bufferProgress, row],
 
-  videoSubtitlesBufferStalled = frame {
-    left: 17px,
-    top: 17px,
+  videoSubtitlesBufferStalled = text {
     width: 326px,
-    height: 20.14px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: 2px,
-      fill: color.ui.ink,
-      contents: "翻译缓冲较慢，可以继续播放或更换引擎。",
-      font-size: metric.size.caption,
-      font-family: metric.family.ui,
-      font-style: "Regular",
-      line-height: 1.23
-    }
+    fill: color.ui.ink,
+    contents: "翻译缓冲较慢，可以继续播放或更换引擎。",
+    font-size: metric.size.md,
+    font-family: metric.family.ui,
+    font-style: "Medium",
+    line-height: metric.leading.label
   }
 
   bufferProgress = frame {
-    left: 17px,
-    top: 45.14px,
     width: 326px,
-    height: 33.39px,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .center,
-        item-gap: metric.space.compact
-      }
-    },
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
     children: [span, progress],
 
-    span = frame {
-      width: 326px,
-      height: 17.39px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1px,
-        fill: color.ui.ink,
-        contents: "已翻译 3 / 10 条字幕",
-        font-size: metric.size.xs,
-        font-family: metric.family.ui,
-        font-style: "Regular",
-        line-height: 1.25
-      }
+    span = text {
+      fill: color.ui.soft,
+      contents: "已翻译 3 / 10 条字幕",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.label
     }
 
     progress = frame {
       width: 326px,
-      height: 6px,
-      fill: color.ui.switchOff,
+      height: metric.space.compact,
+      fill: color.ui.track,
       corner-radius: metric.radius.xs,
       children: progressValue,
 
       progressValue = frame {
         left: 0px,
         top: 0px,
-        width: 97.8px,
-        height: 6px,
-        fill: color.ui.action,
+        width: 30%,
+        height: metric.space.compact,
+        fill: color.ui.accentInk,
         corner-radius: metric.radius.xs
       }
     }
   }
 
   row = frame {
-    left: 17px,
-    top: 88.53px,
     width: 326px,
-    height: .auto,
-    layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-    children: [videoSubtitlesResume, videoSubtitlesChangeEngine, commonRetry],
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    children: [videoSubtitlesChangeEngine, videoSubtitlesResume, commonRetry],
 
-    videoSubtitlesResume = frame : libButtons.smallPrimaryAction {
-      props: {label: "继续播放", size: "xs", variant: "filled"},
-      width: 78px,
-      connections[0].target: libPlaying.Playing
-    }
-
-    videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
-      props: {label: "更换引擎", size: "xs", variant: "default"},
-      width: 78px,
+    videoSubtitlesChangeEngine = frame : libButtons.outlineAction {
+      props: {label: "更换引擎", size: "sm", variant: "default"},
+      width: 105px,
       connections[0].target: libPlayerPanel.PlayerPanel
     }
 
-    commonRetry = frame : libButtons.smallSubtleAction {
-      props: {label: "重试", size: "xs", variant: "subtle"},
-      width: 54px,
+    videoSubtitlesResume = frame : libButtons.lightAction {
+      props: {label: "继续播放", size: "sm", variant: "light"},
+      width: 105px,
+      connections[0].target: libPlaying.Playing
+    }
+
+    commonRetry = frame : libButtons.primaryAction {
+      props: {label: "重试", size: "sm", variant: "filled"},
+      width: 100px,
       connections[0].target: libBuffering.Buffering
     }
   }
@@ -732,125 +564,90 @@ export bufferReady = frame {
   left: 495px,
   top: 630px,
   width: 360px,
-  height: 135.53px,
-  fill: color.ui.paper,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.sm}
+  },
+  fill: color.ui.floatingPaper,
   border: color.ui.hair,
   shadow: [
     {
       drop-shadow: {
-        color: rgb(30.5882%, 23.1373%, 15.2941%, 5.098%),
-        offset: point(0px, 2px),
-        blur-radius: 4px,
-        spread: 0px
-      }
-    },
-    {
-      drop-shadow: {
-        color: rgb(32.549%, 21.5686%, 12.9412%, 18.0392%),
-        offset: point(0px, 16px),
-        blur-radius: 36px,
+        color: rgb(32.549%, 21.5686%, 12.9412%, 14%),
+        offset: point(0px, 12px),
+        blur-radius: 32px,
         spread: -8px
       }
     },
     {
       drop-shadow: {
-        color: rgb(30.1961%, 20%, 10.1961%, 7.8431%),
-        offset: point(0px, 4px),
-        blur-radius: 12px,
+        color: rgb(30.1961%, 20%, 10.1961%, 7%),
+        offset: point(0px, 2px),
+        blur-radius: 8px,
         spread: -2px
       }
     }
   ],
   corner-radius: metric.radius.lg,
-  overflow: .clip,
+  padding: [17px, 0px],
   children: [videoSubtitlesBufferReady, bufferProgress, row],
 
-  videoSubtitlesBufferReady = frame {
-    left: 17px,
-    top: 17px,
+  videoSubtitlesBufferReady = text {
     width: 326px,
-    height: 20.14px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: 2px,
-      fill: color.ui.ink,
-      contents: "接下来的译文已准备好。",
-      font-size: metric.size.caption,
-      font-family: metric.family.ui,
-      font-style: "Regular",
-      line-height: 1.23
-    }
+    fill: color.ui.ink,
+    contents: "接下来的译文已准备好。",
+    font-size: metric.size.md,
+    font-family: metric.family.ui,
+    font-style: "Medium",
+    line-height: metric.leading.label
   }
 
   bufferProgress = frame {
-    left: 17px,
-    top: 45.14px,
     width: 326px,
-    height: 33.39px,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .center,
-        item-gap: metric.space.compact
-      }
-    },
+    layout: {stack: {direction: .column, item-gap: metric.space.xs}},
     children: [span, progress],
 
-    span = frame {
-      width: 326px,
-      height: 17.39px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1px,
-        fill: color.ui.ink,
-        contents: "已翻译 10 / 10 条字幕",
-        font-size: metric.size.xs,
-        font-family: metric.family.ui,
-        font-style: "Regular",
-        line-height: 1.25
-      }
+    span = text {
+      fill: color.ui.soft,
+      contents: "已翻译 10 / 10 条字幕",
+      font-size: metric.size.sm,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.label
     }
 
     progress = frame {
       width: 326px,
-      height: 6px,
-      fill: color.ui.switchOff,
+      height: metric.space.compact,
+      fill: color.ui.track,
       corner-radius: metric.radius.xs,
       children: progressValue,
 
       progressValue = frame {
         left: 0px,
         top: 0px,
-        width: 326px,
-        height: 6px,
-        fill: color.ui.action,
+        width: 100%,
+        height: metric.space.compact,
+        fill: color.ui.accentInk,
         corner-radius: metric.radius.xs
       }
     }
   }
 
   row = frame {
-    left: 17px,
-    top: 88.53px,
     width: 326px,
-    height: .auto,
-    layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-    children: [videoSubtitlesResume, videoSubtitlesChangeEngine],
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    children: [videoSubtitlesChangeEngine, videoSubtitlesResume],
 
-    videoSubtitlesResume = frame : libButtons.smallPrimaryAction {
-      props: {label: "继续播放", size: "xs", variant: "filled"},
-      width: 78px,
-      connections[0].target: libPlaying.Playing
+    videoSubtitlesChangeEngine = frame : libButtons.lightAction {
+      props: {label: "更换引擎", size: "sm", variant: "light"},
+      width: 159px,
+      connections[0].target: libPlayerPanel.PlayerPanel
     }
 
-    videoSubtitlesChangeEngine = frame : libButtons.smallOutlineAction {
-      props: {label: "更换引擎", size: "xs", variant: "default"},
-      width: 78px,
-      connections[0].target: libPlayerPanel.PlayerPanel
+    videoSubtitlesResume = frame : libButtons.primaryAction {
+      props: {label: "继续播放", size: "sm", variant: "filled"},
+      width: 159px,
+      connections[0].target: libPlaying.Playing
     }
   }
 }

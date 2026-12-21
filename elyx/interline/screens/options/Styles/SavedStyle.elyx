@@ -151,8 +151,8 @@ export SavedStyle = frame {
               fill: color.ui.ink,
               contents: "翻译风格",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -168,7 +168,7 @@ export SavedStyle = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "用自然语言控制译文的语气、文风与用词——所选风格在整页、划词与输入翻译中一并生效。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -177,10 +177,8 @@ export SavedStyle = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -228,7 +226,8 @@ export SavedStyle = frame {
                 width: 1044px,
                 height: 85px,
                 layout: {stack: {align-items: .center}},
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: radio,
@@ -249,7 +248,7 @@ export SavedStyle = frame {
                     radioInner = frame : libSwitches.radioOff {}
 
                     radioLabelWrapper = frame {
-                      width: 246px,
+                      width: 254px,
                       height: 51px,
                       layout: {
                         stack: {
@@ -261,7 +260,7 @@ export SavedStyle = frame {
                       children: [stylePlainName, radioDescription],
 
                       stylePlainName = frame {
-                        width: 246px,
+                        width: 254px,
                         height: 20px,
                         children: label,
 
@@ -272,13 +271,13 @@ export SavedStyle = frame {
                           contents: "忠实原文",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
 
                       radioDescription = frame {
-                        width: 246px,
+                        width: 254px,
                         height: 18px,
                         children: label,
 
@@ -306,7 +305,8 @@ export SavedStyle = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -350,7 +350,7 @@ export SavedStyle = frame {
                           contents: "口语自然",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -394,7 +394,8 @@ export SavedStyle = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -438,7 +439,7 @@ export SavedStyle = frame {
                           contents: "学术严谨",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -482,7 +483,8 @@ export SavedStyle = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -503,7 +505,7 @@ export SavedStyle = frame {
                     radioInner = frame : libSwitches.radioOff {}
 
                     radioLabelWrapper = frame {
-                      width: 265.67px,
+                      width: 268px,
                       height: 51px,
                       layout: {
                         stack: {
@@ -515,7 +517,7 @@ export SavedStyle = frame {
                       children: [styleBuiltinTechnical, radioDescription],
 
                       styleBuiltinTechnical = frame {
-                        width: 265.67px,
+                        width: 268px,
                         height: 20px,
                         children: label,
 
@@ -526,13 +528,13 @@ export SavedStyle = frame {
                           contents: "技术文档",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
 
                       radioDescription = frame {
-                        width: 265.67px,
+                        width: 268px,
                         height: 18px,
                         children: label,
 
@@ -570,7 +572,8 @@ export SavedStyle = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                border: color.ui.rule,
+                fill: color.ui.paper,
+                border: color.ui.cardBorder,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, duplicate],
@@ -614,7 +617,7 @@ export SavedStyle = frame {
                           contents: "文学润色",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Regular",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -677,8 +680,8 @@ export SavedStyle = frame {
                 layout: {
                   stack: {align-items: .center, item-gap: metric.space.small}
                 },
-                fill: color.ui.selection,
-                border: color.ui.rule,
+                fill: color.ui.accentLight,
+                border: color.ui.accentInk,
                 corner-radius: metric.radius.md,
                 padding: [0px, 0px, 0px, 17px],
                 children: [radio, row],
@@ -798,8 +801,8 @@ export SavedStyle = frame {
           layout: {stack: {align-items: .center}},
           children: createStyle,
 
-          createStyle = frame : libButtons.lightAction {
-            props: {label: "新建风格", size: "sm", variant: "light"},
+          createStyle = frame : libButtons.primaryAction {
+            props: {label: "新建风格", size: "sm", variant: "filled"},
             width: 94px,
             connections[0].target: libNewStyle.NewStyle
           }
@@ -829,7 +832,7 @@ export SavedStyle = frame {
               contents: "网站专属翻译风格",
               font-size: metric.size.sm,
               font-family: metric.family.ui,
-              font-style: "Medium",
+              font-style: "Semibold",
               line-height: 1.18
             }
           }
@@ -914,7 +917,7 @@ export SavedStyle = frame {
                   contents: "翻译风格",
                   font-size: metric.size.sm,
                   font-family: metric.family.ui,
-                  font-style: "Medium",
+                  font-style: "Semibold",
                   line-height: 1.18
                 }
               }
@@ -991,7 +994,7 @@ export SavedStyle = frame {
                       contents: "专家模式",
                       font-size: metric.size.sm,
                       font-family: metric.family.ui,
-                      font-style: "Regular",
+                      font-style: "Semibold",
                       line-height: 1.18
                     }
                   }

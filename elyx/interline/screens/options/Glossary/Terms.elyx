@@ -153,8 +153,8 @@ export Terms = frame {
               fill: color.ui.ink,
               contents: "术语表",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -170,7 +170,7 @@ export Terms = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "为术语指定译法。只有在原文中匹配到的条目才会加入 AI 提示词，未使用的条目不增加 token 用量。每个术语集可限定适用网站，匹配方式与网站规则相同。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -179,10 +179,8 @@ export Terms = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -227,7 +225,7 @@ export Terms = frame {
                 contents: "术语集名称",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -456,7 +454,7 @@ export Terms = frame {
                           contents: "术语集名称",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Medium",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -750,6 +748,7 @@ export Terms = frame {
                                 width: 1010px,
                                 height: 46.2px,
                                 layout: {stack: {align-items: .center}},
+                                fill: color.ui.paper,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTh, tableTh2, tableTh3],
 

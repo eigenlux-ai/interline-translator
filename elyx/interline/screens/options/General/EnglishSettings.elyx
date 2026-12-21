@@ -1,12 +1,13 @@
-import "controls/segments.elyx" as libSegments
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "controls/segments.elyx" as libSegments
 import "screens/options/General.elyx" as libGeneral
+import "blocks/style-preview.elyx" as libStylePreview
 import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
 import "resources/assets/modelStatus.svg" as artModelStatus
-import "blocks/style-preview.elyx" as libStylePreview
 import "screens/options/General/EnglishInputLanguages.elyx" as libEnglishInputLanguages
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
 import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
@@ -142,7 +143,7 @@ export EnglishSettings = frame {
               fill: color.ui.ink,
               contents: "General",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -159,7 +160,7 @@ export EnglishSettings = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "Choose your languages, default translation engine, and display preferences.",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -168,10 +169,8 @@ export EnglishSettings = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -235,7 +234,7 @@ export EnglishSettings = frame {
                     top: 1.5px,
                     fill: color.ui.ink,
                     contents: "Translation",
-                    font-size: metric.size.md,
+                    font-size: metric.size.lg,
                     font-family: metric.family.latin,
                     font-style: "Bold",
                     line-height: 1.19
@@ -683,8 +682,8 @@ export EnglishSettings = frame {
                       inputBoxTranslation = frame {
                         left: 0px,
                         top: 1.5px,
-                        width: 159.41px,
-                        height: 19px,
+                        width: 182px,
+                        height: 21px,
                         children: label,
 
                         label = text {
@@ -692,7 +691,7 @@ export EnglishSettings = frame {
                           top: 0px,
                           fill: color.ui.ink,
                           contents: "Input-box translation",
-                          font-size: metric.size.md,
+                          font-size: metric.size.lg,
                           font-family: metric.family.latin,
                           font-style: "Bold",
                           line-height: 1.19
@@ -1005,7 +1004,7 @@ export EnglishSettings = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "On-device language detection",
-                      font-size: metric.size.md,
+                      font-size: metric.size.lg,
                       font-family: metric.family.latin,
                       font-style: "Bold",
                       line-height: 1.19
@@ -1060,7 +1059,7 @@ export EnglishSettings = frame {
             width: 493.66px,
             height: 1052.78px,
             layout: {stack: {direction: .column, align-items: .center}},
-            fill: color.ui.reading,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             padding: [metric.space.xl, 0px, 0px],
             children: section,
@@ -1112,9 +1111,9 @@ export EnglishSettings = frame {
                         top: 1.5px,
                         fill: color.ui.ink,
                         contents: "Translation appearance",
-                        font-size: metric.size.sm,
+                        font-size: metric.size.md,
                         font-family: metric.family.latin,
-                        font-style: "Medium",
+                        font-style: "Bold",
                         line-height: 1.18
                       }
                     }
@@ -1238,9 +1237,9 @@ export EnglishSettings = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "Translation typeface",
-                      font-size: metric.size.sm,
+                      font-size: metric.size.md,
                       font-family: metric.family.latin,
-                      font-style: "Medium",
+                      font-style: "Bold",
                       line-height: 1.18
                     }
                   }
@@ -1270,9 +1269,9 @@ export EnglishSettings = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "Display",
-                      font-size: metric.size.sm,
+                      font-size: metric.size.md,
                       font-family: metric.family.latin,
-                      font-style: "Medium",
+                      font-style: "Bold",
                       line-height: 1.18
                     }
                   }
@@ -1383,9 +1382,9 @@ export EnglishSettings = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "Appearance",
-                      font-size: metric.size.sm,
+                      font-size: metric.size.md,
                       font-family: metric.family.latin,
-                      font-style: "Medium",
+                      font-style: "Bold",
                       line-height: 1.18
                     }
                   }

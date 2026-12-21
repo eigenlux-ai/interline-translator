@@ -1,17 +1,12 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
-import "controls/buttons.elyx" as libButtons
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
-import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "resources/assets/archive.svg" as artArchive
+import "controls/buttons.elyx" as libButtons
+import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "resources/assets/checkCircle.svg" as artCheckCircle
+import "blocks/mobile-header.elyx" as libMobileHeader
+import "screens/mobile/drawers/ResetDoneMobileDrawer.elyx" as libResetDoneMobileDrawer
 
 export ResetDoneMobile = frame {
   left: 0px,
@@ -20,98 +15,27 @@ export ResetDoneMobile = frame {
   height: 844px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libResetDoneMobileDrawer.ResetDoneMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      overflow: .scroll,
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        left: -481.5px,
-        top: 4px,
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        left: -397.5px,
-        top: 4px,
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        left: -285.5px,
-        top: 4px,
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItem {
-        left: -173.5px,
-        top: 4px,
-        connections[0].target: libGlossaryMobile.GlossaryMobile
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        left: -75.5px,
-        top: 4px,
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItem {
-        left: 26.06px,
-        top: 4px,
-        connections[0].target: libSitesMobile.SitesMobile
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        left: 110.06px,
-        top: 4px,
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItemActive {
-        left: 194.06px,
-        top: 4px
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        left: 278.06px,
-        top: 4px,
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    title {
+      contents: "备份与重置"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 504.99px,
+    height: 450.99px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -119,88 +43,48 @@ export ResetDoneMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 454.99px,
+      height: 408.99px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 70px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 36px,
+        children: [label, label2],
 
-        groupLayer = frame {
-          width: 326px,
-          height: 70px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "将设置导出为 JSON 文件，默认不包含 API 密钥、自定义",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
 
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "备份与重置",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 36px,
-            children: [label, label2],
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "将设置导出为 JSON 文件，默认不包含 API 密钥、自定义请",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-
-            label2 = text {
-              left: 0px,
-              top: 20px,
-              fill: color.ui.soft,
-              contents: "求头和引擎地址中的查询参数；也可从文件恢复设置。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label2 = text {
+          left: 0px,
+          top: 20px,
+          fill: color.ui.soft,
+          contents: "请求头和引擎地址中的查询参数；也可从文件恢复设置。",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -223,63 +107,94 @@ export ResetDoneMobile = frame {
 
           row = frame {
             width: 326px,
-            height: 134px,
-            layout: {stack: {direction: .column, item-gap: metric.space.md}},
+            height: 82px,
             children: [row, backupReset],
 
             row = frame {
+              left: 0px,
+              top: 0px,
               width: 326px,
               height: 82px,
               children: [backupExport, backupExportKeys, backupImport],
 
-              backupExport = frame : libButtons.lightAction {
-                props: {label: "导出配置", size: "sm", variant: "light"},
+              backupExport = frame {
                 left: 0px,
-                top: 0px,
-                width: 94px
+                top: -4px,
+                width: 158px,
+                height: metric.control.mobileNavItem,
+                layout: {stack: {align-items: .center}},
+                children: action,
+
+                action = frame : libButtons.primaryAction {
+                  props: {label: "导出配置", size: "sm", variant: "filled"},
+                  width: 158px
+                }
               }
 
-              backupExportKeys = frame : libButtons.subtleAction {
-                props: {
-                  label: "包含凭据导出",
-                  size: "sm",
-                  variant: "subtle"
-                },
-                left: 104px,
-                top: 0px,
-                width: 122px
+              backupExportKeys = frame {
+                left: 168px,
+                top: -4px,
+                width: 158px,
+                height: metric.control.mobileNavItem,
+                layout: {stack: {align-items: .center}},
+                children: action,
+
+                action = frame : libButtons.subtleAction {
+                  props: {
+                    label: "包含凭据导出",
+                    size: "sm",
+                    variant: "subtle"
+                  },
+                  width: 158px
+                }
               }
 
-              backupImport = frame : libButtons.outlineAction {
-                props: {label: "导入配置", size: "sm", variant: "default"},
+              backupImport = frame {
                 left: 0px,
-                top: 46px,
-                width: 94px
+                top: 42px,
+                width: 158px,
+                height: metric.control.mobileNavItem,
+                layout: {stack: {align-items: .center}},
+                children: action,
+
+                action = frame : libButtons.outlineAction {
+                  props: {label: "导入配置", size: "sm", variant: "default"},
+                  width: 158px
+                }
               }
             }
 
-            backupReset = frame : libButtons.subtleAction {
-              props: {
-                danger: .true,
-                label: "恢复默认设置",
-                size: "sm",
-                variant: "subtle"
-              },
-              width: 122px
+            backupReset = frame {
+              left: 168px,
+              top: 42px,
+              width: 158px,
+              height: metric.control.mobileNavItem,
+              layout: {stack: {align-items: .center}},
+              children: action,
+
+              action = frame : libButtons.subtleAction {
+                props: {
+                  danger: .true,
+                  label: "恢复默认设置",
+                  size: "sm",
+                  variant: "subtle"
+                },
+                width: 158px
+              }
             }
           }
 
           dropzone = frame {
             width: 326px,
-            height: 130.3px,
-            fill: color.ui.paper,
-            border: {color: color.ui.border, dash: [4px, 3px]},
+            height: 182.3px,
+            fill: color.ui.reading,
+            border: {color: color.ui.border, dash: [6px, 4px]},
             corner-radius: metric.radius.panel,
             children: stack,
 
             stack = frame {
               left: 17px,
-              top: 17px,
+              top: 43px,
               width: 292px,
               height: 96.3px,
               layout: {
@@ -294,12 +209,12 @@ export ResetDoneMobile = frame {
               glyph = asset {
                 width: 24px,
                 height: 24px,
-                fill: color.ui.soft,
+                fill: color.ui.accentInk,
                 contents: artArchive
               }
 
               description = frame {
-                width: 199.5px,
+                width: 204px,
                 height: 20.3px,
                 children: label,
 
@@ -321,10 +236,10 @@ export ResetDoneMobile = frame {
                 children: [label, label2],
 
                 label = text {
-                  left: 34.72px,
+                  left: 64px,
                   top: 2px,
                   fill: color.ui.soft,
-                  contents: "支持从旧版本或其他设备导出的 interline-",
+                  contents: "支持从旧版本或其他设备导出的 ",
                   font-size: metric.size.xs,
                   font-family: metric.family.ui,
                   font-style: "Regular",
@@ -332,10 +247,10 @@ export ResetDoneMobile = frame {
                 }
 
                 label2 = text {
-                  left: 108.84px,
+                  left: 84px,
                   top: 20px,
                   fill: color.ui.soft,
-                  contents: "config.json。",
+                  contents: "interline-config.json。",
                   font-size: metric.size.xs,
                   font-family: metric.family.ui,
                   font-style: "Regular",
@@ -410,7 +325,7 @@ export ResetDoneMobile = frame {
   }
 
   footer = frame : libNavigationMobile.signature {
-    left: 275.91px,
-    top: 695.39px
+    left: 278.91px,
+    top: 538.99px
   }
 }

@@ -1,51 +1,181 @@
+import "resources/assets/gear.svg" as artGear
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
+import "blocks/style-preview.elyx" as libStylePreview
+import "resources/assets/infoCircle.svg" as artInfo
 
+@variants(original, translated)
 export bilingual = frame {
   left: 0px,
   top: 0px,
   width: 1008px,
-  height: 80.78px,
-  layout: {stack: {direction: .column, align-items: .center, item-gap: 3px}},
-  padding: [3px, 0px, 0px],
+  height: 80px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: metric.space.tiny
+    }
+  },
   children: [line, line2],
 
   line = frame {
-    width: 318.66px,
-    height: 35.89px,
+    height: 38px,
+    layout: {stack: {align-items: .center}},
     fill: color.ui.caption,
-    corner-radius: metric.radius.xs,
+    corner-radius: metric.radius.sm,
+    padding: [0px, metric.space.sm],
     children: label,
 
     label = text {
-      left: 8px,
-      top: 4px,
       fill: color.ui.onAction,
       contents: "A small step opens a new world.",
-      font-size: metric.size.subtitle,
+      font-size: metric.size.xl,
       font-family: metric.family.latin,
       font-style: "Regular",
-      line-height: 1.18,
-      letter-spacing: -2.3%
+      line-height: 1.18
     }
   }
 
   line2 = frame {
-    width: 324px,
-    height: 35.89px,
+    height: 38px,
+    layout: {stack: {align-items: .center}},
     fill: color.ui.caption,
-    corner-radius: metric.radius.xs,
+    corner-radius: metric.radius.sm,
+    padding: [0px, metric.space.sm],
     children: label,
 
     label = text {
-      left: 8px,
-      top: 4px,
       fill: color.ui.onAction,
       contents: "迈出一小步，发现全新的世界。",
       font-size: metric.size.subtitle,
       font-family: metric.family.ui,
-      font-style: "Regular",
+      font-style: "Medium",
       line-height: 1.18
+    }
+  }
+}
+
+export original = frame : bilingual {
+  left: 0px,
+  top: 160px,
+  height: 38px,
+  overrides: [remove(bilingual.line2)]
+}
+
+export translated = frame : bilingual {
+  left: 0px,
+  top: 280px,
+  height: 38px,
+  overrides: [remove(bilingual.line)]
+}
+
+export captionStatus = frame {
+  left: 0px,
+  top: 400px,
+  width: 1008px,
+  height: 38px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  children: line,
+
+  line = frame {
+    height: 38px,
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    fill: color.ui.caption,
+    corner-radius: metric.radius.sm,
+    padding: [0px, metric.space.sm],
+    children: [statusIcon, label],
+
+    statusIcon = asset {
+      width: 18px,
+      height: 18px,
+      fill: color.ui.sealFace,
+      contents: artInfo
+    }
+
+    label = text {
+      fill: color.ui.onAction,
+      contents: "没有可用字幕",
+      font-size: metric.size.md,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.label
+    }
+  }
+}
+
+// Keep the sun clear of the open player controls on the right.
+export playerStage = frame : libStylePreview.subtitleStage {
+  left: 1320px,
+  top: 0px,
+  width: 1120px,
+  height: 720px,
+  corner-radius: 0px,
+  fill[2].radial-gradient.from: [58%, 29%],
+  fill[2].radial-gradient.to: [58%, -21%],
+
+  sun {
+    left: 606px,
+    top: 165px,
+    width: 88px,
+    height: 88px
+  }
+
+  easternRidge {
+    top: 37%,
+    height: 121%
+  }
+
+  westernRidge {
+    top: 30%,
+    height: 124%
+  }
+
+  foreground {
+    top: 54%,
+    height: 148%
+  }
+}
+
+// The stage keeps both controls in reach while the caption track changes.
+export playerTools = frame {
+  left: 0px,
+  top: 540px,
+  layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+  children: [toggleCaptions, captions],
+
+  toggleCaptions = frame {
+    width: metric.control.height,
+    height: metric.control.height,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.ui.action,
+    corner-radius: metric.radius.md,
+    children: label,
+
+    label = text {
+      fill: color.ui.onAction,
+      contents: "CC",
+      font-size: metric.size.caption,
+      font-family: metric.family.latin,
+      font-style: "Bold",
+      line-height: metric.leading.heading
+    }
+  }
+
+  captions = frame {
+    width: metric.control.height,
+    height: metric.control.height,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.ui.caption,
+    corner-radius: metric.radius.md,
+    children: glyph,
+
+    glyph = asset {
+      width: 18px,
+      height: 18px,
+      fill: color.ui.onAction,
+      contents: artGear
     }
   }
 }

@@ -1,0 +1,84 @@
+import "blocks/navigation-mobile.elyx" as libNavigationMobile
+import "tokens/colors.elyx" as color
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+
+export EngineDraftMobileDrawer = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 844px,
+  fill: color.ui.paper,
+  overflow: .clip,
+  children: [origin, scrim, panel],
+
+  origin = frame : libEngineDraftMobile.EngineDraftMobile {
+    left: 0px,
+    top: 0px
+  }
+
+  scrim = frame : libNavigationMobile.drawerScrim {
+    left: 312px,
+    top: 0px,
+    connections[0].label: "关闭菜单",
+    connections[0].target: libEngineDraftMobile.EngineDraftMobile
+  }
+
+  panel = frame : libNavigationMobile.drawerPanel {
+    left: 0px,
+    top: 0px,
+
+    items {
+      about {
+        connections[0].target: libAboutMobile.AboutMobile
+      }
+
+      backup {
+        connections[0].target: libBackupMobile.BackupMobile
+      }
+
+      cache {
+        connections[0].target: libCacheMobile.CacheMobile
+      }
+
+      sites {
+        connections[0].target: libSitesMobile.SitesMobile
+      }
+
+      @with-variant(libNavigationMobile.drawerItemActive)
+      providers {
+        connections[0].target: libEngineDraftMobile.EngineDraftMobile
+      }
+
+      glossary {
+        connections[0].target: libGlossaryMobile.GlossaryMobile
+      }
+
+      styles {
+        connections[0].target: libStylesMobile.StylesMobile
+      }
+
+      subtitles {
+        connections[0].target: libSubtitlesMobile.SubtitlesMobile
+      }
+
+      general {
+        connections[0].target: libGeneralMobile.GeneralMobile
+      }
+    }
+
+    header {
+      close {
+        connections[0].target: libEngineDraftMobile.EngineDraftMobile,
+        connections[0].label: "关闭菜单"
+      }
+    }
+  }
+}

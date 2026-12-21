@@ -10,49 +10,67 @@ export Languages = frame {
   height: 1175px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [instance, popoverDropdown],
+  children: [instance, triggerFocus, popoverDropdown],
 
   instance = frame : libGeneral.General {
     left: 0px,
     top: 0px
   }
 
+  triggerFocus = frame {
+    left: 325px,
+    top: 215.1px,
+    width: 251.16px,
+    height: metric.control.height,
+    border: {color: color.ui.focus, width: 2px, position: .center},
+    corner-radius: metric.radius.sm,
+    connections: {target: libGeneral.General}
+  }
+
   popoverDropdown = frame {
     left: 325px,
     top: 259.09px,
     width: 251.16px,
-    height: 230px,
-    fill: color.ui.control,
-    border: color.ui.muted,
-    corner-radius: metric.radius.sm,
+    height: 212.2px,
+    fill: color.ui.raised,
+    border: color.ui.hairStrong,
+    shadow: {
+      drop-shadow: {
+        color: opacity(color.primary.black, 16%),
+        offset: point(0px, 6px),
+        blur-radius: 18px,
+        spread: -4px
+      }
+    },
+    corner-radius: metric.radius.md,
     children: selectOptions,
 
     selectOptions = frame {
       left: 5px,
       top: 5px,
       width: 245.16px,
-      height: 220px,
+      height: 202.2px,
       children: groupLayer,
 
       groupLayer = frame {
         left: 0px,
         top: 0px,
         width: 245.16px,
-        height: 220px,
+        height: 202.2px,
         layout: {stack: {align-items: .center}},
         overflow: .clip,
         children: groupLayer,
 
         groupLayer = frame {
           width: 245.16px,
-          height: 220px,
+          height: 202.2px,
           layout: {stack: {direction: .column, align-items: .center}},
           overflow: .clip,
           children: scrollArea,
 
           scrollArea = frame {
             width: 245.16px,
-            height: 220px,
+            height: 202.2px,
             overflow: .scroll,
             children: scrollAreaViewport,
 
@@ -60,7 +78,7 @@ export Languages = frame {
               left: 0px,
               top: 0px,
               width: 245.16px,
-              height: 220px,
+              height: 202.2px,
               children: scrollAreaContent,
 
               scrollAreaContent = frame {
@@ -91,6 +109,8 @@ export Languages = frame {
                   layout: {
                     stack: {align-items: .center, item-gap: metric.space.xs}
                   },
+                  fill: color.ui.accentLight,
+                  corner-radius: metric.radius.sm,
                   padding: [0px, 0px, 0px, metric.space.small],
                   connections: {target: libGeneral.General},
                   children: [glyph, span],
@@ -98,7 +118,7 @@ export Languages = frame {
                   glyph = asset {
                     width: 11.2px,
                     height: 11.2px,
-                    fill: color.ui.ink,
+                    fill: color.ui.accentInk,
                     contents: artSelectedCheck
                   }
 
@@ -110,7 +130,7 @@ export Languages = frame {
                     label = text {
                       left: 0px,
                       top: 2.5px,
-                      fill: color.ui.ink,
+                      fill: color.ui.accentInk,
                       contents: "自动检测",
                       font-size: metric.size.sm,
                       font-family: metric.family.ui,

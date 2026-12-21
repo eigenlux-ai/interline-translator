@@ -16,9 +16,9 @@ export removeGlossary = frame {
   left: 0px,
   top: 0px,
   width: 240px,
-  height: 102.59px,
+  height: 118.59px,
   fill: color.ui.control,
-  border: color.ui.muted,
+  border: color.ui.hairStrong,
   shadow: [
     {
       drop-shadow: {
@@ -45,19 +45,19 @@ export removeGlossary = frame {
       }
     }
   ],
-  corner-radius: metric.radius.sm,
+  corner-radius: metric.radius.panel,
   children: [stack, popoverArrow],
 
   stack = frame {
     left: 17px,
     top: 13px,
     width: 206px,
-    height: 76.59px,
+    height: 92.59px,
     layout: {
       stack: {
         direction: .column,
         align-items: .center,
-        item-gap: metric.space.small
+        item-gap: metric.space.md
       }
     },
     children: [description, row],
@@ -93,36 +93,42 @@ export removeGlossary = frame {
     row = frame {
       width: 206px,
       height: .auto,
-      layout: {stack: {align-items: .center, item-gap: metric.space.small}},
-      padding: [0px, 0px, 0px, 62px],
+      layout: {
+        stack: {
+          justify-content: .end,
+          align-items: .center,
+          item-gap: metric.space.small
+        }
+      },
       children: [cancel, deleteSet],
 
-      cancel = frame : libButtons.compactOutlineAction {
-        props: {label: "取消", size: "compact-sm", variant: "default"},
-        width: 46px,
+      cancel = frame : libButtons.outlineAction {
+        props: {label: "取消", size: "sm", variant: "default"},
+        width: 66px,
         connections[0].target: libTerms.Terms
       }
 
-      deleteSet = frame : libButtons.compactDestructiveAction {
+      deleteSet = frame : libButtons.destructiveAction {
         props: {
           danger: .true,
           label: "删除术语集",
-          size: "compact-sm",
+          size: "sm",
           variant: "filled"
         },
-        width: 88px,
+        width: 108px,
         connections[0].target: libGlossary.Glossary
       }
     }
   }
 
   popoverArrow = frame {
-    left: 225.55px,
-    top: -3.95px,
+    left: 180px,
+    top: -4px,
     width: 9.9px,
     height: 9.9px,
+    transform: [0.7071, -0.7071, 0, 0.7071, 0.7071, 0],
     fill: color.ui.control,
-    border: {color: color.ui.muted, sides: [.top, .left]}
+    border: {color: color.ui.hairStrong, sides: [.top, .left]}
   }
 }
 
@@ -130,15 +136,15 @@ export includeCredentials = frame : removeGlossary {
   left: 396px,
   top: 0px,
   width: 280px,
-  height: 143.19px,
+  height: 159.19px,
 
   popoverArrow {
-    left: 4.55px
+    left: 55px
   }
 
   stack {
     width: 246px,
-    height: 117.19px,
+    height: 133.19px,
 
     row {
       overrides: [
@@ -153,8 +159,7 @@ export includeCredentials = frame : removeGlossary {
         connections[0].target: libBackup.Backup
       }
 
-      width: 246px,
-      padding-left: 60px
+      width: 246px
     }
 
     description {
@@ -202,14 +207,14 @@ export includeCredentials = frame : removeGlossary {
     line-height: 1.18
   }
 
-  includeCredentialsBackupExportKeysConfirm3 = frame : libButtons.compactDestructiveAction {
+  includeCredentialsBackupExportKeysConfirm3 = frame : libButtons.destructiveAction {
     props: {
       danger: .true,
       label: "确认包含凭据导出",
-      size: "compact-sm",
+      size: "sm",
       variant: "filled"
     },
-    width: 130px
+    width: 150px
   }
 }
 
@@ -217,15 +222,15 @@ export resetPreferences = frame : removeGlossary {
   left: 0px,
   top: 246px,
   width: 280px,
-  height: 122.89px,
+  height: 138.89px,
 
   popoverArrow {
-    left: 265.55px
+    left: 214px
   }
 
   stack {
     width: 246px,
-    height: 96.89px,
+    height: 112.89px,
 
     row {
       overrides: [
@@ -240,8 +245,7 @@ export resetPreferences = frame : removeGlossary {
         connections[0].target: libBackup.Backup
       }
 
-      width: 246px,
-      padding-left: 88px
+      width: 246px
     }
 
     description {
@@ -277,14 +281,14 @@ export resetPreferences = frame : removeGlossary {
     line-height: 1.18
   }
 
-  resetPreferencesBackupResetConfirm2 = frame : libButtons.compactDestructiveAction {
+  resetPreferencesBackupResetConfirm2 = frame : libButtons.destructiveAction {
     props: {
       danger: .true,
       label: "确认恢复默认",
-      size: "compact-sm",
+      size: "sm",
       variant: "filled"
     },
-    width: 102px,
+    width: 122px,
     connections[0].label: "恢复成功",
     connections[0].target: libResetDone.ResetDone,
     connections[1].label: "保存失败",
@@ -295,6 +299,10 @@ export resetPreferences = frame : removeGlossary {
 export removeCache = frame : removeGlossary {
   left: 396px,
   top: 246px,
+
+  popoverArrow {
+    left: 172px
+  }
 
   stack {
     row {
@@ -309,8 +317,6 @@ export removeCache = frame : removeGlossary {
       cancel {
         connections[0].target: libCached.Cached
       }
-
-      padding-left: metric.space.wide
     }
 
     description {
@@ -325,14 +331,14 @@ export removeCache = frame : removeGlossary {
     }
   }
 
-  removeCacheCacheClearAll1 = frame : libButtons.compactDestructiveAction {
+  removeCacheCacheClearAll1 = frame : libButtons.destructiveAction {
     props: {
       danger: .true,
       label: "清除全部缓存",
-      size: "compact-sm",
+      size: "sm",
       variant: "filled"
     },
-    width: 102px,
+    width: 122px,
     connections[0].target: libCache.Cache
   }
 }
@@ -340,6 +346,10 @@ export removeCache = frame : removeGlossary {
 export removeStyle = frame : removeGlossary {
   left: 0px,
   top: 492px,
+
+  popoverArrow {
+    left: 212px
+  }
 
   stack {
     row {
@@ -354,8 +364,6 @@ export removeStyle = frame : removeGlossary {
       cancel {
         connections[0].target: libSavedStyle.SavedStyle
       }
-
-      padding-left: 104px
     }
 
     description {
@@ -370,14 +378,9 @@ export removeStyle = frame : removeGlossary {
     }
   }
 
-  removeStyleStylesDelete1 = frame : libButtons.compactDestructiveAction {
-    props: {
-      danger: .true,
-      label: "删除",
-      size: "compact-sm",
-      variant: "filled"
-    },
-    width: 46px,
+  removeStyleStylesDelete1 = frame : libButtons.destructiveAction {
+    props: {danger: .true, label: "删除", size: "sm", variant: "filled"},
+    width: 66px,
     connections[0].target: libStyles.Styles
   }
 }

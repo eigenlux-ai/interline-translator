@@ -1,5 +1,7 @@
 import "tokens/metrics.elyx" as metric
 import "tokens/colors.elyx" as color
+import "resources/assets/icon.png" as artwork
+import "resources/assets/externalLink.svg" as externalLink
 import "screens/reading/Reading.elyx" as libReading
 import "screens/reading/Bilingual.elyx" as libBilingual
 import "screens/reading/QuickSettingsActive.elyx" as libQuickSettingsActive
@@ -129,40 +131,65 @@ import "screens/options/Cache/TabletCache.elyx" as libTabletCache
 import "screens/options/Backup/TabletBackup.elyx" as libTabletBackup
 import "screens/options/About/TabletAbout.elyx" as libTabletAbout
 import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/LanguageMenuMobile.elyx" as libLanguageMenuMobile
+import "screens/mobile/drawers/GeneralMobileDrawer.elyx" as libGeneralMobileDrawer
 import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
 import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
-import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
-import "screens/mobile/ResetPromptMobile.elyx" as libResetPromptMobile
-import "screens/mobile/ResetDoneMobile.elyx" as libResetDoneMobile
 import "screens/mobile/CacheDraftMobile.elyx" as libCacheDraftMobile
 import "screens/mobile/CacheSavedMobile.elyx" as libCacheSavedMobile
-import "screens/mobile/SiteRuleMobile.elyx" as libSiteRuleMobile
+import "screens/mobile/drawers/CacheSavedMobileDrawer.elyx" as libCacheSavedMobileDrawer
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/CreateStyleMobile.elyx" as libCreateStyleMobile
+import "screens/mobile/drawers/StylesMobileDrawer.elyx" as libStylesMobileDrawer
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/GlossaryPresetsMobile.elyx" as libGlossaryPresetsMobile
+import "screens/mobile/TermsMobile.elyx" as libTermsMobile
+import "screens/mobile/drawers/TermsMobileDrawer.elyx" as libTermsMobileDrawer
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
 import "screens/mobile/EnginePickerMobile.elyx" as libEnginePickerMobile
 import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
 import "screens/mobile/ParametersMobile.elyx" as libParametersMobile
-import "screens/mobile/GlossaryPresetsMobile.elyx" as libGlossaryPresetsMobile
-import "screens/mobile/TermsMobile.elyx" as libTermsMobile
-import "screens/mobile/CreateStyleMobile.elyx" as libCreateStyleMobile
+import "screens/mobile/drawers/ParametersMobileDrawer.elyx" as libParametersMobileDrawer
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/SiteRuleMobile.elyx" as libSiteRuleMobile
+import "screens/mobile/drawers/SiteRuleMobileDrawer.elyx" as libSiteRuleMobileDrawer
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/ResetPromptMobile.elyx" as libResetPromptMobile
+import "screens/mobile/ResetDoneMobile.elyx" as libResetDoneMobile
+import "screens/mobile/drawers/ResetDoneMobileDrawer.elyx" as libResetDoneMobileDrawer
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
+import "screens/mobile/drawers/OpenLicenseMobileDrawer.elyx" as libOpenLicenseMobileDrawer
+import "screens/mobile/drawers/AboutMobileDrawer.elyx" as libAboutMobileDrawer
+import "screens/mobile/drawers/BackupMobileDrawer.elyx" as libBackupMobileDrawer
+import "screens/mobile/drawers/SitesMobileDrawer.elyx" as libSitesMobileDrawer
+import "screens/mobile/drawers/EngineDraftMobileDrawer.elyx" as libEngineDraftMobileDrawer
+import "screens/mobile/drawers/ProvidersMobileDrawer.elyx" as libProvidersMobileDrawer
+import "screens/mobile/drawers/GlossaryMobileDrawer.elyx" as libGlossaryMobileDrawer
+import "screens/mobile/drawers/CacheDraftMobileDrawer.elyx" as libCacheDraftMobileDrawer
+import "screens/mobile/drawers/CacheMobileDrawer.elyx" as libCacheMobileDrawer
 import "screens/mobile/RequestsMobile.elyx" as libRequestsMobile
-import "screens/mobile/LanguageMenuMobile.elyx" as libLanguageMenuMobile
+import "screens/mobile/drawers/RequestsMobileDrawer.elyx" as libRequestsMobileDrawer
+import "screens/mobile/drawers/SubtitlesMobileDrawer.elyx" as libSubtitlesMobileDrawer
 import "DesignSystem.elyx" as design
 
 export directory = frame {
   left: 0px,
   top: 0px,
   width: 4720px,
-  height: 2016px,
+  height: 2114px,
   fill: color.ui.raised,
+  border: color.ui.rule,
   corner-radius: metric.radius.lg,
   children: [
     brand,
     count,
+    headerRule,
+    videoRule,
+    settingsRule,
+    enginesRule,
+    tabletRule,
+    mobileRule,
     section0x0,
     openReading,
     openLauncher,
@@ -332,27 +359,115 @@ export directory = frame {
     openResetPromptMobile,
     openResetDoneMobile,
     openOpenLicenseMobile,
+    section4x3,
+    openGeneralMobileDrawer,
+    openSubtitlesMobileDrawer,
+    openStylesMobileDrawer,
+    openGlossaryMobileDrawer,
+    openProvidersMobileDrawer,
+    openSitesMobileDrawer,
+    openCacheMobileDrawer,
+    openBackupMobileDrawer,
+    openAboutMobileDrawer,
+    section5x2,
+    openRequestsMobileDrawer,
+    openTermsMobileDrawer,
+    openEngineDraftMobileDrawer,
+    openParametersMobileDrawer,
+    openSiteRuleMobileDrawer,
+    openCacheDraftMobileDrawer,
+    openCacheSavedMobileDrawer,
+    openResetDoneMobileDrawer,
+    openOpenLicenseMobileDrawer,
     designSystem
   ],
 
-  brand = text {
+  brand = frame {
     left: 64px,
     top: 46px,
-    fill: color.ui.ink,
-    contents: "行间  Interline",
-    font-size: 66,
-    font-family: metric.family.ui,
-    font-style: "Semibold"
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.lg}},
+    children: [logo, title],
+
+    logo = asset {
+      width: 76px,
+      height: 76px,
+      contents: artwork
+    }
+
+    title = text {
+      fill: color.ui.ink,
+      subrange: {
+        range: [0, 2],
+        font-size: 68,
+        font-family: metric.family.song,
+        font-style: "Regular",
+        fill: color.ui.accentInk
+      },
+      contents: "行间  Interline",
+      font-size: 60,
+      font-family: metric.family.brand,
+      font-style: "Bold"
+    }
   }
 
   count = text {
-    left: 4130px,
-    top: 70px,
+    top: 61px,
+    right: 64px,
     fill: color.ui.soft,
-    contents: "151 个页面与状态",
+    contents: "169 个页面与状态",
     font-size: 40,
     font-family: metric.family.ui,
     font-style: "Regular"
+  }
+
+  headerRule = frame {
+    left: 64px,
+    top: 156px,
+    width: 4592px,
+    height: metric.space.hair,
+    fill: color.ui.hairStrong
+  }
+
+  videoRule = frame {
+    left: 798px,
+    top: 196px,
+    width: metric.space.hair,
+    height: 1858px,
+    fill: color.ui.rule
+  }
+
+  settingsRule = frame {
+    left: 1566px,
+    top: 196px,
+    width: metric.space.hair,
+    height: 1858px,
+    fill: color.ui.rule
+  }
+
+  enginesRule = frame {
+    left: 2334px,
+    top: 196px,
+    width: metric.space.hair,
+    height: 1858px,
+    fill: color.ui.rule
+  }
+
+  tabletRule = frame {
+    left: 3102px,
+    top: 196px,
+    width: metric.space.hair,
+    height: 1858px,
+    fill: color.ui.rule
+  }
+
+  mobileRule = frame {
+    left: 3870px,
+    top: 196px,
+    width: metric.space.hair,
+    height: 1858px,
+    fill: color.ui.rule
   }
 
   section0x0 = text {
@@ -360,7 +475,7 @@ export directory = frame {
     top: 188px,
     fill: color.ui.accentInk,
     contents: "阅读与翻译",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
@@ -576,17 +691,17 @@ export directory = frame {
 
   section0x1 = text {
     left: 64px,
-    top: 831px,
+    top: 845px,
     fill: color.ui.accentInk,
     contents: "划词与注释",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openSelected = frame {
     left: 64px,
-    top: 897px,
+    top: 911px,
     width: 732px,
     height: 49px,
     connections: {target: libSelected.Selected},
@@ -605,7 +720,7 @@ export directory = frame {
 
   openSelectionCard = frame {
     left: 64px,
-    top: 946px,
+    top: 960px,
     width: 732px,
     height: 49px,
     connections: {target: libSelectionCard.SelectionCard},
@@ -624,7 +739,7 @@ export directory = frame {
 
   openSelectionLoading = frame {
     left: 64px,
-    top: 995px,
+    top: 1009px,
     width: 732px,
     height: 49px,
     connections: {target: libSelectionLoading.SelectionLoading},
@@ -643,7 +758,7 @@ export directory = frame {
 
   openSelectionError = frame {
     left: 64px,
-    top: 1044px,
+    top: 1058px,
     width: 732px,
     height: 49px,
     connections: {target: libSelectionError.SelectionError},
@@ -662,7 +777,7 @@ export directory = frame {
 
   openPinned = frame {
     left: 64px,
-    top: 1093px,
+    top: 1107px,
     width: 732px,
     height: 49px,
     connections: {target: libPinned.Pinned},
@@ -681,7 +796,7 @@ export directory = frame {
 
   openWithNotes = frame {
     left: 64px,
-    top: 1142px,
+    top: 1156px,
     width: 732px,
     height: 49px,
     connections: {target: libWithNotes.WithNotes},
@@ -700,7 +815,7 @@ export directory = frame {
 
   openNotesLoading = frame {
     left: 64px,
-    top: 1191px,
+    top: 1205px,
     width: 732px,
     height: 49px,
     connections: {target: libNotesLoading.NotesLoading},
@@ -719,7 +834,7 @@ export directory = frame {
 
   openAnnotation = frame {
     left: 64px,
-    top: 1240px,
+    top: 1254px,
     width: 732px,
     height: 49px,
     connections: {target: libAnnotation.Annotation},
@@ -738,7 +853,7 @@ export directory = frame {
 
   openProviderNotice = frame {
     left: 64px,
-    top: 1289px,
+    top: 1303px,
     width: 732px,
     height: 49px,
     connections: {target: libProviderNotice.ProviderNotice},
@@ -757,17 +872,17 @@ export directory = frame {
 
   section0x2 = text {
     left: 64px,
-    top: 1376px,
+    top: 1404px,
     fill: color.ui.accentInk,
     contents: "输入框",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openWriting = frame {
     left: 64px,
-    top: 1442px,
+    top: 1470px,
     width: 732px,
     height: 49px,
     connections: {target: libWriting.Writing},
@@ -786,7 +901,7 @@ export directory = frame {
 
   openWritingPending = frame {
     left: 64px,
-    top: 1491px,
+    top: 1519px,
     width: 732px,
     height: 49px,
     connections: {target: libWritingPending.WritingPending},
@@ -805,7 +920,7 @@ export directory = frame {
 
   openWritten = frame {
     left: 64px,
-    top: 1540px,
+    top: 1568px,
     width: 732px,
     height: 49px,
     connections: {target: libWritten.Written},
@@ -824,7 +939,7 @@ export directory = frame {
 
   openWriteError = frame {
     left: 64px,
-    top: 1589px,
+    top: 1617px,
     width: 732px,
     height: 49px,
     connections: {target: libWriteError.WriteError},
@@ -846,7 +961,7 @@ export directory = frame {
     top: 188px,
     fill: color.ui.accentInk,
     contents: "视频字幕",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
@@ -1100,17 +1215,17 @@ export directory = frame {
 
   section1x1 = text {
     left: 832px,
-    top: 929px,
+    top: 943px,
     fill: color.ui.accentInk,
     contents: "官网 · 桌面",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openWebsite = frame {
     left: 832px,
-    top: 995px,
+    top: 1009px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsite.Website},
@@ -1129,7 +1244,7 @@ export directory = frame {
 
   openWebsiteSelection = frame {
     left: 832px,
-    top: 1044px,
+    top: 1058px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteSelection.WebsiteSelection},
@@ -1148,7 +1263,7 @@ export directory = frame {
 
   openWebsiteWriting = frame {
     left: 832px,
-    top: 1093px,
+    top: 1107px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteWriting.WebsiteWriting},
@@ -1167,7 +1282,7 @@ export directory = frame {
 
   openWebsiteFAQ = frame {
     left: 832px,
-    top: 1142px,
+    top: 1156px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteFAQ.WebsiteFAQ},
@@ -1186,7 +1301,7 @@ export directory = frame {
 
   openWebsiteEnglish = frame {
     left: 832px,
-    top: 1191px,
+    top: 1205px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteEnglish.WebsiteEnglish},
@@ -1205,7 +1320,7 @@ export directory = frame {
 
   openWebsiteEnglishSelection = frame {
     left: 832px,
-    top: 1240px,
+    top: 1254px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteEnglishSelection.WebsiteEnglishSelection},
@@ -1224,7 +1339,7 @@ export directory = frame {
 
   openWebsiteEnglishWriting = frame {
     left: 832px,
-    top: 1289px,
+    top: 1303px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteEnglishWriting.WebsiteEnglishWriting},
@@ -1243,7 +1358,7 @@ export directory = frame {
 
   openWebsiteEnglishFAQ = frame {
     left: 832px,
-    top: 1338px,
+    top: 1352px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteEnglishFAQ.WebsiteEnglishFAQ},
@@ -1262,17 +1377,17 @@ export directory = frame {
 
   section1x2 = text {
     left: 832px,
-    top: 1425px,
+    top: 1453px,
     fill: color.ui.accentInk,
     contents: "官网 · 窄屏",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openWebsiteMobile = frame {
     left: 832px,
-    top: 1491px,
+    top: 1519px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteMobile.WebsiteMobile},
@@ -1291,7 +1406,7 @@ export directory = frame {
 
   openWebsiteMobileSelection = frame {
     left: 832px,
-    top: 1540px,
+    top: 1568px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteMobileSelection.WebsiteMobileSelection},
@@ -1310,7 +1425,7 @@ export directory = frame {
 
   openWebsiteMobileWriting = frame {
     left: 832px,
-    top: 1589px,
+    top: 1617px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteMobileWriting.WebsiteMobileWriting},
@@ -1329,7 +1444,7 @@ export directory = frame {
 
   openWebsiteMobileFAQ = frame {
     left: 832px,
-    top: 1638px,
+    top: 1666px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteMobileFAQ.WebsiteMobileFAQ},
@@ -1348,7 +1463,7 @@ export directory = frame {
 
   openWebsiteMobileEnglish = frame {
     left: 832px,
-    top: 1687px,
+    top: 1715px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteMobileEnglish.WebsiteMobileEnglish},
@@ -1367,7 +1482,7 @@ export directory = frame {
 
   openWebsiteMobileEnglishSelection = frame {
     left: 832px,
-    top: 1736px,
+    top: 1764px,
     width: 732px,
     height: 49px,
     connections: {
@@ -1388,7 +1503,7 @@ export directory = frame {
 
   openWebsiteMobileEnglishWriting = frame {
     left: 832px,
-    top: 1785px,
+    top: 1813px,
     width: 732px,
     height: 49px,
     connections: {
@@ -1409,7 +1524,7 @@ export directory = frame {
 
   openWebsiteMobileEnglishFAQ = frame {
     left: 832px,
-    top: 1834px,
+    top: 1862px,
     width: 732px,
     height: 49px,
     connections: {target: libWebsiteMobileEnglishFAQ.WebsiteMobileEnglishFAQ},
@@ -1431,7 +1546,7 @@ export directory = frame {
     top: 188px,
     fill: color.ui.accentInk,
     contents: "设置 · 1440 px",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
@@ -1609,17 +1724,17 @@ export directory = frame {
 
   section2x1 = text {
     left: 1600px,
-    top: 733px,
+    top: 747px,
     fill: color.ui.accentInk,
     contents: "语言与字幕",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openLanguages = frame {
     left: 1600px,
-    top: 799px,
+    top: 813px,
     width: 732px,
     height: 49px,
     connections: {target: libLanguages.Languages},
@@ -1638,7 +1753,7 @@ export directory = frame {
 
   openInputLanguages = frame {
     left: 1600px,
-    top: 848px,
+    top: 862px,
     width: 732px,
     height: 49px,
     connections: {target: libInputLanguages.InputLanguages},
@@ -1657,7 +1772,7 @@ export directory = frame {
 
   openAdvanced = frame {
     left: 1600px,
-    top: 897px,
+    top: 911px,
     width: 732px,
     height: 49px,
     connections: {target: libAdvanced.Advanced},
@@ -1676,7 +1791,7 @@ export directory = frame {
 
   openSubtitleReset = frame {
     left: 1600px,
-    top: 946px,
+    top: 960px,
     width: 732px,
     height: 49px,
     connections: {target: libSubtitleReset.SubtitleReset},
@@ -1695,17 +1810,17 @@ export directory = frame {
 
   section2x2 = text {
     left: 1600px,
-    top: 1033px,
+    top: 1061px,
     fill: color.ui.accentInk,
     contents: "翻译风格",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openNewStyle = frame {
     left: 1600px,
-    top: 1099px,
+    top: 1127px,
     width: 732px,
     height: 49px,
     connections: {target: libNewStyle.NewStyle},
@@ -1724,7 +1839,7 @@ export directory = frame {
 
   openCloneStyle = frame {
     left: 1600px,
-    top: 1148px,
+    top: 1176px,
     width: 732px,
     height: 49px,
     connections: {target: libCloneStyle.CloneStyle},
@@ -1743,7 +1858,7 @@ export directory = frame {
 
   openSavedStyle = frame {
     left: 1600px,
-    top: 1197px,
+    top: 1225px,
     width: 732px,
     height: 49px,
     connections: {target: libSavedStyle.SavedStyle},
@@ -1762,7 +1877,7 @@ export directory = frame {
 
   openExpert = frame {
     left: 1600px,
-    top: 1246px,
+    top: 1274px,
     width: 732px,
     height: 49px,
     connections: {target: libExpert.Expert},
@@ -1781,7 +1896,7 @@ export directory = frame {
 
   openEditStyle = frame {
     left: 1600px,
-    top: 1295px,
+    top: 1323px,
     width: 732px,
     height: 49px,
     connections: {target: libEditStyle.EditStyle},
@@ -1800,7 +1915,7 @@ export directory = frame {
 
   openDeleteStyle = frame {
     left: 1600px,
-    top: 1344px,
+    top: 1372px,
     width: 732px,
     height: 49px,
     connections: {target: libDeleteStyle.DeleteStyle},
@@ -1819,17 +1934,17 @@ export directory = frame {
 
   section2x3 = text {
     left: 1600px,
-    top: 1431px,
+    top: 1473px,
     fill: color.ui.accentInk,
     contents: "术语表",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openPresets = frame {
     left: 1600px,
-    top: 1497px,
+    top: 1539px,
     width: 732px,
     height: 49px,
     connections: {target: libPresets.Presets},
@@ -1848,7 +1963,7 @@ export directory = frame {
 
   openEmptySet = frame {
     left: 1600px,
-    top: 1546px,
+    top: 1588px,
     width: 732px,
     height: 49px,
     connections: {target: libEmptySet.EmptySet},
@@ -1867,7 +1982,7 @@ export directory = frame {
 
   openTerms = frame {
     left: 1600px,
-    top: 1595px,
+    top: 1637px,
     width: 732px,
     height: 49px,
     connections: {target: libTerms.Terms},
@@ -1886,7 +2001,7 @@ export directory = frame {
 
   openTermSearch = frame {
     left: 1600px,
-    top: 1644px,
+    top: 1686px,
     width: 732px,
     height: 49px,
     connections: {target: libTermSearch.TermSearch},
@@ -1905,7 +2020,7 @@ export directory = frame {
 
   openNoTerms = frame {
     left: 1600px,
-    top: 1693px,
+    top: 1735px,
     width: 732px,
     height: 49px,
     connections: {target: libNoTerms.NoTerms},
@@ -1924,7 +2039,7 @@ export directory = frame {
 
   openDeleteSet = frame {
     left: 1600px,
-    top: 1742px,
+    top: 1784px,
     width: 732px,
     height: 49px,
     connections: {target: libDeleteSet.DeleteSet},
@@ -1946,7 +2061,7 @@ export directory = frame {
     top: 188px,
     fill: color.ui.accentInk,
     contents: "引擎",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
@@ -2162,17 +2277,17 @@ export directory = frame {
 
   section3x1 = text {
     left: 2368px,
-    top: 831px,
+    top: 845px,
     fill: color.ui.accentInk,
     contents: "站点与缓存",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openSiteRule = frame {
     left: 2368px,
-    top: 897px,
+    top: 911px,
     width: 732px,
     height: 49px,
     connections: {target: libSiteRule.SiteRule},
@@ -2191,7 +2306,7 @@ export directory = frame {
 
   openCachePolicy = frame {
     left: 2368px,
-    top: 946px,
+    top: 960px,
     width: 732px,
     height: 49px,
     connections: {target: libCachePolicy.CachePolicy},
@@ -2210,7 +2325,7 @@ export directory = frame {
 
   openCached = frame {
     left: 2368px,
-    top: 995px,
+    top: 1009px,
     width: 732px,
     height: 49px,
     connections: {target: libCached.Cached},
@@ -2229,7 +2344,7 @@ export directory = frame {
 
   openEditCache = frame {
     left: 2368px,
-    top: 1044px,
+    top: 1058px,
     width: 732px,
     height: 49px,
     connections: {target: libEditCache.EditCache},
@@ -2248,7 +2363,7 @@ export directory = frame {
 
   openClearCache = frame {
     left: 2368px,
-    top: 1093px,
+    top: 1107px,
     width: 732px,
     height: 49px,
     connections: {target: libClearCache.ClearCache},
@@ -2267,7 +2382,7 @@ export directory = frame {
 
   openCacheWarning = frame {
     left: 2368px,
-    top: 1142px,
+    top: 1156px,
     width: 732px,
     height: 49px,
     connections: {target: libCacheWarning.CacheWarning},
@@ -2286,7 +2401,7 @@ export directory = frame {
 
   openCacheSaved = frame {
     left: 2368px,
-    top: 1191px,
+    top: 1205px,
     width: 732px,
     height: 49px,
     connections: {target: libCacheSaved.CacheSaved},
@@ -2305,7 +2420,7 @@ export directory = frame {
 
   openCacheFailed = frame {
     left: 2368px,
-    top: 1240px,
+    top: 1254px,
     width: 732px,
     height: 49px,
     connections: {target: libCacheFailed.CacheFailed},
@@ -2324,17 +2439,17 @@ export directory = frame {
 
   section3x2 = text {
     left: 2368px,
-    top: 1327px,
+    top: 1355px,
     fill: color.ui.accentInk,
     contents: "备份与重置",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openExportWarning = frame {
     left: 2368px,
-    top: 1393px,
+    top: 1421px,
     width: 732px,
     height: 49px,
     connections: {target: libExportWarning.ExportWarning},
@@ -2353,7 +2468,7 @@ export directory = frame {
 
   openInvalidBackup = frame {
     left: 2368px,
-    top: 1442px,
+    top: 1470px,
     width: 732px,
     height: 49px,
     connections: {target: libInvalidBackup.InvalidBackup},
@@ -2372,7 +2487,7 @@ export directory = frame {
 
   openDraftPreview = frame {
     left: 2368px,
-    top: 1491px,
+    top: 1519px,
     width: 732px,
     height: 49px,
     connections: {target: libDraftPreview.DraftPreview},
@@ -2391,7 +2506,7 @@ export directory = frame {
 
   openImportPreview = frame {
     left: 2368px,
-    top: 1540px,
+    top: 1568px,
     width: 732px,
     height: 49px,
     connections: {target: libImportPreview.ImportPreview},
@@ -2410,7 +2525,7 @@ export directory = frame {
 
   openHttpWarning = frame {
     left: 2368px,
-    top: 1589px,
+    top: 1617px,
     width: 732px,
     height: 49px,
     connections: {target: libHttpWarning.HttpWarning},
@@ -2429,7 +2544,7 @@ export directory = frame {
 
   openImported = frame {
     left: 2368px,
-    top: 1638px,
+    top: 1666px,
     width: 732px,
     height: 49px,
     connections: {target: libImported.Imported},
@@ -2448,7 +2563,7 @@ export directory = frame {
 
   openImportDone = frame {
     left: 2368px,
-    top: 1687px,
+    top: 1715px,
     width: 732px,
     height: 49px,
     connections: {target: libImportDone.ImportDone},
@@ -2467,7 +2582,7 @@ export directory = frame {
 
   openImportFailed = frame {
     left: 2368px,
-    top: 1736px,
+    top: 1764px,
     width: 732px,
     height: 49px,
     connections: {target: libImportFailed.ImportFailed},
@@ -2486,7 +2601,7 @@ export directory = frame {
 
   openResetWarning = frame {
     left: 2368px,
-    top: 1785px,
+    top: 1813px,
     width: 732px,
     height: 49px,
     connections: {target: libResetWarning.ResetWarning},
@@ -2505,7 +2620,7 @@ export directory = frame {
 
   openResetDone = frame {
     left: 2368px,
-    top: 1834px,
+    top: 1862px,
     width: 732px,
     height: 49px,
     connections: {target: libResetDone.ResetDone},
@@ -2524,7 +2639,7 @@ export directory = frame {
 
   openResetFailed = frame {
     left: 2368px,
-    top: 1883px,
+    top: 1911px,
     width: 732px,
     height: 49px,
     connections: {target: libResetFailed.ResetFailed},
@@ -2546,7 +2661,7 @@ export directory = frame {
     top: 188px,
     fill: color.ui.accentInk,
     contents: "设置 · 1024 px",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
@@ -2724,17 +2839,17 @@ export directory = frame {
 
   section4x1 = text {
     left: 3136px,
-    top: 733px,
+    top: 747px,
     fill: color.ui.accentInk,
     contents: "Settings · English",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openEnglishSettings = frame {
     left: 3136px,
-    top: 799px,
+    top: 813px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishSettings.EnglishSettings},
@@ -2753,7 +2868,7 @@ export directory = frame {
 
   openEnglishSubtitles = frame {
     left: 3136px,
-    top: 848px,
+    top: 862px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishSubtitles.EnglishSubtitles},
@@ -2772,7 +2887,7 @@ export directory = frame {
 
   openEnglishStyles = frame {
     left: 3136px,
-    top: 897px,
+    top: 911px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishStyles.EnglishStyles},
@@ -2791,7 +2906,7 @@ export directory = frame {
 
   openEnglishGlossary = frame {
     left: 3136px,
-    top: 946px,
+    top: 960px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishGlossary.EnglishGlossary},
@@ -2810,7 +2925,7 @@ export directory = frame {
 
   openEnglishProviders = frame {
     left: 3136px,
-    top: 995px,
+    top: 1009px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishProviders.EnglishProviders},
@@ -2829,7 +2944,7 @@ export directory = frame {
 
   openEnglishSites = frame {
     left: 3136px,
-    top: 1044px,
+    top: 1058px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishSites.EnglishSites},
@@ -2848,7 +2963,7 @@ export directory = frame {
 
   openEnglishCache = frame {
     left: 3136px,
-    top: 1093px,
+    top: 1107px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishCache.EnglishCache},
@@ -2867,7 +2982,7 @@ export directory = frame {
 
   openEnglishBackup = frame {
     left: 3136px,
-    top: 1142px,
+    top: 1156px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishBackup.EnglishBackup},
@@ -2886,7 +3001,7 @@ export directory = frame {
 
   openEnglishAbout = frame {
     left: 3136px,
-    top: 1191px,
+    top: 1205px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishAbout.EnglishAbout},
@@ -2905,7 +3020,7 @@ export directory = frame {
 
   openEnglishInputLanguages = frame {
     left: 3136px,
-    top: 1240px,
+    top: 1254px,
     width: 732px,
     height: 49px,
     connections: {target: libEnglishInputLanguages.EnglishInputLanguages},
@@ -2924,17 +3039,17 @@ export directory = frame {
 
   section4x2 = text {
     left: 3136px,
-    top: 1327px,
+    top: 1355px,
     fill: color.ui.accentInk,
     contents: "关于与许可",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openLicense = frame {
     left: 3136px,
-    top: 1393px,
+    top: 1421px,
     width: 732px,
     height: 49px,
     connections: {target: libLicense.License},
@@ -2956,7 +3071,7 @@ export directory = frame {
     top: 188px,
     fill: color.ui.accentInk,
     contents: "设置 · 390 px",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
@@ -3134,17 +3249,17 @@ export directory = frame {
 
   section5x1 = text {
     left: 3904px,
-    top: 733px,
+    top: 747px,
     fill: color.ui.accentInk,
     contents: "窄屏 · 二级页面",
-    font-size: 38,
+    font-size: 40,
     font-family: metric.family.ui,
     font-style: "Semibold"
   }
 
   openLanguageMenuMobile = frame {
     left: 3904px,
-    top: 799px,
+    top: 813px,
     width: 732px,
     height: 49px,
     connections: {target: libLanguageMenuMobile.LanguageMenuMobile},
@@ -3163,7 +3278,7 @@ export directory = frame {
 
   openRequestsMobile = frame {
     left: 3904px,
-    top: 848px,
+    top: 862px,
     width: 732px,
     height: 49px,
     connections: {target: libRequestsMobile.RequestsMobile},
@@ -3182,7 +3297,7 @@ export directory = frame {
 
   openCreateStyleMobile = frame {
     left: 3904px,
-    top: 897px,
+    top: 911px,
     width: 732px,
     height: 49px,
     connections: {target: libCreateStyleMobile.CreateStyleMobile},
@@ -3201,7 +3316,7 @@ export directory = frame {
 
   openGlossaryPresetsMobile = frame {
     left: 3904px,
-    top: 946px,
+    top: 960px,
     width: 732px,
     height: 49px,
     connections: {target: libGlossaryPresetsMobile.GlossaryPresetsMobile},
@@ -3220,7 +3335,7 @@ export directory = frame {
 
   openTermsMobile = frame {
     left: 3904px,
-    top: 995px,
+    top: 1009px,
     width: 732px,
     height: 49px,
     connections: {target: libTermsMobile.TermsMobile},
@@ -3239,7 +3354,7 @@ export directory = frame {
 
   openEnginePickerMobile = frame {
     left: 3904px,
-    top: 1044px,
+    top: 1058px,
     width: 732px,
     height: 49px,
     connections: {target: libEnginePickerMobile.EnginePickerMobile},
@@ -3258,7 +3373,7 @@ export directory = frame {
 
   openEngineDraftMobile = frame {
     left: 3904px,
-    top: 1093px,
+    top: 1107px,
     width: 732px,
     height: 49px,
     connections: {target: libEngineDraftMobile.EngineDraftMobile},
@@ -3277,7 +3392,7 @@ export directory = frame {
 
   openParametersMobile = frame {
     left: 3904px,
-    top: 1142px,
+    top: 1156px,
     width: 732px,
     height: 49px,
     connections: {target: libParametersMobile.ParametersMobile},
@@ -3296,7 +3411,7 @@ export directory = frame {
 
   openSiteRuleMobile = frame {
     left: 3904px,
-    top: 1191px,
+    top: 1205px,
     width: 732px,
     height: 49px,
     connections: {target: libSiteRuleMobile.SiteRuleMobile},
@@ -3315,7 +3430,7 @@ export directory = frame {
 
   openCacheDraftMobile = frame {
     left: 3904px,
-    top: 1240px,
+    top: 1254px,
     width: 732px,
     height: 49px,
     connections: {target: libCacheDraftMobile.CacheDraftMobile},
@@ -3334,7 +3449,7 @@ export directory = frame {
 
   openCacheSavedMobile = frame {
     left: 3904px,
-    top: 1289px,
+    top: 1303px,
     width: 732px,
     height: 49px,
     connections: {target: libCacheSavedMobile.CacheSavedMobile},
@@ -3353,7 +3468,7 @@ export directory = frame {
 
   openResetPromptMobile = frame {
     left: 3904px,
-    top: 1338px,
+    top: 1352px,
     width: 732px,
     height: 49px,
     connections: {target: libResetPromptMobile.ResetPromptMobile},
@@ -3372,7 +3487,7 @@ export directory = frame {
 
   openResetDoneMobile = frame {
     left: 3904px,
-    top: 1387px,
+    top: 1401px,
     width: 732px,
     height: 49px,
     connections: {target: libResetDoneMobile.ResetDoneMobile},
@@ -3391,7 +3506,7 @@ export directory = frame {
 
   openOpenLicenseMobile = frame {
     left: 3904px,
-    top: 1436px,
+    top: 1450px,
     width: 732px,
     height: 49px,
     connections: {target: libOpenLicenseMobile.OpenLicenseMobile},
@@ -3408,22 +3523,393 @@ export directory = frame {
     }
   }
 
-  designSystem = frame {
-    left: 700px,
-    top: 67px,
-    width: 520px,
-    height: 64px,
-    connections: {target: design.Controls},
+  section4x3 = text {
+    left: 3136px,
+    top: 1551px,
+    fill: color.ui.accentInk,
+    contents: "窄屏 · 设置菜单",
+    font-size: 40,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openGeneralMobileDrawer = frame {
+    left: 3136px,
+    top: 1617px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libGeneralMobileDrawer.GeneralMobileDrawer},
     children: label,
 
     label = text {
       left: 0px,
       top: 0px,
+      fill: color.ui.ink,
+      contents: "GeneralMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSubtitlesMobileDrawer = frame {
+    left: 3136px,
+    top: 1666px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSubtitlesMobileDrawer.SubtitlesMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SubtitlesMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openStylesMobileDrawer = frame {
+    left: 3136px,
+    top: 1715px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libStylesMobileDrawer.StylesMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "StylesMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openGlossaryMobileDrawer = frame {
+    left: 3136px,
+    top: 1764px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libGlossaryMobileDrawer.GlossaryMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "GlossaryMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openProvidersMobileDrawer = frame {
+    left: 3136px,
+    top: 1813px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libProvidersMobileDrawer.ProvidersMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ProvidersMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSitesMobileDrawer = frame {
+    left: 3136px,
+    top: 1862px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSitesMobileDrawer.SitesMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SitesMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheMobileDrawer = frame {
+    left: 3136px,
+    top: 1911px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheMobileDrawer.CacheMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openBackupMobileDrawer = frame {
+    left: 3136px,
+    top: 1960px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libBackupMobileDrawer.BackupMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "BackupMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openAboutMobileDrawer = frame {
+    left: 3136px,
+    top: 2009px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libAboutMobileDrawer.AboutMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "AboutMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  section5x2 = text {
+    left: 3904px,
+    top: 1551px,
+    fill: color.ui.accentInk,
+    contents: "窄屏 · 二级页面菜单",
+    font-size: 40,
+    font-family: metric.family.ui,
+    font-style: "Semibold"
+  }
+
+  openRequestsMobileDrawer = frame {
+    left: 3904px,
+    top: 1617px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libRequestsMobileDrawer.RequestsMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "RequestsMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openTermsMobileDrawer = frame {
+    left: 3904px,
+    top: 1666px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libTermsMobileDrawer.TermsMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "TermsMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openEngineDraftMobileDrawer = frame {
+    left: 3904px,
+    top: 1715px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libEngineDraftMobileDrawer.EngineDraftMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "EngineDraftMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openParametersMobileDrawer = frame {
+    left: 3904px,
+    top: 1764px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libParametersMobileDrawer.ParametersMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ParametersMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openSiteRuleMobileDrawer = frame {
+    left: 3904px,
+    top: 1813px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libSiteRuleMobileDrawer.SiteRuleMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "SiteRuleMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheDraftMobileDrawer = frame {
+    left: 3904px,
+    top: 1862px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheDraftMobileDrawer.CacheDraftMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheDraftMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openCacheSavedMobileDrawer = frame {
+    left: 3904px,
+    top: 1911px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCacheSavedMobileDrawer.CacheSavedMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CacheSavedMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openResetDoneMobileDrawer = frame {
+    left: 3904px,
+    top: 1960px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libResetDoneMobileDrawer.ResetDoneMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ResetDoneMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openOpenLicenseMobileDrawer = frame {
+    left: 3904px,
+    top: 2009px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libOpenLicenseMobileDrawer.OpenLicenseMobileDrawer},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "OpenLicenseMobileDrawer",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  designSystem = frame {
+    left: 660px,
+    top: 48px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    fill: color.ui.accentLight,
+    corner-radius: metric.radius.lg,
+    padding: [metric.space.sm, metric.space.xl],
+    connections: {target: design.Controls},
+    children: [label, shortcut],
+
+    label = text {
       fill: color.ui.accentInk,
       contents: "DesignSystem.elyx",
       font-size: 40,
       font-family: metric.family.ui,
       font-style: "Medium"
+    }
+
+    shortcut = asset {
+      width: 36px,
+      height: 36px,
+      fill: color.ui.accentInk,
+      contents: externalLink
     }
   }
 }

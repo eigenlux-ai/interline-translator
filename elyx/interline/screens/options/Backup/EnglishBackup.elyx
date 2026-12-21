@@ -1,7 +1,8 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "resources/assets/archive.svg" as artArchive
+import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/buttons.elyx" as libButtons
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
 import "screens/options/Styles/EnglishStyles.elyx" as libEnglishStyles
@@ -136,7 +137,7 @@ export EnglishBackup = frame {
               fill: color.ui.ink,
               contents: "Backup & reset",
               font-size: metric.size.heading,
-              font-family: metric.family.latin,
+              font-family: metric.family.brand,
               font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
@@ -153,7 +154,7 @@ export EnglishBackup = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "Export your settings to a JSON file — API keys, custom headers and engine address query parameters are left out by default — or restore from one.",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.latin,
               font-style: "Regular",
               line-height: 1.17
@@ -162,10 +163,8 @@ export EnglishBackup = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -200,8 +199,8 @@ export EnglishBackup = frame {
               },
               children: [exportConfig, exportWithCredentia, importConfig],
 
-              exportConfig = frame : libButtons.lightAction {
-                props: {label: "Export config", size: "sm", variant: "light"},
+              exportConfig = frame : libButtons.primaryAction {
+                props: {label: "Export config", size: "sm", variant: "filled"},
                 width: 128.59px
               }
 
@@ -234,8 +233,8 @@ export EnglishBackup = frame {
           chooseAJSONBackup = frame {
             width: 1044px,
             height: 128.3px,
-            fill: color.ui.paper,
-            border: {color: color.ui.border, dash: [4px, 3px]},
+            fill: color.ui.reading,
+            border: {color: color.ui.border, dash: [6px, 4px]},
             corner-radius: metric.radius.panel,
             children: stack,
 
@@ -256,7 +255,7 @@ export EnglishBackup = frame {
               glyph = asset {
                 width: 24px,
                 height: 24px,
-                fill: color.ui.soft,
+                fill: color.ui.accentInk,
                 contents: artArchive
               }
 

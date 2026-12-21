@@ -11,7 +11,7 @@ export masthead = frame {
   label = text {
     left: 0px,
     top: 22px,
-    fill: rgb(50.5882%, 45.8824%, 39.6078%),
+    fill: rgb(38.4314%, 34.5098%, 30.5882%),
     contents: "FIELD NOTES   /   READING & LANGUAGE",
     font-size: metric.size.xs,
     font-family: metric.family.latin,
@@ -25,63 +25,38 @@ export readingNote = frame {
   left: 1310px,
   top: 0px,
   width: 210px,
-  height: 172.66px,
+  layout: {stack: {direction: .column, item-gap: metric.space.md}},
   border: {color: rgb(72.1569%, 24.3137%, 17.2549%), width: 2px, sides: .top},
-  children: [label, label2, label3, label4, label5],
+  padding: [metric.space.md, 0px, 0px],
+  children: [label, body, continuation],
 
   label = text {
-    left: 0px,
-    top: 21.5px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
+    fill: rgb(38.4314%, 34.5098%, 30.5882%),
     contents: "READING NOTES",
-    font-size: metric.size.caption,
+    font-size: metric.size.xs,
     font-family: metric.family.latin,
-    font-style: "Regular",
-    line-height: 1.15
+    font-style: "Medium",
+    line-height: metric.leading.label,
+    letter-spacing: 12%
   }
 
-  label2 = text {
-    left: 0px,
-    top: 65.69px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
-    contents: "A short original essay",
-    font-size: metric.size.caption,
+  body = text {
+    width: 100%,
+    fill: rgb(38.4314%, 34.5098%, 30.5882%),
+    contents: "A short original essay\nfor the Interline demo.",
+    font-size: metric.size.sm,
     font-family: metric.family.latin,
     font-style: "Regular",
-    line-height: 1.15
+    line-height: metric.leading.body
   }
 
-  label3 = text {
-    left: 0px,
-    top: 87.78px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
-    contents: "for the Interline demo.",
-    font-size: metric.size.caption,
+  continuation = text {
+    fill: rgb(38.4314%, 34.5098%, 30.5882%),
+    contents: "Text only. No account.\nStay curious.",
+    font-size: metric.size.sm,
     font-family: metric.family.latin,
     font-style: "Regular",
-    line-height: 1.15
-  }
-
-  label4 = text {
-    left: 0px,
-    top: 131.97px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
-    contents: "Text only. No account.",
-    font-size: metric.size.caption,
-    font-family: metric.family.latin,
-    font-style: "Regular",
-    line-height: 1.15
-  }
-
-  label5 = text {
-    left: 0px,
-    top: 154.06px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
-    contents: "Stay curious.",
-    font-size: metric.size.caption,
-    font-family: metric.family.latin,
-    font-style: "Regular",
-    line-height: 1.15
+    line-height: metric.leading.body
   }
 }
 
@@ -89,364 +64,226 @@ export draftNote = frame {
   left: 0px,
   top: 600px,
   width: 210px,
-  height: 106.38px,
+  layout: {stack: {direction: .column, item-gap: metric.space.md}},
   border: {color: rgb(72.1569%, 24.3137%, 17.2549%), width: 2px, sides: .top},
-  children: [label, label2, label3],
+  padding: [metric.space.md, 0px, 0px],
+  children: [label, body],
 
   label = text {
-    left: 0px,
-    top: 21.5px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
+    fill: rgb(38.4314%, 34.5098%, 30.5882%),
     contents: "ORIGINAL DRAFT",
-    font-size: metric.size.caption,
+    font-size: metric.size.xs,
     font-family: metric.family.latin,
-    font-style: "Regular",
-    line-height: 1.15
+    font-style: "Medium",
+    line-height: metric.leading.label,
+    letter-spacing: 12%
   }
 
-  label2 = text {
-    left: 0px,
-    top: 65.69px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
-    contents: "感谢你的建议！我会补充一个更清晰",
-    font-size: metric.size.caption,
+  body = text {
+    width: 100%,
+    fill: rgb(16.0784%, 14.5098%, 11.7647%),
+    contents: "感谢你的建议！我会补充一个更清晰的示例。",
+    font-size: metric.size.md,
     font-family: metric.family.ui,
     font-style: "Regular",
-    line-height: 1.15
-  }
-
-  label3 = text {
-    left: 0px,
-    top: 87.78px,
-    fill: rgb(48.6275%, 44.3137%, 39.2157%),
-    contents: "的示例。",
-    font-size: metric.size.caption,
-    font-family: metric.family.ui,
-    font-style: "Regular",
-    line-height: 1.15
+    line-height: metric.leading.reading
   }
 }
 
+@variants(selectedArticle)
 export original = frame {
   left: 1310px,
   top: 600px,
-  width: 690px,
-  height: 267.67px,
+  width: 646px,
+  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
   children: [heading1, description, description2, description3],
 
-  heading1 = frame {
-    left: 0px,
-    top: 0px,
-    width: 690px,
-    height: 37.5px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: 1.5px,
-      fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "A slower way to read",
-      font-size: metric.size.article,
-      font-family: metric.family.brand,
-      font-style: "Regular",
-      line-height: 1.13
-    }
+  heading1 = text {
+    fill: rgb(16.0784%, 14.5098%, 11.7647%),
+    contents: "A slower way to read",
+    font-size: 36,
+    font-family: metric.family.brand,
+    font-style: "Regular",
+    line-height: metric.leading.heading
   }
 
   description = frame {
-    left: 0px,
-    top: 61.5px,
-    width: 690px,
-    height: 59.39px,
-    children: [label, label2],
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+    children: label,
 
     label = text {
-      left: 0px,
-      top: 4.5px,
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "Reading in another language opens up new perspectives. Keeping the original beside ",
+      contents: "Reading in another language opens up new perspectives. Keeping the original beside its translation helps you notice the details without losing your place.",
       font-size: metric.size.lg,
       font-family: metric.family.brand,
       font-style: "Regular",
-      line-height: 1.14
-    }
-
-    label2 = text {
-      left: 0px,
-      top: 34.2px,
-      fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "its translation helps you notice the details without losing your place.",
-      font-size: metric.size.lg,
-      font-family: metric.family.brand,
-      font-style: "Regular",
-      line-height: 1.14
+      line-height: metric.leading.reading
     }
   }
 
   description2 = frame {
-    left: 0px,
-    top: 134.89px,
-    width: 690px,
-    height: 59.39px,
-    children: [label, label2],
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+    children: label,
 
     label = text {
-      left: 0px,
-      top: 4.5px,
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "A good translation leaves room for curiosity. Select a sentence, compare the words, ",
+      contents: "A good translation leaves room for curiosity. Select a sentence, compare the words, and return to the page with a clearer understanding.",
       font-size: metric.size.lg,
       font-family: metric.family.brand,
       font-style: "Regular",
-      line-height: 1.14
-    }
-
-    label2 = text {
-      left: 0px,
-      top: 34.2px,
-      fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "and return to the page with a clearer understanding.",
-      font-size: metric.size.lg,
-      font-family: metric.family.brand,
-      font-style: "Regular",
-      line-height: 1.14
+      line-height: metric.leading.reading
     }
   }
 
   description3 = frame {
-    left: 0px,
-    top: 208.28px,
-    width: 690px,
-    height: 59.39px,
-    children: [label, label2],
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+    children: label,
 
     label = text {
-      left: 0px,
-      top: 4.5px,
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution ",
+      contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution can make reading better for everyone.",
       font-size: metric.size.lg,
       font-family: metric.family.brand,
       font-style: "Regular",
-      line-height: 1.14
-    }
-
-    label2 = text {
-      left: 0px,
-      top: 34.2px,
-      fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "can make reading better for everyone.",
-      font-size: metric.size.lg,
-      font-family: metric.family.brand,
-      font-style: "Regular",
-      line-height: 1.14
+      line-height: metric.leading.reading
     }
   }
 }
 
+@variants(translationOnly)
 export translated = frame {
   left: 0px,
   top: 1200px,
-  width: 690px,
-  height: 459.34px,
+  width: 646px,
+  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
   children: [heading1, description, description2, description3],
 
-  heading1 = frame {
-    left: 0px,
-    top: 0px,
-    width: 690px,
-    height: 37.5px,
-    children: label,
-
-    label = text {
-      left: 0px,
-      top: 1.5px,
-      fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "A slower way to read",
-      font-size: metric.size.article,
-      font-family: metric.family.brand,
-      font-style: "Regular",
-      line-height: 1.13
-    }
+  heading1 = text {
+    fill: rgb(16.0784%, 14.5098%, 11.7647%),
+    contents: "A slower way to read",
+    font-size: 36,
+    font-family: metric.family.brand,
+    font-style: "Regular",
+    line-height: metric.leading.heading
   }
 
   description = frame {
-    left: 0px,
-    top: 61.5px,
-    width: 690px,
-    height: 123.28px,
-    children: [label, label2, notranslate],
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+    children: [label, notranslate],
 
     label = text {
-      left: 0px,
-      top: 4.5px,
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "Reading in another language opens up new perspectives. Keeping the original beside ",
+      contents: "Reading in another language opens up new perspectives. Keeping the original beside its translation helps you notice the details without losing your place.",
       font-size: metric.size.lg,
       font-family: metric.family.brand,
       font-style: "Regular",
-      line-height: 1.14
+      line-height: metric.leading.reading
     }
 
-    label2 = text {
-      left: 0px,
-      top: 34.2px,
+    notranslate = text {
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "its translation helps you notice the details without losing your place.",
-      font-size: metric.size.lg,
-      font-family: metric.family.brand,
+      contents: "用另一种语言阅读会打开新的视野。把原文和译文放在一起，\n既能留意细节，也不容易读丢位置。",
+      font-size: metric.size.xl,
+      font-family: metric.family.kai,
       font-style: "Regular",
-      line-height: 1.14
-    }
-
-    notranslate = frame {
-      left: 0px,
-      top: 63.89px,
-      width: 690px,
-      height: 59.39px,
-      children: [label, label2],
-
-      label = text {
-        left: 0px,
-        top: 2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "用另一种语言阅读会打开新的视野。把原文和译文放在一起，既能留意细节，也不容易",
-        font-size: metric.size.lg,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.39
-      }
-
-      label2 = text {
-        left: 0px,
-        top: 31.7px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "读丢位置。",
-        font-size: metric.size.lg,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.39
-      }
+      line-height: metric.leading.reading
     }
   }
 
   description2 = frame {
-    left: 0px,
-    top: 198.78px,
-    width: 690px,
-    height: 123.28px,
-    children: [label, label2, notranslate],
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+    children: [label, notranslate],
 
     label = text {
-      left: 0px,
-      top: 4.5px,
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "A good translation leaves room for curiosity. Select a sentence, compare the words, ",
+      contents: "A good translation leaves room for curiosity. Select a sentence, compare the words, and return to the page with a clearer understanding.",
       font-size: metric.size.lg,
       font-family: metric.family.brand,
       font-style: "Regular",
-      line-height: 1.14
+      line-height: metric.leading.reading
     }
 
-    label2 = text {
-      left: 0px,
-      top: 34.2px,
+    notranslate = text {
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "and return to the page with a clearer understanding.",
-      font-size: metric.size.lg,
-      font-family: metric.family.brand,
+      contents: "好的翻译会给好奇心留出空间。选中一句话，对照用词，\n再回到原文时，理解就更清晰了。",
+      font-size: metric.size.xl,
+      font-family: metric.family.kai,
       font-style: "Regular",
-      line-height: 1.14
-    }
-
-    notranslate = frame {
-      left: 0px,
-      top: 63.89px,
-      width: 690px,
-      height: 59.39px,
-      children: [label, label2],
-
-      label = text {
-        left: 0px,
-        top: 2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "好的翻译会给好奇心留出空间。选中一句话，对照用词，再回到原文时，理解就更清晰",
-        font-size: metric.size.lg,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.39
-      }
-
-      label2 = text {
-        left: 0px,
-        top: 31.7px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "了。",
-        font-size: metric.size.lg,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.39
-      }
+      line-height: metric.leading.reading
     }
   }
 
   description3 = frame {
-    left: 0px,
-    top: 336.06px,
-    width: 690px,
-    height: 123.28px,
-    children: [label, label2, notranslate],
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: metric.space.compact}},
+    children: [label, notranslate],
 
     label = text {
-      left: 0px,
-      top: 4.5px,
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution ",
+      contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution can make reading better for everyone.",
       font-size: metric.size.lg,
       font-family: metric.family.brand,
       font-style: "Regular",
-      line-height: 1.14
+      line-height: metric.leading.reading
     }
 
-    label2 = text {
-      left: 0px,
-      top: 34.2px,
+    notranslate = text {
+      width: 100%,
       fill: rgb(16.0784%, 14.5098%, 11.7647%),
-      contents: "can make reading better for everyone.",
-      font-size: metric.size.lg,
-      font-family: metric.family.brand,
+      contents: "开源工具邀请我们参与其中。一个问题、一个想法，\n或是一点小小的贡献，都能让每个人读得更好。",
+      font-size: metric.size.xl,
+      font-family: metric.family.kai,
       font-style: "Regular",
-      line-height: 1.14
+      line-height: metric.leading.reading
     }
+  }
+}
 
-    notranslate = frame {
-      left: 0px,
-      top: 63.89px,
-      width: 690px,
-      height: 59.39px,
-      children: [label, label2],
+// Keep the browser highlight under the first sentence as the translation changes.
+export selectedArticle = frame : original {
+  left: 1310px,
+  top: 1200px,
 
-      label = text {
-        left: 0px,
-        top: 2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "开源工具邀请我们参与其中。一个问题、一个想法，或是一点小小的贡献，都能让每个",
-        font-size: metric.size.lg,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.39
-      }
+  description {
+    overrides: [insert(browserSelection, after = .nil)]
+  }
 
-      label2 = text {
-        left: 0px,
-        top: 31.7px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "人读得更好。",
-        font-size: metric.size.lg,
-        font-family: metric.family.kai,
-        font-style: "Regular",
-        line-height: 1.39
-      }
-    }
+  browserSelection = frame {
+    left: 0px,
+    top: 3px,
+    width: 454px,
+    height: 24px,
+    ignore-stack: .true,
+    fill: rgb(70.9804%, 83.5294%, 100%)
+  }
+}
+
+export translationOnly = frame : translated {
+  left: 0px,
+  top: 1920px,
+
+  description3 {
+    overrides: [remove(translated.description3.label)]
+  }
+
+  description2 {
+    overrides: [remove(translated.description2.label)]
+  }
+
+  description {
+    overrides: [remove(translated.description.label)]
   }
 }

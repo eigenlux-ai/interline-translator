@@ -1,4 +1,3 @@
-import "tokens/metrics.elyx" as metric
 import "screens/reading/Bilingual.elyx" as libBilingual
 import "blocks/reading-sample.elyx" as libReadingSample
 import "controls/seal.elyx" as libSeal
@@ -20,126 +19,18 @@ export Reading = frame {
     top: 0px
   }
 
-  article = frame {
+  article = frame : libReadingSample.original {
     left: 52px,
     top: 77px,
-    width: 690px,
-    height: 267.67px,
-    children: [heading1, description, description2, description3],
 
-    heading1 = frame {
-      left: 0px,
-      top: 0px,
-      width: 690px,
-      height: 37.5px,
-      children: label,
-
-      label = text {
-        left: 0px,
-        top: 1.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "A slower way to read",
-        font-size: metric.size.article,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.13
-      }
-    }
-
-    description = frame {
-      left: 0px,
-      top: 61.5px,
-      width: 690px,
-      height: 59.39px,
-      connections: {target: libSelected.Selected, label: "选中第一句"},
-      children: [label, label2],
-
-      label = text {
-        left: 0px,
-        top: 4.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "Reading in another language opens up new perspectives. Keeping the original beside ",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-
-      label2 = text {
-        left: 0px,
-        top: 34.2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "its translation helps you notice the details without losing your place.",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-    }
-
-    description2 = frame {
-      left: 0px,
-      top: 134.89px,
-      width: 690px,
-      height: 59.39px,
-      children: [label, label2],
-
-      label = text {
-        left: 0px,
-        top: 4.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "A good translation leaves room for curiosity. Select a sentence, compare the words, ",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-
-      label2 = text {
-        left: 0px,
-        top: 34.2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "and return to the page with a clearer understanding.",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-    }
-
-    description3 = frame {
-      left: 0px,
-      top: 208.28px,
-      width: 690px,
-      height: 59.39px,
-      children: [label, label2],
-
-      label = text {
-        left: 0px,
-        top: 4.5px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "Open-source tools invite us to take part. A question, an idea, or a small contribution ",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
-
-      label2 = text {
-        left: 0px,
-        top: 34.2px,
-        fill: rgb(16.0784%, 14.5098%, 11.7647%),
-        contents: "can make reading better for everyone.",
-        font-size: metric.size.lg,
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        line-height: 1.14
-      }
+    description {
+      connections[0].target: libSelected.Selected,
+      connections[0].label: "选中第一句"
     }
   }
 
   readingNote = frame : libReadingSample.readingNote {
-    left: 868px,
+    left: 858px,
     top: 104px
   }
 
@@ -151,7 +42,7 @@ export Reading = frame {
     children: idleSeal,
 
     idleSeal = frame : libSeal.idleSeal {
-      left: 21px,
+      left: 0px,
       top: 0px,
       connections[0].target: libBilingual.Bilingual,
       connections[1].label: "悬停",

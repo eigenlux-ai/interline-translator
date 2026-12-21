@@ -11,11 +11,21 @@ export EngineMenu = frame {
   height: 960px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [instance, openAIAnthropicGoogle],
+  children: [instance, triggerFocus, openAIAnthropicGoogle],
 
   instance = frame : libProviders.Providers {
     left: 0px,
     top: 0px
+  }
+
+  triggerFocus = frame {
+    left: 1288px,
+    top: 89px,
+    width: 84px,
+    height: metric.control.height,
+    border: {color: color.ui.focus, width: 2px, position: .center},
+    corner-radius: metric.radius.md,
+    connections: {target: libProviders.Providers}
   }
 
   openAIAnthropicGoogle = frame {
@@ -24,9 +34,17 @@ export EngineMenu = frame {
     width: 392.37px,
     height: 220.14px,
     layout: {stack: {direction: .column, align-items: .center}},
-    fill: color.ui.control,
-    border: color.ui.muted,
-    corner-radius: metric.radius.sm,
+    fill: color.ui.raised,
+    border: color.ui.hairStrong,
+    shadow: {
+      drop-shadow: {
+        color: opacity(color.primary.black, 16%),
+        offset: point(0px, 6px),
+        blur-radius: 18px,
+        spread: -4px
+      }
+    },
+    corner-radius: metric.radius.md,
     padding: [5px, 0px, 0px],
     children: [
       openAI,

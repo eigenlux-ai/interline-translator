@@ -23,7 +23,7 @@ export ReadOriginal = frame {
   }
 
   readingNote = frame : libReadingSample.readingNote {
-    left: 868px,
+    left: 858px,
     top: 104px
   }
 
@@ -31,7 +31,7 @@ export ReadOriginal = frame {
     left: 1078px,
     top: 787.2px,
     width: 34px,
-    height: 34px,
+    height: 72px,
     children: [activeSeal, panelTrigger],
 
     activeSeal = frame : libSeal.activeSeal {
@@ -41,9 +41,18 @@ export ReadOriginal = frame {
     }
 
     panelTrigger = frame : libSeal.panelTrigger {
-      left: 6px,
-      top: 41px,
-      connections[0].target: libOriginalOnly.OriginalOnly
+      left: 2px,
+      top: 42px,
+      width: 30px,
+      height: 30px,
+      connections[0].target: libOriginalOnly.OriginalOnly,
+
+      glyph {
+        left: 7px,
+        top: 7px,
+        width: 16px,
+        height: 16px
+      }
     }
   }
 }

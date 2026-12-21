@@ -10,49 +10,67 @@ export EnglishInputLanguages = frame {
   height: 1273px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [instance, languageMenu],
+  children: [instance, triggerFocus, languageMenu],
 
   instance = frame : libEnglishSettings.EnglishSettings {
     left: 0px,
     top: 0px
   }
 
+  triggerFocus = frame {
+    left: 325px,
+    top: 938.37px,
+    width: 160px,
+    height: metric.control.height,
+    border: {color: color.ui.focus, width: 2px, position: .center},
+    corner-radius: metric.radius.sm,
+    connections: {target: libEnglishSettings.EnglishSettings}
+  }
+
   languageMenu = frame {
     left: 325px,
-    top: 700.37px,
+    top: 718.17px,
     width: 160px,
-    height: 230px,
-    fill: color.ui.control,
-    border: color.ui.muted,
-    corner-radius: metric.radius.sm,
+    height: 212.2px,
+    fill: color.ui.raised,
+    border: color.ui.hairStrong,
+    shadow: {
+      drop-shadow: {
+        color: opacity(color.primary.black, 16%),
+        offset: point(0px, 6px),
+        blur-radius: 18px,
+        spread: -4px
+      }
+    },
+    corner-radius: metric.radius.md,
     children: options,
 
     options = frame {
       left: 5px,
       top: 5px,
       width: 154px,
-      height: 220px,
+      height: 202.2px,
       children: groupLayer,
 
       groupLayer = frame {
         left: 0px,
         top: 0px,
         width: 154px,
-        height: 220px,
+        height: 202.2px,
         layout: {stack: {align-items: .center}},
         overflow: .clip,
         children: groupLayer,
 
         groupLayer = frame {
           width: 154px,
-          height: 220px,
+          height: 202.2px,
           layout: {stack: {direction: .column, align-items: .center}},
           overflow: .clip,
           children: scrollArea,
 
           scrollArea = frame {
             width: 154px,
-            height: 220px,
+            height: 202.2px,
             overflow: .scroll,
             children: scrollAreaViewport,
 
@@ -60,7 +78,7 @@ export EnglishInputLanguages = frame {
               left: 0px,
               top: 0px,
               width: 154px,
-              height: 220px,
+              height: 202.2px,
               children: scrollAreaContent,
 
               scrollAreaContent = frame {
@@ -90,6 +108,8 @@ export EnglishInputLanguages = frame {
                   layout: {
                     stack: {align-items: .center, item-gap: metric.space.xs}
                   },
+                  fill: color.ui.accentLight,
+                  corner-radius: metric.radius.sm,
                   padding: [0px, 0px, 0px, metric.space.small],
                   connections: {target: libEnglishSettings.EnglishSettings},
                   children: [glyph, span],
@@ -97,7 +117,7 @@ export EnglishInputLanguages = frame {
                   glyph = asset {
                     width: 11.2px,
                     height: 11.2px,
-                    fill: color.ui.ink,
+                    fill: color.ui.accentInk,
                     contents: artSelectedCheck
                   }
 
@@ -109,7 +129,7 @@ export EnglishInputLanguages = frame {
                     label = text {
                       left: 0px,
                       top: 2.5px,
-                      fill: color.ui.ink,
+                      fill: color.ui.accentInk,
                       contents: "English",
                       font-size: metric.size.sm,
                       font-family: metric.family.latin,

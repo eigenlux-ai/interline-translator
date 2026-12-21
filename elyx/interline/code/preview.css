@@ -6,6 +6,32 @@
   color: var(--mantine-color-text);
 }
 
+/* Keep the field surface, border and focus states distinct from disabled controls. */
+.interline-preview[data-mantine-color-scheme='light'] {
+  --interline-field: var(--mantine-color-body);
+  --interline-field-border: var(--mantine-color-gray-3);
+  --interline-switch-off: var(--mantine-color-gray-4);
+}
+
+.interline-preview[data-mantine-color-scheme='dark'] {
+  --interline-field: var(--mantine-color-dark-6);
+  --interline-field-border: var(--mantine-color-dark-5);
+  --interline-switch-off: var(--mantine-color-dark-4);
+}
+
+.interline-preview .mantine-Input-wrapper[data-variant='default']:not([data-disabled]):not([data-error]):not([data-success]) {
+  --input-bg: var(--interline-field);
+  --input-bd: var(--interline-field-border);
+}
+
+.interline-preview .mantine-Button-root[data-variant='default']:not([data-disabled]) {
+  border-color: var(--interline-field-border);
+}
+
+.interline-preview .mantine-Switch-input:not(:checked):not(:disabled) + .mantine-Switch-track {
+  --switch-bg: var(--interline-switch-off);
+}
+
 /* Elyx resolves scheme selectors after Mantine's sibling selector. */
 .interline-preview .mantine-Switch-input:checked + .mantine-Switch-track {
   --switch-bg: var(--switch-color);
@@ -13,6 +39,15 @@
 
 .interline-preview .mantine-Switch-input:disabled + .mantine-Switch-track {
   --switch-bg: var(--switch-disabled-color);
+}
+
+/* Keep the disabled thumb distinct from its track in the light palette. */
+.interline-preview[data-mantine-color-scheme='light'] .mantine-Switch-track {
+  --switch-disabled-color: var(--mantine-color-gray-2);
+}
+
+.interline-preview[data-mantine-color-scheme='light'] .mantine-Switch-thumb {
+  --switch-thumb-bg-disabled: var(--mantine-color-gray-5);
 }
 
 /* Elyx doesn't vertically center an absolutely positioned flex child. */
@@ -57,6 +92,12 @@
 
 .interline-preview .mantine-Button-root:focus-visible {
   outline-color: var(--interline-focus);
+  box-shadow: 0 0 0 2px var(--mantine-color-default);
+}
+
+.interline-preview .mantine-Input-input:focus-within {
+  --input-bd-focus: var(--interline-focus);
+  box-shadow: 0 0 0 1px var(--input-bd);
 }
 
 /* Elyx otherwise sizes native inputs by their default 20-character width. */

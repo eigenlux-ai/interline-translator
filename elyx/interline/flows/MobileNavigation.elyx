@@ -1,0 +1,293 @@
+import "blocks/navigation-mobile.elyx" as libNavigationMobile
+import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
+import "screens/mobile/drawers/GeneralMobileDrawer.elyx" as libGeneralMobileDrawer
+import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
+import "screens/mobile/CacheMobile.elyx" as libCacheMobile
+import "screens/mobile/CacheDraftMobile.elyx" as libCacheDraftMobile
+import "screens/mobile/CacheSavedMobile.elyx" as libCacheSavedMobile
+import "screens/mobile/drawers/CacheSavedMobileDrawer.elyx" as libCacheSavedMobileDrawer
+import "screens/mobile/StylesMobile.elyx" as libStylesMobile
+import "screens/mobile/drawers/StylesMobileDrawer.elyx" as libStylesMobileDrawer
+import "screens/mobile/GlossaryMobile.elyx" as libGlossaryMobile
+import "screens/mobile/TermsMobile.elyx" as libTermsMobile
+import "screens/mobile/drawers/TermsMobileDrawer.elyx" as libTermsMobileDrawer
+import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
+import "screens/mobile/EngineDraftMobile.elyx" as libEngineDraftMobile
+import "screens/mobile/ParametersMobile.elyx" as libParametersMobile
+import "screens/mobile/drawers/ParametersMobileDrawer.elyx" as libParametersMobileDrawer
+import "screens/mobile/SitesMobile.elyx" as libSitesMobile
+import "screens/mobile/SiteRuleMobile.elyx" as libSiteRuleMobile
+import "screens/mobile/drawers/SiteRuleMobileDrawer.elyx" as libSiteRuleMobileDrawer
+import "screens/mobile/BackupMobile.elyx" as libBackupMobile
+import "screens/mobile/ResetDoneMobile.elyx" as libResetDoneMobile
+import "screens/mobile/drawers/ResetDoneMobileDrawer.elyx" as libResetDoneMobileDrawer
+import "screens/mobile/AboutMobile.elyx" as libAboutMobile
+import "screens/mobile/OpenLicenseMobile.elyx" as libOpenLicenseMobile
+import "screens/mobile/drawers/OpenLicenseMobileDrawer.elyx" as libOpenLicenseMobileDrawer
+import "screens/mobile/drawers/AboutMobileDrawer.elyx" as libAboutMobileDrawer
+import "screens/mobile/drawers/BackupMobileDrawer.elyx" as libBackupMobileDrawer
+import "screens/mobile/drawers/SitesMobileDrawer.elyx" as libSitesMobileDrawer
+import "screens/mobile/drawers/EngineDraftMobileDrawer.elyx" as libEngineDraftMobileDrawer
+import "screens/mobile/drawers/ProvidersMobileDrawer.elyx" as libProvidersMobileDrawer
+import "screens/mobile/drawers/GlossaryMobileDrawer.elyx" as libGlossaryMobileDrawer
+import "screens/mobile/drawers/CacheDraftMobileDrawer.elyx" as libCacheDraftMobileDrawer
+import "screens/mobile/drawers/CacheMobileDrawer.elyx" as libCacheMobileDrawer
+import "screens/mobile/RequestsMobile.elyx" as libRequestsMobile
+import "screens/mobile/drawers/RequestsMobileDrawer.elyx" as libRequestsMobileDrawer
+import "screens/mobile/drawers/SubtitlesMobileDrawer.elyx" as libSubtitlesMobileDrawer
+
+OpenSettingsMenu = frame {
+  doc: "Left drawer at 0, 70 and 240 ms. The page stays still as the scrim fades in.",
+  left: 0px,
+  top: 0px,
+  width: 1386px,
+  height: 844px,
+  children: [GeneralMobile, DrawerOpening, GeneralMobileDrawer],
+
+  GeneralMobile = frame : libGeneralMobile.GeneralMobile {
+    left: 0px,
+    top: 0px,
+    height: 844px,
+    overflow: .scroll
+  }
+
+  DrawerOpening = frame {
+    left: 498px,
+    top: 0px,
+    width: 390px,
+    height: 844px,
+    overflow: .clip,
+    children: [origin, scrim, panel],
+
+    origin = frame : libGeneralMobile.GeneralMobile {
+      left: 0px,
+      top: 0px
+    }
+
+    scrim = frame : libNavigationMobile.drawerScrim {
+      left: 257px,
+      top: 0px,
+      width: 133px,
+      opacity: 0.824
+    }
+
+    panel = frame : libNavigationMobile.drawerPanel {
+      left: -55px,
+      top: 0px,
+
+      items {
+        @with-variant(libNavigationMobile.drawerItemActive)
+        general {}
+      }
+    }
+  }
+
+  GeneralMobileDrawer = frame : libGeneralMobileDrawer.GeneralMobileDrawer {
+    left: 996px,
+    top: 0px
+  }
+}
+
+SubtitlesMobile = frame : libSubtitlesMobile.SubtitlesMobile {
+  left: 1626px,
+  top: 0px,
+  height: 844px,
+  overflow: .scroll
+}
+
+SubtitlesMobileDrawer = frame : libSubtitlesMobileDrawer.SubtitlesMobileDrawer {
+  left: 2124px,
+  top: 0px
+}
+
+StylesMobile = frame : libStylesMobile.StylesMobile {
+  left: 2754px,
+  top: 0px,
+  height: 844px,
+  overflow: .scroll
+}
+
+StylesMobileDrawer = frame : libStylesMobileDrawer.StylesMobileDrawer {
+  left: 3252px,
+  top: 0px
+}
+
+GlossaryMobile = frame : libGlossaryMobile.GlossaryMobile {
+  left: 0px,
+  top: 1036px,
+  height: 844px,
+  overflow: .scroll
+}
+
+GlossaryMobileDrawer = frame : libGlossaryMobileDrawer.GlossaryMobileDrawer {
+  left: 498px,
+  top: 1036px
+}
+
+ProvidersMobile = frame : libProvidersMobile.ProvidersMobile {
+  left: 1377px,
+  top: 1036px,
+  height: 844px,
+  overflow: .scroll
+}
+
+ProvidersMobileDrawer = frame : libProvidersMobileDrawer.ProvidersMobileDrawer {
+  left: 1875px,
+  top: 1036px
+}
+
+SitesMobile = frame : libSitesMobile.SitesMobile {
+  left: 2754px,
+  top: 1036px,
+  height: 844px,
+  overflow: .scroll
+}
+
+SitesMobileDrawer = frame : libSitesMobileDrawer.SitesMobileDrawer {
+  left: 3252px,
+  top: 1036px
+}
+
+CacheMobile = frame : libCacheMobile.CacheMobile {
+  left: 0px,
+  top: 2072px,
+  height: 844px,
+  overflow: .scroll
+}
+
+CacheMobileDrawer = frame : libCacheMobileDrawer.CacheMobileDrawer {
+  left: 498px,
+  top: 2072px
+}
+
+BackupMobile = frame : libBackupMobile.BackupMobile {
+  left: 1377px,
+  top: 2072px,
+  height: 844px,
+  overflow: .scroll
+}
+
+BackupMobileDrawer = frame : libBackupMobileDrawer.BackupMobileDrawer {
+  left: 1875px,
+  top: 2072px
+}
+
+AboutMobile = frame : libAboutMobile.AboutMobile {
+  left: 2754px,
+  top: 2072px,
+  height: 844px,
+  overflow: .scroll
+}
+
+AboutMobileDrawer = frame : libAboutMobileDrawer.AboutMobileDrawer {
+  left: 3252px,
+  top: 2072px
+}
+
+RequestsMobile = frame : libRequestsMobile.RequestsMobile {
+  left: 0px,
+  top: 3204px,
+  height: 844px,
+  overflow: .scroll
+}
+
+RequestsMobileDrawer = frame : libRequestsMobileDrawer.RequestsMobileDrawer {
+  left: 498px,
+  top: 3204px
+}
+
+TermsMobile = frame : libTermsMobile.TermsMobile {
+  left: 1377px,
+  top: 3204px,
+  height: 844px,
+  overflow: .scroll
+}
+
+TermsMobileDrawer = frame : libTermsMobileDrawer.TermsMobileDrawer {
+  left: 1875px,
+  top: 3204px
+}
+
+EngineDraftMobile = frame : libEngineDraftMobile.EngineDraftMobile {
+  left: 2754px,
+  top: 3204px,
+  height: 844px,
+  overflow: .scroll
+}
+
+EngineDraftMobileDrawer = frame : libEngineDraftMobileDrawer.EngineDraftMobileDrawer {
+  left: 3252px,
+  top: 3204px
+}
+
+ParametersMobile = frame : libParametersMobile.ParametersMobile {
+  left: 0px,
+  top: 4240px,
+  height: 844px,
+  overflow: .scroll
+}
+
+ParametersMobileDrawer = frame : libParametersMobileDrawer.ParametersMobileDrawer {
+  left: 498px,
+  top: 4240px
+}
+
+SiteRuleMobile = frame : libSiteRuleMobile.SiteRuleMobile {
+  left: 1377px,
+  top: 4240px,
+  height: 844px,
+  overflow: .scroll
+}
+
+SiteRuleMobileDrawer = frame : libSiteRuleMobileDrawer.SiteRuleMobileDrawer {
+  left: 1875px,
+  top: 4240px
+}
+
+CacheDraftMobile = frame : libCacheDraftMobile.CacheDraftMobile {
+  left: 2754px,
+  top: 4240px,
+  height: 844px,
+  overflow: .scroll
+}
+
+CacheDraftMobileDrawer = frame : libCacheDraftMobileDrawer.CacheDraftMobileDrawer {
+  left: 3252px,
+  top: 4240px
+}
+
+CacheSavedMobile = frame : libCacheSavedMobile.CacheSavedMobile {
+  left: 0px,
+  top: 5276px,
+  height: 844px,
+  overflow: .scroll
+}
+
+CacheSavedMobileDrawer = frame : libCacheSavedMobileDrawer.CacheSavedMobileDrawer {
+  left: 498px,
+  top: 5276px
+}
+
+ResetDoneMobile = frame : libResetDoneMobile.ResetDoneMobile {
+  left: 1377px,
+  top: 5276px,
+  height: 844px,
+  overflow: .scroll
+}
+
+ResetDoneMobileDrawer = frame : libResetDoneMobileDrawer.ResetDoneMobileDrawer {
+  left: 1875px,
+  top: 5276px
+}
+
+OpenLicenseMobile = frame : libOpenLicenseMobile.OpenLicenseMobile {
+  left: 2754px,
+  top: 5276px,
+  height: 844px,
+  overflow: .scroll
+}
+
+OpenLicenseMobileDrawer = frame : libOpenLicenseMobileDrawer.OpenLicenseMobileDrawer {
+  left: 3252px,
+  top: 5276px
+}

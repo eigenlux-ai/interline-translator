@@ -13,8 +13,6 @@ import "blocks/input.elyx" as inputHint
 import "resources/assets/petalLoader.svg" as symbolPetalLoader
 import "resources/assets/volume.svg" as symbolVolume
 import "resources/assets/copy.svg" as symbolCopy
-import "resources/assets/pin.svg" as symbolPin
-import "resources/assets/close.svg" as symbolClose
 import "resources/assets/gear.svg" as symbolGear
 import "resources/assets/captions.svg" as symbolCaptions
 import "resources/assets/brush.svg" as symbolBrush
@@ -28,6 +26,8 @@ import "resources/assets/trash.svg" as symbolTrash
 import "resources/assets/chevron.svg" as symbolChevron
 import "resources/assets/checkCircle.svg" as symbolCheckCircle
 import "resources/assets/plus.svg" as symbolPlus
+import "resources/assets/close.svg" as symbolClose
+import "resources/assets/pin.svg" as symbolPin
 import "resources/assets/refresh.svg" as symbolRefresh
 import "resources/assets/sparkles.svg" as symbolSparkles
 import "resources/assets/search.svg" as symbolSearch
@@ -1260,6 +1260,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade0,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1267,6 +1268,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade1,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1274,6 +1276,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade2,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1281,6 +1284,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade3,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1288,6 +1292,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade4,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1295,6 +1300,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade5,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1302,6 +1308,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade6,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1309,6 +1316,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade7,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1316,6 +1324,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade8,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1323,6 +1332,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarLight.shade9,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
     }
@@ -1363,6 +1373,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade0,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1370,6 +1381,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade1,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1377,6 +1389,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade2,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1384,6 +1397,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade3,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1391,6 +1405,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade4,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1398,6 +1413,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade5,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1405,6 +1421,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade6,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1412,6 +1429,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade7,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1419,6 +1437,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade8,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1426,6 +1445,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.cinnabarDark.shade9,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
     }
@@ -1466,6 +1486,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade0,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1473,6 +1494,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade1,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1480,6 +1502,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade2,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1487,6 +1510,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade3,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1494,6 +1518,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade4,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1501,6 +1526,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade5,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1508,6 +1534,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade6,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1515,6 +1542,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade7,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1522,6 +1550,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade8,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1529,6 +1558,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.sand.shade9,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
     }
@@ -1569,6 +1599,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade0,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1576,6 +1607,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade1,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1583,6 +1615,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade2,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1590,6 +1623,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade3,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1597,6 +1631,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade4,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1604,6 +1639,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade5,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1611,6 +1647,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade6,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1618,6 +1655,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade7,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1625,6 +1663,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade8,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1632,6 +1671,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.charcoal.shade9,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
     }
@@ -1672,6 +1712,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade0,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1679,6 +1720,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade1,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1686,6 +1728,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade2,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1693,6 +1736,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade3,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1700,6 +1744,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade4,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1707,6 +1752,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade5,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1714,6 +1760,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade6,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1721,6 +1768,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade7,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1728,6 +1776,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade8,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1735,6 +1784,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerLight.shade9,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
     }
@@ -1775,6 +1825,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade0,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1782,6 +1833,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade1,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1789,6 +1841,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade2,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1796,6 +1849,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade3,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1803,6 +1857,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade4,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1810,6 +1865,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade5,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1817,6 +1873,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade6,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1824,6 +1881,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade7,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1831,6 +1889,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade8,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
 
@@ -1838,6 +1897,7 @@ ColorRamps = frame {
         width: 56px,
         height: 42px,
         fill: palette.dangerDark.shade9,
+        border: {color: color.ui.hair, position: .outside},
         corner-radius: metric.radius.xs
       }
     }
@@ -2312,12 +2372,15 @@ SpacingRadiusElevation = frame {
     width: .auto,
     height: .auto,
     layout: {stack: {align-items: .center, item-gap: metric.space.xl}},
+    fill: color.ui.track,
+    corner-radius: metric.radius.panel,
+    padding: [metric.space.md, 18px],
     children: [xs, sm, md, lg, xl],
 
     xs = frame {
       width: .auto,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      layout: {stack: {direction: .column, item-gap: metric.space.sm}},
       children: [example, tokenLabel],
 
       example = frame {
@@ -2357,7 +2420,7 @@ SpacingRadiusElevation = frame {
     sm = frame {
       width: .auto,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      layout: {stack: {direction: .column, item-gap: metric.space.sm}},
       children: [example, tokenLabel],
 
       example = frame {
@@ -2405,7 +2468,7 @@ SpacingRadiusElevation = frame {
     md = frame {
       width: .auto,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      layout: {stack: {direction: .column, item-gap: metric.space.sm}},
       children: [example, tokenLabel],
 
       example = frame {
@@ -2453,7 +2516,7 @@ SpacingRadiusElevation = frame {
     lg = frame {
       width: .auto,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      layout: {stack: {direction: .column, item-gap: metric.space.sm}},
       children: [example, tokenLabel],
 
       example = frame {
@@ -2501,7 +2564,7 @@ SpacingRadiusElevation = frame {
     xl = frame {
       width: .auto,
       height: .auto,
-      layout: {stack: {direction: .column, item-gap: metric.space.xs}},
+      layout: {stack: {direction: .column, item-gap: metric.space.sm}},
       children: [example, tokenLabel],
 
       example = frame {

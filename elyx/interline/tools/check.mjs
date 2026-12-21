@@ -72,7 +72,8 @@ const sources = new Map(designs.map((file) => [file, read(file)]));
 const screenFiles = designs.filter((file) => file.startsWith('screens/'));
 const screens = new Map(screenFiles.map((file) => [basename(file, '.elyx'), file]));
 assert.equal(screens.size, screenFiles.length, 'Screen filenames must be unique across folders');
-assert(screens.size >= 151, 'Incomplete screen catalogue');
+const baseScreens = screenFiles.filter((file) => !file.startsWith('screens/mobile/drawers/'));
+assert(baseScreens.length >= 151, 'Incomplete screen catalogue');
 const destinations = (s) => names(s, /\btarget:\s+\w+\.(\w+)/g);
 const instances = (s) => names(s, /= frame : \w+\.(\w+)/g);
 const catalogue = read('blocks/directory.elyx');
@@ -142,8 +143,12 @@ const modes = [
   { context: 'media=tablet', prefix: 'tablet', views: prefixedPages('Tablet') },
 ];
 const boards = ['Settings', 'NarrowSettings', 'EnglishSettings', 'TabletSettings'];
-for (const [index, { views: group }] of modes.entries()) {
+for (const [index, { prefix, views: group }] of modes.entries()) {
   assert.deepEqual(instances(read('flows/' + boards[index] + '.elyx')), group, boards[index] + ' section order');
+  if (prefix === 'mobile') {
+    checkMobileNavigation(group);
+    continue;
+  }
   for (const id of group) {
     const text = read(screens.get(id));
     const rail = text.slice(text.indexOf('navFrame = frame'), text.indexOf('workspace = frame'));
@@ -153,6 +158,72 @@ for (const [index, { views: group }] of modes.entries()) {
       id + ' navigation'
     );
     assert.equal(instances(rail).filter((x) => x.endsWith('ItemActive')).length, 1, id + ' active section');
+  }
+}
+
+// Match a named frame or override up to its closing brace in normalized Elyx.
+function layer(text, name) {
+  const pattern = '^([ \\t]*)(?:export )?' + name + '(?: = frame(?: : [\\w.-]+)?)? \\{';
+  const match = text.match(new RegExp(pattern + '(?:[^\\n]*\\}|[\\s\\S]*?^\\1\\})', 'm'));
+  assert(match, 'Missing layer ' + name);
+  return match[0];
+}
+
+function checkMobileNavigation(group) {
+  // Closing a drawer must preserve the originating detail view and its draft.
+  const origins = new Map(group.map((id) => [id, id]));
+  for (const [detail, section] of Object.entries({
+    Requests: 'Subtitles',
+    Terms: 'Glossary',
+    EngineDraft: 'Providers',
+    Parameters: 'Providers',
+    SiteRule: 'Sites',
+    CacheDraft: 'Cache',
+    CacheSaved: 'Cache',
+    ResetDone: 'Backup',
+    OpenLicense: 'About',
+  })) {
+    origins.set(detail + 'Mobile', section + 'Mobile');
+  }
+
+  // The shared children list sets the display order. Override order can vary.
+  const rows = pages.map((page) => page.toLowerCase());
+  const panel = layer(read('blocks/navigation-mobile.elyx'), 'drawerPanel');
+  const children = layer(panel, 'items').match(/children:\s*\[([^\]]+)\]/);
+  assert(children, 'Missing drawer rows');
+  assert.deepEqual(names(children[1], /(\w+)/g), rows, 'Mobile section order');
+  const board = instances(read('flows/MobileNavigation.elyx'));
+  for (const [id, active] of origins) {
+    const drawer = id + 'Drawer';
+    assert.equal(board.filter((name) => name === drawer).length, 1, drawer + ' flow coverage');
+    const header = layer(read(screens.get(id)), 'navFrame');
+    assert.equal(instances(header)[0], 'header', id + ' mobile header');
+    assert.deepEqual(destinations(layer(header, 'menuButton')), [drawer], id + ' menu');
+    const text = read(screens.get(drawer));
+    assert.equal(instances(layer(text, 'origin'))[0], id, drawer + ' background');
+    assert.deepEqual(destinations(layer(text, 'scrim')), [id], drawer + ' scrim');
+    const overlay = layer(text, 'panel');
+    assert.equal(instances(overlay)[0], 'drawerPanel', drawer + ' panel');
+    assert.deepEqual(destinations(layer(layer(overlay, 'header'), 'close')), [id], drawer + ' close');
+    const items = layer(overlay, 'items');
+    const selected = names(items, /@with-variant\(\w+\.drawerItemActive\)\s+(\w+)\s*\{/g);
+    assert.deepEqual(selected, [rows[group.indexOf(active)]], drawer + ' active section');
+    for (const [i, row] of rows.entries()) {
+      const target = group[i] === active ? id : group[i];
+      assert.deepEqual(destinations(layer(items, row)), [target], drawer + ' ' + row);
+    }
+  }
+  // Transient menus and dialogs inherit the header from their underlying screen.
+  for (const [overlay, origin] of Object.entries({
+    CreateStyle: 'Styles',
+    EnginePicker: 'Providers',
+    GlossaryPresets: 'Glossary',
+    LanguageMenu: 'General',
+    ResetPrompt: 'Backup',
+  })) {
+    const base = layer(read(screens.get(overlay + 'Mobile')), 'instance');
+    assert.equal(instances(base)[0], origin + 'Mobile', overlay + ' background');
+    assert.doesNotMatch(base, /\b(?:navFrame|menuButton)\s*\{/, overlay + ' header override');
   }
 }
 

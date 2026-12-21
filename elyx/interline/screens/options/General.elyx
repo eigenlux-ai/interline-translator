@@ -2,6 +2,7 @@ import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
 import "blocks/navigation.elyx" as libNavigation
 import "screens/options/Subtitles.elyx" as libSubtitles
+import "blocks/style-preview.elyx" as libStylePreview
 import "controls/segments.elyx" as libSegments
 import "screens/options/Styles.elyx" as libStyles
 import "screens/options/Glossary.elyx" as libGlossary
@@ -16,7 +17,6 @@ import "controls/fields.elyx" as libFields
 import "screens/options/General/Languages.elyx" as libLanguages
 import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "resources/assets/modelStatus.svg" as artModelStatus
-import "blocks/style-preview.elyx" as libStylePreview
 import "screens/options/General/InputLanguages.elyx" as libInputLanguages
 
 export General = frame {
@@ -153,8 +153,8 @@ export General = frame {
               fill: color.ui.ink,
               contents: "通用",
               font-size: metric.size.heading,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
+              font-family: metric.family.song,
+              font-style: "Bold",
               line-height: 1.18,
               letter-spacing: -2.5%
             }
@@ -170,7 +170,7 @@ export General = frame {
               top: 2px,
               fill: color.ui.soft,
               contents: "设置原文与译文语言、默认翻译引擎及显示方式。",
-              font-size: metric.size.xs,
+              font-size: metric.size.caption,
               font-family: metric.family.ui,
               font-style: "Regular",
               line-height: 1.17
@@ -179,10 +179,8 @@ export General = frame {
         }
       }
 
-      divider = frame {
-        width: 1044px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 1044px
       }
 
       stack = frame {
@@ -246,7 +244,7 @@ export General = frame {
                     top: 1.5px,
                     fill: color.ui.ink,
                     contents: "翻译",
-                    font-size: metric.size.md,
+                    font-size: metric.size.lg,
                     font-family: metric.family.ui,
                     font-style: "Semibold",
                     line-height: 1.19
@@ -683,8 +681,8 @@ export General = frame {
                       settingsInputTitle = frame {
                         left: 0px,
                         top: 1.5px,
-                        width: 80px,
-                        height: 19px,
+                        width: 90px,
+                        height: 21px,
                         children: label,
 
                         label = text {
@@ -692,7 +690,7 @@ export General = frame {
                           top: 0px,
                           fill: color.ui.ink,
                           contents: "输入框翻译",
-                          font-size: metric.size.md,
+                          font-size: metric.size.lg,
                           font-family: metric.family.ui,
                           font-style: "Semibold",
                           line-height: 1.19
@@ -717,8 +715,8 @@ export General = frame {
                       }
 
                       label2 = text {
-                        left: 410.27px,
-                        top: 2px,
+                        left: 0px,
+                        top: 20.5px,
                         fill: color.ui.soft,
                         contents: "以 ",
                         font-size: metric.size.xs,
@@ -728,8 +726,8 @@ export General = frame {
                       }
 
                       span = frame {
-                        left: 425.65px,
-                        top: 2.5px,
+                        left: 16px,
+                        top: 21px,
                         width: 21.68px,
                         height: 14px,
                         children: label,
@@ -747,8 +745,8 @@ export General = frame {
                       }
 
                       label3 = text {
-                        left: 447.33px,
-                        top: 2px,
+                        left: 38px,
+                        top: 20.5px,
                         fill: color.ui.soft,
                         contents: " 或 ",
                         font-size: metric.size.xs,
@@ -758,7 +756,7 @@ export General = frame {
                       }
 
                       span2 = frame {
-                        left: 0px,
+                        left: 58px,
                         top: 21px,
                         width: 21.68px,
                         height: 14px,
@@ -777,7 +775,7 @@ export General = frame {
                       }
 
                       label4 = text {
-                        left: 21.68px,
+                        left: 80px,
                         top: 20.5px,
                         fill: color.ui.soft,
                         contents: " 开头，可单独指定本次翻译的目标语言。",
@@ -954,7 +952,7 @@ export General = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "本地语言检测",
-                      font-size: metric.size.md,
+                      font-size: metric.size.lg,
                       font-family: metric.family.ui,
                       font-style: "Semibold",
                       line-height: 1.19
@@ -1009,7 +1007,7 @@ export General = frame {
             width: 493.66px,
             height: 955.2px,
             layout: {stack: {direction: .column, align-items: .center}},
-            fill: color.ui.reading,
+            fill: color.ui.badge,
             corner-radius: metric.radius.panel,
             padding: [metric.space.xl, 0px, 0px],
             children: section,
@@ -1061,9 +1059,9 @@ export General = frame {
                         top: 1.5px,
                         fill: color.ui.ink,
                         contents: "译文样式",
-                        font-size: metric.size.sm,
+                        font-size: metric.size.md,
                         font-family: metric.family.ui,
-                        font-style: "Medium",
+                        font-style: "Semibold",
                         line-height: 1.18
                       }
                     }
@@ -1176,9 +1174,9 @@ export General = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "译文字体",
-                      font-size: metric.size.sm,
+                      font-size: metric.size.md,
                       font-family: metric.family.ui,
-                      font-style: "Medium",
+                      font-style: "Semibold",
                       line-height: 1.18
                     }
                   }
@@ -1208,9 +1206,9 @@ export General = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "显示",
-                      font-size: metric.size.sm,
+                      font-size: metric.size.md,
                       font-family: metric.family.ui,
-                      font-style: "Medium",
+                      font-style: "Semibold",
                       line-height: 1.18
                     }
                   }
@@ -1306,9 +1304,9 @@ export General = frame {
                       top: 1.5px,
                       fill: color.ui.ink,
                       contents: "外观",
-                      font-size: metric.size.sm,
+                      font-size: metric.size.md,
                       font-family: metric.family.ui,
-                      font-style: "Medium",
+                      font-style: "Semibold",
                       line-height: 1.18
                     }
                   }

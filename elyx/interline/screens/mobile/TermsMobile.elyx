@@ -1,119 +1,43 @@
+import "blocks/navigation.elyx" as libNavigation
 import "tokens/colors.elyx" as color
 import "tokens/metrics.elyx" as metric
-import "screens/mobile/GeneralMobile.elyx" as libGeneralMobile
-import "screens/mobile/SubtitlesMobile.elyx" as libSubtitlesMobile
-import "screens/mobile/StylesMobile.elyx" as libStylesMobile
-import "screens/mobile/ProvidersMobile.elyx" as libProvidersMobile
-import "screens/mobile/SitesMobile.elyx" as libSitesMobile
 import "controls/buttons.elyx" as libButtons
-import "screens/mobile/CacheMobile.elyx" as libCacheMobile
-import "screens/mobile/BackupMobile.elyx" as libBackupMobile
-import "screens/mobile/AboutMobile.elyx" as libAboutMobile
 import "blocks/navigation-mobile.elyx" as libNavigationMobile
 import "resources/assets/numberInputControl.svg" as artNumberInputControl
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
 import "resources/assets/trash.svg" as artTrash
+import "blocks/mobile-header.elyx" as libMobileHeader
+import "screens/mobile/drawers/TermsMobileDrawer.elyx" as libTermsMobileDrawer
 
 export TermsMobile = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 1631px,
+  height: 1474px,
   fill: color.ui.paper,
   overflow: .clip,
-  children: [masthead, navFrame, workspace, footer],
+  children: [navFrame, workspace, footer],
 
-  masthead = frame : libNavigationMobile.masthead {
-    left: 12px,
-    top: 20px
-  }
+  navFrame = frame : libMobileHeader.header {
+    left: 0px,
+    top: 0px,
 
-  navFrame = frame {
-    left: 12px,
-    top: 83.4px,
-    width: 360px,
-    height: 67px,
-    children: nav,
+    menuButton {
+      connections[0].target: libTermsMobileDrawer.TermsMobileDrawer,
+      connections[0].label: "打开设置菜单"
+    }
 
-    nav = frame {
-      left: 0px,
-      top: 0px,
-      width: 360px,
-      height: 67px,
-      overflow: .scroll,
-      children: [
-        generalTab,
-        subtitlesTab,
-        stylesTab,
-        glossaryTab,
-        providersTab,
-        sitesTab,
-        cacheTab,
-        backupTab,
-        aboutTab
-      ],
-
-      generalTab = frame : libNavigationMobile.generalItem {
-        left: -175px,
-        top: 4px,
-        connections[0].target: libGeneralMobile.GeneralMobile
-      }
-
-      subtitlesTab = frame : libNavigationMobile.subtitlesItem {
-        left: -91px,
-        top: 4px,
-        connections[0].target: libSubtitlesMobile.SubtitlesMobile
-      }
-
-      stylesTab = frame : libNavigationMobile.stylesItem {
-        left: 21px,
-        top: 4px,
-        connections[0].target: libStylesMobile.StylesMobile
-      }
-
-      glossaryTab = frame : libNavigationMobile.glossaryItemCountActive {
-        left: 133px,
-        top: 4px
-      }
-
-      providersTab = frame : libNavigationMobile.providersItem {
-        left: 248.56px,
-        top: 4px,
-        connections[0].target: libProvidersMobile.ProvidersMobile
-      }
-
-      sitesTab = frame : libNavigationMobile.sitesItem {
-        left: 350.13px,
-        top: 4px,
-        connections[0].target: libSitesMobile.SitesMobile
-      }
-
-      cacheTab = frame : libNavigationMobile.cacheItem {
-        left: 434.13px,
-        top: 4px,
-        connections[0].target: libCacheMobile.CacheMobile
-      }
-
-      backupTab = frame : libNavigationMobile.backupItem {
-        left: 518.13px,
-        top: 4px,
-        connections[0].target: libBackupMobile.BackupMobile
-      }
-
-      aboutTab = frame : libNavigationMobile.aboutItem {
-        left: 602.13px,
-        top: 4px,
-        connections[0].target: libAboutMobile.AboutMobile
-      }
+    title {
+      contents: "术语表"
     }
   }
 
   workspace = frame {
-    left: 12px,
-    top: 170.4px,
+    left: 15px,
+    top: 68px,
     width: 360px,
-    height: 1402.76px,
+    height: 1348.76px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.panel,
@@ -121,99 +45,59 @@ export TermsMobile = frame {
 
     section = frame {
       left: 17px,
-      top: 25px,
+      top: 17px,
       width: 326px,
-      height: 1352.76px,
+      height: 1306.76px,
       layout: {
         stack: {
           direction: .column,
           align-items: .center,
-          item-gap: metric.space.md
+          item-gap: metric.space.small
         }
       },
-      children: [row, divider, stack],
+      children: [description, divider, stack],
 
-      row = frame {
+      description = frame {
         width: 326px,
-        height: 88px,
-        layout: {stack: {align-items: .center}},
-        children: groupLayer,
+        height: 54px,
+        children: [label, label2, label3],
 
-        groupLayer = frame {
-          width: 326px,
-          height: 88px,
-          layout: {
-            stack: {
-              direction: .column,
-              align-items: .center,
-              item-gap: metric.space.tiny
-            }
-          },
-          children: [title, description],
+        label = text {
+          left: 0px,
+          top: 2px,
+          fill: color.ui.soft,
+          contents: "为术语指定译法。只有在原文中匹配到的条目才会加入 ",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
 
-          title = frame {
-            width: 326px,
-            height: 30px,
-            children: label,
+        label2 = text {
+          left: 0px,
+          top: 20px,
+          fill: color.ui.soft,
+          contents: "AI 提示词，未使用的条目不增加 token 用量。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
+        }
 
-            label = text {
-              left: 0px,
-              top: 1px,
-              fill: color.ui.ink,
-              contents: "术语表",
-              font-size: metric.size.brand,
-              font-family: metric.family.ui,
-              font-style: "Semibold",
-              line-height: 1.17,
-              letter-spacing: -2.5%
-            }
-          }
-
-          description = frame {
-            width: 326px,
-            height: 54px,
-            children: [label, label2, label3],
-
-            label = text {
-              left: 0px,
-              top: 2px,
-              fill: color.ui.soft,
-              contents: "为术语指定译法。只有在原文中匹配到的条目才会加入 AI 提",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-
-            label2 = text {
-              left: 0px,
-              top: 20px,
-              fill: color.ui.soft,
-              contents: "示词，未使用的条目不增加 token 用量。每个术语集可限定",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-
-            label3 = text {
-              left: 0px,
-              top: 38px,
-              fill: color.ui.soft,
-              contents: "适用网站，匹配方式与网站规则相同。",
-              font-size: metric.size.xs,
-              font-family: metric.family.ui,
-              font-style: "Regular",
-              line-height: 1.17
-            }
-          }
+        label3 = text {
+          left: 0px,
+          top: 38px,
+          fill: color.ui.soft,
+          contents: "每个术语集可限定适用网站，匹配方式与网站规则相同。",
+          font-size: metric.size.caption,
+          font-family: metric.family.ui,
+          font-style: "Regular",
+          line-height: 1.17
         }
       }
 
-      divider = frame {
-        width: 326px,
-        height: 1px,
-        border: {color: color.ui.rule, sides: .top}
+      divider = frame : libNavigation.sectionRule {
+        width: 326px
       }
 
       stack = frame {
@@ -258,7 +142,7 @@ export TermsMobile = frame {
                 contents: "术语集名称",
                 font-size: metric.size.sm,
                 font-family: metric.family.ui,
-                font-style: "Medium",
+                font-style: "Semibold",
                 line-height: 1.18
               }
             }
@@ -305,7 +189,7 @@ export TermsMobile = frame {
             props: {label: "导入术语集", size: "sm", variant: "default"},
             left: 0px,
             top: 113.69px,
-            width: 108px
+            width: 326px
           }
         }
 
@@ -486,7 +370,7 @@ export TermsMobile = frame {
                           contents: "术语集名称",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
-                          font-style: "Medium",
+                          font-style: "Semibold",
                           line-height: 1.18
                         }
                       }
@@ -524,7 +408,7 @@ export TermsMobile = frame {
                           left: 0px,
                           top: 2.5px,
                           fill: color.ui.ink,
-                          contents: "网站匹配规则（可选，留空适用于",
+                          contents: "网站匹配规则（可选，",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
                           font-style: "Medium",
@@ -535,7 +419,7 @@ export TermsMobile = frame {
                           left: 0px,
                           top: 24.19px,
                           fill: color.ui.ink,
-                          contents: "所有网站）",
+                          contents: "留空适用于所有网站）",
                           font-size: metric.size.sm,
                           font-family: metric.family.ui,
                           font-style: "Medium",
@@ -763,14 +647,14 @@ export TermsMobile = frame {
                         tableScrollContainerScrollContainerInner = frame {
                           left: 0px,
                           top: 0px,
-                          width: 480px,
+                          width: 292px,
                           height: 575.7px,
                           children: tableTable,
 
                           tableTable = frame {
                             left: 0px,
                             top: 0px,
-                            width: 480px,
+                            width: 292px,
                             height: 575.7px,
                             layout: {
                               stack: {direction: .column, align-items: .center}
@@ -778,30 +662,31 @@ export TermsMobile = frame {
                             children: [tableThead, tableTbody],
 
                             tableThead = frame {
-                              width: 480px,
+                              width: 292px,
                               height: 46.2px,
                               children: tableTr,
 
                               tableTr = frame {
                                 left: 0px,
                                 top: 0px,
-                                width: 480px,
+                                width: 292px,
                                 height: 46.2px,
                                 layout: {stack: {align-items: .center}},
+                                fill: color.ui.paper,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTh, tableTh2, tableTh3],
 
                                 tableTh = frame {
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 46.2px,
                                   children: label,
 
                                   label = text {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 14.5px,
                                     fill: color.ui.ink,
                                     contents: "术语",
-                                    font-size: metric.size.sm,
+                                    font-size: metric.size.caption,
                                     font-family: metric.family.ui,
                                     font-style: "Semibold",
                                     line-height: 1.18
@@ -809,16 +694,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTh2 = frame {
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 46.2px,
                                   children: label,
 
                                   label = text {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 14.5px,
                                     fill: color.ui.ink,
                                     contents: "固定译法",
-                                    font-size: metric.size.sm,
+                                    font-size: metric.size.caption,
                                     font-family: metric.family.ui,
                                     font-style: "Semibold",
                                     line-height: 1.18
@@ -826,16 +711,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTh3 = frame {
-                                  width: 140.44px,
+                                  width: 79px,
                                   height: 46.2px,
                                   children: label,
 
                                   label = text {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 14.5px,
                                     fill: color.ui.ink,
                                     contents: "备注（可选）",
-                                    font-size: metric.size.sm,
+                                    font-size: metric.size.xs,
                                     font-family: metric.family.ui,
                                     font-style: "Semibold",
                                     line-height: 1.18
@@ -845,7 +730,7 @@ export TermsMobile = frame {
                             }
 
                             tableTbody = frame {
-                              width: 480px,
+                              width: 292px,
                               height: 529.5px,
                               layout: {
                                 stack: {
@@ -867,7 +752,7 @@ export TermsMobile = frame {
                               ],
 
                               tableTr = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 layout: {stack: {align-items: .center}},
                                 border: {color: color.ui.rule, sides: .bottom},
@@ -879,14 +764,14 @@ export TermsMobile = frame {
                                 ],
 
                                 tableTd = frame {
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -895,7 +780,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Token",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -904,14 +789,14 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -920,7 +805,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "标记 / 词元",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -929,14 +814,14 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  width: 140.44px,
+                                  width: 79px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 17.5px,
-                                    width: 120.44px,
+                                    width: 77px,
                                     height: 18px,
                                     children: label,
 
@@ -954,19 +839,19 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd4 = frame {
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeToken,
 
                                   removeToken = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -993,7 +878,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr2 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 layout: {stack: {align-items: .center}},
                                 border: {color: color.ui.rule, sides: .bottom},
@@ -1005,14 +890,14 @@ export TermsMobile = frame {
                                 ],
 
                                 tableTd = frame {
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1021,7 +906,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Prompt",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1030,14 +915,14 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1046,7 +931,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "提示词",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1055,14 +940,14 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  width: 140.44px,
+                                  width: 79px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 17.5px,
-                                    width: 120.44px,
+                                    width: 77px,
                                     height: 18px,
                                     children: label,
 
@@ -1080,19 +965,19 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd4 = frame {
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removePrompt,
 
                                   removePrompt = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1119,7 +1004,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr3 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTd, tableTd2, tableTd3],
@@ -1127,14 +1012,14 @@ export TermsMobile = frame {
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1143,7 +1028,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Context window",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1152,16 +1037,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1170,7 +1055,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "上下文窗口",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1179,21 +1064,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeContextWindow,
 
                                   removeContextWindow = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1220,7 +1105,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr4 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTd, tableTd2, tableTd3],
@@ -1228,14 +1113,14 @@ export TermsMobile = frame {
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1244,7 +1129,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Hallucination",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1253,16 +1138,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1271,7 +1156,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "幻觉",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1280,21 +1165,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeHallucination,
 
                                   removeHallucination = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1321,7 +1206,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr5 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTd, tableTd2, tableTd3],
@@ -1329,14 +1214,14 @@ export TermsMobile = frame {
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1345,7 +1230,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Embedding",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1354,16 +1239,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1372,7 +1257,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "嵌入向量",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1381,21 +1266,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeEmbedding,
 
                                   removeEmbedding = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1422,7 +1307,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr6 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTd, tableTd2, tableTd3],
@@ -1430,14 +1315,14 @@ export TermsMobile = frame {
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1446,7 +1331,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Fine-tuning",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1455,16 +1340,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1473,7 +1358,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "微调",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1482,21 +1367,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeFineTuning,
 
                                   removeFineTuning = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1523,7 +1408,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr7 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTd, tableTd2, tableTd3],
@@ -1531,14 +1416,14 @@ export TermsMobile = frame {
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1547,7 +1432,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Zero-shot",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1556,16 +1441,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1574,7 +1459,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "零样本",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1583,21 +1468,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeZeroShot,
 
                                   removeZeroShot = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1624,7 +1509,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr8 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTd, tableTd2, tableTd3],
@@ -1632,14 +1517,14 @@ export TermsMobile = frame {
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1648,7 +1533,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Few-shot",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1657,16 +1542,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1675,7 +1560,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "少样本",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1684,21 +1569,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeFewShot,
 
                                   removeFewShot = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1725,7 +1610,7 @@ export TermsMobile = frame {
                               }
 
                               tableTr9 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 53px,
                                 border: {color: color.ui.rule, sides: .bottom},
                                 children: [tableTd, tableTd2, tableTd3],
@@ -1733,14 +1618,14 @@ export TermsMobile = frame {
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1749,7 +1634,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Inference",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1758,16 +1643,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 53px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1776,7 +1661,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "推理",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1785,21 +1670,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 53px,
                                   children: removeInference,
 
                                   removeInference = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1826,21 +1711,21 @@ export TermsMobile = frame {
                               }
 
                               tableTr10 = frame {
-                                width: 480px,
+                                width: 292px,
                                 height: 52.5px,
                                 children: [tableTd, tableTd2, tableTd3],
 
                                 tableTd = frame {
                                   left: 0px,
                                   top: 0px,
-                                  width: 170.04px,
+                                  width: 106px,
                                   height: 52.5px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 150.04px,
+                                    width: 102px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1849,7 +1734,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "Throughput",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.latin,
                                       font-style: "Medium",
                                       line-height: 1.18
@@ -1858,16 +1743,16 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd2 = frame {
-                                  left: 170.04px,
+                                  left: 106px,
                                   top: 0px,
-                                  width: 121.52px,
+                                  width: 76px,
                                   height: 52.5px,
                                   children: description,
 
                                   description = frame {
-                                    left: 10px,
+                                    left: 2px,
                                     top: 16.35px,
-                                    width: 101.52px,
+                                    width: 68px,
                                     height: 20.3px,
                                     children: label,
 
@@ -1876,7 +1761,7 @@ export TermsMobile = frame {
                                       top: 1.5px,
                                       fill: color.ui.ink,
                                       contents: "吞吐量",
-                                      font-size: metric.size.sm,
+                                      font-size: metric.size.caption,
                                       font-family: metric.family.ui,
                                       font-style: "Regular",
                                       line-height: 1.18
@@ -1885,21 +1770,21 @@ export TermsMobile = frame {
                                 }
 
                                 tableTd3 = frame {
-                                  left: 432px,
+                                  left: 261px,
                                   top: 0px,
-                                  width: 48px,
+                                  width: 31px,
                                   height: 52.5px,
                                   children: removeThroughput,
 
                                   removeThroughput = frame {
-                                    left: 10px,
-                                    top: 12.5px,
-                                    width: 28px,
-                                    height: 28px,
+                                    left: 0px,
+                                    top: 8.5px,
+                                    width: 31px,
+                                    height: 36px,
                                     layout: {stack: {align-items: .center}},
                                     corner-radius: metric.radius.sm,
                                     overflow: .clip,
-                                    padding: [0px, 0px, 0px, 1px],
+                                    padding: [0px, 0px, 0px, 3px],
                                     children: actionIconIcon,
 
                                     actionIconIcon = frame {
@@ -1940,7 +1825,7 @@ export TermsMobile = frame {
   }
 
   footer = frame : libNavigationMobile.automaticSave {
-    left: 197.91px,
-    top: 1593.16px
+    left: 194.91px,
+    top: 1436.76px
   }
 }
