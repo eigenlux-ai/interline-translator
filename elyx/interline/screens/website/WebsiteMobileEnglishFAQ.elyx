@@ -159,7 +159,7 @@ export WebsiteMobileEnglishFAQ = frame {
           figcaption = text {
             width: 100%,
             fill: site.brand.muted,
-            contents: "Actual extension screenshots\nSample content for demonstration",
+            contents: "Extension screenshot · Sample text",
             font-size: metric.size.caption,
             font-family: metric.family.latin,
             font-style: "Regular",

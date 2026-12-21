@@ -1,4 +1,5 @@
 import "tokens/metrics.elyx" as metric
+import "blocks/site-print.elyx" as print
 import "tokens/website.elyx" as site
 import "blocks/site-english.elyx" as libSiteEnglish
 import "resources/assets/global/screenshot-1-bilingual.png" as artScreenshot1BilingualEnglish
@@ -12,7 +13,12 @@ export WebsiteEnglish = frame {
   layout: {stack: {direction: .column, align-items: .center}},
   fill: site.brand.page,
   overflow: .clip,
-  children: [header, main, footer],
+  children: [morning, header, main, footer],
+
+  morning = frame : print.morning {
+    top: 0px,
+    ignore-stack: .true
+  }
 
   header = frame : libSiteEnglish.header {}
 
@@ -23,11 +29,13 @@ export WebsiteEnglish = frame {
 
     hero = frame : libSiteEnglish.hero {}
 
-    benefits = frame : libSiteEnglish.benefits {}
+    benefits = frame : libSiteEnglish.benefits {
+      fill[0].opacity: 0
+    }
 
     experience = frame {
       width: 1160px,
-      layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+      layout: {stack: {direction: .column, item-gap: 40px}},
       padding: [96px, 0px, 72px],
       children: [navigation, panels],
 
@@ -45,21 +53,39 @@ export WebsiteEnglish = frame {
 
       panels = frame {
         width: 1160px,
-        min-height: 486px,
+        min-height: 492px,
         layout: {stack: {justify-content: .space-between, align-items: .center}},
         children: [figure, experienceCopy],
 
         figure = frame {
           width: 722px,
-          layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+          layout: {stack: {direction: .column, item-gap: metric.space.lg}},
           children: [screenshot, figcaption],
 
           screenshot = frame {
             width: 722px,
             layout: {stack: {direction: .column}},
             fill: site.brand.surface,
-            border: site.brand.divider,
-            corner-radius: metric.radius.sm,
+            border: site.brand.crease,
+            shadow: [
+              {
+                drop-shadow: {
+                  color: site.brand.shadow,
+                  offset: point(0px, 4px),
+                  blur-radius: 8px,
+                  spread: -4px
+                }
+              },
+              {
+                drop-shadow: {
+                  color: opacity(site.brand.ink, 14%),
+                  offset: point(0px, 16px),
+                  blur-radius: 44px,
+                  spread: -12px
+                }
+              }
+            ],
+            corner-radius: metric.radius.panel,
             overflow: .clip,
             padding: 1px,
             children: reading,
@@ -83,7 +109,7 @@ export WebsiteEnglish = frame {
           figcaption = text {
             width: 100%,
             fill: site.brand.muted,
-            contents: "Actual extension screenshots · Sample content for demonstration",
+            contents: "Extension screenshot · Sample text",
             font-size: metric.size.caption,
             font-family: metric.family.latin,
             font-style: "Regular",

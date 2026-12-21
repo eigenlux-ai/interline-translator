@@ -28,14 +28,14 @@ export header = frame : base.header {
 
     providerSectionTitle {
       label {
-        contents: "Translation engines",
+        contents: "Engines",
         font-family: metric.family.latin
       }
     }
 
     experienceLink {
       label {
-        contents: "Experience",
+        contents: "How it works",
         font-family: metric.family.latin
       }
     }
@@ -45,39 +45,61 @@ export header = frame : base.header {
 export hero = frame : base.hero {
   left: 0px,
   top: 200px,
+  padding-top: 58px,
+  padding-left: 0px,
+  padding-bottom: 44px,
+  padding-right: 0px,
 
   overview {
     lead {
-      eyebrow {
-        contents: "INTERLINE · OPEN-SOURCE BILINGUAL READING",
-        font-family: metric.family.latin,
-        font-style: "Bold"
-      }
-
       heading1 {
+        proof {
+          display: .hidden
+        }
+
+        layout.stack.align-items: .center,
+        layout.stack.item-gap: 17px,
+
         title {
-          contents: "Read beyond language.",
-          font-size: 54,
+          contents: "Translations",
+          font-size: 66,
           font-family: metric.family.brand,
           font-style: "Regular",
-          line-height: 1.17
+          line-height: 1.18,
+          letter-spacing: -1%
         }
 
         emphasis {
-          contents: "Keep the original.",
-          font-size: 64,
+          contents: "between the lines",
+          font-size: 66,
           font-family: metric.family.brand,
           font-style: "Italic",
-          line-height: 1.17
+          line-height: 1.18,
+          letter-spacing: -1%
         }
       }
 
+      layout.stack.direction: .column,
+      layout.stack.align-items: .center,
+      layout.stack.item-gap: 19px,
+
+      eyebrow {
+        contents: "OPEN-SOURCE WEB TRANSLATOR",
+        font-family: metric.family.latin,
+        font-style: "Bold",
+        letter-spacing: 14%
+      }
+
       heroIntro {
-        contents: "Translations that follow your reading. Words that travel further.\nFrom an article to a reply, stay on the page you’re already on.",
+        contents: "Press Alt + T to place a translation under each paragraph.\nFor a single sentence, select it and click the translation icon.",
         font-size: 17,
         font-family: metric.family.latin
       }
     }
+
+    layout.stack.direction: .column,
+    layout.stack.align-items: .center,
+    layout.stack.item-gap: 24px,
 
     getStarted {
       download {
@@ -104,50 +126,37 @@ export hero = frame : base.hero {
           font-family: metric.family.latin
         }
       }
-
-      learnMore {
-        viewSource {
-          label {
-            contents: "View source",
-            font-family: metric.family.latin
-          }
-        }
-
-        explore {
-          label {
-            contents: "Explore Interline",
-            font-family: metric.family.latin
-          }
-        }
-      }
     }
   }
 
   heroPreview {
     title {
-      contents: "Lire pour comprendre"
+      contents: "Le soir sur la crête",
+      letter-spacing: 0
     }
 
     readingExcerpt {
       original {
-        contents: "Lire dans une autre langue ouvre de nouvelles perspectives. Garder le texte et sa traduction côte à côte aide à suivre les nuances."
+        contents: "Sur la crête, le jour tombe vite derrière les sapins.\nPlus bas, on entend le torrent avant de le voir."
       }
 
       translation {
         content {
-          contents: "Reading in another language opens up new perspectives. Keeping the text and its translation side by side helps keep track of nuances.",
-          font-size: metric.size.brand,
+          contents: "On the ridge, dusk falls quickly behind the firs.\nBelow, you hear the stream before you see it.",
+          font-size: 19,
           font-family: metric.family.palatino,
           font-style: "Italic",
-          line-height: 1.45
+          line-height: metric.leading.body
         }
       }
     }
 
-    colophon {
-      readingMode {
-        contents: "Interline · Read bilingually",
-        font-family: metric.family.latin
+    runningTitle {
+      colophon {
+        readingMode {
+          contents: "Français → English",
+          font-family: metric.family.latin
+        }
       }
     }
   }
@@ -155,25 +164,41 @@ export hero = frame : base.hero {
 
 export benefits = frame : base.benefits {
   left: 0px,
-  top: 1050px,
+  top: 1120px,
+
+  learnMore {
+    viewSource {
+      label {
+        contents: "View source",
+        font-family: metric.family.latin
+      }
+    }
+
+    explore {
+      label {
+        contents: "See examples",
+        font-family: metric.family.latin
+      }
+    }
+  }
 
   reading {
     label {
-      contents: "Original and translation, together",
+      contents: "Bilingual reading",
       font-family: metric.family.latin
     }
   }
 
   keyless {
     label {
-      contents: "Start without an API key",
+      contents: "No API key required",
       font-family: metric.family.latin
     }
   }
 
   providers {
     label {
-      contents: "Your choice of AI model",
+      contents: "Bring your own AI",
       font-family: metric.family.latin
     }
   }
@@ -181,26 +206,27 @@ export benefits = frame : base.benefits {
 
 export experienceNav = frame : base.experienceNav {
   left: 0px,
-  top: 1250px,
+  top: 1320px,
 
   sectionHeading {
     chapter {
       eyebrow {
-        contents: "01 / READ · UNDERSTAND · REPLY",
+        contents: "01 / EXAMPLES",
         font-family: metric.family.latin,
         font-style: "Bold"
       }
 
       heading2 {
-        contents: "A little closer to understanding.",
+        contents: "Three ways to translate",
+        font-size: 46,
         font-family: metric.family.brand,
         font-style: "Regular",
-        letter-spacing: -4%
+        letter-spacing: 0
       }
     }
 
     description {
-      contents: "Follow your curiosity,\nfrom reading a page to writing a reply.",
+      contents: "You can stay on the page instead of copying text into another tab.",
       font-family: metric.family.latin
     }
   }
@@ -208,7 +234,7 @@ export experienceNav = frame : base.experienceNav {
   experienceTabs {
     reading {
       label {
-        contents: "Read bilingually",
+        contents: "Full page",
         font-family: metric.family.latin,
         font-style: "Bold"
       }
@@ -216,14 +242,14 @@ export experienceNav = frame : base.experienceNav {
 
     selection {
       label {
-        contents: "Understand a sentence",
+        contents: "Selected text",
         font-family: metric.family.latin
       }
     }
 
     writing {
       label {
-        contents: "Write in place",
+        contents: "Text fields",
         font-family: metric.family.latin
       }
     }
@@ -232,24 +258,24 @@ export experienceNav = frame : base.experienceNav {
 
 export experienceCopy = frame : base.experienceCopy {
   left: 0px,
-  top: 1600px,
+  top: 1670px,
 
   heading3 {
-    contents: "See the translation.\nKeep the meaning in sight.",
-    font-size: 32,
+    contents: "Switch between views",
+    font-size: metric.size.article,
     font-family: metric.family.brand,
     font-style: "Regular",
-    letter-spacing: -4%
+    letter-spacing: 0
   }
 
   description {
-    contents: "Read the original and translation side by side, paragraph by paragraph. Switch between bilingual, translation-only, and original-only views.",
+    contents: "Read both languages together or show just the original or the translation. Switching views doesn’t send another translation request.",
     font-family: metric.family.latin
   }
 
   shortcut {
     action {
-      contents: "Start translating a webpage",
+      contents: "Toggle page translation",
       font-family: metric.family.latin
     }
   }
@@ -257,27 +283,49 @@ export experienceCopy = frame : base.experienceCopy {
 
 export engines = frame : base.engines {
   left: 0px,
-  top: 2100px,
+  top: 2170px,
+
+  engineOptions {
+    conditions {
+      engineNote {
+        contents: "The built-in engine depends on your connection and the provider’s availability. AI services may charge API fees. Quality varies by model and settings.",
+        font-family: metric.family.latin
+      }
+    }
+
+    engineAi {
+      compatibility {
+        contents: "OpenAI- and Anthropic-compatible endpoints work too. With the right setup, you can connect local services such as Ollama.",
+        font-family: metric.family.latin
+      }
+
+      description {
+        contents: "Add your API key to customize prompts, translation styles and glossaries.",
+        font-family: metric.family.latin
+      }
+
+      heading3 {
+        contents: "Connect your AI service",
+        font-family: metric.family.brand,
+        letter-spacing: 0
+      }
+    }
+
+    engineBasic {
+      description {
+        contents: "Install Interline and start translating.",
+        font-family: metric.family.latin
+      }
+
+      heading3 {
+        contents: "No API key required",
+        font-family: metric.family.brand,
+        letter-spacing: 0
+      }
+    }
+  }
 
   engineHeading {
-    eyebrow {
-      contents: "02 / YOUR CHOICE",
-      font-family: metric.family.latin,
-      font-style: "Bold"
-    }
-
-    heading2 {
-      contents: "Ready to read.\nRoom to make it yours.",
-      font-family: metric.family.brand,
-      font-style: "Regular",
-      letter-spacing: -4%
-    }
-
-    description {
-      contents: "Start with the built-in engine. Connect your own AI service when you want more control.",
-      font-family: metric.family.latin
-    }
-
     viewSource {
       label {
         contents: "View source",
@@ -285,74 +333,51 @@ export engines = frame : base.engines {
         font-style: "Bold"
       }
     }
-  }
 
-  engineOptions {
-    engineBasic {
-      heading3 {
-        contents: "Ready out of the box",
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        letter-spacing: -4%
-      }
-
-      description {
-        contents: "Built-in Google Translate needs no API key. Open an article and start reading.",
-        font-family: metric.family.latin
-      }
+    description {
+      contents: "Google Translate works out of the box. An AI service lets you customize terminology and style.",
+      font-family: metric.family.latin
     }
 
-    engineAi {
-      heading3 {
-        contents: "Bring your own AI",
-        font-family: metric.family.brand,
-        font-style: "Regular",
-        letter-spacing: -4%
-      }
-
-      description {
-        contents: "Connect your API key and customize prompts, translation styles, and glossaries for the words you work with.",
-        font-family: metric.family.latin
-      }
-
-      compatibility {
-        contents: "Also supports OpenAI / Anthropic-compatible services, including local services such as Ollama when configured appropriately.",
-        font-family: metric.family.latin
-      }
+    heading2 {
+      contents: "Use Google Translate\nor bring your own AI",
+      font-size: 46,
+      font-family: metric.family.brand,
+      letter-spacing: 0
     }
 
-    conditions {
-      engineNote {
-        contents: "Built-in online translation depends on network and provider availability. AI providers may charge API fees. Quality depends on your model and configuration.",
-        font-family: metric.family.latin
-      }
+    eyebrow {
+      contents: "02 / TRANSLATION ENGINES",
+      font-family: metric.family.latin,
+      font-style: "Bold"
     }
   }
 }
 
 export trust = frame : base.trust {
   left: 0px,
-  top: 3250px,
+  top: 3140px,
 
   sectionHeading {
     chapter {
       eyebrow {
-        contents: "03 / OPEN & TRANSPARENT",
+        contents: "03 / OPEN SOURCE & PRIVACY",
         font-family: metric.family.latin,
         font-style: "Bold"
       }
 
       heading2 {
-        contents: "Your reading. In your hands.",
+        contents: "Where your text goes",
+        font-size: 46,
         font-family: metric.family.brand,
         font-style: "Regular",
-        letter-spacing: -4%
+        letter-spacing: 0
       }
     }
 
     dataLink {
       label {
-        contents: "See how data is handled",
+        contents: "How data is handled",
         font-family: metric.family.latin,
         font-style: "Bold"
       }
@@ -362,14 +387,14 @@ export trust = frame : base.trust {
   trustGrid {
     openSource {
       heading3 {
-        contents: "MIT licensed. Fully open.",
+        contents: "MIT license",
         font-family: metric.family.brand,
         font-style: "Regular",
-        letter-spacing: -4%
+        letter-spacing: 0
       }
 
       description {
-        contents: "Inspect the source, build it yourself, adapt it, or contribute an improvement.",
+        contents: "The source is public. You can build or modify Interline yourself and contribute changes.",
         font-family: metric.family.latin
       }
     }
@@ -379,25 +404,25 @@ export trust = frame : base.trust {
         contents: "No account needed",
         font-family: metric.family.brand,
         font-style: "Regular",
-        letter-spacing: -4%
+        letter-spacing: 0
       }
 
       description {
-        contents: "No behavioral analytics or telemetry. Settings and API keys stay in your local browser storage.",
+        contents: "Your browser stores your settings and API keys. Interline collects no analytics or telemetry.",
         font-family: metric.family.latin
       }
     }
 
     routing {
       heading3 {
-        contents: "Direct to your provider",
+        contents: "Direct requests",
         font-family: metric.family.brand,
         font-style: "Regular",
-        letter-spacing: -4%
+        letter-spacing: 0
       }
 
       description {
-        contents: "No Interline translation relay server. Text goes directly to the translation provider you choose.",
+        contents: "Your browser sends text directly to your chosen provider. With the built-in engine, that’s Google.",
         font-family: metric.family.latin
       }
     }
@@ -406,7 +431,7 @@ export trust = frame : base.trust {
 
 export faq = frame : base.faq {
   left: 0px,
-  top: 4000px,
+  top: 3900px,
 
   faqList {
     price {
@@ -421,7 +446,7 @@ export faq = frame : base.faq {
 
       answer {
         description {
-          contents: "Interline’s code is free under the MIT license. Built-in Google Translate needs no API key. If you connect an AI service, your provider may charge for API usage.",
+          contents: "Interline is free and open source under the MIT license. The built-in Google Translate engine needs no API key. Third-party AI providers may charge for API usage.",
           font-family: metric.family.latin
         }
       }
@@ -439,7 +464,7 @@ export faq = frame : base.faq {
     content {
       summary {
         question {
-          contents: "Where does my page content go?",
+          contents: "Where does my page text go?",
           font-family: metric.family.latin
         }
       }
@@ -457,7 +482,7 @@ export faq = frame : base.faq {
     start {
       summary {
         question {
-          contents: "How do I get started?",
+          contents: "How do I start translating?",
           font-family: metric.family.latin
         }
       }
@@ -466,14 +491,15 @@ export faq = frame : base.faq {
 
   chapter {
     heading2 {
-      contents: "A few things\nto know",
+      contents: "Common\nquestions",
+      font-size: 46,
       font-family: metric.family.brand,
       font-style: "Regular",
-      letter-spacing: -4%
+      letter-spacing: 0
     }
 
     eyebrow {
-      contents: "BEFORE YOU BEGIN",
+      contents: "04 / BEFORE INSTALLING",
       font-family: metric.family.latin,
       font-style: "Bold"
     }
@@ -482,7 +508,7 @@ export faq = frame : base.faq {
 
 export install = frame : base.install {
   left: 0px,
-  top: 4900px,
+  top: 4800px,
 
   download {
     installNote {
@@ -511,15 +537,15 @@ export install = frame : base.install {
 
   invitation {
     description {
-      contents: "Install Interline. Open the page you’ve been meaning to read.",
+      contents: "Install Interline, open an article in another language and press Alt + T.",
       font-family: metric.family.latin
     }
 
     heading2 {
-      contents: "Your next great read.\nA little less out of reach.",
+      contents: "Try it on an article",
       font-family: metric.family.brand,
       font-style: "Regular",
-      letter-spacing: -4%
+      letter-spacing: 0
     }
 
     eyebrow {
@@ -531,12 +557,12 @@ export install = frame : base.install {
 
 export footer = frame : base.footer {
   left: 0px,
-  top: 5450px,
+  top: 5680px,
 
   container {
     identity {
       description {
-        contents: "Read beyond language. Keep the original in sight.",
+        contents: "Open-source browser extension for bilingual reading",
         font-family: metric.family.latin
       }
     }

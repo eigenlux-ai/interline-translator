@@ -1,4 +1,5 @@
 import "tokens/metrics.elyx" as metric
+import "blocks/site-print.elyx" as print
 import "tokens/website.elyx" as site
 import "blocks/site-sections.elyx" as libSiteSections
 import "screens/website/Website.elyx" as libWebsite
@@ -12,7 +13,12 @@ export WebsiteSelection = frame {
   layout: {stack: {direction: .column, align-items: .center}},
   fill: site.brand.page,
   overflow: .clip,
-  children: [header, main, footer],
+  children: [morning, header, main, footer],
+
+  morning = frame : print.morning {
+    top: 0px,
+    ignore-stack: .true
+  }
 
   header = frame : libSiteSections.header {}
 
@@ -23,11 +29,13 @@ export WebsiteSelection = frame {
 
     hero = frame : libSiteSections.hero {}
 
-    benefits = frame : libSiteSections.benefits {}
+    benefits = frame : libSiteSections.benefits {
+      fill[0].opacity: 0
+    }
 
     experience = frame {
       width: 1160px,
-      layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+      layout: {stack: {direction: .column, item-gap: 40px}},
       padding: [96px, 0px, 72px],
       children: [navigation, panels],
 
@@ -72,21 +80,39 @@ export WebsiteSelection = frame {
 
       panels = frame {
         width: 1160px,
-        min-height: 486px,
+        min-height: 492px,
         layout: {stack: {justify-content: .space-between, align-items: .center}},
         children: [figure, experienceCopy],
 
         figure = frame {
           width: 722px,
-          layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+          layout: {stack: {direction: .column, item-gap: metric.space.lg}},
           children: [screenshot, figcaption],
 
           screenshot = frame {
             width: 722px,
             layout: {stack: {direction: .column}},
             fill: site.brand.surface,
-            border: site.brand.divider,
-            corner-radius: metric.radius.sm,
+            border: site.brand.crease,
+            shadow: [
+              {
+                drop-shadow: {
+                  color: site.brand.shadow,
+                  offset: point(0px, 4px),
+                  blur-radius: 8px,
+                  spread: -4px
+                }
+              },
+              {
+                drop-shadow: {
+                  color: opacity(site.brand.ink, 14%),
+                  offset: point(0px, 16px),
+                  blur-radius: 44px,
+                  spread: -12px
+                }
+              }
+            ],
+            corner-radius: metric.radius.panel,
             overflow: .clip,
             padding: 1px,
             children: selection,
@@ -110,7 +136,7 @@ export WebsiteSelection = frame {
           figcaption = text {
             width: 100%,
             fill: site.brand.muted,
-            contents: "真实扩展截图 · 示例内容用于演示",
+            contents: "扩展截图 · 页面内容为示例",
             font-size: metric.size.caption,
             font-family: metric.family.ui,
             font-style: "Regular",
@@ -119,25 +145,38 @@ export WebsiteSelection = frame {
         }
 
         experienceCopy = frame : libSiteSections.experienceCopy {
+          shortcut {
+            kbd {
+              fill[0].color: opacity(site.brand.accent, 13%),
+              shadow[0].drop-shadow.color: opacity(site.brand.divider, 0%),
+              border[0].opacity: 0,
+              height: 23px,
+              corner-radius: 0px,
+
+              label {
+                contents: "选中文字",
+                font-size: 15,
+                font-family: metric.family.ui
+              }
+
+              padding-left: 4px,
+              padding-right: 4px
+            }
+
+            height: 34px,
+            layout.stack.item-gap: metric.space.small,
+
+            action {
+              contents: "→ 点击翻译图标"
+            }
+          }
+
           heading3 {
-            contents: "不懂的那一句，随手弄明白。"
+            contents: "只翻译选中的词句"
           }
 
           description {
-            contents: "选中文字，打开翻译卡片，\n查看、复制或朗读译文。\n支持的 AI 引擎还能提供词汇释义。"
-          }
-
-          shortcut {
-            kbd {
-              label {
-                contents: "选中文字",
-                font-family: metric.family.ui
-              }
-            }
-
-            action {
-              contents: "点击出现的翻译图标"
-            }
+            contents: "在弹出的卡片里，你可以查看、复制或朗读译文。部分 AI 引擎还会提供词汇释义。"
           }
         }
       }

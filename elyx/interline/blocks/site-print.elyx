@@ -1,0 +1,53 @@
+import "tokens/website.elyx" as site
+import "resources/assets/interline-daybreak.png" as daybreak
+import "resources/assets/interline-brush.svg" as brush
+
+export morning = frame {
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  fill: [
+    {image: {ref: daybreak, sizing: {scale: 1.0156, offset: [0px, -69px]}}},
+    {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(45%, opacity(site.brand.page, 19%)),
+          stop(78%, opacity(site.brand.page, 0%))
+        ]
+      }
+    },
+    {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(87%, opacity(site.brand.ink, 0%)),
+          stop(95%, opacity(site.brand.ink, 57%)),
+          stop(100%, opacity(site.brand.ink, 76%))
+        ]
+      }
+    }
+  ],
+  overflow: .clip
+}
+
+export brushRule = asset {
+  left: 0px,
+  top: 1040px,
+  width: 5px,
+  height: 60px,
+  fill: site.brand.accent,
+  contents: brush
+}
+
+export horizonDetail = shape {
+  left: 0px,
+  top: 1220px,
+  width: 190px,
+  height: 190px,
+  fill: {
+    image: {ref: daybreak, sizing: {scale: 0.92, offset: [-419px, -323px]}}
+  },
+  type: .ellipse
+}

@@ -130,7 +130,7 @@ export WebsiteMobileWriting = frame {
           figcaption = text {
             width: 100%,
             fill: site.brand.muted,
-            contents: "真实扩展截图 · 示例内容用于演示",
+            contents: "扩展截图 · 页面内容为示例",
             font-size: metric.size.caption,
             font-family: metric.family.ui,
             font-style: "Regular",
@@ -141,11 +141,11 @@ export WebsiteMobileWriting = frame {
 
         experienceCopy = frame : libSiteMobile.experienceCopy {
           heading3 {
-            contents: "用自己的语言想，\n用另一种语言说。"
+            contents: "在输入框里翻译草稿"
           }
 
           description {
-            contents: "在输入框里写好草稿，连按三次空格即可翻译。\n阅读和写作目标语言独立设置，\n也可以暂时撤销翻译。"
+            contents: "开启输入翻译后，在支持的输入框里快速连按三次空格，译文会替换草稿。短时间内可撤销。阅读和写作可以分别设置目标语言。"
           }
 
           shortcut {
@@ -156,7 +156,7 @@ export WebsiteMobileWriting = frame {
             }
 
             action {
-              contents: "在输入框里翻译草稿"
+              contents: "翻译当前草稿"
             }
           }
         }

@@ -1,5 +1,10 @@
 import "tokens/metrics.elyx" as metric
+import "resources/assets/interline-verses-mobile.svg" as verses
 import "tokens/website.elyx" as site
+import "blocks/site-print.elyx" as print
+import "resources/assets/interline-daybreak.png" as daybreak
+import "resources/assets/interline-underline.svg" as penLine
+import "resources/assets/interline-dusk.png" as dusk
 import "resources/assets/icon.png" as artIcon
 import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
 import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
@@ -9,15 +14,18 @@ import "resources/assets/chevronRegular.svg" as artDown
 import "resources/assets/check.svg" as artCheck
 import "resources/assets/plusRegular.svg" as artPlus
 
+// The header continues the same 1536 × 1024 daybreak crop as the hero.
 export header = frame {
   left: 0px,
   top: 0px,
   width: 390px,
-  height: 68px,
+  height: 64px,
   layout: {stack: {justify-content: .space-between, align-items: .center}},
-  fill: site.brand.page,
-  border: {color: site.brand.divider, sides: .bottom},
-  padding: [0px, 16px],
+  fill: [
+    {image: {ref: daybreak, sizing: {scale: 1, offset: [441px, 300px]}}},
+    opacity(site.brand.page, 19%)
+  ],
+  padding: [0px, 20px],
   children: [interline, headerActions],
 
   interline = frame {
@@ -25,8 +33,8 @@ export header = frame {
     children: [logo, latinName, brandCn],
 
     logo = asset {
-      width: 38px,
-      height: 38px,
+      width: 34px,
+      height: 34px,
       contents: artIcon
     }
 
@@ -83,102 +91,258 @@ export header = frame {
 export hero = frame {
   left: 0px,
   top: 165px,
-  width: 358px,
-  layout: {stack: {direction: .column, item-gap: 22px}},
-  padding: [28px, 0px, 22px],
-  children: [lead, heroPreview, getStarted],
+  width: 390px,
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xl}
+  },
+  overflow: .clip,
+  padding: [62px, 0px, 12px],
+  children: [landscape, translations, lead, getStarted, heroPreview, learnMore],
+
+  landscape = frame {
+    left: -132px,
+    bottom: 0px,
+    width: 1536px,
+    height: 1024px,
+    ignore-stack: .true,
+    fill: [
+      {image: {ref: daybreak}},
+      {
+        linear-gradient: {
+          angle: 180deg,
+          stops: [
+            stop(45%, opacity(site.brand.page, 19%)),
+            stop(78%, opacity(site.brand.page, 0%))
+          ]
+        }
+      },
+      {
+        linear-gradient: {
+          angle: 180deg,
+          stops: [
+            stop(82%, opacity(site.brand.ink, 0%)),
+            stop(96%, opacity(site.brand.ink, 48%)),
+            stop(100%, opacity(site.brand.ink, 76%))
+          ]
+        }
+      }
+    ]
+  }
+
+  translations = frame {
+    left: 0px,
+    bottom: 68px,
+    width: 390px,
+    height: 58px,
+    ignore-stack: .true,
+    children: [paths, english, french, chinese, sourcePoint, targetPoint],
+
+    paths = asset {
+      left: 0px,
+      top: 0px,
+      width: 390px,
+      height: 58px,
+      contents: verses
+    }
+
+    english = text {
+      left: 22px,
+      top: 6px,
+      transform: [0.9986, 0.0523, 0, -0.0523, 0.9986, 0],
+      fill: site.brand.page,
+      contents: "Interline",
+      font-size: 20,
+      font-family: metric.family.brand,
+      font-style: "Italic",
+      line-height: 1.25
+    }
+
+    french = text {
+      left: 137px,
+      top: 17px,
+      transform: [0.9998, 0.0174, 0, -0.0174, 0.9998, 0],
+      fill: site.brand.inverseText,
+      contents: "Entre les lignes",
+      font-size: 17,
+      font-family: metric.family.brand,
+      font-style: "Italic",
+      line-height: 1.25
+    }
+
+    chinese = text {
+      left: 316px,
+      top: 6px,
+      transform: [0.9998, -0.0174, 0, 0.0174, 0.9998, 0],
+      fill: site.brand.page,
+      contents: "行间",
+      font-size: 19,
+      font-family: metric.family.song,
+      font-style: "Regular",
+      line-height: 1.25
+    }
+
+    sourcePoint = shape {
+      left: 110.6px,
+      top: 38.8px,
+      width: 4.8px,
+      height: 4.8px,
+      fill: site.brand.page,
+      type: .ellipse
+    }
+
+    targetPoint = shape {
+      left: 281.6px,
+      top: 38.2px,
+      width: 4.8px,
+      height: 4.8px,
+      fill: site.brand.page,
+      type: .ellipse
+    }
+  }
 
   lead = frame {
     width: 358px,
-    layout: {stack: {direction: .column, item-gap: metric.space.control}},
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: metric.space.control
+      }
+    },
     children: [eyebrow, heading1, heroIntro],
 
     eyebrow = text {
       fill: site.brand.muted,
-      contents: "INTERLINE · 开源双语阅读扩展",
+      contents: "开源网页翻译扩展",
       font-size: metric.size.xs,
       font-family: metric.family.ui,
       font-style: "Semibold",
       line-height: metric.leading.label,
-      letter-spacing: 6%
+      letter-spacing: 10%
     }
 
     heading1 = frame {
-      layout: {stack: {direction: .column, item-gap: metric.space.hair}},
-      children: [title, emphasis],
+      layout: {stack: {align-items: .center}},
+      children: [title, emphasis, proof],
+
+      proof = asset {
+        right: 0px,
+        bottom: -6px,
+        width: 109px,
+        height: 5px,
+        ignore-stack: .true,
+        fill: site.brand.accent,
+        contents: penLine
+      }
 
       title = text {
         fill: site.brand.ink,
-        contents: "读懂世界，",
+        contents: "译文排在",
         font-size: 52,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.15,
-        letter-spacing: -4%
+        letter-spacing: 2%
       }
 
       emphasis = text {
-        fill: site.brand.accent,
-        contents: "留在原文里。",
-        font-size: 54,
+        fill: site.brand.ink,
+        contents: "行间",
+        font-size: 52,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.15,
-        letter-spacing: -4%
+        letter-spacing: 2%
       }
     }
 
     heroIntro = text {
       width: 100%,
       fill: site.brand.muted,
-      contents: "让译文跟随阅读，让表达跨越语言。\n从一篇文章到一句回复，在你原本的页面里完成。",
-      font-size: metric.size.md,
+      contents: "按 Alt + T，译文就出现在每段原文下方。\n只想翻译一句？选中它，点一下翻译图标。",
+      font-size: 15,
       font-family: metric.family.ui,
       font-style: "Regular",
-      line-height: metric.leading.reading
+      line-height: metric.leading.body,
+      align: .center
     }
   }
 
   heroPreview = frame {
-    width: 358px,
-    layout: {stack: {direction: .column, item-gap: metric.space.sm}},
-    children: [runningTitle, title, readingExcerpt],
+    width: 330px,
+    layout: {stack: {direction: .column, item-gap: metric.space.small}},
+    fill: site.brand.surface,
+    shadow: {
+      drop-shadow: {
+        color: opacity(site.brand.ink, 14%),
+        offset: point(0px, 10px),
+        blur-radius: 28px
+      }
+    },
+    corner-radius: metric.radius.panel,
+    overflow: .clip,
+    padding: [0px, 18px, 20px],
+    children: [paper, runningTitle, title, readingExcerpt],
+
+    // Both languages share a fixed grain crop as the excerpt changes height.
+    paper = frame {
+      left: 0px,
+      top: 0px,
+      width: 330px,
+      height: 267px,
+      ignore-stack: .true,
+      fill: {
+        opacity: 0.42,
+        image: {ref: daybreak, sizing: {scale: 0.73, offset: [0px, 172px]}}
+      }
+    }
 
     runningTitle = frame {
       width: 100%,
-      layout: {stack: {justify-content: .space-between}},
+      height: 44px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
       border: {color: site.brand.divider, sides: .bottom},
-      padding: [0px, 0px, 10px],
-      children: [section, readingMode],
+      children: [section, colophon],
 
       section = text {
         fill: site.brand.muted,
         contents: "FIELD NOTES",
-        font-size: metric.size.xs,
+        font-size: metric.size.compact,
         font-family: metric.family.latin,
         font-style: "Medium",
         line-height: metric.leading.label,
         letter-spacing: 12%
       }
 
-      readingMode = text {
-        fill: site.brand.muted,
-        contents: "Interline · 双语阅读",
-        font-size: metric.size.xs,
-        font-family: metric.family.ui,
-        font-style: "Regular",
-        line-height: metric.leading.label
+      colophon = frame {
+        layout: {stack: {align-items: .center, item-gap: metric.space.compact}},
+        children: [seal, readingMode],
+
+        seal = asset {
+          width: 20px,
+          height: 20px,
+          contents: artIcon
+        }
+
+        readingMode = text {
+          fill: site.brand.ink,
+          contents: "English → 中文",
+          font-size: metric.size.xs,
+          font-family: metric.family.ui,
+          font-style: "Medium",
+          line-height: metric.leading.label
+        }
       }
     }
 
     title = text {
       fill: site.brand.ink,
-      contents: "A slower way to read",
-      font-size: 29,
+      contents: "Dusk in the valley",
+      font-size: metric.size.brand,
       font-family: metric.family.brand,
       font-style: "Italic",
       line-height: metric.leading.heading,
-      letter-spacing: -4%
+      letter-spacing: -2%
     }
 
     readingExcerpt = frame {
@@ -189,8 +353,8 @@ export hero = frame {
       original = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "Reading in another language opens up new perspectives. Keeping the original beside its translation helps you notice the details without losing your place.",
-        font-size: metric.size.lg,
+        contents: "At dusk, the wind died down. Only one house in the valley had a light on, and a thin line of smoke rose from its chimney.",
+        font-size: metric.size.md,
         font-family: metric.family.brand,
         font-style: "Regular",
         line-height: 1.45,
@@ -200,89 +364,90 @@ export hero = frame {
       translation = frame {
         width: 100%,
         layout: {stack: {direction: .column}},
-        border: {color: site.brand.accent, width: 2px, sides: .left},
         padding: [0px, 0px, 0px, 14px],
-        children: content,
+        children: [margin, content],
+
+        margin = asset : print.brushRule {
+          left: -2px,
+          top: 0px,
+          height: 100%,
+          ignore-stack: .true
+        }
 
         content = text {
           width: 100%,
           fill: site.brand.accent,
-          contents: "用另一种语言阅读会开辟新的视角。\n将原文放在译文旁边可以帮助您\n注意到细节，而不会迷失方向。",
-          font-size: metric.size.lg,
+          contents: "天快黑时，风停了。\n山谷里只有一户人家亮着灯，\n烟囱里升起一缕炊烟。",
+          font-size: metric.size.md,
           font-family: metric.family.song,
           font-style: "Regular",
-          line-height: 1.55
+          line-height: 1.5
         }
       }
     }
   }
 
-  getStarted = frame {
-    width: 358px,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .center,
-        item-gap: metric.space.tiny
+  getStarted = frame : installation {
+    buttonRow {
+      addToFirefox {
+        fill[0].color: site.brand.page
       }
-    },
-    children: [download, learnMore],
+    }
+  }
 
-    download = frame : installation {}
+  learnMore = frame {
+    layout: {stack: {align-items: .center, item-gap: metric.space.lg}},
+    padding: [78px, 0px, 0px],
+    children: [viewSource, divider, explore],
 
-    learnMore = frame {
-      layout: {stack: {align-items: .center, item-gap: metric.space.lg}},
-      children: [viewSource, divider, explore],
+    viewSource = frame {
+      height: 44px,
+      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+      children: [label, arrow],
 
-      viewSource = frame {
-        height: 44px,
-        layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
-        children: [label, arrow],
-
-        label = text {
-          fill: site.brand.ink,
-          contents: "查看源代码",
-          font-size: metric.size.sm,
-          font-family: metric.family.ui,
-          font-style: "Medium",
-          line-height: metric.leading.label
-        }
-
-        arrow = asset {
-          width: 15px,
-          height: 15px,
-          fill: site.brand.muted,
-          contents: artLink
-        }
+      label = text {
+        fill: site.brand.page,
+        contents: "查看源码",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: metric.leading.label
       }
 
-      divider = frame {
-        width: 1px,
-        height: 14px,
-        fill: site.brand.divider
+      arrow = asset {
+        width: 15px,
+        height: 15px,
+        fill: site.brand.inverseHint,
+        contents: artLink
+      }
+    }
+
+    divider = frame {
+      width: 1px,
+      height: 14px,
+      fill: site.brand.inverseRule
+    }
+
+    explore = frame {
+      height: 44px,
+      layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+      children: [label, arrow],
+
+      label = text {
+        fill: site.brand.page,
+        contents: "查看用法",
+        font-size: metric.size.sm,
+        font-family: metric.family.ui,
+        font-style: "Medium",
+        line-height: metric.leading.label
       }
 
-      explore = frame {
-        height: 44px,
-        layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
-        children: [label, arrow],
-
-        label = text {
-          fill: site.brand.ink,
-          contents: "看看行间如何工作",
-          font-size: metric.size.sm,
-          font-family: metric.family.ui,
-          font-style: "Medium",
-          line-height: metric.leading.label
-        }
-
-        arrow = asset {
-          width: 17px,
-          height: 17px,
-          transform: [0, -1, 0, 1, 0, 0],
-          fill: site.brand.muted,
-          contents: artDown
-        }
+      arrow = asset {
+        width: 17px,
+        height: 17px,
+        transform: [0, -1, 0, 1, 0, 0],
+        fill: site.brand.inverseHint,
+        contents: artDown
       }
     }
   }
@@ -290,19 +455,22 @@ export hero = frame {
 
 export benefits = frame {
   left: 0px,
-  top: 1140px,
+  top: 1190px,
   width: 390px,
-  layout: {stack: {direction: .column, item-gap: metric.space.small}},
-  fill: site.brand.section,
-  border: [
-    {color: site.brand.divider, sides: .top},
-    {color: site.brand.divider, sides: .bottom}
-  ],
-  padding: [22px, 20px],
+  layout: {stack: {justify-content: .space-between}},
+  fill: site.brand.page,
+  padding: [24px, 16px, 0px],
   children: [reading, keyless, providers],
 
   reading = frame {
-    layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+    width: 122px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: metric.space.xs
+      }
+    },
     children: [check, label],
 
     check = asset {
@@ -314,16 +482,28 @@ export benefits = frame {
 
     label = text {
       fill: site.brand.ink,
-      contents: "原文与译文，逐段相伴",
-      font-size: metric.size.sm,
+      contents: "原文译文\n逐段对照",
+      font-size: metric.size.caption,
       font-family: metric.family.ui,
       font-style: "Medium",
-      line-height: metric.leading.label
+      line-height: metric.leading.label,
+      align: .center
     }
   }
 
   keyless = frame {
-    layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+    width: 116px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: metric.space.xs
+      }
+    },
+    border: [
+      {color: site.brand.divider, sides: .left},
+      {color: site.brand.divider, sides: .right}
+    ],
     children: [check, label],
 
     check = asset {
@@ -335,16 +515,24 @@ export benefits = frame {
 
     label = text {
       fill: site.brand.ink,
-      contents: "免 Key 即可开始",
-      font-size: metric.size.sm,
+      contents: "不用申请\n密钥",
+      font-size: metric.size.caption,
       font-family: metric.family.ui,
       font-style: "Medium",
-      line-height: metric.leading.label
+      line-height: metric.leading.label,
+      align: .center
     }
   }
 
   providers = frame {
-    layout: {stack: {align-items: .center, item-gap: metric.space.small}},
+    width: 120px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: metric.space.xs
+      }
+    },
     children: [check, label],
 
     check = asset {
@@ -356,11 +544,12 @@ export benefits = frame {
 
     label = text {
       fill: site.brand.ink,
-      contents: "你的模型，由你选择",
-      font-size: metric.size.sm,
+      contents: "可接入自己的\nAI 模型",
+      font-size: metric.size.caption,
       font-family: metric.family.ui,
       font-style: "Medium",
-      line-height: metric.leading.label
+      line-height: metric.leading.label,
+      align: .center
     }
   }
 }
@@ -384,21 +573,21 @@ export experienceNav = frame {
 
       eyebrow = text {
         fill: site.brand.accent,
-        contents: "01 / 阅读 · 理解 · 表达",
+        contents: "01 / 使用示例",
         font-size: metric.size.caption,
         font-family: metric.family.ui,
         font-style: "Semibold",
         line-height: metric.leading.label,
-        letter-spacing: 11%
+        letter-spacing: 9%
       }
 
       heading2 = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "让语言，少一点距离。",
+        contents: "三种翻译方式",
         font-size: 34,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.23,
         letter-spacing: -3%
       }
@@ -407,7 +596,7 @@ export experienceNav = frame {
     description = text {
       width: 358px,
       fill: site.brand.muted,
-      contents: "顺着你的阅读节奏，从读懂一页，到写下一句。",
+      contents: "不用把文字复制到另一个标签页。",
       font-size: metric.size.md,
       font-family: metric.family.ui,
       font-style: "Regular",
@@ -428,7 +617,7 @@ export experienceNav = frame {
           direction: .column,
           justify-content: .center,
           align-items: .center,
-          item-gap: metric.space.compact
+          item-gap: metric.space.tiny
         }
       },
       border: {color: site.brand.accent, width: 2px, sides: .bottom},
@@ -437,15 +626,15 @@ export experienceNav = frame {
       tabNumber = text {
         fill: site.brand.accent,
         contents: "01",
-        font-size: metric.size.xs,
-        font-family: metric.family.mono,
-        font-style: "Regular",
+        font-size: 17,
+        font-family: metric.family.brand,
+        font-style: "Italic",
         line-height: metric.leading.label
       }
 
       label = text {
         fill: site.brand.accent,
-        contents: "双语阅读",
+        contents: "网页翻译",
         font-size: 15,
         font-family: metric.family.ui,
         font-style: "Semibold",
@@ -462,7 +651,7 @@ export experienceNav = frame {
           direction: .column,
           justify-content: .center,
           align-items: .center,
-          item-gap: metric.space.compact
+          item-gap: metric.space.tiny
         }
       },
       border: {color: site.brand.divider, sides: .bottom},
@@ -471,15 +660,15 @@ export experienceNav = frame {
       tabNumber = text {
         fill: site.brand.muted,
         contents: "02",
-        font-size: metric.size.xs,
-        font-family: metric.family.mono,
-        font-style: "Regular",
+        font-size: 17,
+        font-family: metric.family.brand,
+        font-style: "Italic",
         line-height: metric.leading.label
       }
 
       label = text {
         fill: site.brand.muted,
-        contents: "划词理解",
+        contents: "划词翻译",
         font-size: 15,
         font-family: metric.family.ui,
         font-style: "Medium",
@@ -496,7 +685,7 @@ export experienceNav = frame {
           direction: .column,
           justify-content: .center,
           align-items: .center,
-          item-gap: metric.space.compact
+          item-gap: metric.space.tiny
         }
       },
       border: {color: site.brand.divider, sides: .bottom},
@@ -505,15 +694,15 @@ export experienceNav = frame {
       tabNumber = text {
         fill: site.brand.muted,
         contents: "03",
-        font-size: metric.size.xs,
-        font-family: metric.family.mono,
-        font-style: "Regular",
+        font-size: 17,
+        font-family: metric.family.brand,
+        font-style: "Italic",
         line-height: metric.leading.label
       }
 
       label = text {
         fill: site.brand.muted,
-        contents: "原地表达",
+        contents: "输入框翻译",
         font-size: 15,
         font-family: metric.family.ui,
         font-style: "Medium",
@@ -534,10 +723,10 @@ export experienceCopy = frame {
   heading3 = text {
     width: 100%,
     fill: site.brand.ink,
-    contents: "看见译文，也看见原意。",
+    contents: "随时切换阅读视图",
     font-size: 26,
     font-family: metric.family.song,
-    font-style: "Bold",
+    font-style: "Regular",
     line-height: 1.23,
     letter-spacing: -3%
   }
@@ -545,7 +734,7 @@ export experienceCopy = frame {
   description = text {
     width: 100%,
     fill: site.brand.muted,
-    contents: "原文与译文逐段相邻，不必在两个窗口间来回切换。双语、仅译文、仅原文，按自己的习惯阅读。",
+    contents: "原文和译文可以逐段对照，也能单独显示。\n切换视图时，行间不会重新发送翻译请求。",
     font-size: metric.size.md,
     font-family: metric.family.ui,
     font-style: "Regular",
@@ -577,7 +766,7 @@ export experienceCopy = frame {
 
     action = text {
       fill: site.brand.muted,
-      contents: "在网页上开始翻译",
+      contents: "开启或关闭网页翻译",
       font-size: metric.size.sm,
       font-family: metric.family.ui,
       font-style: "Regular",
@@ -592,8 +781,32 @@ export engines = frame {
   width: 390px,
   layout: {stack: {direction: .column, item-gap: 22px}},
   fill: site.brand.section,
-  padding: [56px, 16px],
-  children: [engineHeading, engineOptions],
+  overflow: .clip,
+  padding: [56px, 16px, 170px],
+  children: [paper, engraving, engineHeading, engineOptions],
+
+  // Keep the paper grain at the same scale when the English copy adds lines.
+  paper = frame {
+    left: 0px,
+    top: 0px,
+    width: 390px,
+    height: 1120px,
+    opacity: 0.7,
+    ignore-stack: .true,
+    fill: {image: {ref: daybreak, sizing: {scale: 2, offset: [0px, 430px]}}}
+  }
+
+  engraving = shape {
+    left: -265px,
+    bottom: -325px,
+    width: 610px,
+    height: 450px,
+    ignore-stack: .true,
+    fill: {
+      image: {ref: daybreak, sizing: {scale: 0.74, offset: [488px, -422px]}}
+    },
+    type: .ellipse
+  }
 
   engineHeading = frame {
     width: 358px,
@@ -602,21 +815,21 @@ export engines = frame {
 
     eyebrow = text {
       fill: site.brand.accent,
-      contents: "02 / 自由选择",
+      contents: "02 / 翻译引擎",
       font-size: metric.size.caption,
       font-family: metric.family.ui,
       font-style: "Semibold",
       line-height: metric.leading.label,
-      letter-spacing: 11%
+      letter-spacing: 9%
     }
 
     heading2 = text {
       width: 100%,
       fill: site.brand.ink,
-      contents: "从直接可用，\n到随你定制。",
+      contents: "用内置引擎，\n或接入自己的 AI",
       font-size: 34,
       font-family: metric.family.song,
-      font-style: "Bold",
+      font-style: "Regular",
       line-height: 1.23,
       letter-spacing: -3%
     }
@@ -624,7 +837,7 @@ export engines = frame {
     description = text {
       width: 100%,
       fill: site.brand.muted,
-      contents: "用内置引擎轻松开始；\n想进一步调整翻译，就接入自己的 AI 服务。",
+      contents: "日常阅读可以用 Google Translate。需要指定术语或翻译风格时，可以换用自己的 AI 服务。",
       font-size: metric.size.md,
       font-family: metric.family.ui,
       font-style: "Regular",
@@ -638,7 +851,7 @@ export engines = frame {
 
       label = text {
         fill: site.brand.accent,
-        contents: "查看源代码",
+        contents: "查看源码",
         font-size: 15,
         font-family: metric.family.ui,
         font-style: "Semibold",
@@ -693,10 +906,10 @@ export engines = frame {
       heading3 = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "开箱即用",
+        contents: "不用申请密钥",
         font-size: 26,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.23,
         letter-spacing: -3%
       }
@@ -704,7 +917,7 @@ export engines = frame {
       description = text {
         width: 100%,
         fill: site.brand.muted,
-        contents: "内置 Google Translate，无需 API Key。\n打开文章，开始阅读。",
+        contents: "行间内置 Google Translate，装好就能用。",
         font-size: metric.size.md,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -746,10 +959,10 @@ export engines = frame {
       heading3 = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "带上你的 AI",
+        contents: "使用自己的 API Key",
         font-size: 26,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.23,
         letter-spacing: -3%
       }
@@ -757,7 +970,7 @@ export engines = frame {
       description = text {
         width: 100%,
         fill: site.brand.muted,
-        contents: "接入自备密钥，使用自定义提示词、翻译风格和术语表，让专业用语更符合你的习惯。",
+        contents: "填入服务商提供的 API Key，就能自定义提示词、翻译风格和术语表，统一专业词汇的译法。",
         font-size: metric.size.md,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -814,7 +1027,7 @@ export engines = frame {
       compatibility = text {
         width: 100%,
         fill: site.brand.muted,
-        contents: "也支持兼容 OpenAI / Anthropic 协议的服务；\n正确配置后，可连接 Ollama 等本地服务。",
+        contents: "也支持兼容 OpenAI 或 Anthropic 协议的接口。配置后，还能连接 Ollama 等本地服务。",
         font-size: metric.size.sm,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -832,7 +1045,7 @@ export engines = frame {
       engineNote = text {
         width: 100%,
         fill: site.brand.muted,
-        contents: "内置在线服务的可用性取决于网络。第三方 AI 服务可能收取 API 费用，翻译质量取决于模型与配置。",
+        contents: "内置引擎的可用性取决于网络和服务状态。第三方 AI 服务可能收取 API 费用，译文质量取决于模型和设置。",
         font-size: metric.size.sm,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -862,21 +1075,21 @@ export trust = frame {
 
       eyebrow = text {
         fill: site.brand.accent,
-        contents: "03 / 开放，也透明",
+        contents: "03 / 开源与隐私",
         font-size: metric.size.caption,
         font-family: metric.family.ui,
         font-style: "Semibold",
         line-height: metric.leading.label,
-        letter-spacing: 11%
+        letter-spacing: 9%
       }
 
       heading2 = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "你的阅读，你来掌握。",
+        contents: "行间如何处理数据",
         font-size: 34,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.23,
         letter-spacing: -3%
       }
@@ -898,10 +1111,10 @@ export trust = frame {
       heading3 = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "MIT 完全开源",
+        contents: "按 MIT 协议开源",
         font-size: metric.size.brand,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.23,
         letter-spacing: -3%
       }
@@ -909,7 +1122,7 @@ export trust = frame {
       description = text {
         width: 100%,
         fill: site.brand.muted,
-        contents: "全部源代码公开。可以查看实现、\n自行构建、修改，也欢迎一起贡献。",
+        contents: "你可以查看源码，自行构建和修改行间，\n也可以参与开发。",
         font-size: metric.size.md,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -930,7 +1143,7 @@ export trust = frame {
         contents: "无需注册账号",
         font-size: metric.size.brand,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.23,
         letter-spacing: -3%
       }
@@ -938,7 +1151,7 @@ export trust = frame {
       description = text {
         width: 100%,
         fill: site.brand.muted,
-        contents: "没有行为分析埋点或遥测。\n设置与 API Key 保存在本地浏览器。",
+        contents: "设置和 API Key 保存在浏览器里。\n行间不做行为分析，也不收集遥测数据。",
         font-size: metric.size.md,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -956,10 +1169,10 @@ export trust = frame {
       heading3 = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "直连所选服务",
+        contents: "不经过行间中转",
         font-size: metric.size.brand,
         font-family: metric.family.song,
-        font-style: "Bold",
+        font-style: "Regular",
         line-height: 1.23,
         letter-spacing: -3%
       }
@@ -967,7 +1180,7 @@ export trust = frame {
       description = text {
         width: 100%,
         fill: site.brand.muted,
-        contents: "不运营翻译中转服务器。\n待翻译文本直接发送给你选择的服务商。",
+        contents: "浏览器把文字直接发给你选择的服务商。\n使用内置引擎时，接收方是 Google。",
         font-size: metric.size.md,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -983,7 +1196,7 @@ export trust = frame {
 
     label = text {
       fill: site.brand.accent,
-      contents: "了解数据去向",
+      contents: "查看隐私说明",
       font-size: 15,
       font-family: metric.family.ui,
       font-style: "Semibold",
@@ -1006,30 +1219,39 @@ export faq = frame {
   layout: {stack: {direction: .column, item-gap: metric.space.xl}},
   border: {color: site.brand.divider, sides: .top},
   padding: [60px, 0px],
-  children: [chapter, faqList],
+  children: [detail, chapter, faqList],
+
+  detail = shape : print.horizonDetail {
+    left: 274px,
+    top: 56px,
+    width: 84px,
+    height: 84px,
+    ignore-stack: .true,
+    fill[0].image.sizing: {scale: 0.4067, offset: [-185px, -143px]}
+  }
 
   chapter = frame {
-    width: 358px,
+    width: 252px,
     layout: {stack: {direction: .column, item-gap: metric.space.sm}},
     children: [eyebrow, heading2],
 
     eyebrow = text {
       fill: site.brand.accent,
-      contents: "开始之前",
+      contents: "04 / 使用之前",
       font-size: metric.size.caption,
       font-family: metric.family.ui,
       font-style: "Semibold",
       line-height: metric.leading.label,
-      letter-spacing: 11%
+      letter-spacing: 9%
     }
 
     heading2 = text {
       width: 100%,
       fill: site.brand.ink,
-      contents: "你可能想知道",
+      contents: "常见问题",
       font-size: 34,
       font-family: metric.family.song,
-      font-style: "Bold",
+      font-style: "Regular",
       line-height: 1.23,
       letter-spacing: -3%
     }
@@ -1056,7 +1278,7 @@ export faq = frame {
 
         question = text {
           fill: site.brand.ink,
-          contents: "行间免费吗？",
+          contents: "行间收费吗？",
           font-size: metric.size.md,
           font-family: metric.family.ui,
           font-style: "Medium",
@@ -1089,13 +1311,22 @@ export faq = frame {
         width: 100%,
         display: .none,
         layout: {stack: {direction: .column}},
-        padding: [0px, 16px, 24px, 0px],
-        children: description,
+        padding: [0px, 0px, 24px, 16px],
+        children: [rule, description],
+
+        rule = frame {
+          left: 0px,
+          top: 4px,
+          bottom: 28px,
+          width: 2px,
+          ignore-stack: .true,
+          fill: site.brand.accent
+        }
 
         description = text {
           width: 100%,
           fill: site.brand.muted,
-          contents: "行间的代码以 MIT 协议免费开放，内置 Google Translate 引擎无需 API Key。若使用自己的 AI 服务，服务商可能按用量收费。",
+          contents: "行间免费，源码按 MIT 协议开放。内置 Google Translate 不需要 API Key。如果接入第三方 AI 服务，服务商可能按 API 用量收费。",
           font-size: metric.size.md,
           font-family: metric.family.ui,
           font-style: "Regular",
@@ -1118,7 +1349,7 @@ export faq = frame {
 
         question = text {
           fill: site.brand.ink,
-          contents: "安装后怎么开始？",
+          contents: "装好之后怎么开始翻译？",
           font-size: metric.size.md,
           font-family: metric.family.ui,
           font-style: "Medium",
@@ -1148,7 +1379,7 @@ export faq = frame {
 
         question = text {
           fill: site.brand.ink,
-          contents: "所有网页都可以翻译吗？",
+          contents: "所有网页都能翻译吗？",
           font-size: metric.size.md,
           font-family: metric.family.ui,
           font-style: "Medium",
@@ -1178,7 +1409,7 @@ export faq = frame {
 
         question = text {
           fill: site.brand.ink,
-          contents: "网页内容会发送到哪里？",
+          contents: "网页里的文字会被发到哪里？",
           font-size: metric.size.md,
           font-family: metric.family.ui,
           font-style: "Medium",
@@ -1208,7 +1439,7 @@ export faq = frame {
 
         question = text {
           fill: site.brand.ink,
-          contents: "可以调整译文的样式吗？",
+          contents: "可以调整译文样式吗？",
           font-size: metric.size.md,
           font-family: metric.family.ui,
           font-style: "Medium",
@@ -1230,14 +1461,33 @@ export install = frame {
   left: 0px,
   top: 5600px,
   width: 390px,
-  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
-  fill: site.brand.closing,
-  padding: [54px, 16px],
+  layout: {
+    stack: {direction: .column, align-items: .center, item-gap: metric.space.xl}
+  },
+  fill: [
+    {image: {ref: dusk}},
+    {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(90%, opacity(site.brand.shore, 0%)),
+          stop(100%, site.brand.shore)
+        ]
+      }
+    }
+  ],
+  padding: [54px, 16px, 128px],
   children: [invitation, download],
 
   invitation = frame {
     width: 358px,
-    layout: {stack: {direction: .column, item-gap: metric.space.md}},
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: metric.space.md
+      }
+    },
     children: [eyebrow, heading2, description],
 
     eyebrow = text {
@@ -1247,28 +1497,30 @@ export install = frame {
       font-family: metric.family.ui,
       font-style: "Semibold",
       line-height: metric.leading.label,
-      letter-spacing: 11%
+      letter-spacing: 9%
     }
 
     heading2 = text {
       width: 100%,
       fill: site.brand.page,
-      contents: "下一篇好文章，\n不必止步于语言。",
+      contents: "找篇外文文章试试",
       font-size: 34,
       font-family: metric.family.song,
-      font-style: "Bold",
+      font-style: "Regular",
       line-height: 1.23,
-      letter-spacing: -3%
+      letter-spacing: -3%,
+      align: .center
     }
 
     description = text {
       width: 100%,
       fill: site.brand.inverseText,
-      contents: "装好行间，打开你一直想读的那一页。",
+      contents: "装好行间，按 Alt + T 开始翻译。",
       font-size: metric.size.md,
       font-family: metric.family.ui,
       font-style: "Regular",
-      line-height: metric.leading.reading
+      line-height: metric.leading.reading,
+      align: .center
     }
   }
 
@@ -1289,10 +1541,6 @@ export install = frame {
           fill[0].color: site.brand.page
         }
       }
-
-      addToChrome {
-        fill[0].color: site.brand.inverseAccent
-      }
     }
   }
 }
@@ -1302,13 +1550,12 @@ export footer = frame {
   top: 6250px,
   width: 390px,
   layout: {stack: {direction: .column, align-items: .center}},
-  fill: site.brand.closing,
+  fill: site.brand.shore,
   children: container,
 
   container = frame {
     width: 358px,
     layout: {stack: {direction: .column, item-gap: metric.space.control}},
-    border: {color: site.brand.footerRule, sides: .top},
     padding: [28px, 0px, 30px],
     children: [identity, footerLinks],
 
@@ -1349,7 +1596,7 @@ export footer = frame {
 
       description = text {
         fill: site.brand.inverseHint,
-        contents: "读懂世界，留在原文里。",
+        contents: "开源双语网页翻译扩展",
         font-size: metric.size.sm,
         font-family: metric.family.ui,
         font-style: "Regular",
@@ -1468,11 +1715,11 @@ export installation = frame {
   children: [buttonRow, installNote],
 
   buttonRow = frame {
-    layout: {stack: {item-gap: metric.space.small}},
+    layout: {stack: {item-gap: metric.space.sm}},
     children: [addToChrome, addToFirefox],
 
     addToChrome = frame {
-      width: 174px,
+      width: 169px,
       height: 48px,
       layout: {
         stack: {
@@ -1487,8 +1734,8 @@ export installation = frame {
 
       label = text {
         fill: site.brand.surface,
-        contents: "添加至 Chrome",
-        font-size: metric.size.sm,
+        contents: "安装到 Chrome",
+        font-size: 15,
         font-family: metric.family.ui,
         font-style: "Semibold",
         line-height: metric.leading.heading
@@ -1503,7 +1750,7 @@ export installation = frame {
     }
 
     addToFirefox = frame {
-      width: 174px,
+      width: 169px,
       height: 48px,
       layout: {
         stack: {
@@ -1518,8 +1765,8 @@ export installation = frame {
 
       label = text {
         fill: site.brand.ink,
-        contents: "添加至 Firefox",
-        font-size: metric.size.sm,
+        contents: "安装到 Firefox",
+        font-size: 15,
         font-family: metric.family.ui,
         font-style: "Semibold",
         line-height: metric.leading.heading
@@ -1536,7 +1783,7 @@ export installation = frame {
 
   installNote = text {
     fill: site.brand.muted,
-    contents: "免费开源 · 无需注册\nChrome 116+ · Firefox 桌面版 140+",
+    contents: "免费开源 · 无需账号\n在电脑上安装 · Chrome 116+ / Firefox 140+",
     font-size: metric.size.xs,
     font-family: metric.family.ui,
     font-style: "Regular",

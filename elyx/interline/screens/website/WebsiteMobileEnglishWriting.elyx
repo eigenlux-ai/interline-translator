@@ -130,7 +130,7 @@ export WebsiteMobileEnglishWriting = frame {
           figcaption = text {
             width: 100%,
             fill: site.brand.muted,
-            contents: "Actual extension screenshots\nSample content for demonstration",
+            contents: "Extension screenshot · Sample text",
             font-size: metric.size.caption,
             font-family: metric.family.latin,
             font-style: "Regular",
@@ -141,11 +141,11 @@ export WebsiteMobileEnglishWriting = frame {
 
         experienceCopy = frame : libSiteMobileenglish.experienceCopy {
           heading3 {
-            contents: "Think in your language.\nReply in another."
+            contents: "Translate a draft in place"
           }
 
           description {
-            contents: "Write a draft, then press Space three times to translate it in place. Set separate reading and writing languages, with a temporary undo option."
+            contents: "Enable input translation, then press Space three times quickly in a supported field to replace your draft. You have a few seconds to undo. Set reading and writing languages separately."
           }
 
           shortcut {
@@ -156,7 +156,7 @@ export WebsiteMobileEnglishWriting = frame {
             }
 
             action {
-              contents: "Translate a draft in an input field"
+              contents: "Translate the current draft"
             }
           }
         }

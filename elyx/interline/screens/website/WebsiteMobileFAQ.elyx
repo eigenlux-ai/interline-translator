@@ -159,7 +159,7 @@ export WebsiteMobileFAQ = frame {
           figcaption = text {
             width: 100%,
             fill: site.brand.muted,
-            contents: "真实扩展截图 · 示例内容用于演示",
+            contents: "扩展截图 · 页面内容为示例",
             font-size: metric.size.caption,
             font-family: metric.family.ui,
             font-style: "Regular",

@@ -1,4 +1,5 @@
 import "tokens/metrics.elyx" as metric
+import "blocks/site-print.elyx" as print
 import "tokens/website.elyx" as site
 import "blocks/site-english.elyx" as libSiteEnglish
 import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
@@ -12,7 +13,12 @@ export WebsiteEnglishSelection = frame {
   layout: {stack: {direction: .column, align-items: .center}},
   fill: site.brand.page,
   overflow: .clip,
-  children: [header, main, footer],
+  children: [morning, header, main, footer],
+
+  morning = frame : print.morning {
+    top: 0px,
+    ignore-stack: .true
+  }
 
   header = frame : libSiteEnglish.header {}
 
@@ -23,11 +29,13 @@ export WebsiteEnglishSelection = frame {
 
     hero = frame : libSiteEnglish.hero {}
 
-    benefits = frame : libSiteEnglish.benefits {}
+    benefits = frame : libSiteEnglish.benefits {
+      fill[0].opacity: 0
+    }
 
     experience = frame {
       width: 1160px,
-      layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+      layout: {stack: {direction: .column, item-gap: 40px}},
       padding: [96px, 0px, 72px],
       children: [navigation, panels],
 
@@ -72,21 +80,39 @@ export WebsiteEnglishSelection = frame {
 
       panels = frame {
         width: 1160px,
-        min-height: 486px,
+        min-height: 492px,
         layout: {stack: {justify-content: .space-between, align-items: .center}},
         children: [figure, experienceCopy],
 
         figure = frame {
           width: 722px,
-          layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+          layout: {stack: {direction: .column, item-gap: metric.space.lg}},
           children: [screenshot, figcaption],
 
           screenshot = frame {
             width: 722px,
             layout: {stack: {direction: .column}},
             fill: site.brand.surface,
-            border: site.brand.divider,
-            corner-radius: metric.radius.sm,
+            border: site.brand.crease,
+            shadow: [
+              {
+                drop-shadow: {
+                  color: site.brand.shadow,
+                  offset: point(0px, 4px),
+                  blur-radius: 8px,
+                  spread: -4px
+                }
+              },
+              {
+                drop-shadow: {
+                  color: opacity(site.brand.ink, 14%),
+                  offset: point(0px, 16px),
+                  blur-radius: 44px,
+                  spread: -12px
+                }
+              }
+            ],
+            corner-radius: metric.radius.panel,
             overflow: .clip,
             padding: 1px,
             children: selection,
@@ -110,7 +136,7 @@ export WebsiteEnglishSelection = frame {
           figcaption = text {
             width: 100%,
             fill: site.brand.muted,
-            contents: "Actual extension screenshots · Sample content for demonstration",
+            contents: "Extension screenshot · Sample text",
             font-size: metric.size.caption,
             font-family: metric.family.latin,
             font-style: "Regular",
@@ -119,25 +145,38 @@ export WebsiteEnglishSelection = frame {
         }
 
         experienceCopy = frame : libSiteEnglish.experienceCopy {
+          shortcut {
+            kbd {
+              fill[0].color: opacity(site.brand.accent, 13%),
+              shadow[0].drop-shadow.color: opacity(site.brand.divider, 0%),
+              border[0].opacity: 0,
+              height: 23px,
+              corner-radius: 0px,
+
+              label {
+                contents: "Select text",
+                font-size: 15,
+                font-family: metric.family.latin
+              }
+
+              padding-left: 4px,
+              padding-right: 4px
+            }
+
+            height: 34px,
+            layout.stack.item-gap: metric.space.small,
+
+            action {
+              contents: "→ Click the translation icon"
+            }
+          }
+
           heading3 {
-            contents: "Make sense of the\nsentence that stops you."
+            contents: "Translate a word or sentence"
           }
 
           description {
-            contents: "Select text to read, copy, or listen to a translation. Supported AI engines can also provide\nvocabulary notes."
-          }
-
-          shortcut {
-            kbd {
-              label {
-                contents: "Select text",
-                font-family: metric.family.latin
-              }
-            }
-
-            action {
-              contents: "Click the translation icon"
-            }
+            contents: "You can read, copy or listen to the translation in the pop-up. Some AI engines also provide vocabulary notes."
           }
         }
       }
