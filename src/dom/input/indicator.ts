@@ -37,6 +37,12 @@ function composedContains(root: Node, node: Node): boolean {
   return false;
 }
 
+/** Where the hint mounts: never inside an editable <body>, where it would become part of the draft. */
+function mountPoint(): Element {
+  const { body, documentElement } = document;
+  return body.isContentEditable || document.designMode === 'on' ? documentElement : body;
+}
+
 /** Place the host element just under an editable's bounding box (viewport-fixed). */
 function positionUnder(host: HTMLElement, anchor: Element): void {
   const r = anchor.getBoundingClientRect();
@@ -95,6 +101,7 @@ export class InputHint {
     if (!this.host) {
       const host = document.createElement(HINT_TAG);
       host.style.cssText = `position:fixed;width:max-content;z-index:${Z_INDEX.popover};margin:0;padding:0;border:0;background:none;pointer-events:none`;
+      host.contentEditable = 'false'; // designMode makes even <html> children editable
       const shadow = host.attachShadow({ mode: 'open' });
       const style = document.createElement('style');
       // Manuscript tokens (theme.other), hand-mirrored: this overlay is
@@ -147,7 +154,6 @@ export class InputHint {
       this.status.className = 'sr';
       this.status.setAttribute('role', 'status');
       shadow.append(style, this.status);
-      document.body.appendChild(host);
       this.host = host;
       this.shadow = shadow;
       // Track the host's painted scheme for as long as the pill lives — a
@@ -156,6 +162,9 @@ export class InputHint {
       // hide() tears it down with the host.
       this.offScheme = subscribeHostColorScheme((scheme) => this.host?.classList.toggle('dark', scheme === 'dark'));
     }
+    // The page may have removed the host since the previous state.
+    const mount = mountPoint();
+    if (this.host.parentNode !== mount) mount.append(this.host);
     // Follow the HOST page's painted scheme, synced per showing (the
     // subscription above only fires on CHANGES while the pill is up).
     this.host.classList.toggle('dark', getHostColorScheme() === 'dark');

@@ -554,6 +554,33 @@ describe('InputTranslator', () => {
     });
   });
 
+  it('translates and restores a draft that is the whole <body> of an editor iframe', async () => {
+    const el = document.body;
+    el.contentEditable = 'true';
+    el.innerHTML = '<p>original</p>';
+    el.focus();
+    const paste = (event: ClipboardEvent) => {
+      el.innerHTML = `<p>${event.clipboardData!.getData('text/plain')}</p>`;
+    };
+    el.addEventListener('paste', paste);
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    vi.useFakeTimers();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(el);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.innerHTML).toBe('<p>你好</p>');
+      document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.innerHTML).toBe('<p>original</p>');
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+      el.removeEventListener('paste', paste);
+      el.removeAttribute('contenteditable');
+    }
+  });
+
   it('keeps an edit made in a microtask after a plain contenteditable paste', async () => {
     const el = document.body.appendChild(document.createElement('div'));
     el.contentEditable = 'true';

@@ -94,6 +94,25 @@ it('dismisses the pill only when a scroller around the field moves it, and Undo 
   }
 });
 
+it('mounts outside an editable <body> and re-attaches a host the page removed', () => {
+  document.body.contentEditable = 'true';
+  document.body.textContent = 'draft';
+  const hint = new InputHint();
+  try {
+    hint.spinner(document.body);
+    expect(document.body.innerHTML).toBe('draft');
+    const host = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!;
+    expect(host.isConnected).toBe(true);
+    host.remove();
+    hint.undo(document.body, vi.fn());
+    expect(document.querySelector(`${PROJECT_PREFIX}-input-hint`)?.shadowRoot?.querySelector('button')).toBeTruthy();
+    expect(document.body.innerHTML).toBe('draft');
+  } finally {
+    hint.hide();
+    document.body.removeAttribute('contenteditable');
+  }
+});
+
 it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {
   const anchor = document.createElement('input');
   document.body.append(anchor);
