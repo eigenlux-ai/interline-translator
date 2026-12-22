@@ -19,6 +19,7 @@ import { resolveGlossary, withGlossary } from '../glossary';
 import {
   buildTranslatePrompt,
   isValidBatchSystemTemplate,
+  isValidSingleUserTemplate,
   resolvePromptStyle,
   withoutExpert,
   type BuiltPrompt,
@@ -32,6 +33,8 @@ export interface CacheKeyInput {
   target: LangCode;
   systemPrompt: string;
   userPrompt: string;
+  /** Separates entries whose other inputs match but must not be shared. */
+  variant?: string;
 }
 
 /**
@@ -107,6 +110,7 @@ export async function computeCacheKey(input: CacheKeyInput): Promise<string> {
     input.target,
     input.systemPrompt,
     input.userPrompt,
+    ...(input.variant ? [input.variant] : []),
   ];
   return sha256Hex(JSON.stringify(parts));
 }
@@ -133,6 +137,11 @@ export async function singleTranslationKey(
   const style = resolvePromptStyle(config.prompt, context?.domain);
   const ctx = withGlossary(context, resolveGlossary(config.glossary, context?.domain, text));
   const built = buildTranslatePrompt(text, source, target, config.prompt, ctx, style);
+  // Up to 1.3.1, page batches stored their own output under the key of a user
+  // template that had no system template beside it. Those entries cannot be told
+  // from genuine ones, so exactly that combination moves to a new key.
+  const { system: expertSystem, user: expertUser } = config.prompt.expert?.single ?? {};
+  const mixed = !expertSystem && isValidSingleUserTemplate(expertUser);
   const key = await computeCacheKey({
     preparedText: text,
     provider,
@@ -140,6 +149,7 @@ export async function singleTranslationKey(
     target,
     systemPrompt: built.system,
     userPrompt: built.prompt,
+    ...(mixed ? { variant: 'user-template-2' } : {}),
   });
   return { key, built };
 }
