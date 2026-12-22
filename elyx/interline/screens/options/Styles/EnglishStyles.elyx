@@ -5,6 +5,7 @@ import "screens/options/General/EnglishSettings.elyx" as libEnglishSettings
 import "controls/buttons.elyx" as libButtons
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
+import "resources/assets/chevron.svg" as artChevron
 import "screens/options/Subtitles/EnglishSubtitles.elyx" as libEnglishSubtitles
 import "screens/options/Glossary/EnglishGlossary.elyx" as libEnglishGlossary
 import "screens/options/Providers/EnglishProviders.elyx" as libEnglishProviders
@@ -99,7 +100,7 @@ export EnglishStyles = frame {
       left: 33px,
       top: 33px,
       width: 1044px,
-      height: 675.99px,
+      height: 681.29px,
       layout: {
         stack: {
           direction: .column,
@@ -170,7 +171,7 @@ export EnglishStyles = frame {
 
       stack = frame {
         width: 1044px,
-        height: 585.99px,
+        height: 591.29px,
         layout: {
           stack: {
             direction: .column,
@@ -824,77 +825,78 @@ export EnglishStyles = frame {
 
         stack2 = frame {
           width: 1044px,
-          height: 51px,
+          height: 56.3px,
           layout: {stack: {direction: .column, align-items: .center}},
           children: stack,
 
           stack = frame {
             width: 1044px,
-            height: 51px,
-            layout: {stack: {direction: .column, align-items: .center}},
-            children: switch,
+            height: 56.3px,
+            layout: {
+              stack: {
+                direction: .column,
+                align-items: .center,
+                item-gap: metric.space.small
+              }
+            },
+            children: [expertToggle, expertDescription],
 
-            switch = frame {
+            expertToggle = frame {
               width: 1044px,
-              height: 51px,
-              children: expertModeCustomize,
+              height: 28.3px,
+              children: expertTemplates,
 
-              expertModeCustomize = frame {
-                left: 0px,
+              expertTemplates = frame {
+                left: -8px,
                 top: 0px,
-                width: 1044px,
-                height: 51px,
-                layout: {stack: {}},
-                children: [switchTrack, switchLabelWrapper],
+                width: 1060px,
+                height: 28.3px,
+                children: row,
 
-                switchTrack = frame : libSwitches.switchOff {}
+                row = frame {
+                  left: 8px,
+                  top: 4px,
+                  width: 1044px,
+                  height: 20.3px,
+                  children: [glyph, label],
 
-                switchLabelWrapper = frame {
-                  width: 975.54px,
-                  height: 51px,
-                  layout: {
-                    stack: {
-                      direction: .column,
-                      align-items: .center,
-                      item-gap: 5px
-                    }
-                  },
-                  children: [switchLabel, switchDescription],
-
-                  switchLabel = frame {
-                    width: 975.54px,
-                    height: 20px,
-                    children: label,
-
-                    label = text {
-                      left: 12px,
-                      top: 1.5px,
-                      fill: color.ui.ink,
-                      contents: "Expert mode",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.latin,
-                      font-style: "Bold",
-                      line-height: 1.18
-                    }
+                  glyph = asset {
+                    left: 0px,
+                    top: 4.15px,
+                    width: 12px,
+                    height: 12px,
+                    fill: color.ui.soft,
+                    contents: artChevron
                   }
 
-                  switchDescription = frame {
-                    width: 975.54px,
-                    height: 18px,
-                    children: label,
-
-                    label = text {
-                      left: 12px,
-                      top: 2px,
-                      fill: color.ui.soft,
-                      contents: "Customize the full prompt templates, for example by adding translation examples. Custom templates replace the style instructions for the corresponding translation mode.",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Regular",
-                      line-height: 1.17
-                    }
+                  label = text {
+                    left: 20px,
+                    top: 1.5px,
+                    fill: color.ui.ink,
+                    contents: "Expert templates",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.latin,
+                    font-style: "Medium",
+                    line-height: 1.18
                   }
                 }
+              }
+            }
+
+            expertDescription = frame {
+              width: 1044px,
+              height: 18px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2px,
+                fill: color.ui.soft,
+                contents: "Customize the full prompt templates, for example by adding translation examples. Custom templates replace the style instructions for the corresponding translation mode.",
+                font-size: metric.size.xs,
+                font-family: metric.family.latin,
+                font-style: "Regular",
+                line-height: 1.17
               }
             }
           }

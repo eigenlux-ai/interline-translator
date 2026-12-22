@@ -13,6 +13,7 @@ import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "controls/switches.elyx" as libSwitches
 import "controls/fields.elyx" as libFields
+import "resources/assets/chevron.svg" as artChevron
 import "screens/options/Styles/CloneStyle.elyx" as libCloneStyle
 import "screens/options/Styles/NewStyle.elyx" as libNewStyle
 
@@ -20,7 +21,7 @@ export Expert = frame {
   left: 0px,
   top: 0px,
   width: 1440px,
-  height: 1122px,
+  height: 1127px,
   fill: color.ui.paper,
   overflow: .clip,
   children: [masthead, navFrame, workspace, footer],
@@ -101,7 +102,7 @@ export Expert = frame {
     left: 292px,
     top: 32px,
     width: 1110px,
-    height: 1058.08px,
+    height: 1063.38px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.sheet,
@@ -111,7 +112,7 @@ export Expert = frame {
       left: 33px,
       top: 33px,
       width: 1044px,
-      height: 992.08px,
+      height: 997.38px,
       layout: {
         stack: {
           direction: .column,
@@ -182,7 +183,7 @@ export Expert = frame {
 
       stack = frame {
         width: 1044px,
-        height: 902.08px,
+        height: 907.38px,
         layout: {
           stack: {
             direction: .column,
@@ -797,13 +798,13 @@ export Expert = frame {
 
         stack2 = frame {
           width: 1044px,
-          height: 403.09px,
+          height: 408.39px,
           layout: {stack: {direction: .column, align-items: .center}},
           children: stack,
 
           stack = frame {
             width: 1044px,
-            height: 403.09px,
+            height: 408.39px,
             layout: {
               stack: {
                 direction: .column,
@@ -811,71 +812,66 @@ export Expert = frame {
                 item-gap: metric.space.small
               }
             },
-            children: [switch, groupLayer],
+            children: [expertToggle, expertDescription, groupLayer],
 
-            switch = frame {
+            expertToggle = frame {
               width: 1044px,
-              height: 51px,
-              children: switchBody,
+              height: 28.3px,
+              children: expertTemplates,
 
-              switchBody = frame {
-                left: 0px,
+              expertTemplates = frame {
+                left: -8px,
                 top: 0px,
-                width: 1044px,
-                height: 51px,
-                layout: {stack: {}},
-                children: [switchTrack, switchLabelWrapper],
+                width: 1060px,
+                height: 28.3px,
+                connections: {target: libStyles.Styles},
+                children: row,
 
-                switchTrack = frame : libSwitches.switchOn {
-                  connections[0].target: libStyles.Styles
-                }
+                row = frame {
+                  left: 8px,
+                  top: 4px,
+                  width: 1044px,
+                  height: 20.3px,
+                  children: [glyph, label],
 
-                switchLabelWrapper = frame {
-                  width: 552px,
-                  height: 51px,
-                  layout: {
-                    stack: {
-                      direction: .column,
-                      align-items: .center,
-                      item-gap: 5px
-                    }
-                  },
-                  children: [switchLabel, switchDescription],
-
-                  switchLabel = frame {
-                    width: 552px,
-                    height: 20px,
-                    children: label,
-
-                    label = text {
-                      left: 12px,
-                      top: 1.5px,
-                      fill: color.ui.ink,
-                      contents: "专家模式",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
+                  glyph = asset {
+                    left: 0px,
+                    top: 4.15px,
+                    width: 12px,
+                    height: 12px,
+                    transform: [0, -1, 12, 1, 0, 0],
+                    fill: color.ui.soft,
+                    contents: artChevron
                   }
 
-                  switchDescription = frame {
-                    width: 552px,
-                    height: 18px,
-                    children: label,
-
-                    label = text {
-                      left: 12px,
-                      top: 2px,
-                      fill: color.ui.soft,
-                      contents: "自定义完整的提示词模板，例如添加翻译示例。使用自定义模板时，对应翻译模式不再附加风格指令。",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.ui,
-                      font-style: "Regular",
-                      line-height: 1.17
-                    }
+                  label = text {
+                    left: 20px,
+                    top: 1.5px,
+                    fill: color.ui.ink,
+                    contents: "专家模板",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.ui,
+                    font-style: "Medium",
+                    line-height: 1.18
                   }
                 }
+              }
+            }
+
+            expertDescription = frame {
+              width: 1044px,
+              height: 18px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2px,
+                fill: color.ui.soft,
+                contents: "自定义完整的提示词模板，例如添加翻译示例。使用自定义模板时，对应翻译模式不再附加风格指令。",
+                font-size: metric.size.xs,
+                font-family: metric.family.ui,
+                font-style: "Regular",
+                line-height: 1.17
               }
             }
 
@@ -1049,6 +1045,6 @@ export Expert = frame {
 
   footer = frame : libNavigation.signature {
     left: 32px,
-    top: 1032.08px
+    top: 1037.38px
   }
 }

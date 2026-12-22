@@ -6,12 +6,20 @@ import "screens/options/Glossary.elyx" as libGlossary
 import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
+import "screens/options/Backup/DraftPreview.elyx" as libDraftPreview
 import "screens/options/Cache/Cached.elyx" as libCached
 import "screens/options/Styles/SavedStyle.elyx" as libSavedStyle
+import "screens/options/Backup/Imported.elyx" as libImported
 import "screens/options/Backup/ResetDone.elyx" as libResetDone
 import "screens/options/Backup/ResetFailed.elyx" as libResetFailed
 
-@variants(includeCredentials, resetPreferences, removeCache, removeStyle)
+@variants(
+  includeCredentials,
+  resetPreferences,
+  removeCache,
+  removeStyle,
+  replaceCredentials
+)
 export removeGlossary = frame {
   left: 0px,
   top: 0px,
@@ -382,5 +390,104 @@ export removeStyle = frame : removeGlossary {
     props: {danger: .true, label: "删除", size: "sm", variant: "filled"},
     width: 66px,
     connections[0].target: libStyles.Styles
+  }
+}
+
+export replaceCredentials = frame : removeGlossary {
+  left: 396px,
+  top: 492px,
+  width: 320px,
+  height: 183.49px,
+
+  popoverArrow {
+    left: 264px
+  }
+
+  stack {
+    width: 286px,
+    height: 157.49px,
+
+    row {
+      overrides: [
+        insert(
+          replaceCredentialsConfirm,
+          after = removeGlossary.stack.row.cancel
+        ),
+        remove(removeGlossary.stack.row.deleteSet)
+      ],
+
+      cancel {
+        connections[0].target: libDraftPreview.DraftPreview
+      }
+
+      width: 286px
+    }
+
+    description {
+      overrides: [
+        insert(
+          replaceCredentialsLabel3,
+          after = removeGlossary.stack.description.label2
+        ),
+        insert(replaceCredentialsLabel4, after = replaceCredentialsLabel3),
+        insert(replaceCredentialsEngine, after = replaceCredentialsLabel4)
+      ],
+
+      label2 {
+        top: 21.8px,
+        contents: "义请求头或地址查询参数，导入后这些凭据将"
+      }
+
+      width: 286px,
+      height: 105.49px,
+
+      label {
+        contents: "此文件缺少为以下引擎保存的 API 密钥、自定"
+      }
+    }
+  }
+
+  replaceCredentialsLabel3 = text {
+    left: 0px,
+    top: 42.09px,
+    fill: color.ui.ink,
+    contents: "被永久清除。如需保留，请先使用“包含凭据",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: 1.18
+  }
+
+  replaceCredentialsLabel4 = text {
+    left: 0px,
+    top: 62.39px,
+    fill: color.ui.ink,
+    contents: "导出”。",
+    font-size: metric.size.sm,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: 1.18
+  }
+
+  replaceCredentialsEngine = text {
+    left: 0px,
+    top: 86.69px,
+    fill: color.ui.ink,
+    contents: "Local translator",
+    font-size: metric.size.sm,
+    font-family: metric.family.latin,
+    font-style: "Bold",
+    line-height: 1.18
+  }
+
+  replaceCredentialsConfirm = frame : libButtons.destructiveAction {
+    props: {
+      danger: .true,
+      label: "确认清除并导入",
+      size: "sm",
+      variant: "filled"
+    },
+    width: 136px,
+    connections[0].target: libImported.Imported
   }
 }

@@ -1,15 +1,16 @@
 import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
 import "screens/options/Backup.elyx" as libBackup
-import "screens/options/Backup/Imported.elyx" as libImported
-import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
+import "screens/options/Backup/DraftPreview.elyx" as libDraftPreview
 import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
 import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
 import "screens/options/Backup/ImportDone.elyx" as libImportDone
 import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
+import "screens/options/Backup/ImportWarning.elyx" as libImportWarning
+import "screens/options/Backup/Imported.elyx" as libImported
+import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
 import "screens/options/Backup/HttpWarning.elyx" as libHttpWarning
 import "screens/options/Backup/ResetDone.elyx" as libResetDone
 import "screens/options/Backup/ResetFailed.elyx" as libResetFailed
-import "screens/options/Backup/DraftPreview.elyx" as libDraftPreview
 import "screens/options/Backup/InvalidBackup.elyx" as libInvalidBackup
 
 ExportWarning = frame : libExportWarning.ExportWarning {
@@ -39,6 +40,11 @@ DraftPreview = frame : libDraftPreview.DraftPreview {
 
 ImportPreview = frame : libImportPreview.ImportPreview {
   left: 3380px,
+  top: 1185px
+}
+
+ImportWarning = frame : libImportWarning.ImportWarning {
+  left: 5070px,
   top: 1185px
 }
 

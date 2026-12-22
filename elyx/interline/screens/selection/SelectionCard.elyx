@@ -2,6 +2,7 @@ import "blocks/reading-sample.elyx" as libReadingSample
 import "blocks/selection.elyx" as libSelection
 import "screens/reading/Bilingual.elyx" as libBilingual
 import "controls/seal.elyx" as libSeal
+import "screens/selection/CopyError.elyx" as libCopyError
 
 export SelectionCard = frame {
   left: 0px,
@@ -34,7 +35,16 @@ export SelectionCard = frame {
     layout: {stack: {direction: .column}},
     children: translationCard,
 
-    translationCard = frame : libSelection.translationCard {}
+    translationCard = frame : libSelection.translationCard {
+      selectionDragHandle {
+        row2 {
+          selCopy {
+            connections[0].target: libCopyError.CopyError,
+            connections[0].label: "复制失败"
+          }
+        }
+      }
+    }
   }
 
   launcher = frame {

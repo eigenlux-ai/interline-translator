@@ -16,7 +16,7 @@ export About = frame {
   left: 0px,
   top: 0px,
   width: 1440px,
-  height: 5830px,
+  height: 5750px,
   fill: color.ui.paper,
   overflow: .clip,
   children: [masthead, navFrame, workspace, footer],
@@ -97,7 +97,7 @@ export About = frame {
     left: 292px,
     top: 32px,
     width: 1110px,
-    height: 5766.18px,
+    height: 5685.88px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.sheet,
@@ -107,7 +107,7 @@ export About = frame {
       left: 33px,
       top: 33px,
       width: 1044px,
-      height: 5700.18px,
+      height: 5619.88px,
       layout: {
         stack: {
           direction: .column,
@@ -178,7 +178,7 @@ export About = frame {
 
       stack = frame {
         width: 1044px,
-        height: 5610.18px,
+        height: 5529.88px,
         layout: {
           stack: {
             direction: .column,
@@ -347,7 +347,7 @@ export About = frame {
 
         stack3 = frame {
           width: 1044px,
-          height: 5424.29px,
+          height: 5343.99px,
           layout: {
             stack: {
               direction: .column,
@@ -393,7 +393,7 @@ export About = frame {
 
           accordion = frame {
             width: 1044px,
-            height: 5363.89px,
+            height: 5283.59px,
             layout: {
               stack: {
                 direction: .column,
@@ -450,7 +450,6 @@ export About = frame {
               accordionItem46,
               accordionItem47,
               accordionItem48,
-              accordionItem49,
               accordionItem50,
               accordionItem51,
               accordionItem52,
@@ -4637,93 +4636,6 @@ export About = frame {
               }
             }
 
-            accordionItem49 = frame {
-              width: 1044px,
-              height: 64.3px,
-              fill: color.ui.option,
-              corner-radius: metric.radius.panel,
-              children: parselJs123MIT,
-
-              parselJs123MIT = frame {
-                left: 1px,
-                top: 1px,
-                width: 1042px,
-                height: 62.3px,
-                children: [accordionChevron, accordionLabel],
-
-                accordionChevron = frame {
-                  left: 1010px,
-                  top: 23.15px,
-                  width: 16px,
-                  height: 16px,
-                  layout: {stack: {align-items: .center}},
-                  children: glyph,
-
-                  glyph = asset {
-                    width: metric.control.icon,
-                    height: metric.control.icon,
-                    fill: color.ui.previewInk,
-                    contents: artNumberInputControl
-                  }
-                }
-
-                accordionLabel = frame {
-                  left: 16px,
-                  top: 0px,
-                  width: 994px,
-                  height: 62.3px,
-                  layout: {stack: {direction: .column, align-items: .center}},
-                  padding: [metric.space.sm, 0px, 0px],
-                  children: [description, description2],
-
-                  description = frame {
-                    width: 994px,
-                    height: 20.3px,
-                    children: [label, label2],
-
-                    label = text {
-                      left: 0px,
-                      top: 1.5px,
-                      fill: color.ui.previewInk,
-                      contents: "parsel-js",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.latin,
-                      font-style: "Medium",
-                      line-height: 1.18
-                    }
-
-                    label2 = text {
-                      left: 57.94px,
-                      top: 1.5px,
-                      fill: color.ui.previewInk,
-                      contents: " · 1.2.3",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.latin,
-                      font-style: "Medium",
-                      line-height: 1.18
-                    }
-                  }
-
-                  description2 = frame {
-                    width: 994px,
-                    height: 18px,
-                    children: label,
-
-                    label = text {
-                      left: 0px,
-                      top: 2px,
-                      fill: color.ui.soft,
-                      contents: "MIT",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.latin,
-                      font-style: "Regular",
-                      line-height: 1.17
-                    }
-                  }
-                }
-              }
-            }
-
             accordionItem50 = frame {
               width: 1044px,
               height: 64.3px,
@@ -6297,6 +6209,6 @@ export About = frame {
 
   footer = frame : libNavigation.signature {
     left: 32px,
-    top: 5740.18px
+    top: 5659.88px
   }
 }

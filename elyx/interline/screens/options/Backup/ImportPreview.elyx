@@ -112,7 +112,7 @@ export ImportPreview = frame {
       left: 33px,
       top: 33px,
       width: 1044px,
-      height: 378.3px,
+      height: 408.6px,
       layout: {
         stack: {
           direction: .column,
@@ -183,13 +183,13 @@ export ImportPreview = frame {
 
       stack = frame {
         width: 1044px,
-        height: 288.3px,
+        height: 318.6px,
         layout: {stack: {direction: .column, align-items: .center}},
         children: stack,
 
         stack = frame {
           width: 1044px,
-          height: 288.3px,
+          height: 318.6px,
           layout: {
             stack: {
               direction: .column,
@@ -313,7 +313,7 @@ export ImportPreview = frame {
 
           panel = frame {
             width: 1044px,
-            height: 92px,
+            height: 122.3px,
             fill: color.ui.raised,
             border: color.ui.rule,
             corner-radius: metric.radius.panel,
@@ -323,7 +323,7 @@ export ImportPreview = frame {
               left: 17px,
               top: 17px,
               width: 1010px,
-              height: 58px,
+              height: 88.3px,
               layout: {
                 stack: {
                   direction: .column,
@@ -331,7 +331,7 @@ export ImportPreview = frame {
                   item-gap: metric.space.small
                 }
               },
-              children: [row, row2],
+              children: [row, replaceNotice, row2],
 
               row = frame {
                 width: 1010px,
@@ -383,6 +383,23 @@ export ImportPreview = frame {
                   connections[0].target: libImportDone.ImportDone,
                   connections[1].label: "保存失败",
                   connections[1].target: libImportFailed.ImportFailed
+                }
+              }
+
+              replaceNotice = frame {
+                width: 1010px,
+                height: 20.3px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 1.5px,
+                  fill: color.ui.ink,
+                  contents: "导入会替换当前的所有设置。",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Regular",
+                  line-height: 1.18
                 }
               }
 

@@ -12,11 +12,11 @@ import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/About.elyx" as libAbout
 import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
-import "resources/assets/notificationIcon.svg" as artNotificationIcon
 import "resources/assets/checkCircle.svg" as artCheckCircle
 import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
 import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
 import "screens/options/Backup/ImportDone.elyx" as libImportDone
+import "resources/assets/notificationIcon.svg" as artNotificationIcon
 
 export ImportFailed = frame {
   left: 0px,
@@ -113,7 +113,7 @@ export ImportFailed = frame {
       left: 33px,
       top: 33px,
       width: 1044px,
-      height: 449.99px,
+      height: 480.29px,
       layout: {
         stack: {
           direction: .column,
@@ -184,13 +184,13 @@ export ImportFailed = frame {
 
       stack = frame {
         width: 1044px,
-        height: 359.99px,
+        height: 390.29px,
         layout: {stack: {direction: .column, align-items: .center}},
         children: stack,
 
         stack = frame {
           width: 1044px,
-          height: 359.99px,
+          height: 390.29px,
           layout: {
             stack: {
               direction: .column,
@@ -315,7 +315,7 @@ export ImportFailed = frame {
 
           panel = frame {
             width: 1044px,
-            height: 92px,
+            height: 122.3px,
             fill: color.ui.raised,
             border: color.ui.rule,
             corner-radius: metric.radius.panel,
@@ -325,7 +325,7 @@ export ImportFailed = frame {
               left: 17px,
               top: 17px,
               width: 1010px,
-              height: 58px,
+              height: 88.3px,
               layout: {
                 stack: {
                   direction: .column,
@@ -333,7 +333,7 @@ export ImportFailed = frame {
                   item-gap: metric.space.small
                 }
               },
-              children: [row, row2],
+              children: [row, replaceNotice, row2],
 
               row = frame {
                 width: 1010px,
@@ -383,6 +383,23 @@ export ImportFailed = frame {
                   width: 102px,
                   connections[0].label: "重试成功",
                   connections[0].target: libImportDone.ImportDone
+                }
+              }
+
+              replaceNotice = frame {
+                width: 1010px,
+                height: 20.3px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 1.5px,
+                  fill: color.ui.ink,
+                  contents: "导入会替换当前的所有设置。",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Regular",
+                  line-height: 1.18
                 }
               }
 

@@ -1,6 +1,7 @@
 import "screens/input/Writing.elyx" as libWriting
 import "screens/input/WritingPending.elyx" as libWritingPending
 import "screens/input/Written.elyx" as libWritten
+import "screens/input/UndoError.elyx" as libUndoError
 import "screens/input/WriteError.elyx" as libWriteError
 
 file {
@@ -24,5 +25,10 @@ Written = frame : libWritten.Written {
 
 WriteError = frame : libWriteError.WriteError {
   left: 0px,
+  top: 1000px
+}
+
+UndoError = frame : libUndoError.UndoError {
+  left: 1470px,
   top: 1000px
 }

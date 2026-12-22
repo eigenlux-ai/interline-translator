@@ -23,7 +23,8 @@ import "resources/assets/disclosureDown.svg" as artDisclosureDown
   errorCard,
   annotate,
   pendingNotes,
-  annotationCard
+  annotationCard,
+  copyFailedCard
 )
 export translationCard = frame {
   left: 0px,
@@ -227,8 +228,8 @@ export pendingCard = frame : translationCard {
   selectionDragHandle {
     row2 {
       overrides: [
-        remove(translationCard.selectionDragHandle.row2.selCopy),
         remove(translationCard.selectionDragHandle.row2.translateAgain),
+        remove(translationCard.selectionDragHandle.row2.selCopy),
         remove(translationCard.selectionDragHandle.row2.selSpeak)
       ],
 
@@ -276,8 +277,8 @@ export errorCard = frame : translationCard {
   selectionDragHandle {
     row2 {
       overrides: [
-        remove(translationCard.selectionDragHandle.row2.selCopy),
         remove(translationCard.selectionDragHandle.row2.translateAgain),
+        remove(translationCard.selectionDragHandle.row2.selCopy),
         remove(translationCard.selectionDragHandle.row2.selSpeak)
       ],
 
@@ -562,5 +563,27 @@ export annotationCard = frame : translationCard {
         line-height: metric.leading.reading
       }
     }
+  }
+}
+
+export copyFailedCard = frame : translationCard {
+  left: 980px,
+  top: 0px,
+
+  groupLayer {
+    overrides: [
+      insert(copyFailedNotice, after = translationCard.groupLayer.description)
+    ],
+    layout.stack.item-gap: metric.space.xs
+  }
+
+  copyFailedNotice = text {
+    width: 100%,
+    fill: color.ui.selectionError,
+    contents: "复制失败，请选中译文手动复制。",
+    font-size: metric.size.xs,
+    font-family: metric.family.ui,
+    font-style: "Regular",
+    line-height: metric.leading.body
   }
 }

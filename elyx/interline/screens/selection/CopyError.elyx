@@ -1,0 +1,53 @@
+import "blocks/reading-sample.elyx" as libReadingSample
+import "blocks/selection.elyx" as libSelection
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "controls/seal.elyx" as libSeal
+
+export CopyError = frame {
+  left: 0px,
+  top: 0px,
+  width: 1120px,
+  height: 760px,
+  fill: rgb(100%, 99.2157%, 97.2549%),
+  overflow: .clip,
+  children: [masthead, article, readingNote, floatingSelection, launcher],
+
+  masthead = frame : libReadingSample.masthead {
+    left: 52px,
+    top: 0px
+  }
+
+  article = frame : libReadingSample.selectedArticle {
+    left: 52px,
+    top: 77px
+  }
+
+  readingNote = frame : libReadingSample.readingNote {
+    left: 858px,
+    top: 378px
+  }
+
+  floatingSelection = frame {
+    left: 742px,
+    top: 132px,
+    width: 360px,
+    layout: {stack: {direction: .column}},
+    children: copyFailedCard,
+
+    copyFailedCard = frame : libSelection.copyFailedCard {}
+  }
+
+  launcher = frame {
+    left: 1078px,
+    top: 623.2px,
+    width: 34px,
+    height: 34px,
+    children: idleSeal,
+
+    idleSeal = frame : libSeal.idleSeal {
+      left: 0px,
+      top: 0px,
+      connections[0].target: libBilingual.Bilingual
+    }
+  }
+}
