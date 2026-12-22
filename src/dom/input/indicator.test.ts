@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { DATA_OMNI, PROJECT_PREFIX } from '@/constants';
 import { syncUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
@@ -125,25 +125,41 @@ it('mounts inside the modal dialog around the field, where it is neither covered
   vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 200, 40));
   const backdropClick = vi.fn();
   dialog.addEventListener('click', backdropClick);
+  // happy-dom has no popovers.
+  let open = false;
+  const showPopover = vi.fn(() => void (open = true));
+  Object.defineProperty(HTMLElement.prototype, 'showPopover', { configurable: true, value: showPopover });
+  onTestFinished(() => void Reflect.deleteProperty(HTMLElement.prototype, 'showPopover'));
+  const hostMatches = Element.prototype.matches;
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, s) {
+    return s === ':popover-open' ? open : hostMatches.call(this, s);
+  });
   const hint = new InputHint();
   hint.spinner(field);
   const host = document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`)!;
   expect(host.parentNode).toBe(dialog);
 
-  // A transformed dialog is the containing block of its fixed descendants.
-  vi.spyOn(host, 'getBoundingClientRect').mockImplementation(
-    () => new DOMRect(parseFloat(host.style.left) + 30, parseFloat(host.style.top) + 20, 100, 30)
-  );
+  // In the top layer, a transformed or scrolling dialog neither offsets nor clips it.
+  expect(host.getAttribute('popover')).toBe('manual');
+  expect(showPopover).toHaveBeenCalledOnce();
   const undo = vi.fn();
   hint.undo(field, undo);
-  expect([host.style.left, host.style.top]).toEqual(['70px', '128px']);
+  expect(showPopover).toHaveBeenCalledOnce();
+  expect([host.style.left, host.style.top]).toEqual(['100px', '148px']);
+  host.remove(); // closes a popover
+  open = false;
+  hint.undo(field, undo);
+  expect(host.parentNode).toBe(dialog);
+  expect(showPopover).toHaveBeenCalledTimes(2);
   host.shadowRoot!.querySelector('button')!.click();
   expect(undo).toHaveBeenCalledOnce();
   expect(backdropClick).not.toHaveBeenCalled();
 
   modal = false;
   hint.undo(field, vi.fn());
-  expect(document.querySelector(`${PROJECT_PREFIX}-input-hint`)!.parentNode).toBe(document.body);
+  const plain = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!;
+  expect(plain.parentNode).toBe(document.body);
+  expect(plain.hasAttribute('popover')).toBe(false);
   hint.hide();
 });
 

@@ -53,15 +53,8 @@ function positionUnder(host: HTMLElement, anchor: Element): void {
   const width = host.offsetWidth;
   const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
   const inlineStart = host.dir === 'rtl' ? r.right - width : r.left;
-  const left = Math.round(Math.max(0, Math.min(inlineStart, viewportWidth - width)));
-  const top = Math.round(Math.min(r.bottom + 8, window.innerHeight - 40));
-  host.style.left = `${left}px`;
-  host.style.top = `${top}px`;
-  if (!(host.parentNode instanceof HTMLDialogElement)) return;
-  // A transformed or filtered dialog offsets the fixed descendants it contains.
-  const at = host.getBoundingClientRect();
-  host.style.left = `${Math.round(2 * left - at.left)}px`;
-  host.style.top = `${Math.round(2 * top - at.top)}px`;
+  host.style.left = `${Math.round(Math.max(0, Math.min(inlineStart, viewportWidth - width)))}px`;
+  host.style.top = `${Math.round(Math.min(r.bottom + 8, window.innerHeight - 40))}px`;
 }
 
 export class InputHint {
@@ -111,7 +104,8 @@ export class InputHint {
   private ensure(anchor: Element): ShadowRoot {
     if (!this.host) {
       const host = document.createElement(HINT_TAG);
-      host.style.cssText = `position:fixed;width:max-content;z-index:${Z_INDEX.popover};margin:0;padding:0;border:0;background:none;pointer-events:none`;
+      // Inline `all` also beats page rules for [popover].
+      host.style.cssText = `all:initial;position:fixed;width:max-content;z-index:${Z_INDEX.popover};margin:0;padding:0;border:0;background:none;pointer-events:none`;
       host.contentEditable = 'false'; // designMode makes even <html> children editable
       // A press on the pill is not a click on the page, such as a dialog's backdrop.
       for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
@@ -122,7 +116,7 @@ export class InputHint {
       // Manuscript tokens (theme.other), hand-mirrored: this overlay is
       // deliberately React/Mantine-free to stay in the lean content bundle.
       style.textContent = `
-        :host { all: initial; }
+        :host::backdrop { display: none !important; }
         @keyframes pillIn {
           from { opacity: 0; transform: translateY(2px) scale(0.97); }
           to { opacity: 1; transform: translateY(0) scale(1); }
@@ -180,6 +174,12 @@ export class InputHint {
     // The page may have removed the host since the previous state.
     const mount = mountPoint(anchor);
     if (this.host.parentNode !== mount) mount.append(this.host);
+    if (mount instanceof HTMLDialogElement) {
+      // The dialog would clip a fixed child, or offset it when transformed. The
+      // top layer avoids both; a manual popover takes no focus and closes nothing.
+      this.host.popover = 'manual';
+      if (!this.host.matches(':popover-open')) this.host.showPopover?.();
+    } else this.host.removeAttribute('popover');
     // Follow the HOST page's painted scheme, synced per showing (the
     // subscription above only fires on CHANGES while the pill is up).
     this.host.classList.toggle('dark', getHostColorScheme() === 'dark');
