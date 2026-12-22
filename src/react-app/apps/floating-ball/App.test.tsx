@@ -528,3 +528,22 @@ it('reports a refused setting, shows the saved value again and does not re-trans
     expect(requests).toEqual([]);
   });
 });
+
+it('stays put while the page is pinch-zoomed, and follows a real viewport change', async () => {
+  // Pinch zoom divides the VISUAL viewport by `scale`; fixed positioning keeps
+  // using the layout viewport, which is width * scale throughout.
+  const viewport = Object.assign(new EventTarget(), { width: 800, height: 600, scale: 1 });
+  Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+  onTestFinished(() => void Reflect.deleteProperty(window, 'visualViewport'));
+  const { baseElement } = mountBall();
+  await act(() => tick());
+  const root = baseElement.querySelector<HTMLElement>('[data-omni-selection-ui]')!;
+  const place = () => [root.style.left, root.style.top];
+  const resize = (next: object) => act(() => void Object.assign(viewport, next).dispatchEvent(new Event('resize')));
+  const before = place();
+  expect(before[0]).toBe('758px'); // 800 - ball 34 - margin 8
+  resize({ width: 320, height: 240, scale: 2.5 });
+  expect(place()).toEqual(before);
+  resize({ width: 1000, height: 600, scale: 1 });
+  expect(root.style.left).toBe('958px');
+});

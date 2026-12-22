@@ -143,11 +143,15 @@ export default function FloatingBallApp() {
   // swallowed down to a sliver. visualViewport excludes the scrollbar gutter
   // on whichever edge it sits (RTL included), stays on `window` (no host
   // document access), and emits its own resize when a scrollbar APPEARS
-  // (content growth) — which window resize never reports.
-  const vpSize = () => ({
-    w: window.visualViewport?.width ?? window.innerWidth,
-    h: window.visualViewport?.height ?? window.innerHeight,
-  });
+  // (content growth) — which window resize never reports. Pinch zoom divides
+  // it by `scale` while fixed positioning keeps the unzoomed viewport, so
+  // multiply back.
+  const vpSize = () => {
+    const view = window.visualViewport;
+    return view
+      ? { w: view.width * view.scale, h: view.height * view.scale }
+      : { w: window.innerWidth, h: window.innerHeight };
+  };
   const [vp, setVp] = useState(vpSize);
   const [placement, setPlacement] = useState<BallPlacement>({ side: 'right', topRatio: 0.82 });
   const [pos, setPos] = useState(() => {
