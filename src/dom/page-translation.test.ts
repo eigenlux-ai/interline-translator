@@ -2659,6 +2659,91 @@ it('retranslates the enclosing paragraph when inline content is added without cr
   }
 });
 
+describe('inline content streamed into a block', () => {
+  const glosses = () => [...document.querySelectorAll(`[${DATA_OMNI.translated}]`)];
+  const items = () => translateBatch.mock.calls.flatMap(([r]) => (r as { items: string[] }).items);
+  const start = async (markup: string) => {
+    document.body.innerHTML = markup;
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await tick();
+  };
+  const settled = (text: string) => waitFor(() => glosses().some((g) => g.textContent === `[t]${text}`));
+
+  it.each([
+    ['spans', (word: string) => Object.assign(document.createElement('span'), { textContent: word })],
+    [
+      'spans filled after insertion',
+      (word: string) => {
+        const span = document.createElement('span');
+        setTimeout(() => (span.textContent = word), 5);
+        return span;
+      },
+    ],
+  ])('gives one translation of the whole paragraph (%s)', async (_, make) => {
+    await start('<p></p>');
+    const p = document.querySelector('p')!;
+    for (const word of ['The quick ', 'brown fox ', 'jumps over']) {
+      p.append(make(word));
+      await tick(200);
+    }
+    await settled('The quick brown fox jumps over');
+    expect(glosses().map((g) => g.textContent)).toEqual(['[t]The quick brown fox jumps over']);
+    expect(glosses()[0].parentElement).toBe(p);
+    // Every request reads the source from its start, without earlier translations.
+    for (const item of items())
+      expect(item.replace(/{{\d+}}/g, '').trim()).toMatch(/^The quick( brown fox( jumps over)?)?$/);
+    expect(document.querySelectorAll(`[${DATA_OMNI.walked}]`)).toHaveLength(1);
+  });
+
+  it('uses the block above nested inline elements', async () => {
+    await start('<p><b><i></i></b></p>');
+    document.querySelector('i')!.append('Nested words');
+    await settled('Nested words');
+    expect(document.querySelector('p')!.hasAttribute(DATA_OMNI.walked)).toBe(true);
+    expect(glosses()).toHaveLength(1);
+  });
+
+  it('retires the units inside a container that becomes one block', async () => {
+    await start('<div><span>Loose label</span><section>Block part</section></div>');
+    await waitForDone(2);
+    document.querySelector('section')!.remove();
+    await waitFor(() => document.querySelector('div')!.hasAttribute(DATA_OMNI.walked));
+    await waitForDone(1);
+    expect(glosses().map((g) => g.textContent)).toEqual(['[t]Loose label']);
+    expect(document.querySelector('span')!.hasAttribute(DATA_OMNI.walked)).toBe(false);
+  });
+
+  it('keeps a form inside the block as its own unit', async () => {
+    await start('<div><form><p>Form question</p></form></div>');
+    await waitForDone(1);
+    const question = document.querySelector('form p')!;
+    const id = question.getAttribute(DATA_OMNI.walkId);
+    document.querySelector('div')!.prepend('Loose introduction');
+    await waitForDone(2);
+    expect(question.getAttribute(DATA_OMNI.walkId)).toBe(id);
+    expect(items()).toEqual(['Form question', 'Loose introduction']);
+  });
+
+  it('adds block children without revisiting their siblings', async () => {
+    await start('<div><p>First paragraph</p></div>');
+    await waitForDone(1);
+    const first = glosses()[0];
+    document.querySelector('div')!.insertAdjacentHTML('beforeend', '<p>Second paragraph</p>');
+    await waitForDone(2);
+    expect(glosses()[0]).toBe(first);
+    expect(items()).toEqual(['First paragraph', 'Second paragraph']);
+  });
+
+  it('leaves added inline content alone when its block opts out before the scan', async () => {
+    await start('<section><p></p></section>');
+    document.querySelector('p')!.innerHTML = '<span>Private words</span>';
+    await tick(20);
+    document.querySelector('section')!.setAttribute('translate', 'no');
+    await tick(400);
+    expect(items()).toEqual([]);
+  });
+});
+
 it('yields discovery between slices and cancels unfinished scanning on stop', async () => {
   vi.useFakeTimers();
   let time = 0;

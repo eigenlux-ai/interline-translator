@@ -23,7 +23,7 @@ import type { BilingualStyle, DisplayMode, LangCode, SourceLang } from '@/data/m
 import { streamBatchTranslate, type BatchStreamHandle } from '@/services/stream/batch-client';
 import { sweepNewlineTokensForDisplay } from '@/services/translation/batch/nl-token';
 import { getTranslationService } from '@/services/translation/contract';
-import { inSkippedAncestry, isSkippedElement } from './filter';
+import { inSkippedAncestry, isInlineElement, isSkippedElement } from './filter';
 import { restoreInline, splitHtmlByBreaks } from './inject/placeholder';
 import { applyDisplayMode, ensurePresetStyles, removePresetStyles } from './inject/styles';
 import { UnitLayout, unmarkSource } from './inject/unit-layout';
@@ -454,12 +454,32 @@ export class PageTranslator {
     } while (performance.now() < deadline);
     for (const unit of found) {
       if (!unit.element.isConnected || unit.element.hasAttribute(DATA_OMNI.walked)) continue;
+      // Parts of this block were units of their own while it had another shape.
+      // The walk read their marks and glosses as content: drop them, read again.
+      const parts = this.unitsWithin(unit.element);
+      if (parts.length) {
+        for (const part of parts) {
+          const id = part.getAttribute(DATA_OMNI.walkId);
+          if (id && this.unitsById.get(id)?.element === part) this.retireUnit(id);
+          unmarkSource(part);
+        }
+        this.scanQueue.add(unit.element);
+        continue;
+      }
       unit.element.setAttribute(DATA_OMNI.walked, '');
       unit.element.setAttribute(DATA_OMNI.walkId, unit.id);
       this.unitsById.set(unit.id, unit);
       this.io.observe(unit.element);
     }
     if (this.scanCursor || this.scanQueue.size) this.scanTimer = setTimeout(() => this.flushScans(), 0);
+  }
+
+  /** Walked elements that belong to `block`'s own text; a form inside it keeps its separate units. */
+  private unitsWithin(block: Element): Element[] {
+    return [...block.querySelectorAll(`[${DATA_OMNI.walked}]`)].filter((el) => {
+      const boundary = el.closest(UNIT_BOUNDARY_SELECTOR);
+      return !boundary || boundary === block || !block.contains(boundary);
+    });
   }
 
   /**
@@ -728,6 +748,8 @@ export class PageTranslator {
         const holder = targetEl?.closest(`[${DATA_OMNI.walked}]`);
         const holderId = holder?.getAttribute(DATA_OMNI.walkId);
         if (holder && holderId && this.unitsById.has(holderId)) this.scheduleRetranslate(holder);
+        // Streamed prose arrives as inline pieces: collect them, then read their block once.
+        else if (isInlineElement(el)) this.scheduleRescan(el);
         else this.scan(el);
       }
       for (const node of Array.from(m.removedNodes)) {
@@ -919,6 +941,13 @@ export class PageTranslator {
   /** Pending detached-unit sweep (schedulePruneDetached) — at most one per window. */
   private pruneTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** The block whose text `el` is part of: inline content is never a unit apart from its neighbours. */
+  private nearestBlock(el: Element): Element {
+    let cur = el;
+    while (cur !== this.root && cur.parentElement && isInlineElement(cur)) cur = cur.parentElement;
+    return cur;
+  }
+
   private scheduleRescan(el: Element): void {
     this.rescanQueue.add(el);
     this.scheduleDynamicFlush();
@@ -934,7 +963,9 @@ export class PageTranslator {
     this.dynamicTimer = setTimeout(() => {
       this.dynamicTimer = null;
       if (!this.active) return;
-      const rescan = [...this.rescanQueue];
+      const rescan = [
+        ...new Set([...this.rescanQueue].filter((el) => el.isConnected).map((el) => this.nearestBlock(el))),
+      ];
       // Query only changed subtrees, once per debounce window. Shadow CSS is
       // scoped separately, but host styles (including custom properties) inherit
       // across the boundary, so include adopted roots below the changed host.
@@ -1013,10 +1044,9 @@ export class PageTranslator {
       rescan.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
       let outermost: Element | null = null;
       for (const el of rescan) {
-        if (!el.isConnected) continue;
         if (outermost?.contains(el)) continue;
         outermost = el;
-        this.scan(el);
+        if (!inSkippedAncestry(el, this.root)) this.scan(el);
       }
     }, 150);
   }
