@@ -2623,6 +2623,90 @@ describe('Paragraph interleaving — no carving into interactive elements (v2.1 
   });
 });
 
+describe('units without a box of their own (display: contents)', () => {
+  // The browser never reports a boxless target, and stays silent when a target is observed twice.
+  class BoxIO extends ControlledIO {
+    override observe(el: Element) {
+      if (this.observed.has(el)) return;
+      super.observe(el);
+      if ((el as HTMLElement).style.display !== 'contents') this.emit([el], true);
+    }
+  }
+  const items = () => translateBatch.mock.calls.flatMap(([r]) => (r as { items: string[] }).items);
+  const start = (markup: string) => {
+    globalThis.IntersectionObserver = BoxIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = markup;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    return pt;
+  };
+  const contents = (inner: string) => `<div style="display:contents">${inner}</div>`;
+
+  it('translates bare text through the box around it, shared by its neighbours', async () => {
+    start(`<section>${contents('First cell')}${contents('Second cell')}</section>`);
+    await waitForDone(2);
+    // A third one joins while the box has no other unit waiting.
+    document.querySelector('section')!.insertAdjacentHTML('beforeend', contents('Third cell'));
+    await waitForDone(3);
+    expect(items().sort()).toEqual(['First cell', 'Second cell', 'Third cell']);
+    expect(ControlledIO.instance.observed.size).toBe(0);
+  });
+
+  it('notices a unit joining a box that is already observed', async () => {
+    let release!: () => void;
+    const detect = vi
+      .spyOn(skipPolicyModule, 'detectSaysSkip')
+      .mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve(false))));
+    try {
+      start(`<section>${contents('First cell')}</section>`);
+      await waitFor(() => !!release);
+      document.querySelector('section')!.insertAdjacentHTML('beforeend', contents('Second cell'));
+      await waitForDone(1);
+      release();
+      await waitForDone(2);
+      expect(items()).toEqual(['Second cell', 'First cell']);
+    } finally {
+      detect.mockRestore();
+    }
+  });
+
+  it('prefers the box of its own content, and follows a replacement', async () => {
+    globalThis.IntersectionObserver = ControlledIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = `<section>${contents('<span>Cell text</span>')}</section>`;
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    const io = () => ControlledIO.instance;
+    await waitFor(() => io()?.observed.size === 1);
+    expect([...io().observed]).toEqual([document.querySelector('span')]);
+    document.querySelector('span')!.outerHTML = '<span>Cell text</span>';
+    await waitFor(() => io().observed.has(document.querySelector('span')!));
+    expect([...io().observed]).toEqual([document.querySelector('span')]);
+    io().emit([document.querySelector('span')!], true);
+    await waitForDone(1);
+  });
+
+  it('keeps a shared box observed until its last unit goes, and drops everything on stop', async () => {
+    globalThis.IntersectionObserver = ControlledIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = `<section>${contents('First cell')}${contents('Second cell')}</section>`;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    const section = document.querySelector('section')!;
+    await waitFor(() => document.querySelectorAll(`[${DATA_OMNI.walked}]`).length === 2);
+    const observed = ControlledIO.instance.observed;
+    expect([...observed]).toEqual([section]);
+    section.firstElementChild!.remove();
+    await tick();
+    expect([...observed]).toEqual([section]);
+    section.firstElementChild!.remove();
+    await tick();
+    expect(observed.size).toBe(0);
+    section.innerHTML = contents('Third cell');
+    await waitFor(() => observed.size === 1);
+    pt.stop();
+    const maps = pt as unknown as { boxes: Map<unknown, unknown>; boxUnits: Map<unknown, unknown> };
+    expect([maps.boxes.size, maps.boxUnits.size]).toEqual([0, 0]);
+  });
+});
+
 it('refreshes the translation when an inline source element is removed', async () => {
   document.body.innerHTML = '<p>This is a sentence with <strong>important extra words</strong> at the end.</p>';
   const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });

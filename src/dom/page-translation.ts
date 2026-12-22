@@ -153,6 +153,9 @@ export class PageTranslator {
   private readonly layouts = new Map<string, UnitLayout>();
   private readonly pending = new Map<string, TranslationUnit>();
   private readonly nearby = new Set<string>();
+  /** The element observed for each waiting unit (see boxFor), and the units behind each one. */
+  private readonly boxes = new Map<string, Element>();
+  private readonly boxUnits = new Map<Element, Set<TranslationUnit>>();
   private readonly dispatching = new Set<string>();
   private processingBatches = 0;
   private epoch = 0;
@@ -362,6 +365,8 @@ export class PageTranslator {
     this.clearHtmlCache();
     this.pending.clear();
     this.nearby.clear();
+    this.boxes.clear();
+    this.boxUnits.clear();
     this.dispatching.clear();
     this.processingBatches = 0;
     this.flushTimer = null;
@@ -456,7 +461,8 @@ export class PageTranslator {
         if (repair) this.repairMissingGlosses(root);
       } else if (next.value) found.push(next.value);
     } while (performance.now() < deadline);
-    for (const unit of found) {
+    const boxes = found.map((unit) => this.boxFor(unit.element));
+    for (const [i, unit] of found.entries()) {
       if (!unit.element.isConnected || unit.element.hasAttribute(DATA_OMNI.walked)) continue;
       // Parts of this block were units of their own while it had another shape.
       // The walk read their marks and glosses as content: drop them, read again.
@@ -473,7 +479,7 @@ export class PageTranslator {
       unit.element.setAttribute(DATA_OMNI.walked, '');
       unit.element.setAttribute(DATA_OMNI.walkId, unit.id);
       this.unitsById.set(unit.id, unit);
-      this.io.observe(unit.element);
+      this.watch(unit, boxes[i]);
     }
     if (this.scanCursor || this.scanQueue.size) this.scanTimer = setTimeout(() => this.flushScans(), 0);
   }
@@ -670,19 +676,65 @@ export class PageTranslator {
     }, PRUNE_DEBOUNCE_MS);
   }
 
+  /**
+   * The element whose visibility stands for `el`'s: normally itself. A
+   * `display: contents` element has no box and would never be reported, so use
+   * a child that shows part of its text, else the closest ancestor with a box.
+   */
+  private boxFor(el: Element): Element {
+    const win = el.ownerDocument.defaultView;
+    const boxless = (node: Element) => win?.getComputedStyle(node).display === 'contents';
+    if (!boxless(el)) return el;
+    for (const child of el.children) {
+      if (child.hasAttribute(DATA_OMNI.translated) || boxless(child) || isHidden(child)) continue;
+      if (visibleText(child).trim()) return child;
+    }
+    let cur: Element = el;
+    while (boxless(cur)) {
+      const tree = cur.getRootNode();
+      const parent = cur.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
+      if (!parent) break;
+      cur = parent;
+    }
+    return cur;
+  }
+
+  private watch(unit: TranslationUnit, box: Element): void {
+    if (this.boxes.get(unit.id) === box) return;
+    this.unwatch(unit);
+    this.boxes.set(unit.id, box);
+    const units = this.boxUnits.get(box);
+    if (units) {
+      // Observing a target again reports nothing; the new unit needs a fresh report.
+      units.add(unit);
+      this.io?.unobserve(box);
+    } else this.boxUnits.set(box, new Set([unit]));
+    this.io?.observe(box);
+  }
+
+  private unwatch(unit: TranslationUnit): void {
+    const box = this.boxes.get(unit.id);
+    if (!box) return;
+    this.boxes.delete(unit.id);
+    const units = this.boxUnits.get(box);
+    units?.delete(unit);
+    if (units?.size) return;
+    this.boxUnits.delete(box);
+    this.io?.unobserve(box);
+  }
+
   private onIntersect(entries: IntersectionObserverEntry[]): void {
     if (!this.active) return;
     for (const entry of entries) {
-      const el = entry.target as Element;
-      const id = el.getAttribute(DATA_OMNI.walkId);
-      const unit = id ? this.unitsById.get(id) : undefined;
-      if (!unit || unit.element !== el) continue;
-      if (entry.isIntersecting) {
-        this.nearby.add(unit.id);
-        this.enqueue(unit);
-      } else {
-        this.nearby.delete(unit.id);
-        this.pending.delete(unit.id);
+      // Copied, because enqueue() stops watching a unit it skips.
+      for (const unit of [...(this.boxUnits.get(entry.target) ?? [])]) {
+        if (entry.isIntersecting) {
+          this.nearby.add(unit.id);
+          this.enqueue(unit);
+        } else {
+          this.nearby.delete(unit.id);
+          this.pending.delete(unit.id);
+        }
       }
     }
   }
@@ -850,7 +902,7 @@ export class PageTranslator {
     // intersection recomputation for content that no longer exists.
     const unit = this.unitsById.get(id);
     if (unit) {
-      this.io?.unobserve(unit.element);
+      this.unwatch(unit);
       this.releaseLayout(unit);
     }
     this.unitsById.delete(id);
@@ -1014,6 +1066,8 @@ export class PageTranslator {
         if (!id) return false;
         const tracked = this.unitsById.get(id);
         if (!tracked || this.shouldRetireUnit(el, tracked)) return true;
+        // The observed box may have been replaced, or lost to display: contents.
+        if (this.boxes.has(id)) this.watch(tracked, this.boxFor(el));
         // Revealing or replacing a form leaves the surrounding prose unchanged.
         for (const form of independentForms(el)) this.scan(form);
         const layout = this.layouts.get(id);
@@ -1167,7 +1221,7 @@ export class PageTranslator {
     if (this.dispatching.has(unit.id) || this.pending.has(unit.id)) return;
     // Script skips need neither a request nor further intersection updates.
     if (scriptSaysSkip(unit.text, this.policy)) {
-      this.io?.unobserve(unit.element);
+      this.unwatch(unit);
       this.nearby.delete(unit.id);
       return;
     }
@@ -1234,7 +1288,7 @@ export class PageTranslator {
   private orderByViewport(batch: TranslationUnit[]): TranslationUnit[] {
     if (batch.length < 2) return batch;
     return batch
-      .map((unit) => ({ unit, d: this.viewportDistance(unit.element) }))
+      .map((unit) => ({ unit, d: this.viewportDistance(this.boxes.get(unit.id) ?? unit.element) }))
       .sort((a, b) => a.d - b.d)
       .map((e) => e.unit);
   }
@@ -1263,14 +1317,14 @@ export class PageTranslator {
     const survivors = batch.filter((unit, i) => {
       if (this.unitsById.get(unit.id) !== unit || !unit.element.isConnected) return false;
       if (skips[i]) {
-        this.io?.unobserve(unit.element);
+        this.unwatch(unit);
         this.nearby.delete(unit.id);
         return false;
       }
       // Detection is asynchronous: the source may have scrolled out, been
       // replaced, or disappeared since this batch reserved a page slot.
       if (!this.nearby.has(unit.id)) return false;
-      this.io?.unobserve(unit.element);
+      this.unwatch(unit);
       this.nearby.delete(unit.id);
       return true;
     });
