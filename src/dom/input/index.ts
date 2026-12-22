@@ -158,6 +158,8 @@ export class InputTranslator {
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
         const { modelAfter, domFallback, el, domAfter, htmlAfter } = this.lastEdit;
         if (!this.hint.ownsEvent(e)) {
+          // Focus is in another field: the shortcut belongs to that one.
+          if (!hasFocus(el)) return;
           if (modelAfter !== undefined || domFallback) {
             this.lastEdit.onHostUndo();
             return;

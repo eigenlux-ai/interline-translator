@@ -847,6 +847,35 @@ describe('InputTranslator', () => {
     }
   });
 
+  it.each(['shown', 'hidden'])('leaves Ctrl+Z to another focused field with the pill %s', async (pill) => {
+    const input = document.body.appendChild(document.createElement('input'));
+    const other = document.body.appendChild(document.createElement('input'));
+    input.value = 'original';
+    input.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await tick();
+      const button = document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!;
+      if (pill === 'hidden') document.dispatchEvent(new Event('scroll'));
+      other.focus();
+      const hostUndo = vi.fn();
+      other.addEventListener('keydown', hostUndo);
+      expect(pressSpace(other, { key: 'z', ctrlKey: true })).toBe(true);
+      expect(hostUndo).toHaveBeenCalledOnce();
+      expect(input.value).toBe('你好');
+      if (pill === 'shown') button.click();
+      else {
+        input.focus();
+        expect(pressSpace(input, { key: 'z', ctrlKey: true })).toBe(false);
+      }
+      expect(input.value).toBe('original');
+    } finally {
+      translator.stop();
+    }
+  });
+
   it.each(['filled by editor', '你好 '])(
     'keeps an editor change to %j before the user activates Undo',
     async (changed) => {
