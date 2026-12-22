@@ -9,6 +9,7 @@ import { Button, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { onMessage, sendMessage } from '@/core/messaging';
 import { AlertCircleIcon } from '@/react-app/components/icons';
+import { userClicksOnly } from '@/react-app/user-click';
 import { m } from '@/paraglide/messages';
 import { watchPublicConfig } from '@/services/config/public';
 import type { ProviderNotice } from '@/services/stream';
@@ -33,7 +34,12 @@ export function showProviderNotice(data: ProviderNotice): boolean {
         <Text size="sm">
           {data.reason === 'unvalidated' ? m.error_provider_unvalidated() : m.error_provider_unavailable()}
         </Text>
-        <Button size="compact-sm" variant="light" onClick={() => void sendMessage('openOptionsPage', undefined)}>
+        <Button
+          {...userClicksOnly}
+          size="compact-sm"
+          variant="light"
+          onClick={() => void sendMessage('openOptionsPage', undefined)}
+        >
           {m.popup_open_settings()}
         </Button>
       </Stack>

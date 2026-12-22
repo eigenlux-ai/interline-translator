@@ -42,6 +42,7 @@ import {
 import { humanizeError } from '@/react-app/error-copy';
 import { usePointerDrag, type DragPoint } from '@/react-app/hooks/usePointerDrag';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
+import { userClicksOnly } from '@/react-app/user-click';
 import { Z_INDEX } from '@/constants';
 import { RTL_UI_LANGS } from '@/data/models/lang';
 import { selectionNeighbors } from '@/dom/selection-context';
@@ -504,6 +505,7 @@ export default function SelectionApp() {
       {!open && (
         <UnstyledButton
           ref={pillRef}
+          {...userClicksOnly}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             focusCardOnMount.current = e.detail === 0 ? { restoreSelection: capturePageSelection() } : null;
@@ -635,10 +637,9 @@ export default function SelectionApp() {
                         color="gray"
                         aria-disabled={loading || undefined}
                         data-disabled={loading || undefined}
-                        onClick={(e) => {
-                          // Re-translating spends quota: only a real click may ask.
-                          if (loading || !e.nativeEvent.isTrusted) return;
-                          void translate(true);
+                        {...userClicksOnly}
+                        onClick={() => {
+                          if (!loading) void translate(true);
                         }}
                         aria-label={m.sel_retranslate()}
                       >
@@ -691,12 +692,8 @@ export default function SelectionApp() {
                       {error}
                     </Text>
                     <UnstyledButton
-                      onClick={(e) => {
-                        const fresh = lastFresh.current;
-                        // Retrying a re-translate spends quota again: a real click only.
-                        if (fresh && !e.nativeEvent.isTrusted) return;
-                        void translate(fresh);
-                      }}
+                      {...userClicksOnly}
+                      onClick={() => void translate(lastFresh.current)}
                       className={overlays.link}
                       fz={14}
                     >
@@ -720,7 +717,7 @@ export default function SelectionApp() {
                     </Text>
 
                     {canAnnotate && result && !loading && (
-                      <Box mt={12} pt={8} style={{ borderTop: '1px solid var(--interline-hair)' }}>
+                      <Box {...userClicksOnly} mt={12} pt={8} style={{ borderTop: '1px solid var(--interline-hair)' }}>
                         <UnstyledButton
                           onClick={() => {
                             const next = !notesOpen;

@@ -43,6 +43,7 @@ import {
 import { CloseIcon, GearIcon } from '@/react-app/components/icons';
 import StylePreview from '@/react-app/components/settings/StylePreview';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
+import { userClicksOnly } from '@/react-app/user-click';
 import { PROJECT_PREFIX, Z_INDEX } from '@/constants';
 import { pairGlyphs, type DisplayMode } from '@/data/models';
 import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
@@ -349,7 +350,7 @@ export default function FloatingBallApp() {
   // ── Drag: pointer-capture so it survives leaving the disc; a small threshold
   //    distinguishes a drag from a click (which toggles translation). ──
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.nativeEvent.isTrusted) return;
     // Tucked = the press only REVEALS: no drag, no click action. This one rule
     // is also the touch story (first tap wakes, second tap acts) — and it
     // prevents a drag starting 37px off from under the finger.
@@ -397,7 +398,8 @@ export default function FloatingBallApp() {
     setPos(dragPos.current);
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (!e.nativeEvent.isTrusted) return; // a page script must not turn a held press into a click
     if (pressTimer.current) clearTimeout(pressTimer.current);
     const d = press.current;
     press.current = null;
@@ -636,7 +638,7 @@ export default function FloatingBallApp() {
                   c={g.inkDim}
                 />
               </Group>
-              <Stack gap={0} px={16} pb={16}>
+              <Stack {...userClicksOnly} gap={0} px={16} pb={16}>
                 {/* Card 1: Reading view */}
                 <Stack py={12} gap={8} style={{ borderBottom: `1px solid ${g.ring}` }}>
                   {/* Target language */}
@@ -813,12 +815,7 @@ export default function FloatingBallApp() {
                       radius="sm"
                       variant="default"
                       size="sm"
-                      onClick={(e) => {
-                        // Re-translating spends quota: only a real click may ask
-                        // (the surface's open shadow root is reachable from the page).
-                        if (!e.nativeEvent.isTrusted) return;
-                        requestFreshTranslation();
-                      }}
+                      onClick={() => requestFreshTranslation()}
                       style={{ fontWeight: 600, boxShadow: 'none' }}
                     >
                       {m.ball_retranslate()}
@@ -829,6 +826,7 @@ export default function FloatingBallApp() {
 
               {/* Footer */}
               <Group
+                {...userClicksOnly}
                 py={12}
                 px={16}
                 gap={0}
@@ -900,6 +898,7 @@ export default function FloatingBallApp() {
         onFocus={onSealFocus}
         onBlur={() => setFocusHold(false)}
         onAnimationEnd={() => setStamping(false)}
+        {...userClicksOnly}
         // KEYBOARD activation: Enter/Space on a <button> fires a synthetic
         // click (detail === 0) and NO pointer events.
         onClick={(e) => {

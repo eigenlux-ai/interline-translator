@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { emitPageTranslationState, onFreshTranslation, onSetPageTranslation } from '@/core/page-translation-bridge';
 import { interlineTheme } from '@/react-app/managers/VisualManager/theme';
+import { actAsUser, fromPageScript } from '@/react-app/user-events.test-util';
 import { m } from '@/paraglide/messages.js';
 import FloatingBallApp from './App';
 
@@ -18,7 +19,11 @@ import FloatingBallApp from './App';
 
 // The panel's writes go through the background gateway — stub the proxy so the
 // patch promise is ours to hold open (the live-apply ordering case below).
-const { patch } = vi.hoisted(() => ({ patch: vi.fn<(p: object) => Promise<void>>(async () => {}) }));
+const { patch, sendMessage } = vi.hoisted(() => ({
+  patch: vi.fn<(p: object) => Promise<void>>(async () => {}),
+  sendMessage: vi.fn(async () => {}),
+}));
+vi.mock('@/core/messaging', () => ({ sendMessage }));
 vi.mock('@/services/config/public', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/services/config/public')>()),
   getConfigService: () => ({ patch }),
@@ -26,7 +31,9 @@ vi.mock('@/services/config/public', async (importOriginal) => ({
 
 // happy-dom has no pointer-capture implementation; the ball's drag handling
 // calls setPointerCapture on pointerdown, so give it a no-op.
+let stopActing: () => void;
 beforeEach(() => {
+  stopActing = actAsUser();
   const proto = Element.prototype as unknown as Record<string, unknown>;
   proto.setPointerCapture ??= () => {};
   proto.releasePointerCapture ??= () => {};
@@ -34,6 +41,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  stopActing();
   cleanup();
 });
 
@@ -68,6 +76,10 @@ function clickMain(c: HTMLElement) {
     seal.dispatchEvent(pointer('pointerup'));
   });
 }
+
+/** A click from a page script reaching into the open shadow root. */
+const scriptClick = (el: HTMLElement) =>
+  void el.dispatchEvent(fromPageScript(new MouseEvent('click', { bubbles: true, cancelable: true })));
 
 /** Collect requestSetPageTranslation calls for the duration of `fn`. */
 async function withRequests(fn: (requests: boolean[]) => Promise<void> | void) {
@@ -389,13 +401,6 @@ describe('live-apply — a setting change re-translates only after the write lan
 describe('panel — re-translate', () => {
   const retranslateButton = (c: HTMLElement) =>
     [...c.querySelectorAll('button')].find((b) => b.textContent === m.ball_retranslate()) ?? null;
-  const trustedClick = (el: HTMLElement) => {
-    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
-    // Constructed events are untrusted by spec; mark this one as a real click.
-    Object.defineProperty(e, 'isTrusted', { value: true });
-    el.dispatchEvent(e);
-  };
-
   it('is offered only while the page is translated, and only a real click asks the owner', async () => {
     const fresh: number[] = [];
     const off = onFreshTranslation(() => fresh.push(1));
@@ -412,12 +417,85 @@ describe('panel — re-translate', () => {
       const button = retranslateButton(baseElement)!;
       expect(button).not.toBeNull();
 
-      act(() => button.click()); // synthetic: a page script reaching into the open shadow root
+      act(() => scriptClick(button));
       expect(fresh).toEqual([]);
-      act(() => trustedClick(button));
+      act(() => button.click());
       expect(fresh).toEqual([1]);
     } finally {
       off();
     }
+  });
+});
+
+describe('input made by a page script', () => {
+  async function openPanel() {
+    const view = mountBall();
+    await act(() => tick());
+    reveal(view.baseElement);
+    act(() => subSeal(view.baseElement)!.click());
+    await view.findByRole('button', { name: m.ball_close_panel() });
+    return view;
+  }
+
+  it('cannot toggle the page through the seal, by click or by pointer', async () => {
+    await withRequests(async (requests) => {
+      const { baseElement } = mountBall();
+      await act(() => tick());
+      reveal(baseElement);
+      act(() => {
+        for (const type of ['pointerdown', 'pointerup'])
+          mainSeal(baseElement).dispatchEvent(fromPageScript(pointer(type)));
+        scriptClick(mainSeal(baseElement));
+      });
+      // Nor release a press the user is still holding.
+      act(() => {
+        mainSeal(baseElement).dispatchEvent(pointer('pointerdown'));
+        mainSeal(baseElement).dispatchEvent(fromPageScript(pointer('pointerup')));
+      });
+      expect(requests).toEqual([]);
+    });
+  });
+
+  it('cannot use the panel to translate, write settings or open a tab', async () => {
+    await withRequests(async (requests) => {
+      const view = await openPanel();
+      sendMessage.mockClear();
+      act(() => {
+        scriptClick(view.getByRole('button', { name: m.ball_action_translate() }));
+        scriptClick(view.getByRole('button', { name: m.popup_open_settings() }));
+        scriptClick(view.getByRole('radio', { name: m.display_original() }));
+        scriptClick(view.getByText(m.display_original()));
+        scriptClick(view.getByRole('switch', { name: m.ball_always_site() }));
+        scriptClick(view.getByText(m.ball_always_site()));
+        scriptClick(view.getByRole('button', { name: m.style_aria({ label: m.style_card() }) }));
+      });
+      expect(requests).toEqual([]);
+      expect(patch).not.toHaveBeenCalled();
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      fireEvent.click(view.getByRole('radio', { name: m.display_original() }));
+      fireEvent.click(view.getByRole('switch', { name: m.ball_always_site() }));
+      expect(patch).toHaveBeenCalledTimes(2);
+      fireEvent.click(view.getByRole('button', { name: m.popup_open_settings() }));
+      expect(sendMessage).toHaveBeenCalledWith('openOptionsPage', undefined);
+    });
+  });
+
+  it('cannot pick a language, while Enter from the user still does', async () => {
+    const view = await openPanel();
+    const select = view.getByRole('combobox', { name: m.ball_target() });
+    const key = (code: string) => new KeyboardEvent('keydown', { key: code, code, bubbles: true, cancelable: true });
+    act(() => select.focus());
+    fireEvent(select, key('ArrowDown'));
+    await waitFor(() => expect(select.getAttribute('aria-expanded')).toBe('true'));
+    fireEvent(select, key('ArrowDown'));
+    act(() => scriptClick(view.getAllByRole('option', { hidden: true })[2]));
+    fireEvent(select, fromPageScript(key('Enter')));
+    expect(patch).not.toHaveBeenCalled();
+    fireEvent(select, key('Enter'));
+    expect(patch).toHaveBeenCalledOnce();
+    // The user's Enter does not vouch for later script clicks.
+    act(() => scriptClick(view.getAllByRole('option', { hidden: true })[0]));
+    expect(patch).toHaveBeenCalledOnce();
   });
 });
