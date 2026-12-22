@@ -149,7 +149,14 @@ export function installYoutubeBridge(win: Window): () => void {
     channel.cacheKey = '';
     channel.lastRequestAt = -Infinity;
   };
-  let changedCaptions: { player: Player; videoId: string; track: string; interactionVersion: number } | null = null;
+  let changedCaptions: {
+    player: Player;
+    videoId: string;
+    track: string;
+    /** Selection at the latest read of this video; differs from `track` once the user picks another one. */
+    lastTrack: string;
+    interactionVersion: number;
+  } | null = null;
   let captionInteractionVersion = 0;
   let ownCaptionToggle = false;
   let userCaptionVideo = '';
@@ -311,8 +318,9 @@ export function installYoutubeBridge(win: Window): () => void {
     currentVideo = videoId;
     captureLive = null;
     receivedRead = false;
-    changedCaptions = null;
-    userCaptionVideo = '';
+    // Captions stay on across videos of one player: left on, they would pass
+    // for the user's choice on the next video.
+    restoreCaptions();
     releaseCaptionControl();
   };
   const observedUrl = (rawUrl: string): URL | null => {
@@ -534,15 +542,14 @@ export function installYoutubeBridge(win: Window): () => void {
     changedCaptions = null;
     userCaptionVideo = '';
     if (!owned) return;
-    const { player, videoId, track, interactionVersion } = owned;
+    const { player, videoId, track, lastTrack, interactionVersion } = owned;
     try {
-      const selected = player.getOption?.('captions', 'track');
-      if (
-        interactionVersion === captionInteractionVersion &&
-        pageVideoId() === videoId &&
-        player.isSubtitlesOn?.() &&
-        trackId(selected ?? {}) === track
-      )
+      // Once the player holds another video, its selection says nothing about this one.
+      const selected =
+        player.getPlayerResponse?.()?.videoDetails?.videoId === videoId
+          ? trackId(player.getOption?.('captions', 'track') ?? {})
+          : lastTrack;
+      if (interactionVersion === captionInteractionVersion && player.isSubtitlesOn?.() && selected === track)
         toggleOwnedCaptions(player);
     } catch {
       /* The player may have been replaced. */
@@ -683,14 +690,19 @@ export function installYoutubeBridge(win: Window): () => void {
         player.toggleSubtitles
       ) {
         toggleOwnedCaptions(player);
+        const track = trackId(player.getOption?.('captions', 'track') ?? {});
         changedCaptions = {
           player,
           videoId,
-          track: trackId(player.getOption?.('captions', 'track') ?? {}),
+          track,
+          lastTrack: track,
           interactionVersion: captionInteractionVersion,
         };
       }
       selected = player.getOption?.('captions', 'track');
+      // An empty selection is a caption module still loading, not a choice.
+      if (changedCaptions && (selected?.vssId || selected?.vss_id || selected?.languageCode))
+        changedCaptions.lastTrack = trackId(selected);
     } catch {
       /* Default track remains usable. */
     }

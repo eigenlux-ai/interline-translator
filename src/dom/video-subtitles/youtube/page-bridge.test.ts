@@ -942,6 +942,107 @@ describe('recoverable YouTube network bridge', () => {
     expect(enabled).toBe(true);
     expect(toggle).toHaveBeenCalledTimes(3);
   });
+  describe('native captions across video navigation on one player', () => {
+    let enabled: boolean;
+    let selected: { vss_id: string; languageCode: string };
+    let videoId: string;
+    const toggle = vi.fn(() => {
+      enabled = !enabled;
+    });
+    beforeEach(() => {
+      enabled = false;
+      selected = { vss_id: '.en', languageCode: 'en' };
+      videoId = 'video_123';
+      toggle.mockClear();
+      Object.assign(win.document.querySelector('#movie_player')!, {
+        getPlayerResponse: () => ({
+          videoDetails: { videoId },
+          captions: {
+            playerCaptionsTracklistRenderer: {
+              captionTracks: ['en', 'fr'].map((lang) => ({
+                vssId: `.${lang}`,
+                languageCode: lang,
+                baseUrl: `https://www.youtube.com/api/timedtext?v=${videoId}&lang=${lang}`,
+              })),
+            },
+          },
+        }),
+        getOption: () => selected,
+        isSubtitlesOn: () => enabled,
+        toggleSubtitles: toggle,
+      });
+      dispose = installYoutubeBridge(win);
+    });
+    const navigateStart = () => win.document.dispatchEvent(new browser.Event('yt-navigate-start') as unknown as Event);
+    const showNextVideo = () => {
+      videoId = 'other_123';
+      browser.happyDOM.setURL(`https://www.youtube.com/watch?v=${videoId}`);
+    };
+
+    it('turns captions it enabled back off, and owns them again only after a read of the next video', async () => {
+      read('first', undefined, true);
+      await settle();
+      expect(enabled).toBe(true);
+      navigateStart();
+      expect(enabled).toBe(false);
+      showNextVideo();
+      win.document.dispatchEvent(new browser.Event('yt-navigate-finish') as unknown as Event);
+      expect(enabled).toBe(false);
+      await vi.advanceTimersByTimeAsync(250);
+      read('second', undefined, true);
+      await settle();
+      expect(enabled).toBe(true);
+      stop();
+      expect(enabled).toBe(false);
+    });
+
+    it('restores when the player already shows the next video and its own default track', async () => {
+      read('first', undefined, true);
+      await settle();
+      showNextVideo();
+      selected = { vss_id: '.fr', languageCode: 'fr' };
+      await vi.advanceTimersByTimeAsync(250);
+      read('second');
+      await settle();
+      expect(enabled).toBe(false);
+    });
+
+    it('keeps captions the user had on before Interline started', async () => {
+      enabled = true;
+      read('first', undefined, true);
+      await settle();
+      navigateStart();
+      showNextVideo();
+      await vi.advanceTimersByTimeAsync(250);
+      read('second', undefined, true);
+      await settle();
+      stop();
+      expect(enabled).toBe(true);
+      expect(toggle).not.toHaveBeenCalled();
+    });
+
+    it.each(['navigation event', 'next video already loaded'])(
+      'keeps captions after the user picked another track (%s)',
+      async (order) => {
+        read('first', undefined, true);
+        await settle();
+        selected = { vss_id: '.fr', languageCode: 'fr' };
+        await vi.advanceTimersByTimeAsync(250);
+        read('poll', undefined, true);
+        await settle();
+        if (order === 'navigation event') navigateStart();
+        else {
+          showNextVideo();
+          selected = { vss_id: '.en', languageCode: 'en' };
+          await vi.advanceTimersByTimeAsync(250);
+          read('second', undefined, true);
+          await settle();
+        }
+        expect(enabled).toBe(true);
+        expect(toggle).toHaveBeenCalledTimes(1);
+      }
+    );
+  });
   it('caps direct acquisition at three attempts and still recovers from a later native capture', async () => {
     fetched.mockImplementation(async () => new Response('', { status: 403 }));
     dispose = installYoutubeBridge(win);
