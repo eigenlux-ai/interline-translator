@@ -89,3 +89,29 @@ it('returns focus to the section when a confirmed style deletion removes its tri
     expect(document.activeElement).toBe(view.getByRole('heading', { name: m.styles_section_title() }))
   );
 });
+
+it('offers no variables in the style editor, whose text is sent as written', () => {
+  const view = render(page(defaultConfig(), vi.fn()));
+  fireEvent.click(view.getByRole('button', { name: m.styles_new() }));
+  const editor = within(view.getByRole('dialog'));
+  expect(editor.getByRole('textbox', { name: m.styles_directives_label() })).toBeTruthy();
+  expect(editor.queryByRole('button', { name: /\{\w+\}/ })).toBeNull();
+});
+
+it('shows and hides the expert templates without changing the saved ones', () => {
+  const config = defaultConfig();
+  config.prompt.expert = { single: { system: 'My prompt' } };
+  const save = vi.fn();
+  const view = render(page(config, save));
+  expect(view.queryByRole('switch')).toBeNull();
+  const toggle = view.getByRole('button', { name: m.expert_toggle() });
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(save).not.toHaveBeenCalled();
+});
+
+it('keeps the expert templates folded until there are saved ones', () => {
+  const view = render(page(defaultConfig(), vi.fn()));
+  expect(view.getByRole('button', { name: m.expert_toggle() }).getAttribute('aria-expanded')).toBe('false');
+});

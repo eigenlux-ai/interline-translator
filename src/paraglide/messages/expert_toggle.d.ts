@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Expert mode" |
+* | "Expert templates" |
 *
 * @param {Expert_ToggleInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

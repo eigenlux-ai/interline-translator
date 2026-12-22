@@ -20,13 +20,14 @@ import {
   Radio,
   Select,
   Stack,
-  Switch,
   Text,
   Textarea,
   TextInput,
+  UnstyledButton,
   VisuallyHidden,
 } from '@mantine/core';
 import { randomId } from '@/core/uid';
+import { ChevronIcon } from '@/react-app/components/icons';
 import type { Config, PromptExpertConfig, PromptStyle } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import {
@@ -237,28 +238,9 @@ function StyleEditor({
         data-autofocus
       />
       <Stack gap={8}>
-        <Group justify="space-between" align="center">
-          <Text size="sm" fw={500}>
-            {m.styles_directives_label()}
-          </Text>
-          <Group gap={4} align="center">
-            <Text size="xs" c="dimmed">
-              {m.expert_insert_variable()}
-            </Text>
-            {['{target}', '{source}', '{text}', '{title}'].map((variable) => (
-              <Button
-                key={variable}
-                size="compact-sm"
-                variant="subtle"
-                color="cinnabar"
-                style={{ fontFamily: 'var(--mantine-font-family-monospace)', fontSize: 12 }}
-                onClick={() => setDirectives((d) => `${d} ${variable}`.trim())}
-              >
-                {variable}
-              </Button>
-            ))}
-          </Group>
-        </Group>
+        <Text size="sm" fw={500}>
+          {m.styles_directives_label()}
+        </Text>
         <Text size="xs" c="dimmed">
           {m.styles_directives_hint()}
         </Text>
@@ -432,12 +414,17 @@ function ExpertForm({
 
   return (
     <Stack gap="xs">
-      <Switch
-        checked={open}
-        onChange={(e) => setOpen(e.currentTarget.checked)}
-        label={m.expert_toggle()}
-        description={m.expert_desc()}
-      />
+      <UnstyledButton className={cls.disclosure} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <Group gap={8} wrap="nowrap">
+          <ChevronIcon className={cls.chevron} width={12} height={12} />
+          <Text size="sm" fw={500}>
+            {m.expert_toggle()}
+          </Text>
+        </Group>
+      </UnstyledButton>
+      <Text size="xs" c="dimmed">
+        {m.expert_desc()}
+      </Text>
       <Collapse expanded={open}>
         <Stack gap="sm" pt={4}>
           <Text size="xs" c="dimmed">

@@ -6,57 +6,57 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Expert_ToggleInputs */
 
 const zh_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`专家模式`)
+	return /** @type {LocalizedString} */ (`专家模板`)
 };
 
 const zh_tw2_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`專家模式`)
+	return /** @type {LocalizedString} */ (`專家範本`)
 };
 
 const en_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Expert mode`)
+	return /** @type {LocalizedString} */ (`Expert templates`)
 };
 
 const ja_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`エキスパートモード`)
+	return /** @type {LocalizedString} */ (`エキスパートテンプレート`)
 };
 
 const ko_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`전문가 모드`)
+	return /** @type {LocalizedString} */ (`전문가 템플릿`)
 };
 
 const fr_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Mode expert`)
+	return /** @type {LocalizedString} */ (`Modèles experts`)
 };
 
 const de_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Expertenmodus`)
+	return /** @type {LocalizedString} */ (`Expertenvorlagen`)
 };
 
 const es_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Modo experto`)
+	return /** @type {LocalizedString} */ (`Plantillas avanzadas`)
 };
 
 const ru_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Режим эксперта`)
+	return /** @type {LocalizedString} */ (`Экспертные шаблоны`)
 };
 
 const pt_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Modo especialista`)
+	return /** @type {LocalizedString} */ (`Modelos avançados`)
 };
 
 const it_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Modalità esperto`)
+	return /** @type {LocalizedString} */ (`Modelli avanzati`)
 };
 
 const ar_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`وضع الخبير`)
+	return /** @type {LocalizedString} */ (`قوالب الخبراء`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Expert mode" |
+* | "Expert templates" |
 *
 * @param {Expert_ToggleInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
