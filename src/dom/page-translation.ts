@@ -60,6 +60,8 @@ const MAX_REINJECT = 3;
 const MAX_PAGE_BATCHES = 2;
 /** Attempts older than this don't count — benign periodic re-renders never starve. */
 const REINJECT_DECAY_MS = 5_000;
+/** Longest wait for changing text to settle; changes further apart than this count as separate edits. */
+const MAX_SETTLE_MS = 15_000;
 
 /**
  * Caps on the re-injection HTML cache (`lastHtmlById`: one final rendered translation
@@ -173,6 +175,8 @@ export class PageTranslator {
   /** Re-injection attempts per SOURCE ELEMENT (WeakMap: element identity survives
    *  the pending-path re-walk that mints a fresh unit id; GC owns the cleanup). */
   private readonly reinjectCount = new WeakMap<Element, { n: number; ts: number }>();
+  /** How each source element's text has been changing — see settleTime. */
+  private readonly textChanges = new WeakMap<Element, { text: string; at: number; run: number; wait: number }>();
   /** Glosses WE removed on purpose (the unchanged-drop) — not host evictions. */
   private readonly selfRemovedGloss = new WeakSet<Element>();
   private fillRafQueued = false;
@@ -1137,12 +1141,42 @@ export class PageTranslator {
     this.shadowRoots.forEach((shadow) => shadow.querySelectorAll(`[${DATA_OMNI.translated}]`).forEach(cb));
   }
 
+  /**
+   * How much longer a unit's text must stay unchanged before it is worth a
+   * request. A first edit waits for nothing. In a run of edits the wait follows
+   * their pace (twice the last gap), so a clock never settles while a finished
+   * stream does so quickly; the cap doubles per edit, so two quick edits are
+   * not mistaken for a clock.
+   */
+  private settleTime({ element, text }: TranslationUnit): number {
+    const last = this.textChanges.get(element);
+    const at = Date.now();
+    if (last?.text === text) return last.at + last.wait - at;
+    if (!last) {
+      this.textChanges.set(element, { text, at: -Infinity, run: 0, wait: 0 });
+      return 0;
+    }
+    const gap = at - last.at;
+    const run = gap < MAX_SETTLE_MS ? last.run + 1 : 0;
+    const wait = run ? Math.min(Math.max(gap * 2, last.wait / 2), 500 * 2 ** run, MAX_SETTLE_MS) : 0;
+    this.textChanges.set(element, { text, at, run, wait });
+    return wait;
+  }
+
   private enqueue(unit: TranslationUnit): void {
     if (this.dispatching.has(unit.id) || this.pending.has(unit.id)) return;
     // Script skips need neither a request nor further intersection updates.
     if (scriptSaysSkip(unit.text, this.policy)) {
       this.io?.unobserve(unit.element);
       this.nearby.delete(unit.id);
+      return;
+    }
+    const settling = this.settleTime(unit);
+    if (settling > 0) {
+      // Changed text is retired with its unit, so a unit still tracked by then holds the latest text.
+      setTimeout(() => {
+        if (this.unitsById.get(unit.id) === unit && this.nearby.has(unit.id)) this.enqueue(unit);
+      }, settling);
       return;
     }
     this.pending.set(unit.id, unit);

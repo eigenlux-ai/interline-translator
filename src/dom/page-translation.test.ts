@@ -2771,6 +2771,70 @@ it('yields discovery between slices and cancels unfinished scanning on stop', as
   }
 });
 
+describe('text that keeps changing', () => {
+  const items = () => translateBatch.mock.calls.flatMap(([r]) => (r as { items: string[] }).items);
+  const gloss = () => document.querySelector(`[${DATA_OMNI.translated}]`);
+  const write = (text: string) => ((document.querySelector('p')!.firstChild as Text).data = text);
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<p>Updated at first</p>';
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(gloss()?.textContent).toBe('[t]Updated at first');
+  });
+  afterEach(() => {
+    for (const pt of liveTranslators) pt.stop();
+    vi.useRealTimers();
+  });
+
+  it('retranslates a single edit, and later separate edits, without a wait', async () => {
+    for (const text of ['Edited once', 'Edited a minute later']) {
+      write(text);
+      await vi.advanceTimersByTimeAsync(300);
+      expect(gloss()?.textContent).toBe(`[t]${text}`);
+      await vi.advanceTimersByTimeAsync(60_000);
+    }
+    expect(items()).toHaveLength(3);
+  });
+
+  it.each([200, 1000, 5000])('stops requesting every value of text changing each %i ms', async (interval) => {
+    for (let n = 1; n <= 40; n++) {
+      write(`Updated ${n} units ago`);
+      await vi.advanceTimersByTimeAsync(interval);
+      // Whatever is shown describes the text beside it.
+      if (gloss()) expect(gloss()!.textContent).toBe(`[t]Updated ${n} units ago`);
+    }
+    expect(items().length).toBeLessThanOrEqual(7);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(gloss()?.textContent).toBe('[t]Updated 40 units ago');
+    expect(items().at(-1)).toBe('Updated 40 units ago');
+  });
+
+  it('translates a finished stream soon after its last piece', async () => {
+    for (let n = 1; n <= 40; n++) {
+      write(`Streamed answer ${'word '.repeat(n)}`);
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(gloss()?.textContent?.trim()).toBe(`[t]Streamed answer ${'word '.repeat(40)}`.trim());
+    expect(items().length).toBeLessThanOrEqual(4);
+  });
+
+  it('does not hold back other elements, or translate after stop', async () => {
+    for (let n = 1; n <= 5; n++) {
+      write(`Tick number ${n}`);
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    document.body.insertAdjacentHTML('beforeend', '<h2>Fresh heading</h2>');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(items()).toContain('Fresh heading');
+    const before = items().length;
+    for (const pt of liveTranslators) pt.stop();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(items()).toHaveLength(before);
+  });
+});
+
 it('reopening with page context preserves both pre-summary and post-summary batches', async () => {
   let resolveSummary!: (summary: string) => void;
   summarizePage.mockImplementation(
