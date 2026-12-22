@@ -11,6 +11,10 @@
  * a sync folder, and the imported engine is a draft that needs re-validation
  * anyway. Carrying secrets along is an explicit, confirmed escape hatch for
  * users moving machines on purpose.
+ *
+ * Import replaces the whole config and never merges local credentials into the
+ * file's engines: ids alone could send a key to an address the file chose. An
+ * import that would erase saved credentials is confirmed first.
  */
 
 import { useEffect, useId, useRef, useState } from 'react';
@@ -18,7 +22,7 @@ import { Alert, Badge, Button, Group, Modal, Paper, Popover, Stack, Text } from 
 import { sendMessage } from '@/core/messaging';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, ArchiveIcon, CheckCircleIcon } from '@/react-app/components/icons';
-import { effectiveApiKey, providerRunNeedsKey, type Config } from '@/data/models';
+import { effectiveApiKey, providerRunNeedsKey, type Config, type ProviderConfig } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import { migrate } from '@/services/config/migrations/v001';
 import { isUnencryptedRemoteURL, withoutQuery } from '@/services/config/provider-endpoint';
@@ -114,10 +118,30 @@ export function exportableConfig(config: Config, includeApiKeys = false): Config
   };
 }
 
+/** Everything on an engine that a default export strips as a possible credential. */
+function savedCredentials(p: ProviderConfig): string[] {
+  const query = /^[^?#]*\?([^#]+)/.exec(p.baseURL ?? '')?.[1];
+  return [
+    ...p.apiKeys.filter((key) => key.trim()).map((key) => `key:${key}`),
+    ...Object.entries(p.extraHeaders ?? {}).map(([name, value]) => `header:${name.toLowerCase()}:${value}`),
+    ...(query ? [`query:${query}`] : []),
+  ];
+}
+
+/** Local engines whose saved credentials no single imported engine fully carries. */
+function enginesLosingCredentials(local: Config, imported: Config): ProviderConfig[] {
+  const carried = imported.providers.map((p) => new Set(savedCredentials(p)));
+  return local.providers.filter((p) => {
+    const saved = savedCredentials(p);
+    return saved.length > 0 && !carried.some((set) => saved.every((credential) => set.has(credential)));
+  });
+}
+
 export default function BackupSettings({ config, onSave, onOpenProviders }: BackupSettingsProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const exportWarningId = useId();
   const resetWarningId = useId();
+  const importWarningId = useId();
   /** The newest config, for async work (import inspection, validation batches). */
   const latestConfig = useRef(config);
   useEffect(() => {
@@ -134,6 +158,10 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
   const [saving, setSaving] = useState(false);
   /** Open state of the "export WITH keys" confirmation popover. */
   const [confirmingExportKeys, setConfirmingExportKeys] = useState(false);
+  /** Open state of the confirmation for an import that erases credentials. */
+  const [confirmingImport, setConfirmingImport] = useState(false);
+  const losing = parsedPreview ? enginesLosingCredentials(config, parsedPreview.config) : [];
+  const confirmingLoss = confirmingImport && losing.length > 0;
   const savingRef = useRef(false);
   const inspection = useRef(0);
 
@@ -159,6 +187,7 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
     if (savingRef.current) return;
     const id = ++inspection.current;
     setParsedPreview(null);
+    setConfirmingImport(false);
     setStatus(null);
     try {
       const text = await file.text();
@@ -250,8 +279,14 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
   };
 
   const [pending, setPending] = useState<PendingCacheDeletion | null>(null);
-  const persist = async (next: Config, importing: boolean, confirmed = false) => {
+  /** `acceptedLoss`: ids of the engines whose credentials the user agreed to erase. */
+  const persist = async (next: Config, importing: boolean, acceptedLoss: string[] = [], confirmed = false) => {
     if (savingRef.current) return;
+    // Settings can change while the cache prompt is open or its count loads, so
+    // this runs against the newest config on entry and again right before saving.
+    const needsLossConfirmation = () =>
+      importing && enginesLosingCredentials(latestConfig.current, next).some((p) => !acceptedLoss.includes(p.id));
+    if (needsLossConfirmation()) return setConfirmingImport(true);
     savingRef.current = true;
     inspection.current++; // reset/import invalidates any older file read
     batch.current++; // and any validation batch of the previous import
@@ -264,15 +299,18 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
         const count = await sendMessage('previewCachePolicy', next.cache);
         if (count > 0) {
           setConfirmingReset(false);
+          setConfirmingImport(false);
           return setPending({
             enabled: next.cache.enabled,
             count,
-            onConfirm: () => void persist(next, importing, true),
+            onConfirm: () => void persist(next, importing, acceptedLoss, true),
           });
         }
+        if (needsLossConfirmation()) return setConfirmingImport(true);
       }
       await onSave(next);
       setParsedPreview(null);
+      setConfirmingImport(false);
       setConfirmingReset(false);
       setChecked(null);
       setImportedDrafts(importing ? next.providers.filter((p) => p.draft).map((p) => p.id) : []);
@@ -284,8 +322,8 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
       setSaving(false);
     }
   };
-  const applyImport = () => {
-    if (parsedPreview) void persist(parsedPreview.config, true);
+  const applyImport = (acceptedLoss: string[] = []) => {
+    if (parsedPreview) void persist(parsedPreview.config, true, acceptedLoss);
   };
   const reset = () => {
     void persist(defaultConfig(), false);
@@ -464,10 +502,65 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                     {m.backup_preview_ready()}
                   </Text>
                 </Group>
-                <Button size="xs" color="cinnabar" loading={saving} onClick={applyImport}>
-                  {m.backup_apply_import()}
-                </Button>
+                <Popover
+                  trapFocus
+                  returnFocus
+                  opened={confirmingLoss}
+                  onChange={setConfirmingImport}
+                  closeOnEscape={!saving}
+                  closeOnClickOutside={!saving}
+                  withArrow
+                  position="bottom-end"
+                  shadow="md"
+                >
+                  <Popover.Target>
+                    <Button
+                      size="xs"
+                      color="cinnabar"
+                      loading={saving}
+                      onClick={(event) => {
+                        event.currentTarget.focus();
+                        if (confirmingLoss) setConfirmingImport(false);
+                        else applyImport();
+                      }}
+                    >
+                      {m.backup_apply_import()}
+                    </Button>
+                  </Popover.Target>
+                  <Popover.Dropdown maw={320} aria-describedby={importWarningId}>
+                    <Stack gap="xs">
+                      <Stack id={importWarningId} gap={4}>
+                        <Text size="sm">{m.backup_import_loss_confirm_text()}</Text>
+                        {losing.map((p) => (
+                          <Text key={p.id} dir="auto" size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
+                            {p.label || p.id}
+                          </Text>
+                        ))}
+                      </Stack>
+                      <Group gap="xs" justify="flex-end">
+                        <Button
+                          data-autofocus
+                          size="compact-sm"
+                          variant="default"
+                          disabled={saving}
+                          onClick={() => setConfirmingImport(false)}
+                        >
+                          {m.common_cancel()}
+                        </Button>
+                        <Button
+                          size="compact-sm"
+                          color="danger"
+                          loading={saving}
+                          onClick={() => applyImport(losing.map((p) => p.id))}
+                        >
+                          {m.backup_import_loss_confirm()}
+                        </Button>
+                      </Group>
+                    </Stack>
+                  </Popover.Dropdown>
+                </Popover>
               </Group>
+              <Text size="sm">{m.backup_import_replaces()}</Text>
               <Group gap="md">
                 <Badge fz="xs" size="sm" variant="light" color="sand">
                   {m.backup_count_providers({ count: String(parsedPreview.providers) })}
@@ -479,6 +572,11 @@ export default function BackupSettings({ config, onSave, onOpenProviders }: Back
                   {m.backup_count_rules({ count: String(parsedPreview.rules) })}
                 </Badge>
               </Group>
+              {losing.length > 0 && (
+                <Text size="sm" c="danger">
+                  {m.backup_import_loss_count({ count: losing.length })}
+                </Text>
+              )}
             </Stack>
           </Paper>
         )}
