@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NumberInput, type NumberInputProps } from '@mantine/core';
+import { isSubmitEnter } from '@/react-app/enter-key';
 
 type Props = Omit<NumberInputProps, 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'min' | 'max'> & {
   value: number;
@@ -41,7 +42,7 @@ export default function PreferenceNumberInput({ value, min, max, onCommit, ...pr
         commit(draft);
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Enter' && !event.nativeEvent.isComposing) commit(draft);
+        if (isSubmitEnter(event)) commit(draft);
       }}
     />
   );

@@ -12,6 +12,7 @@
 import { useState, type ReactNode } from 'react';
 import { ActionIcon, Button, Code, Group, Table, TextInput } from '@mantine/core';
 import { PlusIcon, TrashIcon } from '@/react-app/components/icons';
+import { isSubmitEnter } from '@/react-app/enter-key';
 import { m } from '@/paraglide/messages.js';
 
 export interface PatternRuleTableProps<T extends { pattern: string }> {
@@ -56,7 +57,7 @@ export default function PatternRuleTable<T extends { pattern: string }>({
           placeholder="*.example.com"
           value={pattern}
           onChange={(e) => setPattern(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && add()}
+          onKeyDown={(e) => isSubmitEnter(e) && add()}
           style={{ flex: '1 1 200px', minWidth: 0 }}
         />
         {addExtra}

@@ -55,3 +55,33 @@ it('keeps search editable below the threshold and separates enabling, opening an
   await act(async () => fireEvent.click(dialog.getByRole('button', { name: m.glossary_set_delete() })));
   expect(save.mock.calls[2][0].glossary).toEqual([]);
 });
+
+it('adds sets and entries on Enter, but not on the Enter that commits an IME composition', () => {
+  const config = defaultConfig();
+  config.glossary = [{ id: 'one', name: 'My glossary', enabled: true, entries: [] }];
+  const save = vi.fn();
+  const view = render(
+    <MantineProvider env="test">
+      <GlossarySettings config={config} onSave={save} />
+    </MantineProvider>
+  );
+  fireEvent.click(view.getByRole('button', { name: /My glossary/ }));
+  const field = (name: string) => view.getAllByRole('textbox', { name, hidden: true })[0];
+  const type = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
+  /** Safari ends the composition first, leaving only keyCode 229 on the Enter. */
+  const composing = [{ isComposing: true }, { keyCode: 229 }];
+  const enter = (name: string, init = {}) => fireEvent.keyDown(field(name), { key: 'Enter', ...init });
+
+  type(m.glossary_set_name_label(), '术语');
+  type(m.glossary_source_label(), 'Pod');
+  type(m.glossary_target_label(), '容器');
+  type(m.glossary_note_label(), '组');
+  for (const name of [m.glossary_set_name_label(), m.glossary_target_label(), m.glossary_note_label()])
+    for (const init of composing) enter(name, init);
+  expect(save).not.toHaveBeenCalled();
+
+  enter(m.glossary_note_label());
+  expect(save.mock.calls[0][0].glossary[0].entries).toEqual([{ source: 'Pod', target: '容器', note: '组' }]);
+  enter(m.glossary_set_name_label());
+  expect(save.mock.calls[1][0].glossary[1].name).toBe('术语');
+});

@@ -28,6 +28,7 @@ import {
 import { useDebouncedValue } from '@mantine/hooks';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, CheckCircleIcon, PlusIcon, SearchIcon, TrashIcon } from '@/react-app/components/icons';
+import { isSubmitEnter } from '@/react-app/enter-key';
 import type { Config, GlossaryEntry, GlossarySet } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import {
@@ -163,7 +164,7 @@ export default function GlossarySettings({ config, onSave }: GlossarySettingsPro
           placeholder={m.glossary_set_name_ph()}
           value={newName}
           onChange={(e) => setNewName(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && addSet()}
+          onKeyDown={(e) => isSubmitEnter(e) && addSet()}
           style={{ flex: '1 1 200px' }}
         />
         <Button
@@ -379,14 +380,14 @@ function SetPanel({
           placeholder={m.glossary_target_ph()}
           value={target}
           onChange={(e) => setTarget(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && addEntry()}
+          onKeyDown={(e) => isSubmitEnter(e) && addEntry()}
           style={{ flex: '1 1 110px' }}
         />
         <TextInput
           label={m.glossary_note_label()}
           value={note}
           onChange={(e) => setNote(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && addEntry()}
+          onKeyDown={(e) => isSubmitEnter(e) && addEntry()}
           style={{ flex: '1 1 130px' }}
         />
         <Button
