@@ -1,26 +1,26 @@
 /**
  * @module services/translation/execute
  *
- * The single non-streaming translation entry point. Preflight (provider /
+ * The single completed-text translation entry point. Preflight (provider /
  * languages / mode / key) comes from `./preflight`, the cache key + prompt
  * from `cache/cache-key` — both shared with the streaming paths so the three
  * pipelines cannot drift. Dispatch: `google-mt` → free MT fetch; any LLM kind
- * → ai-sdk generateText. BACKGROUND-ONLY (imports ai-sdk + provider factories).
+ * → one ai-sdk completion. BACKGROUND-ONLY (imports ai-sdk + provider factories).
  *
  * Dependencies (model factory, MT fetcher, generate fn, cache) are injectable
  * so the dispatch logic is unit-testable with a stub generate + in-memory
  * cache — no real keys, no network, no IndexedDB.
  */
 
-import { generateText, type LanguageModel } from 'ai';
+import { streamText, type LanguageModel } from 'ai';
 import type { Config, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
-import { shortStopError } from '@/services/stream/limiter';
+import { makeWatchdog, shortStopError, textDeltas, watchdogError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { readBatchReply } from './batch/protocol';
 import { computeCacheKey, pageSegmentKey, singleTranslationKey } from './cache/cache-key';
 import type { TranslationCache } from './cache/db';
 import { notBeforeOf } from './fresh';
-import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider } from './preflight';
+import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider, type LlmCallOptions } from './preflight';
 import type { BuiltPrompt } from './prompts';
 import { createLlmModel } from './provider/llm';
 import { googleFreeTranslate } from './provider/mt';
@@ -28,22 +28,51 @@ import { stripThink } from './reasoning';
 
 export { resolveProvider };
 
+type CompletionOptions = Pick<
+  Parameters<typeof streamText>[0],
+  'model' | 'system' | 'maxRetries' | 'abortSignal' | keyof LlmCallOptions
+> & { prompt: string };
+
 /**
- * Hard ceiling on one non-streaming LLM call. Without it a wedged endpoint
- * (connection accepted, response never sent) holds a RequestQueue slot forever
- * — six of those starve every proxy-path translation until the SW dies, and
- * the panel's keep-alive makes sure it doesn't. Generous: a single segment
- * completes in seconds; only a hang ever gets near this.
+ * One whole completion, read as a stream so that the watchdog can tell a slow
+ * model from a wedged endpoint. Without a ceiling the latter would hold a
+ * RequestQueue slot forever; a fixed time limit would fail long reasoning.
+ * Unlike the stream it reads, this throws on provider errors, abort and timeout.
  */
-const EXECUTE_TIMEOUT_MS = 90_000;
+async function completeText({
+  abortSignal,
+  ...options
+}: CompletionOptions): Promise<{ text: string; finishReason?: string }> {
+  let streamError: unknown = null;
+  const watchdog = makeWatchdog(abortSignal ?? new AbortController().signal);
+  try {
+    const result = streamText({
+      ...options,
+      abortSignal: watchdog.signal,
+      onError: ({ error }) => {
+        streamError = error;
+      },
+    });
+    // Attached at once: a failed stream rejects this promise too.
+    const finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
+    let text = '';
+    for await (const delta of textDeltas(result.fullStream, watchdog)) text += delta;
+    if (streamError) throw streamError;
+    abortSignal?.throwIfAborted();
+    if (watchdog.timedOut()) throw watchdogError();
+    return { text, finishReason: await finishReason };
+  } finally {
+    watchdog.done();
+  }
+}
 
 export interface ExecuteDeps {
   /** Resolve an ai-sdk model for an LLM provider + key. Default: createLlmModel. */
   resolveModel?: (provider: ProviderConfig, apiKey: string) => Promise<LanguageModel> | LanguageModel;
   /** Free MT fetcher. Default: googleFreeTranslate. */
   mtFetch?: typeof googleFreeTranslate;
-  /** generateText override (for tests). Default: ai-sdk generateText. */
-  generate?: typeof generateText;
+  /** Completion override (for tests). Default: `completeText`. */
+  generate?: typeof completeText;
   /** Translation cache. When omitted, caching is skipped entirely. */
   cache?: TranslationCache;
   /** Caller's cancellation, propagated to both LLM and free MT requests. */
@@ -113,16 +142,15 @@ export async function executeTranslate(
       } else {
         const apiKey = requireApiKey(provider);
         const resolveModel = deps.resolveModel ?? createLlmModel;
-        const generate = deps.generate ?? generateText;
+        const generate = deps.generate ?? completeText;
         const model = await resolveModel(provider, apiKey);
         await deps.beforeRequest?.();
         signal?.throwIfAborted();
-        const timeout = AbortSignal.timeout(EXECUTE_TIMEOUT_MS);
         const gen = await generate({
           model,
           system: built.system,
           prompt: built.prompt,
-          abortSignal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+          abortSignal: signal,
           maxRetries: 0,
           ...llmCallOptions(provider),
         });

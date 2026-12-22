@@ -1,12 +1,14 @@
 /**
  * The idle ceiling against the REAL ai-sdk stream pipeline, for every consumer
- * of a model stream: selection, page batch and subtitles. Reasoning arrives as
+ * of a model stream: selection, page batch, single completions and subtitles. Reasoning arrives as
  * separate stream parts; it is progress for the watchdog and nothing else.
  */
 import { MockLanguageModelV3 } from 'ai/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { executeSubtitleBatch } from '@/services/subtitles/execute';
 import { SUBTITLE_LIMITS } from '@/services/subtitles/protocol';
+import { dexieCache } from '@/services/translation/cache/db';
+import { executeTranslate } from '@/services/translation/execute';
 import { makeTestConfig } from '@/test-utils/config';
 import { handleBatchStart } from './batch-server';
 import { handleStart } from './server';
@@ -147,6 +149,16 @@ async function begin(start: () => Run): Promise<Run> {
   return run;
 }
 
+function completion(): Run {
+  const abort = new AbortController();
+  const run: Run = { output: [], settled: false, cancel: () => abort.abort() };
+  void executeTranslate({ ...request, text: 'Hello' }, config, { cache: dexieCache, signal: abort.signal })
+    .then((out) => void run.output.push(out.text))
+    .catch((e: Error) => void (run.error = e.message))
+    .finally(() => (run.settled = true));
+  return run;
+}
+
 const request = { source: 'auto', target: 'zh-CN' } as const;
 const paths = [
   {
@@ -162,6 +174,7 @@ const paths = [
         handleBatchStart(port, { ...request, type: 'batchStart', requestId: 'r', items: ['Hello'] }, controllers)
       ),
   },
+  { name: 'single completion', totalMs: 900 * SECOND, start: completion },
   { name: 'subtitles', totalMs: SUBTITLE_LIMITS.totalExecutionMs, start: subtitles },
 ];
 

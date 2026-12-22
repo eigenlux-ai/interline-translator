@@ -29,9 +29,9 @@ it('validation must not approve parameters that real translation rejects', async
     providers: [provider],
     translate: { defaultProviderId: 'review', source: 'auto', target: 'zh-CN', skipLanguages: [] },
   });
-  await expect(executeTranslate({ text: 'hello', source: 'auto', target: 'zh-CN' }, config)).rejects.toThrow(
-    'Unsupported parameter'
-  );
+  await expect(
+    executeTranslate({ text: 'hello', source: 'auto', target: 'zh-CN' }, config, { generate })
+  ).rejects.toThrow('Unsupported parameter');
   expect(validation.ok).toBe(false);
 });
 
