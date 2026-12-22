@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { MantineProvider } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { emitPageTranslationState, onFreshTranslation, onSetPageTranslation } from '@/core/page-translation-bridge';
@@ -497,5 +498,33 @@ describe('input made by a page script', () => {
     // The user's Enter does not vouch for later script clicks.
     act(() => scriptClick(view.getAllByRole('option', { hidden: true })[0]));
     expect(patch).toHaveBeenCalledOnce();
+  });
+});
+
+it('reports a refused setting, shows the saved value again and does not re-translate', async () => {
+  const notice = vi.spyOn(notifications, 'show');
+  onTestFinished(() => {
+    notice.mockRestore();
+    notifications.clean();
+  });
+  await withRequests(async (requests) => {
+    const view = mountBall();
+    await act(() => tick());
+    reveal(view.baseElement);
+    act(() => emitPageTranslationState(true));
+    act(() => subSeal(view.baseElement)!.click());
+    await view.findByRole('button', { name: m.ball_close_panel() });
+    patch.mockRejectedValueOnce(new Error('storage full'));
+    const toggle = interleaveToggle(view.baseElement);
+    const before = toggle.checked;
+    await act(async () => {
+      toggle.click();
+      await tick();
+    });
+    expect(notice).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: m.backup_save_failed({ error: 'storage full' }) })
+    );
+    expect(interleaveToggle(view.baseElement).checked).toBe(before);
+    expect(requests).toEqual([]);
   });
 });

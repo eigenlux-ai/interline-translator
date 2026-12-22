@@ -9,6 +9,7 @@ import { Button, Group, MultiSelect, Paper, SegmentedControl, Select, Stack, Swi
 import { AlertCircleIcon, CheckCircleIcon } from '@/react-app/components/icons';
 import { useVisual } from '@/react-app/managers/VisualManager/context';
 import type { VisualColorScheme } from '@/react-app/managers/VisualManager/defs';
+import { reportSave } from '@/react-app/save-failed';
 import { sourceOptions, type Config, type DisplayMode } from '@/data/models';
 import { UI_LANG_NAMES, UI_LANGS, type UiLangSetting } from '@/data/models/lang';
 import { m } from '@/paraglide/messages.js';
@@ -28,7 +29,7 @@ const DETECTOR_COPY: Record<DetectorStatus | 'checking', () => string> = {
 
 export interface GeneralSettingsProps {
   config: Config;
-  onPatch: (partial: Partial<Config>) => void;
+  onPatch: (partial: Partial<Config>) => void | Promise<void>;
 }
 
 export default function GeneralSettings({ config, onPatch }: GeneralSettingsProps) {
@@ -62,12 +63,13 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
       return { value: p.id, label: `${label} (${state})` };
     });
 
+  const patch = (partial: Partial<Config>) => reportSave(onPatch(partial));
   const setTranslate = (partial: Partial<Config['translate']>) =>
-    onPatch({ translate: { ...config.translate, ...partial } });
+    patch({ translate: { ...config.translate, ...partial } });
   const setAppearance = (partial: Partial<Config['appearance']>) =>
-    onPatch({ appearance: { ...config.appearance, ...partial } });
+    patch({ appearance: { ...config.appearance, ...partial } });
   const setInput = (partial: Partial<Config['inputTranslation']>) =>
-    onPatch({ inputTranslation: { ...config.inputTranslation, ...partial } });
+    patch({ inputTranslation: { ...config.inputTranslation, ...partial } });
   const input = config.inputTranslation;
   const targets = translationLanguageOptions(config.translate.target, input.target, ...config.translate.skipLanguages);
 
@@ -105,7 +107,7 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
                   ...UI_LANGS.map((l) => ({ value: l, label: UI_LANG_NAMES[l] })),
                 ]}
                 value={config.language.ui}
-                onChange={(v) => v && onPatch({ language: { ui: v as UiLangSetting } })}
+                onChange={(v) => v && patch({ language: { ui: v as UiLangSetting } })}
                 allowDeselect={false}
               />
 

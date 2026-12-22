@@ -29,6 +29,7 @@ import { useDebouncedValue } from '@mantine/hooks';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, CheckCircleIcon, PlusIcon, SearchIcon, TrashIcon } from '@/react-app/components/icons';
 import { isSubmitEnter } from '@/react-app/enter-key';
+import { reportSave } from '@/react-app/save-failed';
 import type { Config, GlossaryEntry, GlossarySet } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import {
@@ -139,20 +140,20 @@ export default function GlossarySettings({ config, onSave }: GlossarySettingsPro
     }
   };
   const patchSet = (id: string, patch: Partial<GlossarySet>) =>
-    save(config.glossary.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+    reportSave(save(config.glossary.map((s) => (s.id === id ? { ...s, ...patch } : s))));
 
   const addSet = () => {
     const name = newName.trim();
     if (!name) return;
     const id = randomId();
-    save([...config.glossary, { id, name, enabled: true, entries: [] }]);
+    reportSave(save([...config.glossary, { id, name, enabled: true, entries: [] }]));
     setNewName('');
     setOpenSet(id);
   };
 
   const addPreset = (preset: { name: () => string; entries: GlossaryEntry[] }) => {
     const id = randomId();
-    save([...config.glossary, { id, name: preset.name(), enabled: true, entries: [...preset.entries] }]);
+    reportSave(save([...config.glossary, { id, name: preset.name(), enabled: true, entries: [...preset.entries] }]));
     setOpenSet(id);
   };
 

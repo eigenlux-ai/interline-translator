@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Group, Popover, Stack, Text, type ButtonProps } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
+import { saveFailed } from '@/react-app/save-failed';
 import { m } from '@/paraglide/messages.js';
-import { AlertCircleIcon } from '../icons';
 
 interface ConfirmActionProps {
   label: string;
@@ -50,12 +49,7 @@ export default function ConfirmAction({
     try {
       await onConfirm();
     } catch (e) {
-      notifications.show({
-        color: 'danger',
-        autoClose: false,
-        icon: <AlertCircleIcon />,
-        message: m.backup_save_failed({ error: e instanceof Error ? e.message : String(e) }),
-      });
+      saveFailed(e);
     } finally {
       setBusy(false);
       setOpened(false);

@@ -43,6 +43,7 @@ import {
 import { CloseIcon, GearIcon } from '@/react-app/components/icons';
 import StylePreview from '@/react-app/components/settings/StylePreview';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
+import { saveFailed } from '@/react-app/save-failed';
 import { userClicksOnly } from '@/react-app/user-click';
 import { PROJECT_PREFIX, Z_INDEX } from '@/constants';
 import { pairGlyphs, type DisplayMode } from '@/data/models';
@@ -50,7 +51,7 @@ import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
 import { syncUiLocaleFrom } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
 import { getBrowserTranslationTarget, translationLanguageOptions } from '@/services/config/language-defaults';
-import { getConfigService, type PublicConfig, type PublicConfigPatch } from '@/services/config/public';
+import { getConfigService, getPublicConfig, type PublicConfig, type PublicConfigPatch } from '@/services/config/public';
 import { isSiteEnabled, resolveSiteMode, setSiteMode } from '@/services/config/site-control';
 import {
   BALL,
@@ -417,7 +418,7 @@ export default function FloatingBallApp() {
     const next = snapPlacement(dragPos.current.x, dragPos.current.y, vp.w, vp.h);
     setPlacement(next);
     setPos(placeToPos(next, vp.w, vp.h));
-    void placementStore.setValue(next);
+    void placementStore.setValue(next).catch(saveFailed);
   };
 
   // Cancellation and lost capture must settle a drag just like release,
@@ -433,7 +434,7 @@ export default function FloatingBallApp() {
     const next = snapPlacement(dragPos.current.x, dragPos.current.y, w, h);
     setPlacement(next);
     setPos(placeToPos(next, w, h));
-    void placementStore.setValue(next);
+    void placementStore.setValue(next).catch(saveFailed);
   };
 
   // The newest config, readable imperatively — the patch below is diffed and
@@ -448,9 +449,9 @@ export default function FloatingBallApp() {
   });
 
   const patchConfig = useCallback(
-    (mut: (c: PublicConfig) => PublicConfigPatch): Promise<void> => {
+    async (mut: (c: PublicConfig) => PublicConfigPatch): Promise<boolean> => {
       const prev = configRef.current;
-      if (!prev) return Promise.resolve();
+      if (!prev) return false;
       // Send ONLY the section the click actually changed — shipping every
       // section from the ball's snapshot would widen the cross-surface
       // last-writer-wins window to settings it never touched. The gateway
@@ -461,7 +462,14 @@ export default function FloatingBallApp() {
       // the render that refreshes the ref hasn't happened yet.
       configRef.current = { ...prev, ...patch };
       setConfigState((cur) => (cur ? { ...cur, ...patch } : cur));
-      return getConfigService().patch(patch);
+      try {
+        await getConfigService().patch(patch);
+        return true;
+      } catch (e) {
+        saveFailed(e);
+        setConfigState(await getPublicConfig().catch(() => prev)); // back to what is stored
+        return false;
+      }
       // setConfigState is a useState setter (stable) — listed only because the
       // lint can't see through the usePublicConfig tuple.
     },
@@ -482,8 +490,8 @@ export default function FloatingBallApp() {
    */
   const patchAndReapply = useCallback(
     (mut: (c: PublicConfig) => PublicConfigPatch) => {
-      void patchConfig(mut).then(() => {
-        if (activeRef.current) requestSetPageTranslation(true);
+      void patchConfig(mut).then((saved) => {
+        if (saved && activeRef.current) requestSetPageTranslation(true);
       });
     },
     [patchConfig]
