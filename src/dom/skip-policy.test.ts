@@ -32,6 +32,50 @@ describe('scriptSaysSkip (layer 1, sync)', () => {
   });
 });
 
+describe('Chinese script', () => {
+  const simplified = '这是一段简体中文的网页内容';
+  const traditional = '這是一段繁體中文的網頁內容';
+
+  it.each([
+    ['zh-CN', simplified, true],
+    ['zh-CN', traditional, false],
+    ['zh-TW', traditional, true],
+    ['zh-TW', simplified, false],
+    ['zh-Hant-HK', traditional, true],
+    ['zh-Hant-HK', simplified, false],
+  ])('target %s, "%s" → skip %s', (target, text, expected) => {
+    expect(scriptSaysSkip(text, skipPolicy(target, []))).toBe(expected);
+  });
+
+  it.each(['zh-CN', 'zh-TW'])('keeps skipping text both scripts share for %s', (target) => {
+    expect(scriptSaysSkip('中文首都台北', skipPolicy(target, []))).toBe(true);
+  });
+
+  it('goes by the majority, so a quoted name does not change the script', () => {
+    expect(scriptSaysSkip('他们在台湾采访了導演', skipPolicy('zh-CN', []))).toBe(true);
+    expect(scriptSaysSkip('他坐着看書，並記錄當時的討論', skipPolicy('zh-TW', []))).toBe(true);
+  });
+
+  it('applies to the skip list as well as the target', () => {
+    expect(scriptSaysSkip(traditional, skipPolicy('en', ['zh-CN']))).toBe(false);
+    expect(scriptSaysSkip(simplified, skipPolicy('en', ['zh-CN']))).toBe(true);
+    expect(scriptSaysSkip(traditional, skipPolicy('zh-CN', ['zh-TW']))).toBe(true);
+  });
+
+  it.each(['zh', 'zh-Hant'])('judges the script from the text when the detector says %s', async (detected) => {
+    (globalThis as unknown as { LanguageDetector: unknown }).LanguageDetector = {
+      availability: async () => 'available',
+      create: async () => ({ detect: async () => [{ detectedLanguage: detected, confidence: 0.99 }] }),
+    };
+    await detectSaysSkip(simplified, skipPolicy('zh-CN', []), win);
+    await tick();
+    expect(await detectSaysSkip(`JavaScript TypeScript ${simplified}`, skipPolicy('zh-CN', []), win)).toBe(true);
+    expect(await detectSaysSkip(`JavaScript TypeScript ${simplified}`, skipPolicy('zh-TW', []), win)).toBe(false);
+    expect(await detectSaysSkip(`JavaScript TypeScript ${traditional}`, skipPolicy('zh-CN', []), win)).toBe(false);
+    expect(await detectSaysSkip(`JavaScript TypeScript ${traditional}`, skipPolicy('zh-TW', []), win)).toBe(true);
+  });
+});
+
 describe('detectSaysSkip (layer 2, on-device detector)', () => {
   function mockDetector(lang: string, confidence: number) {
     (globalThis as unknown as { LanguageDetector: unknown }).LanguageDetector = {

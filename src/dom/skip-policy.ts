@@ -14,8 +14,11 @@
  *   3. POST-translation guard (caller): Checks if the engine returned the input unchanged.
  *
  * A hit means: the detected language is the TARGET or one of the user's
- * `skipLanguages` (the languages they already read).
+ * `skipLanguages` (the languages they already read). Chinese must match in
+ * SCRIPT too: a Simplified page is not already zh-TW.
  */
+
+import { normalizeLanguageCode } from '@/data/models/lang';
 
 /** Tuning for the detector layer (the script fast-path is always exact). */
 export const MIN_DETECT_LENGTH = 12; // shorter text detects unreliably → don't trust it
@@ -40,10 +43,70 @@ function base(lang: string): string {
   return lang.toLowerCase().split('-')[0];
 }
 
-/** True if a detected code matches the target or a skip language (by base subtag). */
-function matchesPolicy(lang: string, policy: SkipPolicy): boolean {
+/** Characters found in only one Chinese script: `s`implified or `t`raditional. */
+let oneScript: Map<string, 's' | 't'> | undefined;
+
+/**
+ * GB 2312 (Simplified) and Big5 (Traditional) are the character lists: what one
+ * has and the other lacks is decisive. The browser's own decoders spell them
+ * out, so no table ships with the content script. Built on first use.
+ */
+function oneScriptChars(): Map<string, 's' | 't'> {
+  if (oneScript) return oneScript;
+  // Lead bytes × trail bytes of each hanzi area; unassigned pairs decode to U+FFFD.
+  const chars = (encoding: string, leads: [number, number], trails: [number, number][]) => {
+    const bytes: number[] = [];
+    for (let lead = leads[0]; lead <= leads[1]; lead++)
+      for (const [from, to] of trails) for (let trail = from; trail <= to; trail++) bytes.push(lead, trail);
+    return new Set(new TextDecoder(encoding).decode(new Uint8Array(bytes)).match(/[一-鿿]/g));
+  };
+  const big5Trails: [number, number][] = [
+    [0x40, 0x7e],
+    [0xa1, 0xfe],
+  ];
+  const gb = chars('gbk', [0xb0, 0xf7], [[0xa1, 0xfe]]);
+  // Big5 levels 1 and 2 end inside a row; past each end come Hong Kong additions, some of them Simplified.
+  const big5 = new Set([
+    ...chars('big5', [0xa4, 0xc5], big5Trails),
+    ...chars('big5', [0xc6, 0xc6], [[0x40, 0x7e]]),
+    ...chars('big5', [0xc9, 0xf8], big5Trails),
+    ...chars(
+      'big5',
+      [0xf9, 0xf9],
+      [
+        [0x40, 0x7e],
+        [0xa1, 0xd5],
+      ]
+    ),
+  ]);
+  oneScript = new Map();
+  for (const c of gb) if (!big5.has(c)) oneScript.set(c, 's');
+  for (const c of big5) if (!gb.has(c)) oneScript.set(c, 't');
+  return oneScript;
+}
+
+/** The script most one-script characters belong to, or null when there is no majority. */
+function chineseScript(text: string): 'zh-CN' | 'zh-TW' | null {
+  let balance = 0;
+  for (const c of text) {
+    const script = oneScriptChars().get(c);
+    if (script) balance += script === 't' ? 1 : -1;
+  }
+  return balance === 0 ? null : balance > 0 ? 'zh-TW' : 'zh-CN';
+}
+
+/**
+ * True if text in a detected language matches the target or a skip language, by
+ * base subtag. Chinese is told apart by the text itself, never by the detected
+ * code (a detector may say plain `zh` for either script); text that fits both
+ * scripts matches any Chinese.
+ */
+function matchesPolicy(lang: string, text: string, policy: SkipPolicy): boolean {
   const b = base(lang);
-  return b === base(policy.target) || policy.skip.some((s) => base(s) === b);
+  const same = [policy.target, ...policy.skip].filter((l) => base(l) === b);
+  if (b !== 'zh' || !same.length) return same.length > 0;
+  const script = chineseScript(text);
+  return script === null || same.some((l) => normalizeLanguageCode(l) === script);
 }
 
 /**
@@ -63,7 +126,7 @@ function scriptLang(text: string): 'ja' | 'ko' | 'zh' | null {
 /** Layer 1 — synchronous, exact for CJK. True ⇒ skip without queuing/translating. */
 export function scriptSaysSkip(text: string, policy: SkipPolicy): boolean {
   const lang = scriptLang(text);
-  return lang !== null && matchesPolicy(lang, policy);
+  return lang !== null && matchesPolicy(lang, text, policy);
 }
 
 // ---- Layer 2: Chrome on-device LanguageDetector (best-effort, cached) ----
@@ -133,7 +196,7 @@ export async function detectSaysSkip(
   if (!det) return false;
   try {
     const top = (await det.detect(text))?.[0];
-    return !!top && top.confidence >= policy.minConfidence && matchesPolicy(top.detectedLanguage, policy);
+    return !!top && top.confidence >= policy.minConfidence && matchesPolicy(top.detectedLanguage, text, policy);
   } catch {
     return false;
   }
