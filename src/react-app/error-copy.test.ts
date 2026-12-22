@@ -12,3 +12,25 @@ it('names an unusable chosen engine, whatever transport wording surrounds it', (
   );
   expect(humanizeError('Failed to fetch')).toBe(m.error_network());
 });
+
+it.each([
+  'HTTP 429',
+  'Request failed with status code 429',
+  'Too Many Requests',
+  'Rate limit reached for gpt-4o',
+  'rate-limited, retry later',
+  'rate_limit_exceeded',
+  'RateLimitError',
+  'Request rate exceeded',
+])('reads "%s" as rate limiting', (raw) => {
+  expect(humanizeError(raw)).toBe(m.error_rate_limited());
+});
+
+it.each([
+  'Failed to generate a response',
+  'Use a separate limit for each project',
+  'Unknown field: temperature_rate',
+  'Request 14290 was rejected',
+])('does not read "%s" as rate limiting', (raw) => {
+  expect(humanizeError(raw)).toBe(m.error_unavailable());
+});
