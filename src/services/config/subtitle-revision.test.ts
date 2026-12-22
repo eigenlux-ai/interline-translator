@@ -54,6 +54,11 @@ describe('subtitle semantic revision', () => {
       expect(await subtitleTranslationRevision(changed)).not.toBe(revision);
     }
   });
+  it('ignores expert templates, which subtitles never use', async () => {
+    const changed = config();
+    changed.prompt.expert = { single: { system: 'S' }, batch: { system: 'Keep [[{salt}#N]]' } };
+    expect(await subtitleTranslationRevision(changed)).toBe(await subtitleTranslationRevision(config()));
+  });
   it('does not invalidate completed translations for UI, budget, credentials or unused-provider edits', async () => {
     const base = config();
     const changed = structuredClone(base);

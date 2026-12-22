@@ -40,7 +40,7 @@ import { executeTranslate } from './execute';
 import { notBeforeOf } from './fresh';
 import { inputSenderContext } from './input-sender';
 import { llmCallOptions, requireApiKey, resolveProvider } from './preflight';
-import { buildSummaryPrompt } from './prompts';
+import { buildSummaryPrompt, isValidBatchSystemTemplate } from './prompts';
 import { noticeProviderUnusable } from './provider-notice';
 import { createLlmModel } from './provider/llm';
 import { googleFreeTranslate } from './provider/mt';
@@ -182,6 +182,8 @@ export async function summarizePageForSender(
     if (!scope?.hosts.every((host) => isSiteEnabled(config.siteControl, host))) return '';
     const provider = resolveProvider(config);
     if (provider.kind === 'google-mt') return ''; // MT can't reason — feature is inert
+    // A batch template takes the page prompt over: no overview would ever be used.
+    if (isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) return '';
     const apiKey = requireApiKey(provider);
     const model = await createLlmModel(provider, apiKey);
     const { system, prompt } = buildSummaryPrompt(text.slice(0, 8000), target);

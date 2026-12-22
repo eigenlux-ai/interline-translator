@@ -412,6 +412,16 @@ describe('page overview', () => {
     expect(generate.mock.calls[0][0].prompt).toHaveLength(8000);
   });
 
+  it('is not paid for when a batch template leaves it out of every page prompt', async () => {
+    const base = await getConfig();
+    const config = structuredClone(base);
+    config.prompt.expert = { batch: { system: 'Keep [[{salt}#N]]' } };
+    await setConfig(config, base);
+    sender = page('https://example.test/');
+    await expect(summarize('Text')).resolves.toBe('');
+    expect(generate).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['a never site', page('https://never.test/')],
     ['a never frame', page('https://never.test/', 'https://example.test/')],
