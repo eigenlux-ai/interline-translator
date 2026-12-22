@@ -243,9 +243,12 @@ export function createYoutubeAdapter(
     }
   };
   const restoreNative = () => {
+    if (player.getAttribute(custodyAttribute) === custodyId) player.removeAttribute(custodyAttribute);
+  };
+  const releaseCustody = () => {
+    restoreNative();
     hiddenStyle?.remove();
     hiddenStyle = null;
-    if (player.getAttribute(custodyAttribute) === custodyId) player.removeAttribute(custodyAttribute);
   };
   const onMessage = (message: MessageEvent) => {
     if (
@@ -418,7 +421,7 @@ export function createYoutubeAdapter(
     observer = null;
     captionContainer = null;
     cancelFrames();
-    restoreNative();
+    releaseCustody();
     rawTrack = '';
     trackId = '';
     domLanguage = undefined;
@@ -435,6 +438,7 @@ export function createYoutubeAdapter(
   const dispose = () => {
     if (disposed) return;
     stop();
+    releaseCustody();
     disposed = true;
     events.forEach((name) => video.removeEventListener(name, playbackChanged));
     win.document.removeEventListener('visibilitychange', visibilityChanged);
@@ -486,10 +490,12 @@ export function createYoutubeAdapter(
     hideNativeCaptions() {
       if (!hiddenStyle) {
         hiddenStyle = win.document.createElement('style');
-        player.setAttribute(custodyAttribute, custodyId);
         hiddenStyle.textContent = `[${custodyAttribute}="${custodyId}"] .ytp-caption-window-container { visibility: hidden !important; }`;
-        player.append(hiddenStyle);
       }
+      // The overlay is kept as the player's last child, so the rule goes first and
+      // stays there: only the attribute changes as cues come and go.
+      if (hiddenStyle.parentNode !== player) player.prepend(hiddenStyle);
+      player.setAttribute(custodyAttribute, custodyId);
       return restoreNative;
     },
     start() {

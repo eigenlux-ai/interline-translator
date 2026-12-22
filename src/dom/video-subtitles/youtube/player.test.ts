@@ -39,9 +39,12 @@ it('selects the current visible paused Short instead of watch or preloaded playe
   const restore = adapter.hideNativeCaptions();
   expect(active.player.querySelector('style')?.textContent).toContain('subtitle-custody');
   expect(document.querySelector('#movie_player style')).toBeNull();
+  const custody = () => active.player.getAttributeNames().filter((name) => name.endsWith('subtitle-custody'));
+  expect(custody()).toHaveLength(1);
   restore();
-  expect(active.player.querySelector('style')).toBeNull();
+  expect(custody()).toEqual([]);
   adapter.dispose();
+  expect(active.player.querySelector('style')).toBeNull();
 });
 it('invalidates a reused player immediately when the route and reel identity disagree', () => {
   const active = reel('video_123');
