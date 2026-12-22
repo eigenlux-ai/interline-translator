@@ -53,6 +53,7 @@ import { isSiteEnabled } from '@/services/config/site-control';
 import { SelectionProviderError } from '@/services/stream';
 import { streamAnnotate, streamTranslate } from '@/services/stream/client';
 import { selectionSourceText } from './source-text';
+import { speak, stopSpeaking } from './speech';
 
 interface SelectionInfo {
   text: string;
@@ -221,6 +222,8 @@ export default function SelectionApp() {
    *  or a dismiss drops it and the card falls back to the anchor. */
   const [manualPos, setManualPos] = useState<DragPoint | null>(null);
   const [{ text: result, loading, failure }, setTranslation] = useState(emptyStream);
+  /** The language the result was requested in; the setting may change while the card is open. */
+  const [resultLang, setResultLang] = useState('');
   const [copied, setCopied] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [{ text: notes, loading: notesLoading, failure: notesFailure }, setNotes] = useState(emptyStream);
@@ -239,6 +242,7 @@ export default function SelectionApp() {
     window.clearTimeout(copiedTimer.current);
     pending.current?.abort();
     pending.current = null;
+    stopSpeaking();
   }, []);
   useEffect(() => () => invalidate(), [invalidate]);
   const pillRef = useRef<HTMLButtonElement>(null);
@@ -424,6 +428,7 @@ export default function SelectionApp() {
     const controller = new AbortController();
     pending.current = controller;
     setOpen(true);
+    setResultLang(config.translate.target);
     setCopied(false);
     setNotesOpen(false);
     setNotes(emptyStream);
@@ -461,14 +466,6 @@ export default function SelectionApp() {
     window.clearTimeout(copiedTimer.current);
     setCopied(true);
     copiedTimer.current = window.setTimeout(() => setCopied(false), 1200);
-  };
-
-  const speak = (txt: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && txt) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(txt);
-      window.speechSynthesis.speak(utter);
-    }
   };
 
   if (!sel || !siteEnabled) return null;
@@ -608,7 +605,7 @@ export default function SelectionApp() {
                           size="sm"
                           variant="subtle"
                           color="gray"
-                          onClick={() => speak(result)}
+                          onClick={() => speak(result, resultLang)}
                           aria-label={m.sel_speak()}
                         >
                           <VolumeIcon width={16} height={16} />

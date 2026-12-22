@@ -1258,3 +1258,41 @@ describe('clicks made by a page script', () => {
     expect(annotate).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('reading aloud', () => {
+  async function readAloud() {
+    const speak = vi.fn((utterance: { onstart: () => void }) => utterance.onstart());
+    const cancel = vi.fn();
+    vi.stubGlobal('speechSynthesis', { speak, cancel });
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(public text: string) {}
+      }
+    );
+    const config = defaultPublicConfig();
+    const store = (target: string) =>
+      storage.setItem(PUBLIC_CONFIG_KEY, { ...config, translate: { ...config.translate, target } });
+    await store('ja');
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    // A later language choice does not change what this result was translated into.
+    await act(() => store('fr'));
+    fireEvent.click(view.getByRole('button', { name: m.sel_speak() }));
+    expect(speak.mock.calls[0][0]).toMatchObject({ text: '译文', lang: 'ja' });
+    expect(cancel).not.toHaveBeenCalled();
+    return { view, cancel };
+  }
+
+  it('uses the language of the result and stops when the card closes', async () => {
+    const { view, cancel } = await readAloud();
+    fireEvent.click(view.getByRole('button', { name: m.common_close() }));
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it('stops when the result is replaced', async () => {
+    const { view, cancel } = await readAloud();
+    fireEvent.click(view.getByRole('button', { name: m.sel_retranslate() }));
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+});
