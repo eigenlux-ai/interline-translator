@@ -198,15 +198,9 @@ export function validateExpertTemplates(expert: PromptExpertConfig): ExpertTempl
   return null;
 }
 
-/**
- * Does the active expert config keep the BATCH pipeline out of the shared
- * per-segment cache? A usable batch template does: it changes batch output
- * without re-keying. A single SYSTEM template does too. A single USER template
- * does not: batch prompts never use it, and the batch server derives its keys
- * without it.
- */
-export function expertDivergesBatchCache(prompt: PromptConfig): boolean {
-  return Boolean(prompt.expert?.single?.system) || isValidBatchSystemTemplate(prompt.expert?.batch?.system);
+/** The prompt settings as seen by a pipeline that applies no expert template. */
+export function withoutExpert({ expert: _expert, ...prompt }: PromptConfig): PromptConfig {
+  return prompt;
 }
 
 /**

@@ -8,7 +8,7 @@
  *
  * Flow per batch:
  *   1. per-item cache lookup (same key derivation as executeTranslate — see
- *      cache-key.singleTranslationKey) → hits emitted now;
+ *      cache-key.pageSegmentKey) → hits emitted now;
  *   2. misses are DEDUPED BY TEXT (list pages repeat their microcopy dozens of
  *      times) and only unique texts are packed into ONE prompt and streamed —
  *      results fan back out to every duplicate;
@@ -27,13 +27,13 @@ import { streamText } from 'ai';
 import type { BatchStreamServerMessage, BatchStreamStart } from '@/data/models';
 import { getConfig } from '@/services/config/storage';
 import { buildBatchPrompt, createBatchParser, decodeNewlineTokens } from '@/services/translation/batch/protocol';
-import { singleTranslationKey } from '@/services/translation/cache/cache-key';
+import { pageSegmentKey } from '@/services/translation/cache/cache-key';
 import { dexieCache } from '@/services/translation/cache/db';
 import { executeTranslate } from '@/services/translation/execute';
 import { notBeforeOf } from '@/services/translation/fresh';
 import { resolveGlossary, withGlossary } from '@/services/translation/glossary';
 import { llmCallOptions, requireApiKey, resolveCallEnv } from '@/services/translation/preflight';
-import { expertDivergesBatchCache, resolvePromptStyle } from '@/services/translation/prompts';
+import { isValidBatchSystemTemplate, resolvePromptStyle } from '@/services/translation/prompts';
 import { createLlmModel } from '@/services/translation/provider/llm';
 import { createThinkStripper } from '@/services/translation/reasoning';
 import { runStreamHandler } from './handler';
@@ -57,7 +57,6 @@ async function mapLimit<T>(arr: T[], limit: number, fn: (x: T, i: number) => Pro
 interface UniqueItem {
   text: string;
   origs: number[];
-  /** '' when the shared cache is bypassed (expert divergence). */
   key: string;
   /** False when this segment's own glossary terms were squeezed out of the
    *  capped batch union — its output must not be cached under a key that
@@ -133,14 +132,6 @@ export async function handleBatchStart(
         return;
       }
 
-      // The per-segment cache is shared with the single path under keys derived
-      // from SINGLE-translation semantics. Under expert divergence (see
-      // expertDivergesBatchCache) the batch path neither reads nor writes it.
-      // Otherwise no expert template reaches the batch prompt, so the keys leave
-      // them out: an entry must never claim a single template that was not used.
-      // The individual FALLBACK runs the real single pipeline, keys included.
-      const shareCache = !expertDivergesBatchCache(config.prompt);
-      const keyConfig = { ...config, prompt: { ...config.prompt, expert: undefined } };
       const notBefore = notBeforeOf(msg.freshSince);
 
       // LLM: per-item cache lookup; hits emitted immediately, misses deduped by
@@ -154,8 +145,7 @@ export async function handleBatchStart(
           // Reserve the group SYNCHRONOUSLY-ish per text: compute the key once.
           const item: UniqueItem = { text, origs: [i], key: '', cacheable: true };
           groups.set(text, item);
-          if (!shareCache) return;
-          item.key = (await singleTranslationKey(text, provider, source, target, keyConfig, msg.context)).key;
+          item.key = await pageSegmentKey(text, provider, source, target, config, msg.context);
           // An empty string in cache is treated as a miss — never serve empty content.
           const hit = await dexieCache.get(item.key, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
           if (hit) {
@@ -175,15 +165,16 @@ export async function handleBatchStart(
 
       const apiKey = requireApiKey(provider);
       // Style/glossary resolve from the same inputs as the per-item keys
-      // (singleTranslationKey resolves internally), so batch prompt and keys
+      // (pageSegmentKey resolves internally), so batch prompt and keys
       // agree — EXCEPT at the glossary injection cap: the batch prompt carries
       // the UNION of every unique text's matches (resolveGlossary over the
       // joined texts, deduped in rule order), and when that union is truncated
       // at the cap, a segment whose own term got squeezed out was translated
-      // WITHOUT an instruction its key claims — mark it uncacheable below.
+      // WITHOUT an instruction its key claims — mark it uncacheable below. (A
+      // batch template carries no glossary, in the prompt or in the key.)
       const style = resolvePromptStyle(config.prompt, msg.context?.domain);
       const glossary = resolveGlossary(config.glossary, msg.context?.domain, uniq.map((u) => u.text).join('\n'));
-      if (shareCache && config.glossary.length > 0) {
+      if (config.glossary.length > 0 && !isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) {
         const unionTerms = new Set(glossary.map((e) => e.source.toLowerCase()));
         for (const u of uniq) {
           const own = resolveGlossary(config.glossary, msg.context?.domain, u.text);
@@ -226,7 +217,7 @@ export async function handleBatchStart(
               done.delete(e.index);
               continue;
             }
-            if (shareCache && u.cacheable) void dexieCache.set(u.key, text).catch(() => {});
+            if (u.cacheable) void dexieCache.set(u.key, text).catch(() => {});
             for (const orig of u.origs) post({ type: 'segDone', requestId, index: orig + 1, text });
           }
         }

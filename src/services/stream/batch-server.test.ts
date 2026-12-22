@@ -9,7 +9,7 @@
  *   - duplicate texts share one upstream marker and fan back out.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BatchStreamStart, Config, ProviderConfig } from '@/data/models';
+import type { BatchStreamStart, Config, PromptExpertConfig, ProviderConfig } from '@/data/models';
 import { singleTranslationKey } from '@/services/translation/cache/cache-key';
 import { dexieCache } from '@/services/translation/cache/db';
 import { makeTestConfig } from '@/test-utils/config';
@@ -282,22 +282,58 @@ describe('handleBatchStart — dedup fan-out', () => {
 });
 
 describe('handleBatchStart — cache/prompt consistency', () => {
-  it('an active expert template BYPASSES the shared cache (no read, no write)', async () => {
-    const cfg = makeConfig();
-    cfg.prompt = { styles: [], siteRules: [], expert: { single: { system: 'MY SYSTEM {target}' } } };
-    getConfigMock.mockResolvedValue(cfg);
-    // Seed a poisoned-looking entry: it must NOT be served under divergence.
-    cacheStore.set('any-key', '旧译文');
+  const withExpert = (expert: PromptExpertConfig, base = makeConfig()): Config => ({
+    ...base,
+    prompt: { styles: [], siteRules: [], expert },
+  });
+  const BATCH_TEMPLATE = 'Keep [[{salt}#N]] markers. Into {target}. MY BATCH';
 
-    scriptStream((salt) => [`[[${salt}#1]]新译文`]);
-    const { port, posted } = makePort();
-    await handleBatchStart(port, startMsg(['hello']), new Map());
+  it('a single system template keeps the page cache, under the template-free key', async () => {
+    getConfigMock.mockResolvedValue(withExpert({ single: { system: 'MY SYSTEM {target}' } }));
+    scriptStream((salt) => [`[[${salt}#1]]译文`]);
+    await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+    const plain = await singleTranslationKey('hello', llmProvider, 'auto', 'zh-CN', makeConfig());
+    expect([...cacheStore.keys()]).toEqual([plain.key]);
 
-    expect(posted.filter((m) => m.type === 'segDone')).toEqual([
-      { type: 'segDone', requestId: 'r1', index: 1, text: '新译文' },
-    ]);
-    expect(cacheStore.size).toBe(1); // only the seed — the streamed result was NOT written
-    expect(dexieCache.get).not.toHaveBeenCalled(); // and nothing was read
+    await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+    expect(streamTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('a batch template caches under a key of its own, whatever the request salt', async () => {
+    getConfigMock.mockResolvedValue(withExpert({ batch: { system: BATCH_TEMPLATE } }));
+    scriptStream((salt) => [`[[${salt}#1]]模板译文`]);
+    await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+    const second = makePort();
+    await handleBatchStart(second.port, startMsg(['hello']), new Map());
+    expect(streamTextMock).toHaveBeenCalledTimes(1);
+    expect(second.posted).toContainEqual({ type: 'segDone', requestId: 'r1', index: 1, text: '模板译文' });
+
+    // Neither an edited template nor no template at all may reuse that entry.
+    for (const config of [withExpert({ batch: { system: `${BATCH_TEMPLATE}, edited` } }), makeConfig()]) {
+      getConfigMock.mockResolvedValue(config);
+      await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+    }
+    expect(streamTextMock).toHaveBeenCalledTimes(3);
+    expect(cacheStore.size).toBe(3);
+  });
+
+  it('a batch template key ignores what the template drops: overview and glossary', async () => {
+    const config = withExpert({ batch: { system: BATCH_TEMPLATE } });
+    config.glossary = [{ id: 'g', name: 'G', enabled: true, entries: [{ source: 'hello', target: '哈喽' }] }];
+    getConfigMock.mockResolvedValue(config);
+    scriptStream((salt) => [`[[${salt}#1]]译文`]);
+    await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+    config.glossary = [];
+    await handleBatchStart(makePort().port, { ...startMsg(['hello']), context: { summary: 'Overview' } }, new Map());
+    expect(streamTextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('an unusable batch template (no marker) shares the ordinary key', async () => {
+    getConfigMock.mockResolvedValue(withExpert({ batch: { system: 'no marker' } }));
+    scriptStream((salt) => [`[[${salt}#1]]译文`]);
+    await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+    const plain = await singleTranslationKey('hello', llmProvider, 'auto', 'zh-CN', makeConfig());
+    expect([...cacheStore.keys()]).toEqual([plain.key]);
   });
 
   it('a user-only single template keeps the page cache, under a key that does not claim the template', async () => {

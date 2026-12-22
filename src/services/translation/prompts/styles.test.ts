@@ -10,7 +10,6 @@ import {
   buildReference,
   buildSummaryPrompt,
   buildTranslatePrompt,
-  expertDivergesBatchCache,
   fillTemplate,
   isLexicalUnit,
   resolvePromptStyle,
@@ -235,20 +234,6 @@ describe('expert templates — independence and placeholder safety', () => {
     expect(single).toContain('the output-format rules above ALWAYS take precedence');
     expect(batch).toContain('the marker and output-format rules above ALWAYS take precedence');
     expect(styleBlock(academic, 'marker and output-format rules')).toContain('marker and output-format rules');
-  });
-
-  it('expertDivergesBatchCache: single.system or a USABLE batch template diverges; user-only or invalid batch does not', () => {
-    expect(expertDivergesBatchCache({ styles: [], siteRules: [] })).toBe(false);
-    expect(expertDivergesBatchCache({ styles: [], siteRules: [], expert: { single: { user: 'X {text}' } } })).toBe(
-      false
-    );
-    expect(expertDivergesBatchCache({ styles: [], siteRules: [], expert: { single: { system: 'S' } } })).toBe(true);
-    expect(expertDivergesBatchCache({ styles: [], siteRules: [], expert: { batch: { system: 'no marker' } } })).toBe(
-      false
-    );
-    expect(
-      expertDivergesBatchCache({ styles: [], siteRules: [], expert: { batch: { system: 'has [[{salt}#N]]' } } })
-    ).toBe(true);
   });
 });
 

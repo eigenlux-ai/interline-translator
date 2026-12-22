@@ -14,8 +14,15 @@
  */
 
 import type { Config, LangCode, ProviderConfig, SourceLang, TranslateContext } from '@/data/models';
+import { buildBatchPrompt } from '../batch/protocol';
 import { resolveGlossary, withGlossary } from '../glossary';
-import { buildTranslatePrompt, resolvePromptStyle, type BuiltPrompt } from '../prompts';
+import {
+  buildTranslatePrompt,
+  isValidBatchSystemTemplate,
+  resolvePromptStyle,
+  withoutExpert,
+  type BuiltPrompt,
+} from '../prompts';
 
 export interface CacheKeyInput {
   /** Text after placeholder preparation (the exact string sent to the engine). */
@@ -106,10 +113,9 @@ export async function computeCacheKey(input: CacheKeyInput): Promise<string> {
 
 /**
  * Key + prompt for ONE text under the SINGLE-translation prompt shape — the
- * shared-cache invariant lives here: `executeTranslate`, the streaming single
- * path AND the batch path (which prompts the model differently but keys each
- * segment as if translated alone) must all derive their per-text key from this
- * one function, or a prompt change silently forks the cache between paths.
+ * shared-cache invariant lives here: `executeTranslate` and the streaming single
+ * path use it directly, and the page batch through `pageSegmentKey`, or a prompt
+ * change silently forks the cache between paths.
  *
  * The PromptStyle AND the on-demand glossary are resolved INTERNALLY (site
  * rules / term-in-text filtering via `context.domain`) so the key and the
@@ -136,4 +142,37 @@ export async function singleTranslationKey(
     userPrompt: built.prompt,
   });
   return { key, built };
+}
+
+/**
+ * Key for one segment of a whole-page batch. It describes what the page
+ * pipeline uses, so the single-translation templates never enter it:
+ *
+ *   - by default a segment is keyed as if translated alone, and shares its entry
+ *     with selections that use no single template;
+ *   - a usable batch template takes the whole system prompt over (no style,
+ *     glossary or overview), so the key is that filled template. The salt changes
+ *     per request and stays a literal placeholder.
+ */
+export async function pageSegmentKey(
+  text: string,
+  provider: ProviderConfig,
+  source: SourceLang,
+  target: LangCode,
+  config: Pick<Config, 'prompt' | 'glossary'>,
+  context?: TranslateContext
+): Promise<string> {
+  if (!isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) {
+    const plain = { ...config, prompt: withoutExpert(config.prompt) };
+    return (await singleTranslationKey(text, provider, source, target, plain, context)).key;
+  }
+  const built = buildBatchPrompt([text], source, target, config.prompt, context, '{salt}');
+  return computeCacheKey({
+    preparedText: text,
+    provider,
+    source,
+    target,
+    systemPrompt: built.system,
+    userPrompt: built.prompt,
+  });
 }
