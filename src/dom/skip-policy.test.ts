@@ -25,10 +25,73 @@ describe('scriptSaysSkip (layer 1, sync)', () => {
     expect(scriptSaysSkip('이것은 한국어 문장입니다', skipPolicy('ko', []))).toBe(true);
   });
 
+  it.each([
+    ['ja', 'The Hiragana character の is one of the most common in the language'],
+    ['ja', 'Order the ラーメン at the counter before you sit down'],
+    ['ko', 'The Hangul syllable 한 appears on the cover of this book'],
+    ['zh-CN', 'The Hiragana character の is one of the most common in the language'],
+  ])('target %s does not skip mostly-English text: "%s"', (target, text) => {
+    expect(scriptSaysSkip(text, skipPolicy(target, []))).toBe(false);
+  });
+
+  it.each([
+    ['ja', 'Visual Studio CodeでTypeScriptを使う'],
+    ['ja', 'GitHub Actions で CI を回す'],
+    ['ja', '東京都知事選挙の結果'],
+    ['ko', 'React Native로 만든 앱'],
+    ['ko', '한국어 문장 속의 の 한 글자'],
+  ])('target %s still skips text that mixes in Latin names: "%s"', (target, text) => {
+    expect(scriptSaysSkip(text, skipPolicy(target, []))).toBe(true);
+  });
+
   it('skipLanguages: target en + skip [zh] → Chinese text is skipped via script', () => {
     const p = skipPolicy('en', ['zh']);
     expect(scriptSaysSkip('这是中文内容应当被跳过', p)).toBe(true);
     expect(scriptSaysSkip('This English line is translated', p)).toBe(false);
+  });
+});
+
+describe('Chinese script', () => {
+  const simplified = '这是一段简体中文的网页内容';
+  const traditional = '這是一段繁體中文的網頁內容';
+
+  it.each([
+    ['zh-CN', simplified, true],
+    ['zh-CN', traditional, false],
+    ['zh-TW', traditional, true],
+    ['zh-TW', simplified, false],
+    ['zh-Hant-HK', traditional, true],
+    ['zh-Hant-HK', simplified, false],
+  ])('target %s, "%s" → skip %s', (target, text, expected) => {
+    expect(scriptSaysSkip(text, skipPolicy(target, []))).toBe(expected);
+  });
+
+  it.each(['zh-CN', 'zh-TW'])('keeps skipping text both scripts share for %s', (target) => {
+    expect(scriptSaysSkip('中文首都台北', skipPolicy(target, []))).toBe(true);
+  });
+
+  it('goes by the majority, so a quoted name does not change the script', () => {
+    expect(scriptSaysSkip('他们在台湾采访了導演', skipPolicy('zh-CN', []))).toBe(true);
+    expect(scriptSaysSkip('他坐着看書，並記錄當時的討論', skipPolicy('zh-TW', []))).toBe(true);
+  });
+
+  it('applies to the skip list as well as the target', () => {
+    expect(scriptSaysSkip(traditional, skipPolicy('en', ['zh-CN']))).toBe(false);
+    expect(scriptSaysSkip(simplified, skipPolicy('en', ['zh-CN']))).toBe(true);
+    expect(scriptSaysSkip(traditional, skipPolicy('zh-CN', ['zh-TW']))).toBe(true);
+  });
+
+  it.each(['zh', 'zh-Hant'])('judges the script from the text when the detector says %s', async (detected) => {
+    (globalThis as unknown as { LanguageDetector: unknown }).LanguageDetector = {
+      availability: async () => 'available',
+      create: async () => ({ detect: async () => [{ detectedLanguage: detected, confidence: 0.99 }] }),
+    };
+    await detectSaysSkip(simplified, skipPolicy('zh-CN', []), win);
+    await tick();
+    expect(await detectSaysSkip(`JavaScript TypeScript ${simplified}`, skipPolicy('zh-CN', []), win)).toBe(true);
+    expect(await detectSaysSkip(`JavaScript TypeScript ${simplified}`, skipPolicy('zh-TW', []), win)).toBe(false);
+    expect(await detectSaysSkip(`JavaScript TypeScript ${traditional}`, skipPolicy('zh-CN', []), win)).toBe(false);
+    expect(await detectSaysSkip(`JavaScript TypeScript ${traditional}`, skipPolicy('zh-TW', []), win)).toBe(true);
   });
 });
 

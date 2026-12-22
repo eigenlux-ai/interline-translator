@@ -158,15 +158,17 @@ function modeRules(mode: DisplayMode, inner: string, body: string): string {
  *     icons and other non-text content keep their size (they are not
  *     translated, so they should stay). Gated on :has(translation) — a source whose
  *     unit was SKIPPED (already target language, unchanged result) has no
- *     gloss and must never be collapsed into nothing.
+ *     gloss and must never be collapsed into nothing. A FAILED unit's gloss
+ *     holds only the error message, so its source stays readable as well.
  * Pure attribute-driven CSS: switching modes re-translates nothing and the
  * byte-exact restore path is untouched.
  */
 function buildDisplayModeCss(): string {
   const gloss = `[${DATA_OMNI.translated}]`;
+  const shown = `${gloss}:not([${DATA_OMNI.state}="error"])`;
   // Collapsing a comment's loose text would also zero the reply editor's
   // inherited font. Keep both texts visible in this shared container.
-  const src = `[${DATA_OMNI.walked}]:has(${gloss}):not(:has(${UNIT_BOUNDARY_SELECTOR}))`;
+  const src = `[${DATA_OMNI.walked}]:has(${shown}):not(:has(${UNIT_BOUNDARY_SELECTOR}))`;
   // The clipped-source fallback puts the translation OUTSIDE the source (afterend
   // sibling) — `:has(descendant translation)` can't see it, so those sources carry an
   // explicit attribute stamped at injection (wrapper.ensureGlossNode) AND the
@@ -175,7 +177,7 @@ function buildDisplayModeCss(): string {
   // retires the unit) and a bare-attribute collapse would then hide content
   // with nothing shown in its place. Gloss gone → collapse off — the failure
   // direction is always "show too much", never "vanish the text".
-  const clippedSrc = `[${DATA_OMNI.walked}][${DATA_OMNI.clipped}]:has(+ ${gloss}):not(:has(${UNIT_BOUNDARY_SELECTOR}))`;
+  const clippedSrc = `[${DATA_OMNI.walked}][${DATA_OMNI.clipped}]:has(+ ${shown}):not(:has(${UNIT_BOUNDARY_SELECTOR}))`;
   const collapse = 'font-size: 0 !important; line-height: 0 !important;';
   return [
     modeRules('original', gloss, 'display: none !important;'),
@@ -294,12 +296,19 @@ export const TRANSLATION_CSS = CSS;
 const installedSheets = new WeakMap<Document | ShadowRoot, CSSStyleSheet | HTMLStyleElement>();
 
 /**
- * Install the translation stylesheet once per root (via adoptedStyleSheets).
+ * Install the translation stylesheet once per root (via adoptedStyleSheets),
+ * and put it back if the page has dropped it.
  * Documents AND host-page shadow roots: styles don't pierce shadow boundaries,
  * so every root that receives gloss nodes needs its own copy.
  */
 export function ensurePresetStyles(target: Document | ShadowRoot = document): void {
-  if (installedSheets.has(target)) return;
+  const installed = installedSheets.get(target);
+  if (installed) {
+    // The page may have assigned a list of its own, dropping ours.
+    if (installed instanceof CSSStyleSheet && !target.adoptedStyleSheets.includes(installed))
+      target.adoptedStyleSheets = [...target.adoptedStyleSheets, installed];
+    return;
+  }
   try {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(CSS);

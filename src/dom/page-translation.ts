@@ -23,7 +23,7 @@ import type { BilingualStyle, DisplayMode, LangCode, SourceLang } from '@/data/m
 import { streamBatchTranslate, type BatchStreamHandle } from '@/services/stream/batch-client';
 import { sweepNewlineTokensForDisplay } from '@/services/translation/batch/nl-token';
 import { getTranslationService } from '@/services/translation/contract';
-import { inSkippedAncestry, isSkippedElement } from './filter';
+import { inSkippedAncestry, isInlineElement, isSkippedElement } from './filter';
 import { restoreInline, splitHtmlByBreaks } from './inject/placeholder';
 import { applyDisplayMode, ensurePresetStyles, removePresetStyles } from './inject/styles';
 import { UnitLayout, unmarkSource } from './inject/unit-layout';
@@ -60,6 +60,8 @@ const MAX_REINJECT = 3;
 const MAX_PAGE_BATCHES = 2;
 /** Attempts older than this don't count — benign periodic re-renders never starve. */
 const REINJECT_DECAY_MS = 5_000;
+/** Longest wait for changing text to settle; changes further apart than this count as separate edits. */
+const MAX_SETTLE_MS = 15_000;
 
 /**
  * Caps on the re-injection HTML cache (`lastHtmlById`: one final rendered translation
@@ -151,6 +153,9 @@ export class PageTranslator {
   private readonly layouts = new Map<string, UnitLayout>();
   private readonly pending = new Map<string, TranslationUnit>();
   private readonly nearby = new Set<string>();
+  /** The element observed for each waiting unit (see boxFor), and the units behind each one. */
+  private readonly boxes = new Map<string, Element>();
+  private readonly boxUnits = new Map<Element, Set<TranslationUnit>>();
   private readonly dispatching = new Set<string>();
   private processingBatches = 0;
   private epoch = 0;
@@ -164,6 +169,8 @@ export class PageTranslator {
   private rafQueued = false;
   /** unitId → final segDone text awaiting one anchored fill pass per frame. */
   private readonly fillQueue = new Map<string, { unit: TranslationUnit; text: string }>();
+  /** Elements already given the late retry — see bumpReinject. */
+  private readonly retriedLate = new WeakSet<Element>();
   /** Final rendered HTML per unit — the zero-network source for SPA re-injection.
    *  Insertion order doubles as LRU order (touch = delete + re-set); bounded by
    *  the entry/char caps via cacheHtml (see MAX_CACHED_HTML_*). */
@@ -173,6 +180,8 @@ export class PageTranslator {
   /** Re-injection attempts per SOURCE ELEMENT (WeakMap: element identity survives
    *  the pending-path re-walk that mints a fresh unit id; GC owns the cleanup). */
   private readonly reinjectCount = new WeakMap<Element, { n: number; ts: number }>();
+  /** How each source element's text has been changing — see settleTime. */
+  private readonly textChanges = new WeakMap<Element, { text: string; at: number; run: number; wait: number }>();
   /** Glosses WE removed on purpose (the unchanged-drop) — not host evictions. */
   private readonly selfRemovedGloss = new WeakSet<Element>();
   private fillRafQueued = false;
@@ -272,8 +281,10 @@ export class PageTranslator {
   private fetchPageSummary(): void {
     this.contextTitle = this.root.ownerDocument.title.trim().slice(0, 200);
     this.pageContext = null;
+    // An in-page anchor stays on the same view; only a hash route (#/, #!) is another page.
+    const url = this.root.ownerDocument.location?.href.replace(/#(?![/!]).*$/, '');
     this.contextScope = this.opts.pageContext
-      ? JSON.stringify([this.root.ownerDocument.location?.href, this.contextTitle, this.opts.source, this.opts.target])
+      ? JSON.stringify([url, this.contextTitle, this.opts.source, this.opts.target])
       : null;
   }
 
@@ -356,6 +367,8 @@ export class PageTranslator {
     this.clearHtmlCache();
     this.pending.clear();
     this.nearby.clear();
+    this.boxes.clear();
+    this.boxUnits.clear();
     this.dispatching.clear();
     this.processingBatches = 0;
     this.flushTimer = null;
@@ -450,14 +463,35 @@ export class PageTranslator {
         if (repair) this.repairMissingGlosses(root);
       } else if (next.value) found.push(next.value);
     } while (performance.now() < deadline);
-    for (const unit of found) {
+    const boxes = found.map((unit) => this.boxFor(unit.element));
+    for (const [i, unit] of found.entries()) {
       if (!unit.element.isConnected || unit.element.hasAttribute(DATA_OMNI.walked)) continue;
+      // Parts of this block were units of their own while it had another shape.
+      // The walk read their marks and glosses as content: drop them, read again.
+      const parts = this.unitsWithin(unit.element);
+      if (parts.length) {
+        for (const part of parts) {
+          const id = part.getAttribute(DATA_OMNI.walkId);
+          if (id && this.unitsById.get(id)?.element === part) this.retireUnit(id);
+          unmarkSource(part);
+        }
+        this.scanQueue.add(unit.element);
+        continue;
+      }
       unit.element.setAttribute(DATA_OMNI.walked, '');
       unit.element.setAttribute(DATA_OMNI.walkId, unit.id);
       this.unitsById.set(unit.id, unit);
-      this.io.observe(unit.element);
+      this.watch(unit, boxes[i]);
     }
     if (this.scanCursor || this.scanQueue.size) this.scanTimer = setTimeout(() => this.flushScans(), 0);
+  }
+
+  /** Walked elements that belong to `block`'s own text; a form inside it keeps its separate units. */
+  private unitsWithin(block: Element): Element[] {
+    return [...block.querySelectorAll(`[${DATA_OMNI.walked}]`)].filter((el) => {
+      const boundary = el.closest(UNIT_BOUNDARY_SELECTOR);
+      return !boundary || boundary === block || !block.contains(boundary);
+    });
   }
 
   /**
@@ -559,7 +593,7 @@ export class PageTranslator {
     // The source may have changed since this HTML was rendered (e.g. virtual-list
     // recycling, in-place text update) — verify text equality before refilling.
     if (visibleText(unit.element).replace(/\s+/g, ' ').trim() !== unit.text) return false;
-    if (!this.bumpReinject(unit.element)) return false;
+    if (!this.bumpReinject(unit)) return false;
     if (existing) {
       // OUR removal — without the marker the observer reads it as a host
       // eviction and re-heals what we just re-placed, a self-feeding loop
@@ -578,13 +612,24 @@ export class PageTranslator {
    * reset every cycle, letting a hostile host drive an unbounded re-translate
    * loop). Attempts DECAY: a host that re-renders benignly every few seconds
    * must not exhaust a lifetime budget — only a rapid delete loop (faster than
-   * REINJECT_DECAY_MS per round) accumulates to the cap and concedes.
+   * REINJECT_DECAY_MS per round) accumulates to the cap and concedes. A page
+   * that was only busy starting up gets one more try once the attempts decay;
+   * one per element, so a hostile host still wins.
    */
-  private bumpReinject(el: Element): boolean {
+  private bumpReinject(unit: TranslationUnit): boolean {
+    const el = unit.element;
     const now = Date.now();
     const prev = this.reinjectCount.get(el);
     const attempts = prev && now - prev.ts < REINJECT_DECAY_MS ? prev.n + 1 : 1;
-    if (attempts > MAX_REINJECT) return false;
+    if (attempts > MAX_REINJECT) {
+      if (!this.retriedLate.has(el)) {
+        this.retriedLate.add(el);
+        setTimeout(() => {
+          if (this.unitsById.get(unit.id) === unit) this.reinjectEvicted(new Set([unit.id]));
+        }, REINJECT_DECAY_MS);
+      }
+      return false;
+    }
     this.reinjectCount.set(el, { n: attempts, ts: now });
     return true;
   }
@@ -644,25 +689,74 @@ export class PageTranslator {
     }, PRUNE_DEBOUNCE_MS);
   }
 
+  /**
+   * The element whose visibility stands for `el`'s: normally itself. A
+   * `display: contents` element has no box and would never be reported, so use
+   * a child that shows part of its text, else the closest ancestor with a box.
+   */
+  private boxFor(el: Element): Element {
+    const win = el.ownerDocument.defaultView;
+    const boxless = (node: Element) => win?.getComputedStyle(node).display === 'contents';
+    if (!boxless(el)) return el;
+    for (const child of el.children) {
+      if (child.hasAttribute(DATA_OMNI.translated) || boxless(child) || isHidden(child)) continue;
+      if (visibleText(child).trim()) return child;
+    }
+    let cur: Element = el;
+    while (boxless(cur)) {
+      const tree = cur.getRootNode();
+      const parent = cur.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
+      if (!parent) break;
+      cur = parent;
+    }
+    return cur;
+  }
+
+  private watch(unit: TranslationUnit, box: Element): void {
+    if (this.boxes.get(unit.id) === box) return;
+    this.unwatch(unit);
+    this.boxes.set(unit.id, box);
+    const units = this.boxUnits.get(box);
+    if (units) {
+      // Observing a target again reports nothing; the new unit needs a fresh report.
+      units.add(unit);
+      this.io?.unobserve(box);
+    } else this.boxUnits.set(box, new Set([unit]));
+    this.io?.observe(box);
+  }
+
+  private unwatch(unit: TranslationUnit): void {
+    const box = this.boxes.get(unit.id);
+    if (!box) return;
+    this.boxes.delete(unit.id);
+    const units = this.boxUnits.get(box);
+    units?.delete(unit);
+    if (units?.size) return;
+    this.boxUnits.delete(box);
+    this.io?.unobserve(box);
+  }
+
   private onIntersect(entries: IntersectionObserverEntry[]): void {
     if (!this.active) return;
     for (const entry of entries) {
-      const el = entry.target as Element;
-      const id = el.getAttribute(DATA_OMNI.walkId);
-      const unit = id ? this.unitsById.get(id) : undefined;
-      if (!unit || unit.element !== el) continue;
-      if (entry.isIntersecting) {
-        this.nearby.add(unit.id);
-        this.enqueue(unit);
-      } else {
-        this.nearby.delete(unit.id);
-        this.pending.delete(unit.id);
+      // Copied, because enqueue() stops watching a unit it skips.
+      for (const unit of [...(this.boxUnits.get(entry.target) ?? [])]) {
+        if (entry.isIntersecting) {
+          this.nearby.add(unit.id);
+          this.enqueue(unit);
+        } else {
+          this.nearby.delete(unit.id);
+          this.pending.delete(unit.id);
+        }
       }
     }
   }
 
   private onMutations(muts: MutationRecord[]): void {
     if (!this.active) return; // queued records can still arrive after disconnect — ignore
+    // Assigning adoptedStyleSheets raises no event; a page that does it usually changes its DOM too.
+    ensurePresetStyles(this.root.ownerDocument);
+    this.shadowRoots.forEach((shadow) => ensurePresetStyles(shadow));
     const orphanIds = new Set<string>();
     const evictedIds = new Set<string>();
     let sawRemovals = false;
@@ -726,6 +820,8 @@ export class PageTranslator {
         const holder = targetEl?.closest(`[${DATA_OMNI.walked}]`);
         const holderId = holder?.getAttribute(DATA_OMNI.walkId);
         if (holder && holderId && this.unitsById.has(holderId)) this.scheduleRetranslate(holder);
+        // Streamed prose arrives as inline pieces: collect them, then read their block once.
+        else if (isInlineElement(el)) this.scheduleRescan(el);
         else this.scan(el);
       }
       for (const node of Array.from(m.removedNodes)) {
@@ -791,7 +887,7 @@ export class PageTranslator {
         if (visibleText(unit.element).replace(/\s+/g, ' ').trim() !== unit.text) continue;
         if (this.lastHtmlById.has(id)) {
           this.refillFromCache(id, unit);
-        } else if (this.bumpReinject(unit.element)) {
+        } else if (this.bumpReinject(unit)) {
           // No cached HTML to fall back on — evicted while still
           // streaming/pending, or dropped by the re-injection cache's LRU cap:
           // retire the unit and let the normal pipeline redo it (the request
@@ -822,7 +918,7 @@ export class PageTranslator {
     // intersection recomputation for content that no longer exists.
     const unit = this.unitsById.get(id);
     if (unit) {
-      this.io?.unobserve(unit.element);
+      this.unwatch(unit);
       this.releaseLayout(unit);
     }
     this.unitsById.delete(id);
@@ -917,6 +1013,13 @@ export class PageTranslator {
   /** Pending detached-unit sweep (schedulePruneDetached) — at most one per window. */
   private pruneTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** The block whose text `el` is part of: inline content is never a unit apart from its neighbours. */
+  private nearestBlock(el: Element): Element {
+    let cur = el;
+    while (cur !== this.root && cur.parentElement && isInlineElement(cur)) cur = cur.parentElement;
+    return cur;
+  }
+
   private scheduleRescan(el: Element): void {
     this.rescanQueue.add(el);
     this.scheduleDynamicFlush();
@@ -932,7 +1035,9 @@ export class PageTranslator {
     this.dynamicTimer = setTimeout(() => {
       this.dynamicTimer = null;
       if (!this.active) return;
-      const rescan = [...this.rescanQueue];
+      const rescan = [
+        ...new Set([...this.rescanQueue].filter((el) => el.isConnected).map((el) => this.nearestBlock(el))),
+      ];
       // Query only changed subtrees, once per debounce window. Shadow CSS is
       // scoped separately, but host styles (including custom properties) inherit
       // across the boundary, so include adopted roots below the changed host.
@@ -977,6 +1082,8 @@ export class PageTranslator {
         if (!id) return false;
         const tracked = this.unitsById.get(id);
         if (!tracked || this.shouldRetireUnit(el, tracked)) return true;
+        // The observed box may have been replaced, or lost to display: contents.
+        if (this.boxes.has(id)) this.watch(tracked, this.boxFor(el));
         // Revealing or replacing a form leaves the surrounding prose unchanged.
         for (const form of independentForms(el)) this.scan(form);
         const layout = this.layouts.get(id);
@@ -1011,10 +1118,9 @@ export class PageTranslator {
       rescan.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
       let outermost: Element | null = null;
       for (const el of rescan) {
-        if (!el.isConnected) continue;
         if (outermost?.contains(el)) continue;
         outermost = el;
-        this.scan(el);
+        if (!inSkippedAncestry(el, this.root)) this.scan(el);
       }
     }, 150);
   }
@@ -1105,12 +1211,42 @@ export class PageTranslator {
     this.shadowRoots.forEach((shadow) => shadow.querySelectorAll(`[${DATA_OMNI.translated}]`).forEach(cb));
   }
 
+  /**
+   * How much longer a unit's text must stay unchanged before it is worth a
+   * request. A first edit waits for nothing. In a run of edits the wait follows
+   * their pace (twice the last gap), so a clock never settles while a finished
+   * stream does so quickly; the cap doubles per edit, so two quick edits are
+   * not mistaken for a clock.
+   */
+  private settleTime({ element, text }: TranslationUnit): number {
+    const last = this.textChanges.get(element);
+    const at = Date.now();
+    if (last?.text === text) return last.at + last.wait - at;
+    if (!last) {
+      this.textChanges.set(element, { text, at: -Infinity, run: 0, wait: 0 });
+      return 0;
+    }
+    const gap = at - last.at;
+    const run = gap < MAX_SETTLE_MS ? last.run + 1 : 0;
+    const wait = run ? Math.min(Math.max(gap * 2, last.wait / 2), 500 * 2 ** run, MAX_SETTLE_MS) : 0;
+    this.textChanges.set(element, { text, at, run, wait });
+    return wait;
+  }
+
   private enqueue(unit: TranslationUnit): void {
     if (this.dispatching.has(unit.id) || this.pending.has(unit.id)) return;
     // Script skips need neither a request nor further intersection updates.
     if (scriptSaysSkip(unit.text, this.policy)) {
-      this.io?.unobserve(unit.element);
+      this.unwatch(unit);
       this.nearby.delete(unit.id);
+      return;
+    }
+    const settling = this.settleTime(unit);
+    if (settling > 0) {
+      // Changed text is retired with its unit, so a unit still tracked by then holds the latest text.
+      setTimeout(() => {
+        if (this.unitsById.get(unit.id) === unit && this.nearby.has(unit.id)) this.enqueue(unit);
+      }, settling);
       return;
     }
     this.pending.set(unit.id, unit);
@@ -1168,7 +1304,7 @@ export class PageTranslator {
   private orderByViewport(batch: TranslationUnit[]): TranslationUnit[] {
     if (batch.length < 2) return batch;
     return batch
-      .map((unit) => ({ unit, d: this.viewportDistance(unit.element) }))
+      .map((unit) => ({ unit, d: this.viewportDistance(this.boxes.get(unit.id) ?? unit.element) }))
       .sort((a, b) => a.d - b.d)
       .map((e) => e.unit);
   }
@@ -1197,14 +1333,14 @@ export class PageTranslator {
     const survivors = batch.filter((unit, i) => {
       if (this.unitsById.get(unit.id) !== unit || !unit.element.isConnected) return false;
       if (skips[i]) {
-        this.io?.unobserve(unit.element);
+        this.unwatch(unit);
         this.nearby.delete(unit.id);
         return false;
       }
       // Detection is asynchronous: the source may have scrolled out, been
       // replaced, or disappeared since this batch reserved a page slot.
       if (!this.nearby.has(unit.id)) return false;
-      this.io?.unobserve(unit.element);
+      this.unwatch(unit);
       this.nearby.delete(unit.id);
       return true;
     });

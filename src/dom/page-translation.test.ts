@@ -423,6 +423,35 @@ describe('PageTranslator', () => {
     pt.stop();
   });
 
+  it.each([
+    ['#section-two', 1],
+    ['#/settings', 2],
+    ['#!/settings', 2],
+  ])('Whole-page context on: moving to %s leaves %i overview(s) requested', async (hash, overviews) => {
+    summarizePage.mockResolvedValue('Overview');
+    document.body.innerHTML = `<p>${'Reference manual text '.repeat(50)}</p>`;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    const url = location.href;
+    try {
+      pt.start();
+      await waitForDone(1);
+      location.hash = hash;
+      window.dispatchEvent(new Event('hashchange'));
+      await tick(400); // past the settle delay after a navigation
+      document.body.insertAdjacentHTML('beforeend', '<p>Paragraph added after the jump</p>');
+      await waitForDone(2);
+      expect(summarizePage).toHaveBeenCalledTimes(overviews);
+    } finally {
+      pt.stop();
+      history.replaceState(null, '', url);
+    }
+  });
+
   it('Whole-page context on: a view with nothing to translate never sends its text', async () => {
     // An editor frame: every block is editable, so no unit is ever translated.
     document.body.innerHTML = `<div contenteditable="true"><p>${'Private draft text '.repeat(50)}</p></div>`;
@@ -1594,6 +1623,25 @@ describe('PageTranslator — dynamic entries respect skip-context ancestors (fin
   });
 });
 
+it('puts its stylesheet back after the page replaces the adopted ones', async () => {
+  document.body.innerHTML = '<div></div>';
+  const shadow = document.querySelector('div')!.attachShadow({ mode: 'open' });
+  shadow.innerHTML = '<p>Shadow text</p>';
+  const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+  pt.start();
+  await waitForDone(1, shadow);
+  const own = new CSSStyleSheet();
+  for (const root of [document, shadow]) {
+    expect(root.adoptedStyleSheets).toHaveLength(1);
+    root.adoptedStyleSheets = [own];
+  }
+  document.body.append(document.createElement('hr'));
+  await waitFor(() => shadow.adoptedStyleSheets.length === 2);
+  for (const root of [document, shadow]) expect(root.adoptedStyleSheets).toHaveLength(2);
+  pt.stop();
+  for (const root of [document, shadow]) expect(root.adoptedStyleSheets).toEqual([own]);
+});
+
 describe('three-state view lifecycle', () => {
   it('start stamps the configured mode, setDisplayMode flips it live without re-translating, stop clears it', async () => {
     document.body.innerHTML = '<p>Hello world</p>';
@@ -1679,6 +1727,33 @@ describe('SPA re-injection protection', () => {
     await tick(300); // NEGATIVE assertion — a fixed wait is the point (covers the 150ms rescan debounce)
     expect(document.querySelector(`[${DATA_OMNI.translated}]`)).toBeNull();
     pt.stop();
+  });
+
+  it('tries once more after the rounds run out, then leaves the host alone', async () => {
+    vi.useFakeTimers();
+    try {
+      document.body.innerHTML = '<p>Hello world</p>';
+      new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+      await vi.advanceTimersByTimeAsync(300);
+      const evictAll = async () => {
+        let rounds = 0;
+        for (; doneGloss(); rounds++) {
+          doneGloss()!.remove();
+          await vi.advanceTimersByTimeAsync(300);
+        }
+        return rounds;
+      };
+      expect(await evictAll()).toBe(4); // three heals, then the one that sticks
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(doneGloss()?.textContent).toBe('[t]Hello world');
+      await evictAll();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(doneGloss()).toBeNull();
+      expect(translateBatch).toHaveBeenCalledOnce();
+    } finally {
+      for (const pt of liveTranslators) pt.stop();
+      vi.useRealTimers();
+    }
   });
 
   it('the unchanged-drop is OUR removal — never resurrected, never re-translated', async () => {
@@ -2594,6 +2669,90 @@ describe('Paragraph interleaving — no carving into interactive elements (v2.1 
   });
 });
 
+describe('units without a box of their own (display: contents)', () => {
+  // The browser never reports a boxless target, and stays silent when a target is observed twice.
+  class BoxIO extends ControlledIO {
+    override observe(el: Element) {
+      if (this.observed.has(el)) return;
+      super.observe(el);
+      if ((el as HTMLElement).style.display !== 'contents') this.emit([el], true);
+    }
+  }
+  const items = () => translateBatch.mock.calls.flatMap(([r]) => (r as { items: string[] }).items);
+  const start = (markup: string) => {
+    globalThis.IntersectionObserver = BoxIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = markup;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    return pt;
+  };
+  const contents = (inner: string) => `<div style="display:contents">${inner}</div>`;
+
+  it('translates bare text through the box around it, shared by its neighbours', async () => {
+    start(`<section>${contents('First cell')}${contents('Second cell')}</section>`);
+    await waitForDone(2);
+    // A third one joins while the box has no other unit waiting.
+    document.querySelector('section')!.insertAdjacentHTML('beforeend', contents('Third cell'));
+    await waitForDone(3);
+    expect(items().sort()).toEqual(['First cell', 'Second cell', 'Third cell']);
+    expect(ControlledIO.instance.observed.size).toBe(0);
+  });
+
+  it('notices a unit joining a box that is already observed', async () => {
+    let release!: () => void;
+    const detect = vi
+      .spyOn(skipPolicyModule, 'detectSaysSkip')
+      .mockImplementationOnce(() => new Promise((resolve) => (release = () => resolve(false))));
+    try {
+      start(`<section>${contents('First cell')}</section>`);
+      await waitFor(() => !!release);
+      document.querySelector('section')!.insertAdjacentHTML('beforeend', contents('Second cell'));
+      await waitForDone(1);
+      release();
+      await waitForDone(2);
+      expect(items()).toEqual(['Second cell', 'First cell']);
+    } finally {
+      detect.mockRestore();
+    }
+  });
+
+  it('prefers the box of its own content, and follows a replacement', async () => {
+    globalThis.IntersectionObserver = ControlledIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = `<section>${contents('<span>Cell text</span>')}</section>`;
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    const io = () => ControlledIO.instance;
+    await waitFor(() => io()?.observed.size === 1);
+    expect([...io().observed]).toEqual([document.querySelector('span')]);
+    document.querySelector('span')!.outerHTML = '<span>Cell text</span>';
+    await waitFor(() => io().observed.has(document.querySelector('span')!));
+    expect([...io().observed]).toEqual([document.querySelector('span')]);
+    io().emit([document.querySelector('span')!], true);
+    await waitForDone(1);
+  });
+
+  it('keeps a shared box observed until its last unit goes, and drops everything on stop', async () => {
+    globalThis.IntersectionObserver = ControlledIO as unknown as typeof IntersectionObserver;
+    document.body.innerHTML = `<section>${contents('First cell')}${contents('Second cell')}</section>`;
+    const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+    pt.start();
+    const section = document.querySelector('section')!;
+    await waitFor(() => document.querySelectorAll(`[${DATA_OMNI.walked}]`).length === 2);
+    const observed = ControlledIO.instance.observed;
+    expect([...observed]).toEqual([section]);
+    section.firstElementChild!.remove();
+    await tick();
+    expect([...observed]).toEqual([section]);
+    section.firstElementChild!.remove();
+    await tick();
+    expect(observed.size).toBe(0);
+    section.innerHTML = contents('Third cell');
+    await waitFor(() => observed.size === 1);
+    pt.stop();
+    const maps = pt as unknown as { boxes: Map<unknown, unknown>; boxUnits: Map<unknown, unknown> };
+    expect([maps.boxes.size, maps.boxUnits.size]).toEqual([0, 0]);
+  });
+});
+
 it('refreshes the translation when an inline source element is removed', async () => {
   document.body.innerHTML = '<p>This is a sentence with <strong>important extra words</strong> at the end.</p>';
   const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
@@ -2630,6 +2789,91 @@ it('retranslates the enclosing paragraph when inline content is added without cr
   }
 });
 
+describe('inline content streamed into a block', () => {
+  const glosses = () => [...document.querySelectorAll(`[${DATA_OMNI.translated}]`)];
+  const items = () => translateBatch.mock.calls.flatMap(([r]) => (r as { items: string[] }).items);
+  const start = async (markup: string) => {
+    document.body.innerHTML = markup;
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await tick();
+  };
+  const settled = (text: string) => waitFor(() => glosses().some((g) => g.textContent === `[t]${text}`));
+
+  it.each([
+    ['spans', (word: string) => Object.assign(document.createElement('span'), { textContent: word })],
+    [
+      'spans filled after insertion',
+      (word: string) => {
+        const span = document.createElement('span');
+        setTimeout(() => (span.textContent = word), 5);
+        return span;
+      },
+    ],
+  ])('gives one translation of the whole paragraph (%s)', async (_, make) => {
+    await start('<p></p>');
+    const p = document.querySelector('p')!;
+    for (const word of ['The quick ', 'brown fox ', 'jumps over']) {
+      p.append(make(word));
+      await tick(200);
+    }
+    await settled('The quick brown fox jumps over');
+    expect(glosses().map((g) => g.textContent)).toEqual(['[t]The quick brown fox jumps over']);
+    expect(glosses()[0].parentElement).toBe(p);
+    // Every request reads the source from its start, without earlier translations.
+    for (const item of items())
+      expect(item.replace(/{{\d+}}/g, '').trim()).toMatch(/^The quick( brown fox( jumps over)?)?$/);
+    expect(document.querySelectorAll(`[${DATA_OMNI.walked}]`)).toHaveLength(1);
+  });
+
+  it('uses the block above nested inline elements', async () => {
+    await start('<p><b><i></i></b></p>');
+    document.querySelector('i')!.append('Nested words');
+    await settled('Nested words');
+    expect(document.querySelector('p')!.hasAttribute(DATA_OMNI.walked)).toBe(true);
+    expect(glosses()).toHaveLength(1);
+  });
+
+  it('retires the units inside a container that becomes one block', async () => {
+    await start('<div><span>Loose label</span><section>Block part</section></div>');
+    await waitForDone(2);
+    document.querySelector('section')!.remove();
+    await waitFor(() => document.querySelector('div')!.hasAttribute(DATA_OMNI.walked));
+    await waitForDone(1);
+    expect(glosses().map((g) => g.textContent)).toEqual(['[t]Loose label']);
+    expect(document.querySelector('span')!.hasAttribute(DATA_OMNI.walked)).toBe(false);
+  });
+
+  it('keeps a form inside the block as its own unit', async () => {
+    await start('<div><form><p>Form question</p></form></div>');
+    await waitForDone(1);
+    const question = document.querySelector('form p')!;
+    const id = question.getAttribute(DATA_OMNI.walkId);
+    document.querySelector('div')!.prepend('Loose introduction');
+    await waitForDone(2);
+    expect(question.getAttribute(DATA_OMNI.walkId)).toBe(id);
+    expect(items()).toEqual(['Form question', 'Loose introduction']);
+  });
+
+  it('adds block children without revisiting their siblings', async () => {
+    await start('<div><p>First paragraph</p></div>');
+    await waitForDone(1);
+    const first = glosses()[0];
+    document.querySelector('div')!.insertAdjacentHTML('beforeend', '<p>Second paragraph</p>');
+    await waitForDone(2);
+    expect(glosses()[0]).toBe(first);
+    expect(items()).toEqual(['First paragraph', 'Second paragraph']);
+  });
+
+  it('leaves added inline content alone when its block opts out before the scan', async () => {
+    await start('<section><p></p></section>');
+    document.querySelector('p')!.innerHTML = '<span>Private words</span>';
+    await tick(20);
+    document.querySelector('section')!.setAttribute('translate', 'no');
+    await tick(400);
+    expect(items()).toEqual([]);
+  });
+});
+
 it('yields discovery between slices and cancels unfinished scanning on stop', async () => {
   vi.useFakeTimers();
   let time = 0;
@@ -2655,6 +2899,70 @@ it('yields discovery between slices and cancels unfinished scanning on stop', as
     clock.mockRestore();
     vi.useRealTimers();
   }
+});
+
+describe('text that keeps changing', () => {
+  const items = () => translateBatch.mock.calls.flatMap(([r]) => (r as { items: string[] }).items);
+  const gloss = () => document.querySelector(`[${DATA_OMNI.translated}]`);
+  const write = (text: string) => ((document.querySelector('p')!.firstChild as Text).data = text);
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<p>Updated at first</p>';
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(gloss()?.textContent).toBe('[t]Updated at first');
+  });
+  afterEach(() => {
+    for (const pt of liveTranslators) pt.stop();
+    vi.useRealTimers();
+  });
+
+  it('retranslates a single edit, and later separate edits, without a wait', async () => {
+    for (const text of ['Edited once', 'Edited a minute later']) {
+      write(text);
+      await vi.advanceTimersByTimeAsync(300);
+      expect(gloss()?.textContent).toBe(`[t]${text}`);
+      await vi.advanceTimersByTimeAsync(60_000);
+    }
+    expect(items()).toHaveLength(3);
+  });
+
+  it.each([200, 1000, 5000])('stops requesting every value of text changing each %i ms', async (interval) => {
+    for (let n = 1; n <= 40; n++) {
+      write(`Updated ${n} units ago`);
+      await vi.advanceTimersByTimeAsync(interval);
+      // Whatever is shown describes the text beside it.
+      if (gloss()) expect(gloss()!.textContent).toBe(`[t]Updated ${n} units ago`);
+    }
+    expect(items().length).toBeLessThanOrEqual(7);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(gloss()?.textContent).toBe('[t]Updated 40 units ago');
+    expect(items().at(-1)).toBe('Updated 40 units ago');
+  });
+
+  it('translates a finished stream soon after its last piece', async () => {
+    for (let n = 1; n <= 40; n++) {
+      write(`Streamed answer ${'word '.repeat(n)}`);
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(gloss()?.textContent?.trim()).toBe(`[t]Streamed answer ${'word '.repeat(40)}`.trim());
+    expect(items().length).toBeLessThanOrEqual(4);
+  });
+
+  it('does not hold back other elements, or translate after stop', async () => {
+    for (let n = 1; n <= 5; n++) {
+      write(`Tick number ${n}`);
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    document.body.insertAdjacentHTML('beforeend', '<h2>Fresh heading</h2>');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(items()).toContain('Fresh heading');
+    const before = items().length;
+    for (const pt of liveTranslators) pt.stop();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(items()).toHaveLength(before);
+  });
 });
 
 it('reopening with page context preserves both pre-summary and post-summary batches', async () => {
