@@ -205,10 +205,34 @@ describe.each(paths)('$name: idle ceiling on a reasoning stream', ({ start, tota
     expect(run.error).toMatch(/stopped responding/);
   });
 
-  it('trips 60 s after the last reasoning part and hands nothing on', async () => {
+  it('waits minutes for an endpoint that answered and then thinks silently', async () => {
+    upstream((marker) => [
+      [SECOND, { type: 'response-metadata', id: 'response' }],
+      [150 * SECOND, ...text(`${marker}你好`), finish],
+    ]);
+    const run = await begin(start);
+    await vi.advanceTimersByTimeAsync(152 * SECOND);
+    expect(run.error).toBeUndefined();
+    expect(new Set(run.output)).toEqual(new Set(['你好']));
+  });
+
+  it('trips after 60 s of silence in the middle of the text', async () => {
+    upstream((marker) => [
+      [SECOND, { type: 'text-start', id: 't' }, { type: 'text-delta', id: 't', delta: `${marker}一半` }],
+    ]);
+    const run = await begin(start);
+    await vi.advanceTimersByTimeAsync(60 * SECOND);
+    expect(run.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(2 * SECOND);
+    expect(run.error).toMatch(/stopped responding/);
+    expect(mocks.cache.size).toBe(0);
+  });
+
+  it('gives up on silent thinking after five minutes or the total cap, and hands nothing on', async () => {
     upstream((marker) => reason(marker, 30));
     const run = await begin(start);
-    await vi.advanceTimersByTimeAsync(89 * SECOND);
+    const limit = Math.min(330 * SECOND, totalMs);
+    await vi.advanceTimersByTimeAsync(limit - SECOND);
     expect(run.settled).toBe(false);
     await vi.advanceTimersByTimeAsync(2 * SECOND);
     expect(run.error).toMatch(/stopped responding/);

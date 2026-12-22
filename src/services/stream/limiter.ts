@@ -15,8 +15,15 @@ import { sharedAdmission, type AdmissionMeta } from '@/services/translation/admi
  * wall-clock cap punished exactly the wrong one. The absolute cap survives
  * only as a backstop against a stream that dribbles forever, set far beyond
  * any real completion.
+ *
+ * Silence means different things. Before the first event, or in the middle of
+ * the text, it is a stuck endpoint. After the model has answered but before it
+ * writes text, it may be thinking without showing it (OpenAI sends nothing
+ * between opening the response and the text), so that phase gets minutes.
+ * Providers' keep-alive pings never reach the stream and extend neither.
  */
 const STREAM_IDLE_MS = 60_000;
+const STREAM_THINKING_MS = 300_000;
 const STREAM_TOTAL_MS = 900_000;
 
 export interface Watchdog {
@@ -24,8 +31,8 @@ export interface Watchdog {
   signal: AbortSignal;
   /** True when a TIMEOUT fired (as opposed to the caller aborting). */
   timedOut(): boolean;
-  /** Progress: restart the silence clock. `textDeltas` calls it for every upstream part. */
-  beat(): void;
+  /** Progress: restart the silence clock, for the idle ceiling or for `silenceMs`. `textDeltas` calls it for every upstream part. */
+  beat(silenceMs?: number): void;
   /** Release the timers. Call in a finally — an armed timer keeps the SW alive. */
   done(): void;
 }
@@ -59,10 +66,10 @@ export function makeWatchdog(
   return {
     signal: AbortSignal.any([signal, ac.signal]),
     timedOut: () => fired,
-    beat: () => {
+    beat: (silenceMs = idleMs) => {
       if (fired) return;
       clearTimeout(idle);
-      idle = setTimeout(trip, idleMs);
+      idle = setTimeout(trip, silenceMs);
     },
     done: clear,
   };
@@ -72,7 +79,8 @@ export function makeWatchdog(
  * The text deltas of a `streamText` result's `fullStream`, beating the watchdog
  * on every part the upstream causes. `textStream` cannot feed the watchdog: it
  * drops reasoning parts, so a model that thinks for minutes looks silent.
- * Reasoning only beats; it is never yielded.
+ * Reasoning only beats; it is never yielded. Any part but text leaves the model
+ * free to think silently next.
  *
  * `start` is the one part ai-sdk emits before the provider answers, so it is
  * not progress. Errors and aborts behave as on `textStream`: an error reaches
@@ -83,7 +91,8 @@ export async function* textDeltas(
   watchdog: Pick<Watchdog, 'beat'>
 ): AsyncGenerator<string, void, undefined> {
   for await (const part of fullStream) {
-    if (part.type !== 'start') watchdog.beat();
+    if (part.type.startsWith('text-')) watchdog.beat();
+    else if (part.type !== 'start') watchdog.beat(STREAM_THINKING_MS);
     if (part.type === 'text-delta') yield part.text;
   }
 }
