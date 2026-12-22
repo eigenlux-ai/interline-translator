@@ -29,16 +29,20 @@ const SPINNER_CLASS = `${PROJECT_PREFIX}-input-hint-spinner`;
 const UNDO_MS = 4500; // how long the undo affordance lingers
 const FAIL_MS = 4500;
 
-/** Does `root` contain `node`, counting the shadow trees in between? */
-function composedContains(root: Node, node: Node): boolean {
-  for (let n: Node | undefined = node; n; n = (n.getRootNode() as Partial<ShadowRoot>).host) {
-    if (root.contains(n)) return true;
-  }
-  return false;
+/** `node` and everything around it, across shadow roots, innermost first. */
+function* composedAncestors(node: Node): Generator<Node> {
+  for (let n: Node | null = node; n; n = n instanceof ShadowRoot ? n.host : n.parentNode) yield n;
 }
 
-/** Where the hint mounts: never inside an editable <body>, where it would become part of the draft. */
-function mountPoint(): Element {
+/**
+ * Where the hint mounts: inside the modal dialog around the field, since
+ * everything outside that is inert and covered by the top layer. Otherwise the
+ * page, but never an editable <body>, where it would become part of the draft.
+ */
+function mountPoint(anchor: Element): Element {
+  for (const el of composedAncestors(anchor)) {
+    if (el !== anchor && el instanceof HTMLDialogElement && el.matches(':modal')) return el;
+  }
   const { body, documentElement } = document;
   return body.isContentEditable || document.designMode === 'on' ? documentElement : body;
 }
@@ -49,8 +53,15 @@ function positionUnder(host: HTMLElement, anchor: Element): void {
   const width = host.offsetWidth;
   const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
   const inlineStart = host.dir === 'rtl' ? r.right - width : r.left;
-  host.style.left = `${Math.round(Math.max(0, Math.min(inlineStart, viewportWidth - width)))}px`;
-  host.style.top = `${Math.round(Math.min(r.bottom + 8, window.innerHeight - 40))}px`;
+  const left = Math.round(Math.max(0, Math.min(inlineStart, viewportWidth - width)));
+  const top = Math.round(Math.min(r.bottom + 8, window.innerHeight - 40));
+  host.style.left = `${left}px`;
+  host.style.top = `${top}px`;
+  if (!(host.parentNode instanceof HTMLDialogElement)) return;
+  // A transformed or filtered dialog offsets the fixed descendants it contains.
+  const at = host.getBoundingClientRect();
+  host.style.left = `${Math.round(2 * left - at.left)}px`;
+  host.style.top = `${Math.round(2 * top - at.top)}px`;
 }
 
 export class InputHint {
@@ -79,7 +90,7 @@ export class InputHint {
       // Scrolling to the caret after a long replacement moves the draft's
       // contents, but the field anchoring Undo stays in place.
       const scroller = event.target;
-      if (scroller !== anchor && scroller instanceof Node && composedContains(scroller, anchor)) this.removePill();
+      if (scroller !== anchor && [...composedAncestors(anchor)].includes(scroller as Node)) this.removePill();
     };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     this.offScroll = () => document.removeEventListener('scroll', onScroll, { capture: true });
@@ -97,11 +108,15 @@ export class InputHint {
     return this.shadow?.activeElement === button;
   }
 
-  private ensure(): ShadowRoot {
+  private ensure(anchor: Element): ShadowRoot {
     if (!this.host) {
       const host = document.createElement(HINT_TAG);
       host.style.cssText = `position:fixed;width:max-content;z-index:${Z_INDEX.popover};margin:0;padding:0;border:0;background:none;pointer-events:none`;
       host.contentEditable = 'false'; // designMode makes even <html> children editable
+      // A press on the pill is not a click on the page, such as a dialog's backdrop.
+      for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+        host.addEventListener(type, (event) => event.stopPropagation());
+      }
       const shadow = host.attachShadow({ mode: 'open' });
       const style = document.createElement('style');
       // Manuscript tokens (theme.other), hand-mirrored: this overlay is
@@ -163,7 +178,7 @@ export class InputHint {
       this.offScheme = subscribeHostColorScheme((scheme) => this.host?.classList.toggle('dark', scheme === 'dark'));
     }
     // The page may have removed the host since the previous state.
-    const mount = mountPoint();
+    const mount = mountPoint(anchor);
     if (this.host.parentNode !== mount) mount.append(this.host);
     // Follow the HOST page's painted scheme, synced per showing (the
     // subscription above only fires on CHANGES while the pill is up).
@@ -189,7 +204,7 @@ export class InputHint {
     });
   }
 
-  private swapPill(pill: HTMLElement): ShadowRoot {
+  private swapPill(pill: HTMLElement, anchor: Element): ShadowRoot {
     this.clearAnnouncement();
     if (this.hideTimer) {
       clearTimeout(this.hideTimer);
@@ -199,7 +214,7 @@ export class InputHint {
     // previous undo pill's scroll listener.
     this.offScroll?.();
     this.offScroll = null;
-    const shadow = this.ensure();
+    const shadow = this.ensure(anchor);
     this.onUndoEnd?.();
     this.onUndoEnd = undefined;
     this.undoDraft = null;
@@ -212,7 +227,7 @@ export class InputHint {
   /** Show the "Translating…" spinner pill under `anchor`. */
   spinner(anchor: Element): void {
     const pill = document.createElement('span');
-    const shadow = this.swapPill(pill);
+    const shadow = this.swapPill(pill, anchor);
     // The spinner's `<use href="#…">` layers resolve only inside their OWN
     // tree, so the shared geometry must live in this shadow root — built
     // against `document`, every layer points at nothing and the spinner
@@ -235,7 +250,7 @@ export class InputHint {
    */
   fail(anchor: Element): void {
     const pill = document.createElement('span');
-    this.swapPill(pill);
+    this.swapPill(pill, anchor);
     pill.classList.add('fail');
     pill.setAttribute('aria-hidden', 'true');
     pill.textContent = m.input_failed();
@@ -251,7 +266,7 @@ export class InputHint {
    */
   undo(anchor: Element, onUndo: () => void, onEnd?: () => void, showShortcut = true): void {
     const pill = document.createElement('button');
-    this.swapPill(pill);
+    this.swapPill(pill, anchor);
     this.onUndoEnd = onEnd;
     this.undoDraft = anchor instanceof HTMLElement ? anchor : null;
     pill.type = 'button';

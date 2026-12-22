@@ -113,6 +113,40 @@ it('mounts outside an editable <body> and re-attaches a host the page removed', 
   }
 });
 
+it('mounts inside the modal dialog around the field, where it is neither covered nor inert', () => {
+  const dialog = document.body.appendChild(document.createElement('dialog'));
+  let modal = true;
+  const matches = dialog.matches.bind(dialog);
+  vi.spyOn(dialog, 'matches').mockImplementation((s) => (s === ':modal' ? modal : matches(s)));
+  const field = dialog
+    .appendChild(document.createElement('div'))
+    .attachShadow({ mode: 'closed' })
+    .appendChild(document.createElement('textarea'));
+  vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 200, 40));
+  const backdropClick = vi.fn();
+  dialog.addEventListener('click', backdropClick);
+  const hint = new InputHint();
+  hint.spinner(field);
+  const host = document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`)!;
+  expect(host.parentNode).toBe(dialog);
+
+  // A transformed dialog is the containing block of its fixed descendants.
+  vi.spyOn(host, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(parseFloat(host.style.left) + 30, parseFloat(host.style.top) + 20, 100, 30)
+  );
+  const undo = vi.fn();
+  hint.undo(field, undo);
+  expect([host.style.left, host.style.top]).toEqual(['70px', '128px']);
+  host.shadowRoot!.querySelector('button')!.click();
+  expect(undo).toHaveBeenCalledOnce();
+  expect(backdropClick).not.toHaveBeenCalled();
+
+  modal = false;
+  hint.undo(field, vi.fn());
+  expect(document.querySelector(`${PROJECT_PREFIX}-input-hint`)!.parentNode).toBe(document.body);
+  hint.hide();
+});
+
 it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {
   const anchor = document.createElement('input');
   document.body.append(anchor);
