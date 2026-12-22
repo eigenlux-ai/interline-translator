@@ -618,6 +618,42 @@ describe('YouTube subtitle runtime integration', () => {
     expect(latest.translation).not.toBe('过期人工字幕');
   });
 
+  it('reports a missing human track once and does not resend an unchanged window on later polls', () => {
+    const config = setup();
+    config.config.translation.preferHumanCaptions = true;
+    runtime.configure(config);
+    actions.toggle();
+    track();
+    targetTrack(null);
+    const sent = windows.length;
+    expect(sent).toBeGreaterThan(0);
+    const painted = vi.fn();
+    const poll = () => {
+      vi.advanceTimersByTime(1000);
+      const before = latest;
+      targetTrack(null);
+      if (latest !== before) painted();
+    };
+    for (let index = 0; index < 5; index++) poll();
+    expect(windows).toHaveLength(sent);
+    expect(painted).not.toHaveBeenCalled();
+    // A track that appears later, and its removal, are both changes.
+    vi.advanceTimersByTime(1000);
+    targetTrack([{ tStartMs: 0, dDurationMs: 5000, segs: [{ utf8: '人工字幕' }] }]);
+    expect(latest.translation).toBe('人工字幕');
+    vi.advanceTimersByTime(1000);
+    targetTrack(null);
+    expect(latest.translation).toBe('');
+    expect(windows.at(-1)?.subscriptions[0].text).toBe('Hello world');
+    // A restarted session waits for the answer again, so it is reported again.
+    actions.toggle();
+    actions.toggle();
+    track();
+    const restarted = windows.length;
+    targetTrack(null);
+    expect(windows.length).toBeGreaterThan(restarted);
+  });
+
   it('bounds the initial human-caption wait when the target request never completes', () => {
     const config = setup();
     config.config.translation.preferHumanCaptions = true;

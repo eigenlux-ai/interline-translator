@@ -593,7 +593,6 @@ export function createSubtitleRuntime(
         return;
       targetTimeline = new SubtitleTimeline(value.track?.cues ?? []);
       if (!value.pending) targetWaitUntil = 0;
-      signature = '';
     } else if (value.type === 'metadata') {
       if (
         metadata?.trackId !== value.value.trackId ||
