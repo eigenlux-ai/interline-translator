@@ -1,6 +1,6 @@
 /** Page-world YouTube adapter: observes only timedtext, never proxies arbitrary requests. */
 import { LiveSubtitleBuffer } from '@/core/subtitles/live';
-import { retryDelay } from '@/core/subtitles/retry';
+import { retryAfterMs, retryDelay } from '@/core/subtitles/retry';
 import { SubtitleTrackCache, TRACK_CACHE_MAX_ENTRIES } from '@/core/subtitles/track-cache';
 import { PROJECT_PREFIX } from '@/constants';
 import {
@@ -872,9 +872,7 @@ export function installYoutubeBridge(win: Window): () => void {
               300_000,
               YOUTUBE_FETCH_RATE_LIMIT_COOLDOWN_MS * 2 ** Math.min(3, endpointRateLimits - 1)
             );
-            const header = res.headers.get('retry-after')?.trim() ?? '';
-            const requested = /^\d+(?:\.\d+)?$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
-            const delay = retryDelay(backoff, 300_000, Number.isFinite(requested) ? Math.max(0, requested) : 0);
+            const delay = retryDelay(backoff, 300_000, retryAfterMs(res.headers.get('retry-after')));
             // Source and target requests overlap; the longest server minimum wins.
             endpointRetryAt = Math.max(endpointRetryAt, Date.now() + delay);
             // A temporary endpoint refusal must not permanently exhaust this track.
