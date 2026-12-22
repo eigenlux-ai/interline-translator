@@ -487,14 +487,16 @@ export function installYoutubeBridge(win: Window): () => void {
   const install = () => {
     if (disposed || suspended || active) return;
     active = true;
+    // Any other function in a slot belongs to the host. It usually calls our
+    // wrapper, which `active` turns back on; replacing it would drop the host's.
     tryHostChange(() => {
-      win.fetch = wrappedFetch;
+      if (win.fetch === originalFetch) win.fetch = wrappedFetch;
     });
     tryHostChange(() => {
-      xhrPrototype.open = wrappedOpen;
+      if (xhrPrototype.open === originalOpen) xhrPrototype.open = wrappedOpen;
     });
     tryHostChange(() => {
-      xhrPrototype.send = wrappedSend;
+      if (xhrPrototype.send === originalSend) xhrPrototype.send = wrappedSend;
     });
   };
   const release = (dropCache = false) => {

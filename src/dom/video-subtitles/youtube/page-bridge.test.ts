@@ -344,6 +344,40 @@ describe('recoverable YouTube network bridge', () => {
     expect(win.fetch).not.toBe(fetched);
   });
 
+  it('keeps wrappers other scripts add after ours across bfcache and never wraps twice', async () => {
+    const xhr = browser.XMLHttpRequest.prototype;
+    const originalSend = xhr.send;
+    dispose = installYoutubeBridge(win);
+    const ours = { fetch: win.fetch, open: xhr.open };
+    const outerFetch = vi.fn<typeof fetch>((...args) => Reflect.apply(ours.fetch, win, args));
+    const outerOpen = vi.fn(function (this: unknown, ...args: unknown[]) {
+      return Reflect.apply(ours.open, this, args);
+    });
+    win.fetch = outerFetch;
+    xhr.open = outerOpen as unknown as typeof xhr.open;
+    for (let index = 0; index < 2; index += 1) {
+      const hidden = new browser.Event('pagehide');
+      Object.defineProperty(hidden, 'persisted', { value: true });
+      win.dispatchEvent(hidden as unknown as Event);
+      expect(xhr.send).toBe(originalSend);
+      win.dispatchEvent(new browser.Event('pageshow') as unknown as Event);
+      expect(win.fetch).toBe(outerFetch);
+      expect(xhr.open).toBe(outerOpen);
+      expect(xhr.send).not.toBe(originalSend);
+    }
+    await win.fetch(baseUrl);
+    await settle();
+    expect(outerFetch).toHaveBeenCalledTimes(1);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    read('captured-through-chain');
+    await settle();
+    expect(responses().at(-1)?.text).toBe(body);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    dispose();
+    expect(win.fetch).toBe(outerFetch);
+    expect(xhr.send).toBe(originalSend);
+  });
+
   it('captures native captions after a long ad without initiating requests while disabled', async () => {
     dispose = installYoutubeBridge(win);
     const player = win.document.querySelector('#movie_player')!;
