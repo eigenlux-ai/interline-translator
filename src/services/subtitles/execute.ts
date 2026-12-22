@@ -56,8 +56,7 @@ export async function executeSubtitleBatch(input: SubtitleExecution): Promise<Ma
   }
   return sharedAdmission.run({ ...input.admission, providerId: input.provider.id, signal }, async () => {
     const provider = input.provider;
-    const model = await createLlmModel(provider, requireApiKey(provider));
-    signal.throwIfAborted();
+    const apiKey = requireApiKey(provider);
     // Some cues can lose their final subscriber while this batch waits for admission.
     const items = input.items.filter((item) => !item.signal?.aborted);
     if (!items.length) return new Map<string, string>();
@@ -111,7 +110,7 @@ export async function executeSubtitleBatch(input: SubtitleExecution): Promise<Ma
     let error: unknown;
     try {
       const result = streamText({
-        model,
+        model: await createLlmModel(provider, apiKey, watchdog.answered),
         system: built.system,
         prompt: built.prompt,
         abortSignal: watchdog.signal,

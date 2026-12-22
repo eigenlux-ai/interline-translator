@@ -18,7 +18,14 @@ type StreamResult = Awaited<ReturnType<MockLanguageModelV3['doStream']>>;
 type StreamPart = StreamResult['stream'] extends ReadableStream<infer P> ? P : never;
 
 const mocks = vi.hoisted(() => ({ model: vi.fn(), config: vi.fn(), cache: new Map<string, string>() }));
-vi.mock('@/services/translation/provider/llm', () => ({ createLlmModel: async () => mocks.model() }));
+/** A scripted model, or the real provider SDKs when a test scripts `fetch` instead. */
+vi.mock('@/services/translation/provider/llm', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/services/translation/provider/llm')>();
+  return {
+    createLlmModel: async (...args: Parameters<typeof real.createLlmModel>) =>
+      mocks.model() ?? real.createLlmModel(...args),
+  };
+});
 vi.mock('@/services/config/storage', () => ({ getConfig: async () => mocks.config() }));
 vi.mock('@/services/translation/cache/db', () => ({
   dexieCache: {
@@ -63,11 +70,12 @@ const reason = (marker: string, seconds: number): Step[] => [
   ),
 ];
 
-let model: MockLanguageModelV3;
+let upstreamCalls = 0;
 function upstream(script: Script): void {
   mocks.model.mockReturnValue(
-    (model = new MockLanguageModelV3({
+    new MockLanguageModelV3({
       doStream: async ({ prompt, abortSignal }: StreamOptions) => {
+        upstreamCalls++;
         const salt = /\[\[([0-9a-f]+)#1\]\]/.exec(JSON.stringify(prompt))?.[1];
         const steps = script(salt ? `[[${salt}#1]]` : '');
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -93,7 +101,7 @@ function upstream(script: Script): void {
         });
         return { stream };
       },
-    }))
+    })
   );
 }
 
@@ -128,8 +136,8 @@ function subtitles(): Run {
   const abort = new AbortController();
   const run: Run = { output: [], settled: false, cancel: () => abort.abort() };
   void executeSubtitleBatch({
-    config,
-    provider: config.providers[0],
+    config: mocks.config(),
+    provider: mocks.config().providers[0],
     source: 'en',
     target: 'zh-CN',
     signal: abort.signal,
@@ -145,14 +153,14 @@ function subtitles(): Run {
 /** Start a run and return once the model call is open, with the fake clock still at zero. */
 async function begin(start: () => Run): Promise<Run> {
   const run = start();
-  while (!model.doStreamCalls.length && !run.settled) await new Promise((resolve) => setImmediate(resolve));
+  while (!upstreamCalls && !run.settled) await new Promise((resolve) => setImmediate(resolve));
   return run;
 }
 
 function completion(): Run {
   const abort = new AbortController();
   const run: Run = { output: [], settled: false, cancel: () => abort.abort() };
-  void executeTranslate({ ...request, text: 'Hello' }, config, { cache: dexieCache, signal: abort.signal })
+  void executeTranslate({ ...request, text: 'Hello' }, mocks.config(), { cache: dexieCache, signal: abort.signal })
     .then((out) => void run.output.push(out.text))
     .catch((e: Error) => void (run.error = e.message))
     .finally(() => (run.settled = true));
@@ -182,9 +190,13 @@ beforeEach(() => {
   // setImmediate stays real: `begin` waits on it for the cache-key digest.
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
   mocks.cache.clear();
+  upstreamCalls = 0;
   mocks.config.mockReturnValue(config);
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe.each(paths)('$name: idle ceiling on a reasoning stream', ({ start, totalMs }) => {
   it('lets reasoning run past the idle ceiling and delivers only the translation', async () => {
@@ -284,4 +296,103 @@ describe.each(paths)('$name: idle ceiling on a reasoning stream', ({ start, tota
     expect(run.error ?? '').not.toMatch(/timed out/);
     expect(run.output).toEqual([]);
   });
+});
+
+type HttpScript = (marker: string) => [delayMs: number, bytes: string][];
+const sse = (data: unknown) => `data: ${JSON.stringify(data)}\n\n`;
+const engines = {
+  'openai-compatible': (content: string) =>
+    sse({ id: 'c', model: 'm', choices: [{ index: 0, delta: { content }, finish_reason: null }] }) +
+    sse({ id: 'c', model: 'm', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }) +
+    'data: [DONE]\n\n',
+  google: (text: string) =>
+    sse({ candidates: [{ index: 0, content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP' }] }),
+} as const;
+type Engine = keyof typeof engines;
+
+/** An HTTP endpoint behind the real provider SDK: headers after `headersMs` (never, if undefined), then the bytes. */
+function endpoint(kind: Engine, headersMs: number | undefined, script: HttpScript, status = 200): void {
+  mocks.model.mockReturnValue(undefined);
+  mocks.config.mockReturnValue({
+    ...config,
+    providers: [{ ...config.providers[0], kind, baseURL: 'http://engine.test/v1' }],
+  });
+  vi.stubGlobal('fetch', (_url: string, init: RequestInit) => {
+    upstreamCalls++;
+    const salt = /\[\[([0-9a-f]+)#1\]\]/.exec(String(init.body))?.[1];
+    const steps = script(salt ? `[[${salt}#1]]` : '');
+    const signal = init.signal!;
+    return new Promise<Response>((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason));
+      if (headersMs === undefined) return;
+      setTimeout(() => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            signal.addEventListener('abort', () => controller.error(signal.reason));
+            let at = 0;
+            steps.forEach(([delay, bytes], i) => {
+              setTimeout(
+                () => {
+                  if (signal.aborted) return;
+                  controller.enqueue(new TextEncoder().encode(bytes));
+                  if (i === steps.length - 1) controller.close();
+                },
+                (at += delay)
+              );
+            });
+          },
+        });
+        resolve(new Response(body, { status, headers: { 'Content-Type': 'text/event-stream' } }));
+      }, headersMs);
+    });
+  });
+}
+
+const kinds = Object.keys(engines) as Engine[];
+describe.each(paths.flatMap((path) => kinds.map((kind) => ({ ...path, kind }))))(
+  '$name over HTTP ($kind)',
+  ({ start, totalMs, kind }) => {
+    it('gives an engine minutes once its response has arrived, before any event', async () => {
+      endpoint(kind, 50 * SECOND, (marker) => [[75 * SECOND, engines[kind](`${marker}你好`)]]);
+      const run = await begin(start);
+      await vi.advanceTimersByTimeAsync(127 * SECOND);
+      expect(run.error).toBeUndefined();
+      expect(new Set(run.output)).toEqual(new Set(['你好']));
+    });
+
+    it('still trips after 60 s when no response arrives', async () => {
+      endpoint(kind, undefined, () => []);
+      const run = await begin(start);
+      await vi.advanceTimersByTimeAsync(59 * SECOND);
+      expect(run.settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(2 * SECOND);
+      expect(run.error).toMatch(/stopped responding/);
+    });
+
+    it('does not let keep-alive comments extend the wait', async () => {
+      endpoint(kind, SECOND, () => Array.from({ length: 100 }, () => [10 * SECOND, ': PROCESSING\n\n']));
+      const run = await begin(start);
+      const limit = Math.min(301 * SECOND, totalMs);
+      await vi.advanceTimersByTimeAsync(limit - SECOND);
+      expect(run.settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(2 * SECOND);
+      expect(run.error).toMatch(/stopped responding/);
+    });
+  }
+);
+
+it('one engine answering does not extend another request', async () => {
+  const [selection] = paths;
+  endpoint('openai-compatible', undefined, () => []);
+  const wedged = await begin(selection.start);
+  upstreamCalls = 0;
+  endpoint('openai-compatible', SECOND, () => []);
+  const answered = await begin(() =>
+    overPort((port, controllers) => handleStart(port, 'r', { ...request, text: 'Other' }, controllers))
+  );
+  await vi.advanceTimersByTimeAsync(62 * SECOND);
+  expect(wedged.error).toMatch(/stopped responding/);
+  expect(answered.settled).toBe(false);
+  answered.cancel();
+  await vi.advanceTimersByTimeAsync(SECOND);
 });

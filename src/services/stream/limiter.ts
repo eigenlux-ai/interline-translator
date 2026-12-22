@@ -16,10 +16,10 @@ import { sharedAdmission, type AdmissionMeta } from '@/services/translation/admi
  * only as a backstop against a stream that dribbles forever, set far beyond
  * any real completion.
  *
- * Silence means different things. Before the first event, or in the middle of
- * the text, it is a stuck endpoint. After the model has answered but before it
- * writes text, it may be thinking without showing it (OpenAI sends nothing
- * between opening the response and the text), so that phase gets minutes.
+ * Silence means different things. Before a successful HTTP response, or in the
+ * middle of the text, it is a stuck endpoint. After the response has arrived but
+ * before the model writes text, it may be thinking without showing it (many
+ * engines send no event until the first token), so that phase gets minutes.
  * Providers' keep-alive pings never reach the stream and extend neither.
  */
 const STREAM_IDLE_MS = 60_000;
@@ -33,6 +33,8 @@ export interface Watchdog {
   timedOut(): boolean;
   /** Progress: restart the silence clock, for the idle ceiling or for `silenceMs`. `textDeltas` calls it for every upstream part. */
   beat(silenceMs?: number): void;
+  /** The endpoint returned a successful response: silence may now be thinking. Hand it to `createLlmModel` for this call. */
+  answered(): void;
   /** Release the timers. Call in a finally — an armed timer keeps the SW alive. */
   done(): void;
 }
@@ -52,6 +54,7 @@ export function makeWatchdog(
 ): Watchdog {
   const ac = new AbortController();
   let fired = false;
+  let closed = false;
   const trip = () => {
     fired = true;
     ac.abort();
@@ -59,18 +62,23 @@ export function makeWatchdog(
   const total = setTimeout(trip, totalMs);
   let idle = setTimeout(trip, idleMs);
   const clear = () => {
+    closed = true;
     clearTimeout(idle);
     clearTimeout(total);
   };
   ac.signal.addEventListener('abort', clear, { once: true });
+  // Ignored once closed: a response can still arrive after an abort, and must
+  // not arm a timer that nobody releases.
+  const beat = (silenceMs = idleMs) => {
+    if (closed) return;
+    clearTimeout(idle);
+    idle = setTimeout(trip, silenceMs);
+  };
   return {
     signal: AbortSignal.any([signal, ac.signal]),
     timedOut: () => fired,
-    beat: (silenceMs = idleMs) => {
-      if (fired) return;
-      clearTimeout(idle);
-      idle = setTimeout(trip, silenceMs);
-    },
+    beat,
+    answered: () => beat(STREAM_THINKING_MS),
     done: clear,
   };
 }

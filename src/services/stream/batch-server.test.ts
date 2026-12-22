@@ -50,6 +50,7 @@ vi.mock('./limiter', async (importOriginal) => {
       signal,
       timedOut: () => watchdogTimedOut,
       beat: () => {},
+      answered: () => {},
       done: () => {},
     }),
   };

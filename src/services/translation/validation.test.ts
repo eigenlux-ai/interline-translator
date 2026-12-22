@@ -125,5 +125,5 @@ it('a Gemini key kept only in the x-goog-api-key header counts as the key', asyn
     extraHeaders: { 'X-Goog-Api-Key': 'header-key' },
   });
   expect(result.ok).toBe(true);
-  expect(resolveModel).toHaveBeenCalledWith(expect.anything(), 'header-key');
+  expect(resolveModel).toHaveBeenCalledWith(expect.anything(), 'header-key', expect.any(Function));
 });

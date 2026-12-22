@@ -185,7 +185,7 @@ export async function summarizePageForSender(
     // A batch template takes the page prompt over: no overview would ever be used.
     if (isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) return '';
     const apiKey = requireApiKey(provider);
-    const model = await createLlmModel(provider, apiKey);
+    const model = await createLlmModel(provider, apiKey, () => {});
     const { system, prompt } = buildSummaryPrompt(text.slice(0, 8000), target);
     // One-off per page and best-effort: a hung/failed summary must never
     // block or fail the translation flow it serves.
@@ -212,7 +212,7 @@ export async function validateProvider(provider: ProviderConfig): Promise<Provid
     return { ok: false, errorCode: 'missing-api-key', error: 'An API key is required.' };
   if (!provider.model.trim()) return { ok: false, errorCode: 'missing-model', error: 'A model is required.' };
   try {
-    const model = await createLlmModel(provider, apiKey ?? '');
+    const model = await createLlmModel(provider, apiKey ?? '', () => {});
     // One tiny completion proves the key + model + endpoint all resolve.
     // Hard timeout: a stalled endpoint left the settings' Validate button
     // spinning forever (nothing upstream ever aborted this call).

@@ -190,7 +190,6 @@ export async function handleBatchStart(
         undefined,
         style
       );
-      const model = await createLlmModel(provider, apiKey);
       const parser = createBatchParser(salt);
       const acc = new Map<number, string>(); // parser index (1-based over uniq) → text
       const done = new Set<number>();
@@ -228,30 +227,31 @@ export async function handleBatchStart(
       await withStreamSlot(
         async () => {
           let streamError: unknown = null;
-          const watchdog = makeWatchdog(ac.signal);
-          const result = streamText({
-            model,
-            system,
-            prompt,
-            abortSignal: watchdog.signal,
-            // ai-sdk 6: provider errors do NOT throw out of the stream — they only
-            // reach onError while the stream ends cleanly. Without this capture a
-            // bad key / 429 looked like "the model dropped every segment" and got
-            // amplified into one doomed fallback call PER SEGMENT.
-            onError: ({ error }) => {
-              streamError = error;
-            },
-            maxRetries: 0,
-            ...llmCallOptions(provider),
-          });
-          // Attach catch handler immediately to prevent unhandled rejections if the stream fails.
-          const finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
           // Strip a leading inline <think>…</think>: reasoning models rehearse the
           // marker syntax inside their thinking, which would route reasoning prose
           // into real segments (the parser can't tell a rehearsed marker from a
           // real one).
           const strip = createThinkStripper();
+          let finishReason: Promise<string | undefined>;
+          const watchdog = makeWatchdog(ac.signal);
           try {
+            const result = streamText({
+              model: await createLlmModel(provider, apiKey, watchdog.answered),
+              system,
+              prompt,
+              abortSignal: watchdog.signal,
+              // ai-sdk 6: provider errors do NOT throw out of the stream — they only
+              // reach onError while the stream ends cleanly. Without this capture a
+              // bad key / 429 looked like "the model dropped every segment" and got
+              // amplified into one doomed fallback call PER SEGMENT.
+              onError: ({ error }) => {
+                streamError = error;
+              },
+              maxRetries: 0,
+              ...llmCallOptions(provider),
+            });
+            // Attach catch handler immediately to prevent unhandled rejections if the stream fails.
+            finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
             for await (const delta of textDeltas(result.fullStream, watchdog)) {
               apply(parser.push(strip.push(delta)));
             }

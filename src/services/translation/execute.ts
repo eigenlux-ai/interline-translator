@@ -14,7 +14,7 @@
 
 import { streamText, type LanguageModel } from 'ai';
 import type { Config, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
-import { makeWatchdog, shortStopError, textDeltas, watchdogError } from '@/services/stream/limiter';
+import { makeWatchdog, shortStopError, textDeltas, watchdogError, type Watchdog } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { readBatchReply } from './batch/protocol';
 import { computeCacheKey, pageSegmentKey, singleTranslationKey } from './cache/cache-key';
@@ -30,7 +30,7 @@ export { resolveProvider };
 
 type CompletionOptions = Pick<
   Parameters<typeof streamText>[0],
-  'model' | 'system' | 'maxRetries' | 'abortSignal' | keyof LlmCallOptions
+  'model' | 'system' | 'maxRetries' | keyof LlmCallOptions
 > & { prompt: string };
 
 /**
@@ -38,37 +38,37 @@ type CompletionOptions = Pick<
  * model from a wedged endpoint. Without a ceiling the latter would hold a
  * RequestQueue slot forever; a fixed time limit would fail long reasoning.
  * Unlike the stream it reads, this throws on provider errors, abort and timeout.
+ * The caller owns the watchdog, because the model reports its answer to it.
  */
-async function completeText({
-  abortSignal,
-  ...options
-}: CompletionOptions): Promise<{ text: string; finishReason?: string }> {
+async function completeText(
+  options: CompletionOptions,
+  watchdog: Watchdog
+): Promise<{ text: string; finishReason?: string }> {
   let streamError: unknown = null;
-  const watchdog = makeWatchdog(abortSignal ?? new AbortController().signal);
-  try {
-    const result = streamText({
-      ...options,
-      abortSignal: watchdog.signal,
-      onError: ({ error }) => {
-        streamError = error;
-      },
-    });
-    // Attached at once: a failed stream rejects this promise too.
-    const finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
-    let text = '';
-    for await (const delta of textDeltas(result.fullStream, watchdog)) text += delta;
-    if (streamError) throw streamError;
-    abortSignal?.throwIfAborted();
-    if (watchdog.timedOut()) throw watchdogError();
-    return { text, finishReason: await finishReason };
-  } finally {
-    watchdog.done();
-  }
+  const result = streamText({
+    ...options,
+    abortSignal: watchdog.signal,
+    onError: ({ error }) => {
+      streamError = error;
+    },
+  });
+  // Attached at once: a failed stream rejects this promise too.
+  const finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
+  let text = '';
+  for await (const delta of textDeltas(result.fullStream, watchdog)) text += delta;
+  if (streamError) throw streamError;
+  if (watchdog.timedOut()) throw watchdogError();
+  watchdog.signal.throwIfAborted();
+  return { text, finishReason: await finishReason };
 }
 
 export interface ExecuteDeps {
   /** Resolve an ai-sdk model for an LLM provider + key. Default: createLlmModel. */
-  resolveModel?: (provider: ProviderConfig, apiKey: string) => Promise<LanguageModel> | LanguageModel;
+  resolveModel?: (
+    provider: ProviderConfig,
+    apiKey: string,
+    onAnswer: () => void
+  ) => Promise<LanguageModel> | LanguageModel;
   /** Free MT fetcher. Default: googleFreeTranslate. */
   mtFetch?: typeof googleFreeTranslate;
   /** Completion override (for tests). Default: `completeText`. */
@@ -143,17 +143,25 @@ export async function executeTranslate(
         const apiKey = requireApiKey(provider);
         const resolveModel = deps.resolveModel ?? createLlmModel;
         const generate = deps.generate ?? completeText;
-        const model = await resolveModel(provider, apiKey);
-        await deps.beforeRequest?.();
-        signal?.throwIfAborted();
-        const gen = await generate({
-          model,
-          system: built.system,
-          prompt: built.prompt,
-          abortSignal: signal,
-          maxRetries: 0,
-          ...llmCallOptions(provider),
-        });
+        const watchdog = makeWatchdog(signal ?? new AbortController().signal);
+        let gen: Awaited<ReturnType<typeof generate>>;
+        try {
+          const model = await resolveModel(provider, apiKey, watchdog.answered);
+          await deps.beforeRequest?.();
+          signal?.throwIfAborted();
+          gen = await generate(
+            {
+              model,
+              system: built.system,
+              prompt: built.prompt,
+              maxRetries: 0,
+              ...llmCallOptions(provider),
+            },
+            watchdog
+          );
+        } finally {
+          watchdog.done();
+        }
         // A capped or content-filtered completion is a HALF translation. Returning
         // it would render a broken sentence and (below) cache it for 30 days —
         // the streaming paths reject the same finishReason for the same reason.

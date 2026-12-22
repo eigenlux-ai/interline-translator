@@ -123,7 +123,7 @@ describe('executeTranslate — LLM path', () => {
       generate,
     });
     expect(out).toEqual({ text: '你好世界', providerId: 'oai' });
-    expect(resolveModel).toHaveBeenCalledWith(llmProvider, 'sk-test');
+    expect(resolveModel).toHaveBeenCalledWith(llmProvider, 'sk-test', expect.any(Function));
     // The call received the resolved model + a system/prompt pair.
     const callArg = (generate as unknown as { mock: { calls: [Record<string, unknown>][] } }).mock.calls[0][0];
     expect(callArg.model).toBe(SENTINEL_MODEL);
