@@ -27,6 +27,17 @@ export function getDeepActiveElement(root: Document | ShadowRoot = document): El
   }
 }
 
+/** Elements that take typing for themselves, whatever editor surrounds them. */
+const FIELD_SELECTOR = 'input, textarea, select, iframe, [contenteditable]:not([contenteditable="false"])';
+
+/** Is `el` still being edited? Focus in another field nested inside it has moved away. */
+export function hasFocus(el: Element): boolean {
+  const active = getDeepActiveElement();
+  if (!active || !el.contains(active)) return false;
+  const field = active === el ? el : active.closest(FIELD_SELECTOR);
+  return !field || field === el || !el.contains(field);
+}
+
 /** Text-bearing <input> types we translate (skip password/email/number/etc.). */
 const TEXTUAL_INPUT_TYPES = new Set(['text', 'search', 'url', '']);
 

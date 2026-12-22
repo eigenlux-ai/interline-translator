@@ -16,7 +16,13 @@ import type { LangCode, SourceLang } from '@/data/models';
 import { watchDocumentRoot } from '@/dom/document-root';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
 import { translateInput } from '@/services/stream/client';
-import { classifyEditable, getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
+import {
+  classifyEditable,
+  getDeepActiveElement,
+  hasFocus,
+  readEditableText,
+  type EditableKind,
+} from './active-element';
 import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
@@ -174,7 +180,7 @@ export class InputTranslator {
         }
         if (draft instanceof HTMLElement) draft.focus({ preventScroll: true });
         if (e.shiftKey) e.preventDefault();
-      } else if (plainTab && !e.shiftKey && draft.contains(getDeepActiveElement()) && this.hint.focusUndo()) {
+      } else if (plainTab && !e.shiftKey && hasFocus(draft) && this.hint.focusUndo()) {
         e.preventDefault();
         return;
       }
@@ -279,8 +285,7 @@ export class InputTranslator {
       // while we awaited. Writing would yank focus back mid-typing — and the
       // DOM chain's select-all would put their next keystroke over the WHOLE
       // field. A translation nobody is looking at is safe to drop.
-      const active = getDeepActiveElement();
-      if (active !== el && !(active && el.contains(active))) {
+      if (!hasFocus(el)) {
         this.hint.hide();
         return;
       }

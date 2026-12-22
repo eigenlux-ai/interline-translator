@@ -354,3 +354,20 @@ describe('pending paste selection safety', () => {
     expect(el.textContent).toBe('original draft');
   });
 });
+
+it('leaves an editor alone when focus moves into a nested field while its model lookup misses', async () => {
+  const editor = document.body.appendChild(document.createElement('div'));
+  editor.className = 'ProseMirror';
+  editor.contentEditable = 'true';
+  editor.innerHTML = '<p>draft</p><figure contenteditable="false"><input></figure>';
+  const caption = editor.querySelector('input')!;
+  const paste = vi.fn();
+  editor.addEventListener('paste', paste);
+  editor.focus();
+  const written = replaceEditableText(editor, 'contenteditable', 'translated', { expectedBefore: 'draft' });
+  caption.focus();
+  expect(await written).toBe(false);
+  expect(document.activeElement).toBe(caption);
+  expect(paste).not.toHaveBeenCalled();
+  expect(editor.querySelector('input')).toBe(caption);
+});

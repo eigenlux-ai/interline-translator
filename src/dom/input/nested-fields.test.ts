@@ -43,8 +43,7 @@ afterEach(() => {
 
 const mount = () => document.body.appendChild(document.createElement('div'));
 
-/** Triple-space in `el`, then wait until the field it stands for reads as the translation. */
-async function translateFrom(el: HTMLElement, read: () => string) {
+function press(el: HTMLElement) {
   el.focus();
   expect(document.activeElement).toBe(el);
   for (let i = 0; i < 3; i++) {
@@ -52,6 +51,11 @@ async function translateFrom(el: HTMLElement, read: () => string) {
     Object.defineProperty(event, 'isTrusted', { value: true });
     el.dispatchEvent(event);
   }
+}
+
+/** Triple-space in `el`, then wait until the field it stands for reads as the translation. */
+async function translateFrom(el: HTMLElement, read: () => string) {
+  press(el);
   await vi.waitFor(() => expect(read()).toBe('translated'));
 }
 
@@ -132,6 +136,21 @@ it.each(['input', 'textarea'] as const)('translates only an <%s> inside a Quill 
   expect(sentText()).toEqual(['caption']);
   expect(quill.getContents().ops).toEqual(saved);
   expect(field.isConnected).toBe(true);
+});
+
+it('keeps the TipTap document when focus moves into its nested <input> during the request', async () => {
+  const field = nativeField('input');
+  const editor = tiptapAround(field);
+  const saved = editor.getJSON();
+  const pending = Promise.withResolvers<string>();
+  translate.mockReturnValueOnce(pending.promise);
+  press(editor.view.dom);
+  await vi.waitFor(() => expect(sentText()).toEqual(['outer document']));
+  field.focus();
+  pending.resolve('translated');
+  await vi.waitFor(() => expect(document.querySelector('aie-omt-input-hint')).toBeNull());
+  expect(editor.getJSON()).toEqual(saved);
+  expect(document.activeElement).toBe(field);
 });
 
 it('translates only a CodeMirror 6 block inside TipTap', async () => {
