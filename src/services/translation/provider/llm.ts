@@ -7,7 +7,7 @@
  * the eager graph). BACKGROUND-ONLY — imports ai-sdk.
  *
  * Returns an ai-sdk `LanguageModel` ready to hand to generateText/streamText.
- * Multi-key rotation is handled by the caller (it picks which key to pass).
+ * The caller passes the key to use (`effectiveApiKey`); there is no key rotation.
  */
 
 import type { LanguageModel } from 'ai';
