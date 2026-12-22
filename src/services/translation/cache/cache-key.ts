@@ -145,14 +145,16 @@ export async function singleTranslationKey(
 }
 
 /**
- * Key for one segment of a whole-page batch. It describes what the page
- * pipeline uses, so the single-translation templates never enter it:
+ * Key + prompt for ONE segment of a whole page, for the batch cache and for
+ * translating a segment the batch dropped. Both describe what the page pipeline
+ * uses, so the single-translation templates never enter them:
  *
  *   - by default a segment is keyed as if translated alone, and shares its entry
  *     with selections that use no single template;
  *   - a usable batch template takes the whole system prompt over (no style,
  *     glossary or overview), so the key is that filled template. The salt changes
- *     per request and stays a literal placeholder.
+ *     per request and stays a literal placeholder. The prompt is a batch of one,
+ *     read back with `readBatchReply`.
  */
 export async function pageSegmentKey(
   text: string,
@@ -161,18 +163,19 @@ export async function pageSegmentKey(
   target: LangCode,
   config: Pick<Config, 'prompt' | 'glossary'>,
   context?: TranslateContext
-): Promise<string> {
+): Promise<{ key: string; built: BuiltPrompt & { salt?: string } }> {
   if (!isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) {
     const plain = { ...config, prompt: withoutExpert(config.prompt) };
-    return (await singleTranslationKey(text, provider, source, target, plain, context)).key;
+    return singleTranslationKey(text, provider, source, target, plain, context);
   }
-  const built = buildBatchPrompt([text], source, target, config.prompt, context, '{salt}');
-  return computeCacheKey({
+  const stable = buildBatchPrompt([text], source, target, config.prompt, context, '{salt}');
+  const key = await computeCacheKey({
     preparedText: text,
     provider,
     source,
     target,
-    systemPrompt: built.system,
-    userPrompt: built.prompt,
+    systemPrompt: stable.system,
+    userPrompt: stable.prompt,
   });
+  return { key, built: buildBatchPrompt([text], source, target, config.prompt, context) };
 }

@@ -328,6 +328,19 @@ describe('handleBatchStart — cache/prompt consistency', () => {
     expect(streamTextMock).toHaveBeenCalledTimes(1);
   });
 
+  it('retries a dropped segment as part of the page, not with the single templates', async () => {
+    const config = withExpert({ single: { system: 'MY SYSTEM', user: 'Politely: {text}' } });
+    getConfigMock.mockResolvedValue(config);
+    scriptStream((salt) => [`[[${salt}#2]]二`]);
+    executeTranslateMock.mockResolvedValue({ text: '一', providerId: 'oai' });
+    await handleBatchStart(makePort().port, startMsg(['one', 'two']), new Map());
+    expect(executeTranslateMock).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ text: 'one' }),
+      config,
+      expect.objectContaining({ pageSegment: true })
+    );
+  });
+
   it('an unusable batch template (no marker) shares the ordinary key', async () => {
     getConfigMock.mockResolvedValue(withExpert({ batch: { system: 'no marker' } }));
     scriptStream((salt) => [`[[${salt}#1]]译文`]);

@@ -220,3 +220,14 @@ export function createBatchParser(salt: string) {
 
   return { push, flush };
 }
+
+/**
+ * The translation in a complete reply to a batch of ONE. With a single segment
+ * a reply without any marker is unambiguous, so it counts as a whole.
+ */
+export function readBatchReply(reply: string, salt: string): string {
+  const parser = createBatchParser(salt);
+  const events = [...parser.push(reply), ...parser.flush()];
+  const text = events.length ? events.map((e) => (e.index === 1 ? e.delta : '')).join('') : reply;
+  return decodeNewlineTokens(text, salt);
+}

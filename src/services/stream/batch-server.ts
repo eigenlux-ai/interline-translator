@@ -145,7 +145,7 @@ export async function handleBatchStart(
           // Reserve the group SYNCHRONOUSLY-ish per text: compute the key once.
           const item: UniqueItem = { text, origs: [i], key: '', cacheable: true };
           groups.set(text, item);
-          item.key = await pageSegmentKey(text, provider, source, target, config, msg.context);
+          item.key = (await pageSegmentKey(text, provider, source, target, config, msg.context)).key;
           // An empty string in cache is treated as a miss — never serve empty content.
           const hit = await dexieCache.get(item.key, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
           if (hit) {
@@ -285,8 +285,9 @@ export async function handleBatchStart(
         }
       );
 
-      // Any unique text the model dropped/merged → translate it individually
-      // (also caches). Batch cancellation propagates via ac.signal.
+      // Any unique text the model dropped/merged → translate it individually, still
+      // as part of the page (`pageSegment`): it must match its neighbours, and the
+      // next batch finds it in the cache. Cancellation propagates via ac.signal.
       const missing = uniq.filter((_, i) => !done.has(i + 1));
       await mapLimit(missing, 4, async (u) => {
         if (ac.signal.aborted) return;
@@ -302,6 +303,7 @@ export async function handleBatchStart(
             },
             config,
             {
+              pageSegment: true,
               cache: dexieCache,
               signal: ac.signal,
               admission: {

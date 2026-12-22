@@ -16,7 +16,8 @@ import { generateText, type LanguageModel } from 'ai';
 import type { Config, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
 import { shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
-import { computeCacheKey, singleTranslationKey } from './cache/cache-key';
+import { readBatchReply } from './batch/protocol';
+import { computeCacheKey, pageSegmentKey, singleTranslationKey } from './cache/cache-key';
 import type { TranslationCache } from './cache/db';
 import { notBeforeOf } from './fresh';
 import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider } from './preflight';
@@ -50,6 +51,8 @@ export interface ExecuteDeps {
   /** Recheck caller policy after queueing, before contacting a provider. */
   beforeRequest?: () => Promise<void>;
   admission?: Omit<AdmissionMeta, 'providerId'>;
+  /** The text is a whole-page segment: prompt and cache key are the page pipeline's, not a selection's. */
+  pageSegment?: boolean;
 }
 
 export async function executeTranslate(
@@ -68,7 +71,7 @@ export async function executeTranslate(
   // streaming/batch paths — see singleTranslationKey). MT uses no prompt but
   // still caches, keyed on empty prompts (its output depends on text+pair only).
   let cacheKey: string | undefined;
-  let built: BuiltPrompt = { system: '', prompt: '' };
+  let built: BuiltPrompt & { salt?: string } = { system: '', prompt: '' };
   if (useMt) {
     cacheKey = await computeCacheKey({
       preparedText: text,
@@ -79,7 +82,8 @@ export async function executeTranslate(
       userPrompt: '',
     });
   } else {
-    ({ key: cacheKey, built } = await singleTranslationKey(text, provider, source, target, config, req.context));
+    const prepare = deps.pageSegment ? pageSegmentKey : singleTranslationKey;
+    ({ key: cacheKey, built } = await prepare(text, provider, source, target, config, req.context));
   }
 
   if (deps.cache && cacheKey) {
@@ -127,7 +131,11 @@ export async function executeTranslate(
         // the streaming paths reject the same finishReason for the same reason.
         const shortStop = shortStopError(gen.finishReason);
         if (shortStop) throw shortStop;
-        result = { text: stripThink(gen.text).trim(), providerId: provider.id };
+        const reply = stripThink(gen.text);
+        result = {
+          text: (built.salt ? readBatchReply(reply, built.salt) : reply).trim(),
+          providerId: provider.id,
+        };
       }
 
       return result;
