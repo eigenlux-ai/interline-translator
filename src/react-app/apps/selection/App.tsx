@@ -737,6 +737,8 @@ export default function SelectionApp() {
                 ) : (
                   <>
                     <Text
+                      lang={resultLang}
+                      dir="auto"
                       style={{
                         fontFamily: fontKai,
                         fontSize: 15,
@@ -810,6 +812,7 @@ export default function SelectionApp() {
                               </Group>
                             ) : (
                               <Text
+                                dir="auto"
                                 style={{
                                   fontFamily: fontKai,
                                   fontSize: 14,

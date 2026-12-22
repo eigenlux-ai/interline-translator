@@ -1353,3 +1353,17 @@ describe('copying where the async clipboard is unavailable or refuses', () => {
     expect(button.getAttribute('aria-label')).toBe(m.gloss_copied());
   });
 });
+
+it('marks the result with its language and lets the text set its direction', async () => {
+  const config = defaultPublicConfig();
+  await storage.setItem(PUBLIC_CONFIG_KEY, {
+    ...config,
+    uiLanguage: 'en',
+    translate: { ...config.translate, target: 'ar' },
+  });
+  const view = await mountWithSelection();
+  await openCard(view.baseElement);
+  const result = view.getByText('译文');
+  expect(result.getAttribute('lang')).toBe('ar');
+  expect(result.getAttribute('dir')).toBe('auto');
+});
