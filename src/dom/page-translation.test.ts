@@ -423,6 +423,35 @@ describe('PageTranslator', () => {
     pt.stop();
   });
 
+  it.each([
+    ['#section-two', 1],
+    ['#/settings', 2],
+    ['#!/settings', 2],
+  ])('Whole-page context on: moving to %s leaves %i overview(s) requested', async (hash, overviews) => {
+    summarizePage.mockResolvedValue('Overview');
+    document.body.innerHTML = `<p>${'Reference manual text '.repeat(50)}</p>`;
+    const pt = new PageTranslator(document.body, {
+      source: 'auto',
+      target: 'zh-CN',
+      flushDelayMs: 0,
+      pageContext: true,
+    });
+    const url = location.href;
+    try {
+      pt.start();
+      await waitForDone(1);
+      location.hash = hash;
+      window.dispatchEvent(new Event('hashchange'));
+      await tick(400); // past the settle delay after a navigation
+      document.body.insertAdjacentHTML('beforeend', '<p>Paragraph added after the jump</p>');
+      await waitForDone(2);
+      expect(summarizePage).toHaveBeenCalledTimes(overviews);
+    } finally {
+      pt.stop();
+      history.replaceState(null, '', url);
+    }
+  });
+
   it('Whole-page context on: a view with nothing to translate never sends its text', async () => {
     // An editor frame: every block is editable, so no unit is ever translated.
     document.body.innerHTML = `<div contenteditable="true"><p>${'Private draft text '.repeat(50)}</p></div>`;

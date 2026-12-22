@@ -272,8 +272,10 @@ export class PageTranslator {
   private fetchPageSummary(): void {
     this.contextTitle = this.root.ownerDocument.title.trim().slice(0, 200);
     this.pageContext = null;
+    // An in-page anchor stays on the same view; only a hash route (#/, #!) is another page.
+    const url = this.root.ownerDocument.location?.href.replace(/#(?![/!]).*$/, '');
     this.contextScope = this.opts.pageContext
-      ? JSON.stringify([this.root.ownerDocument.location?.href, this.contextTitle, this.opts.source, this.opts.target])
+      ? JSON.stringify([url, this.contextTitle, this.opts.source, this.opts.target])
       : null;
   }
 
