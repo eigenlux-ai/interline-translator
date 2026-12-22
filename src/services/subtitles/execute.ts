@@ -1,7 +1,7 @@
 /** Background-only subtitle executor. Each actual upstream call acquires exactly one shared slot. */
 import { streamText } from 'ai';
 import type { Config, LangCode, ProviderConfig, SourceLang } from '@/data/models';
-import { makeWatchdog, shortStopError, watchdogError } from '@/services/stream/limiter';
+import { makeWatchdog, shortStopError, textDeltas, watchdogError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from '@/services/translation/admission';
 import { buildBatchPrompt, createBatchParser, decodeNewlineTokens } from '@/services/translation/batch/protocol';
 import { resolveGlossary } from '@/services/translation/glossary';
@@ -127,8 +127,7 @@ export async function executeSubtitleBatch(input: SubtitleExecution): Promise<Ma
       });
       const finish = Promise.resolve(result.finishReason).catch(() => undefined);
       let characters = 0;
-      for await (const delta of result.textStream) {
-        watchdog.beat();
+      for await (const delta of textDeltas(result.fullStream, watchdog)) {
         characters += delta.length;
         signal.throwIfAborted();
         if (characters > SUBTITLE_LIMITS.maxResponseCharacters) throw new Error('Subtitle response exceeds budget');

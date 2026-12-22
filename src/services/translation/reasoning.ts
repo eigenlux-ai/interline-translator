@@ -4,7 +4,7 @@
  * Strip inline reasoning from reasoning-model output.
  *
  * Structured-reasoning providers (Gemini, OpenAI o-series) surface thinking as
- * SEPARATE stream parts, so `streamText().textStream` / `generateText().text`
+ * SEPARATE stream parts, so `textDeltas` (stream/limiter) / `generateText().text`
  * already exclude it — and the batch parser drops everything before the first
  * marker anyway. But some models (DeepSeek-R1 and friends via Ollama /
  * OpenRouter / openai-compatible) emit a leading `<think>…</think>` block as

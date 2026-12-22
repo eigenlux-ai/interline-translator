@@ -99,8 +99,8 @@ function scriptStream(
       const salt = /\[\[([0-9a-f]{6})#/.exec(opts.prompt)?.[1] ?? 'nosalt';
       const deltas = script(salt, opts);
       return {
-        textStream: (async function* () {
-          for (const d of deltas) yield d;
+        fullStream: (async function* () {
+          for (const d of deltas) yield { type: 'text-delta', text: d };
         })(),
         finishReason: Promise.resolve(finishReason),
       };

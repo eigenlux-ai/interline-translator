@@ -56,8 +56,8 @@ beforeEach(async () => {
     const salt = options.prompt.match(/\[\[([a-f0-9]+)#1\]\]/)[1];
     return {
       finishReason: Promise.resolve('stop'),
-      textStream: (async function* () {
-        yield `[[${salt}#1]]你好[[${salt}#2]]世界`;
+      fullStream: (async function* () {
+        yield { type: 'text-delta', text: `[[${salt}#1]]你好[[${salt}#2]]世界` };
       })(),
     };
   });
@@ -128,8 +128,8 @@ it('delivers and caches a closed cue before the stream ends, then retries only t
     if (count === 1)
       return {
         finishReason: Promise.resolve('length'),
-        textStream: (async function* () {
-          yield `[[${salt}#1]]你好[[${salt}#2]]unfinished`;
+        fullStream: (async function* () {
+          yield { type: 'text-delta', text: `[[${salt}#1]]你好[[${salt}#2]]unfinished` };
           await release;
         })(),
       };
@@ -137,8 +137,8 @@ it('delivers and caches a closed cue before the stream ends, then retries only t
     expect(options.prompt).toContain('World');
     return {
       finishReason: Promise.resolve('stop'),
-      textStream: (async function* () {
-        yield `[[${salt}#1]]世界`;
+      fullStream: (async function* () {
+        yield { type: 'text-delta', text: `[[${salt}#1]]世界` };
       })(),
     };
   });

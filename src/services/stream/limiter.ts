@@ -1,5 +1,6 @@
 /** Shared admission adapter and stream watchdog. Background-only. */
 
+import type { TextStreamPart, ToolSet } from 'ai';
 import { sharedAdmission, type AdmissionMeta } from '@/services/translation/admission';
 
 /**
@@ -23,7 +24,7 @@ export interface Watchdog {
   signal: AbortSignal;
   /** True when a TIMEOUT fired (as opposed to the caller aborting). */
   timedOut(): boolean;
-  /** Progress: restart the silence clock. Call on every delta. */
+  /** Progress: restart the silence clock. `textDeltas` calls it for every upstream part. */
   beat(): void;
   /** Release the timers. Call in a finally — an armed timer keeps the SW alive. */
   done(): void;
@@ -32,7 +33,7 @@ export interface Watchdog {
 /**
  * Combine the caller's abort with the watchdog timeouts, keeping them
  * distinguishable. The distinction is load-bearing: ai-sdk 6 does NOT throw
- * out of `textStream` on abort — the stream just ENDS cleanly — so after the
+ * out of its streams on abort — they just END cleanly — so after the
  * loop the caller must ask "did my user cancel (stay silent) or did the
  * watchdog fire (a truncated result that must surface as an ERROR, not as a
  * quietly-shortened success)?"
@@ -65,6 +66,26 @@ export function makeWatchdog(
     },
     done: clear,
   };
+}
+
+/**
+ * The text deltas of a `streamText` result's `fullStream`, beating the watchdog
+ * on every part the upstream causes. `textStream` cannot feed the watchdog: it
+ * drops reasoning parts, so a model that thinks for minutes looks silent.
+ * Reasoning only beats; it is never yielded.
+ *
+ * `start` is the one part ai-sdk emits before the provider answers, so it is
+ * not progress. Errors and aborts behave as on `textStream`: an error reaches
+ * `onError`, and either way the iteration ends without throwing.
+ */
+export async function* textDeltas(
+  fullStream: AsyncIterable<TextStreamPart<ToolSet>>,
+  watchdog: Pick<Watchdog, 'beat'>
+): AsyncGenerator<string, void, undefined> {
+  for await (const part of fullStream) {
+    if (part.type !== 'start') watchdog.beat();
+    if (part.type === 'text-delta') yield part.text;
+  }
 }
 
 /** The canonical wedged-upstream error (client-visible message). */
