@@ -42,7 +42,7 @@ import {
 import { humanizeError } from '@/react-app/error-copy';
 import { usePointerDrag, type DragPoint } from '@/react-app/hooks/usePointerDrag';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
-import { DATA_OMNI, Z_INDEX } from '@/constants';
+import { Z_INDEX } from '@/constants';
 import { RTL_UI_LANGS } from '@/data/models/lang';
 import { selectionNeighbors } from '@/dom/selection-context';
 import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
@@ -51,6 +51,7 @@ import { m } from '@/paraglide/messages.js';
 import { isSiteEnabled } from '@/services/config/site-control';
 import { SelectionProviderError } from '@/services/stream';
 import { streamAnnotate, streamTranslate } from '@/services/stream/client';
+import { selectionSourceText } from './source-text';
 
 interface SelectionInfo {
   text: string;
@@ -182,21 +183,6 @@ function caretRectAtFocus(s: Selection): DOMRect | null {
 
 function isOwnUi(e: Event): boolean {
   return e.composedPath().some((n) => (n as HTMLElement)?.dataset?.omniSelectionUi !== undefined);
-}
-
-/**
- * The selection's text EXCLUDING our own injected translation. On a translated page a
- * paragraph sweep drags the gloss along — `sel.toString()` would send a
- * Chinese-English mash back to the engine and present garbage as the result.
- */
-function selectionSourceText(sel: Selection): string {
-  let text = '';
-  for (let i = 0; i < sel.rangeCount; i++) {
-    const fragment = sel.getRangeAt(i).cloneContents();
-    fragment.querySelectorAll(`[${DATA_OMNI.translated}]`).forEach((gloss) => gloss.remove());
-    text += fragment.textContent ?? '';
-  }
-  return text.trim();
 }
 
 /** Capture before the pill unmounts: moving focus into the shadow can collapse a backwards page selection. */
@@ -339,7 +325,7 @@ export default function SelectionApp() {
     const settle = (point: { x: number; y: number } | null) => {
       if (pinned) return;
       const s = window.getSelection();
-      const text = s && s.rangeCount > 0 ? selectionSourceText(s) : '';
+      const text = s && s.rangeCount > 0 ? selectionSourceText(s, MAX_SELECTION) : '';
       if (!text || text.length > MAX_SELECTION) {
         dismiss();
         return;
@@ -725,6 +711,7 @@ export default function SelectionApp() {
                         fontSize: 15,
                         lineHeight: 1.8,
                         color: other.gloss[scheme],
+                        whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                         letterSpacing: '0.01em',
                       }}

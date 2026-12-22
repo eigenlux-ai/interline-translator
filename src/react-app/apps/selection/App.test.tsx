@@ -27,14 +27,10 @@ vi.mock('@/services/stream/client', () => ({
 }));
 
 function mockSelection(text: string, rect: Partial<DOMRect>, focus?: { node: Node; offset: number }) {
-  const range = {
-    getBoundingClientRect: () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 10, height: 10, ...rect }),
-    cloneContents: () => {
-      const frag = document.createDocumentFragment();
-      frag.appendChild(document.createTextNode(text));
-      return frag;
-    },
-  };
+  const range = document.createRange();
+  range.selectNodeContents(document.createTextNode(text));
+  range.getBoundingClientRect = () =>
+    ({ left: 0, right: 0, top: 0, bottom: 0, width: 10, height: 10, ...rect }) as DOMRect;
   vi.stubGlobal('getSelection', () => ({
     toString: () => text,
     rangeCount: 1,
@@ -295,7 +291,7 @@ describe('SelectionApp', () => {
         <SelectionApp />
       </MantineProvider>
     );
-    // Real Range over the real DOM — cloneContents must strip the gloss.
+    // Real Range over the real DOM — reading the source must skip the gloss.
     // (happy-dom has no layout: stub the rect or the zero-size guard bails.)
     const range = document.createRange();
     range.selectNodeContents(p);
