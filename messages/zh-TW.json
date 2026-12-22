@@ -169,6 +169,7 @@
   "sel_notes_loading": "正在產生註解…",
   "sel_notes_failed": "無法產生註解",
   "input_failed": "翻譯失敗，已保留原文。",
+  "input_not_kept": "內容含有無法保留的圖片或其他元素，未作變更。",
   "input_undo": "還原原文",
   "error_no_key": "此引擎尚未設定 API 金鑰，請前往設定新增。",
   "error_timeout": "引擎回應逾時，請稍後重試。",

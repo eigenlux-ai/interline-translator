@@ -174,7 +174,7 @@ describe('TipTap', () => {
     const saved = editor.state.doc;
     translate.mockResolvedValueOnce(reply);
     await run(editor.view.dom);
-    expect(failure()).toBe(m.input_failed());
+    expect(failure()).toBe(m.input_not_kept());
     expect(editor.state.doc).toBe(saved);
   });
 
@@ -185,7 +185,7 @@ describe('TipTap', () => {
     const editor = tiptap(...content);
     const saved = editor.state.doc;
     await run(editor.view.dom);
-    expect(failure()).toBe(m.input_failed());
+    expect(failure()).toBe(m.input_not_kept());
     expect(editor.state.doc).toBe(saved);
     expect(translate).not.toHaveBeenCalled();
   });
@@ -261,7 +261,7 @@ describe('Quill', () => {
     const saved = q.getContents().ops;
     translate.mockResolvedValueOnce('SEE {{0}} {{0}}\nDONE');
     await run(q.root);
-    expect(failure()).toBe(m.input_failed());
+    expect(failure()).toBe(m.input_not_kept());
     expect(q.getContents().ops).toEqual(saved);
   });
 });
@@ -330,7 +330,7 @@ describe('plain contenteditable', () => {
     });
     const nodes = kept(el);
     await run(el);
-    expect(failure()).toBeTruthy();
+    expect(failure()).toBe(m.input_failed());
     expect(asked).toBe(edit);
     expect(el.innerHTML).toBe(MAIL);
     expect(kept(el).every((node, i) => node === nodes[i])).toBe(true);
@@ -352,7 +352,7 @@ describe('plain contenteditable', () => {
     const el = compose(html);
     translate.mockResolvedValueOnce('B {{1}} A {{0}}');
     await run(el);
-    expect(failure()).toBeTruthy();
+    expect(failure()).toBe(m.input_not_kept());
     expect(el.innerHTML).toBe(html);
     expect(execCommand).not.toHaveBeenCalled();
   });
@@ -388,7 +388,7 @@ describe('editors that cannot keep embedded content', () => {
   ])('refuses %s without a request', async (_name, className, html) => {
     const el = editable(className, html);
     await run(el);
-    expect(failure()).toBe(m.input_failed());
+    expect(failure()).toBe(m.input_not_kept());
     expect(translate).not.toHaveBeenCalled();
     expect(el.innerHTML).toBe(html);
   });
@@ -399,7 +399,7 @@ describe('editors that cannot keep embedded content', () => {
     Object.assign(el, { ckeditorInstance: { getData: () => el.innerHTML, setData } });
     el.append(document.createElement('hr'));
     await run(el);
-    expect(failure()).toBe(m.input_failed());
+    expect(failure()).toBe(m.input_not_kept());
     expect(translate).not.toHaveBeenCalled();
     expect(setData).not.toHaveBeenCalled();
   });

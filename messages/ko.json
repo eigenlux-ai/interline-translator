@@ -169,6 +169,7 @@
   "sel_notes_loading": "해설 작성 중…",
   "sel_notes_failed": "해설을 작성하지 못했습니다",
   "input_failed": "번역하지 못했습니다. 원문은 그대로입니다",
+  "input_not_kept": "유지할 수 없는 이미지 등의 요소가 있습니다. 원문은 그대로입니다",
   "input_undo": "원문 복원",
   "error_no_key": "이 엔진에는 API 키가 구성되지 않았습니다. 설정에서 추가해 주세요.",
   "error_timeout": "엔진 응답 시간이 초과되었습니다. 나중에 다시 시도해 주세요.",

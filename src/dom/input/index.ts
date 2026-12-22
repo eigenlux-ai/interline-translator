@@ -250,7 +250,7 @@ export class InputTranslator {
       const model = mainWorld ? await readViaMainWorld(el) : null;
       if (signal.aborted || (mainWorld && !matchesDom(el, localRaw, localHtml))) return;
       if (model === 'refused') {
-        this.hint.fail(el);
+        this.hint.fail(el, m.input_not_kept());
         return;
       }
       // The DOM chain replaces everything the field holds. Images and other
@@ -260,7 +260,7 @@ export class InputTranslator {
         !model && kind === 'contenteditable' && !el.matches(CODE_EDITOR_SELECTOR) && holdsEmbeddedContent(el);
       const around = embedded && !mainWorld ? aroundDom(el as HTMLElement) : null;
       if (embedded && (!around || around.refuses())) {
-        this.hint.fail(el);
+        this.hint.fail(el, m.input_not_kept());
         return;
       }
       const baseline = stripTriggerSpaces(model?.text ?? around?.read() ?? localRaw);
@@ -318,9 +318,11 @@ export class InputTranslator {
       let htmlAfter: string | undefined;
       let beforePaste: DomSnapshot | undefined;
       let raced = false;
+      let refused = false;
       let undoAround: (() => boolean) | undefined;
       const writeAround = async (dom: AroundDom) => {
-        if (dom.refuses(translated)) return false;
+        refused = dom.refuses(translated);
+        if (refused) return false;
         const written = await dom.write(translated);
         undoAround = written?.undo;
         if (undoAround) {
@@ -347,6 +349,9 @@ export class InputTranslator {
             },
             onModelRace: () => {
               raced = true;
+            },
+            onRefused: () => {
+              refused = true;
             },
           });
       if (signal.aborted) return;
@@ -457,7 +462,7 @@ export class InputTranslator {
       } else {
         // The write didn't land (editor fought every strategy). The draft is
         // intact — say so briefly instead of vanishing the spinner wordlessly.
-        this.hint.fail(el);
+        this.hint.fail(el, refused ? m.input_not_kept() : undefined);
       }
     } catch {
       if (signal.aborted) return;

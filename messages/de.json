@@ -169,6 +169,7 @@
   "sel_notes_loading": "Anmerkungen werden erstellt…",
   "sel_notes_failed": "Anmerkungen konnten nicht erstellt werden",
   "input_failed": "Übersetzung nicht möglich — Ihr Text bleibt unberührt",
+  "input_not_kept": "Bilder oder andere Elemente können nicht erhalten werden — Ihr Text bleibt unberührt",
   "input_undo": "Original wiederherstellen",
   "error_no_key": "Dieser Engine fehlt ein API-Schlüssel. Bitte in den Einstellungen hinzufügen.",
   "error_timeout": "Die Engine hat nicht rechtzeitig geantwortet. Bitte versuchen Sie es später erneut.",

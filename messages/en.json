@@ -169,6 +169,7 @@
   "sel_notes_loading": "Preparing notes…",
   "sel_notes_failed": "Couldn't produce notes",
   "input_failed": "Translation failed. Your original text has been kept.",
+  "input_not_kept": "Images or other elements here can’t be kept. Your text is unchanged.",
   "input_undo": "Restore original",
   "error_no_key": "This engine is missing an API key. Please add one in settings.",
   "error_timeout": "The engine took too long to respond. Please try again later.",
