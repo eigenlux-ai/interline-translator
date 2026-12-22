@@ -51,7 +51,6 @@
     "@webext-core/proxy-service": "^3.0.2",
     "ai": "^6.0.315",
     "dexie": "^4.4.4",
-    "parsel-js": "^1.2.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "zod": "^4.6.7"

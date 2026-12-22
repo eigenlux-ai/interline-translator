@@ -40,6 +40,25 @@ describe('satellite lifecycle', () => {
     expect(document.querySelectorAll(SATELLITE_TAG)).toHaveLength(0);
   });
 
+  it('reaps satellites when the entire document element is replaced', async () => {
+    const original = document.documentElement;
+    const anchor = document.createElement('p');
+    document.body.append(anchor);
+    const satellite = createSatellite(anchor, null);
+    const replacement = document.createElement('html');
+    replacement.append(document.createElement('body'));
+    try {
+      original.remove();
+      document.append(replacement);
+      await sweep();
+      expect(satellite.hostElement.parentNode).toBeNull();
+    } finally {
+      replacement.remove();
+      document.append(original);
+      satellite.destroy();
+    }
+  });
+
   it('re-attaches the satellite when the anchor is moved (B3)', async () => {
     const anchor = document.createElement('p');
     const otherParent = document.createElement('section');
@@ -120,6 +139,29 @@ describe('satellite lifecycle', () => {
       expect([...destination.querySelectorAll(SATELLITE_TAG)].map((host) => initial.indexOf(host))).toEqual([0, 1, 2]);
     }
   );
+
+  it('does not hang when other code insists on the same spot, and catches up once it stops', async () => {
+    const anchor = document.createElement('p');
+    const rival = document.createElement('i');
+    document.body.append(anchor);
+    const { hostElement } = createSatellite(anchor, null);
+    let rivalMoves = 0;
+    const observer = new MutationObserver(() => {
+      if (anchor.nextElementSibling === rival) return;
+      // Safety net: without a limit in the registry this would never yield.
+      if (++rivalMoves > 200) return observer.disconnect();
+      anchor.after(rival);
+    });
+    observer.observe(document.body, { childList: true });
+    anchor.after(rival);
+    for (let round = 0; round < 5; round++) await sweep();
+    expect(rivalMoves).toBeGreaterThan(0);
+    expect(rivalMoves).toBeLessThan(20);
+    expect(hostElement.isConnected).toBe(true);
+
+    observer.disconnect();
+    await vi.waitFor(() => expect(anchor.nextElementSibling).toBe(hostElement), { timeout: 2000 });
+  });
 
   it('continues reaping dead satellites even when re-attaching another satellite throws', async () => {
     const badAnchor = document.createElement('p');

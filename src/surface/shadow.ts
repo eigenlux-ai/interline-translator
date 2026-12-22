@@ -18,7 +18,6 @@ import { PROJECT_PREFIX, SURFACE_ROOT_CLASS } from '@/constants';
 import type { ColorSchemeStrategy, SurfaceEnv } from './defs';
 import { bridgeFocus } from './focus-bridge';
 import { resolveIsolatedEvents } from './isolate-events';
-import { shadowRootSelector } from './root-selector';
 import { releaseSatellites } from './satellite';
 
 type ShadowRootUiCtx = Parameters<typeof createShadowRootUi>[0];
@@ -26,7 +25,11 @@ type ShadowRootUiCtx = Parameters<typeof createShadowRootUi>[0];
 export interface ShadowSurfaceOptions<TMounted> {
   /** Custom element tag name (must contain a dash), e.g. SHADOW_SURFACE_TAG. */
   name: string;
-  /** Bundled entrypoint CSS; avoids extension-resource requests from the host page. */
+  /**
+   * Bundled entrypoint CSS (`virtual:surface-css`); avoids extension-resource
+   * requests from the host page. Used as is: `:root` matches nothing in a shadow
+   * root, and the virtual module has already rewritten it to `:host`.
+   */
   css?: string;
   /** Where to insert the host element. Defaults to `body`. */
   anchor?: string | Element;
@@ -75,29 +78,6 @@ function computeHostRemScale(parent: HTMLElement): number {
   return 16 / remPx;
 }
 
-// Bundled CSS already has shadow selectors. For raw CSS supplied by callers,
-// let CSSOM identify style rules (including nested rules) before editing selectors.
-function scopeRawRules(group: CSSStyleSheet | CSSGroupingRule): boolean {
-  let changed = false;
-  for (const [index, rule] of Array.from(group.cssRules).entries()) {
-    if ('cssRules' in rule) changed = scopeRawRules(rule as CSSGroupingRule) || changed;
-    if (rule.type !== CSSRule.STYLE_RULE) continue;
-    const { selectorText } = rule as CSSStyleRule;
-    try {
-      const selector = shadowRootSelector(selectorText);
-      if (selector === selectorText) continue;
-      const replacement = selector + rule.cssText.slice(selectorText.length);
-      // Validate and insert first so a rejected replacement leaves the original intact.
-      group.insertRule(replacement, index);
-      group.deleteRule(index + 1);
-      changed = true;
-    } catch (error) {
-      console.warn('[surface/shadow] could not rewrite selector', selectorText, error);
-    }
-  }
-  return changed;
-}
-
 /**
  * Attach the static CSS to the host shadow root as one constructable sheet,
  * which satellites then adopt as the same object (surface/satellite). Where
@@ -109,11 +89,9 @@ function scopeRawRules(group: CSSStyleSheet | CSSGroupingRule): boolean {
  * Mantine's — see the cascade note in global.css.
  */
 function attachStaticStyles(shadowRoot: ShadowRoot, before: Node, css: string) {
-  const mayContainRoot = /:root\b/i.test(css);
   try {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
-    if (mayContainRoot) scopeRawRules(sheet);
     shadowRoot.adoptedStyleSheets = [...shadowRoot.adoptedStyleSheets, sheet];
     return;
   } catch (error) {
@@ -122,15 +100,14 @@ function attachStaticStyles(shadowRoot: ShadowRoot, before: Node, css: string) {
   const style = document.createElement('style');
   style.textContent = css;
   shadowRoot.insertBefore(style, before);
-  // Satellites clone fallback <style> text. Include any CSSOM-only edits.
-  if (mayContainRoot && style.sheet && scopeRawRules(style.sheet)) {
-    style.textContent = Array.from(style.sheet.cssRules, (rule) => rule.cssText).join('\n');
-  }
 }
 
 export async function createShadowSurfaceUi<TMounted>(ctx: ShadowRootUiCtx, options: ShadowSurfaceOptions<TMounted>) {
   // Attached by us rather than passed to WXT, so the sheet can be shared.
   const css = options.css;
+  if (import.meta.env.DEV && css && /:root\b/i.test(css.replace(/\/\*[\s\S]*?\*\//g, ''))) {
+    console.warn('[surface/shadow] `:root` matches nothing in a shadow root; use virtual:surface-css or `:host`');
+  }
   let stylesAttached = false;
   // WXT calls onMount on every mount(); remembered so a repeated mount()
   // without remove() reuses the app instead of starting a second one.

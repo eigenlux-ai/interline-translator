@@ -223,8 +223,15 @@ export default function MantineRegistry({ colorScheme, primaryColor, children }:
         cssVariablesSelector={isShadow ? `.${SURFACE_ROOT_CLASS}` : ':root'}
         getRootElement={() => env.rootElement}
       >
-        <Notifications autoClose={5000} position="top-right" zIndex={isShadow ? Z_INDEX.notification : undefined} />
-        <ModalsProvider>{children}</ModalsProvider>
+        {/* Mantine's drag handler clears body.style.userSelect even after a simple click. */}
+        <Notifications
+          autoClose={5000}
+          position="top-right"
+          allowDragDismiss={isShadow ? false : undefined}
+          zIndex={isShadow ? Z_INDEX.notification : undefined}
+        />
+        {/* ModalsProvider passes its own zIndex to Modal, overriding the theme default. */}
+        <ModalsProvider modalProps={isShadow ? { zIndex: Z_INDEX.modal } : undefined}>{children}</ModalsProvider>
       </MantineProvider>
     </DirectionContext.Provider>
   );

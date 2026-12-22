@@ -24,7 +24,7 @@
 import { posix } from 'node:path';
 import postcss, { type AtRule } from 'postcss';
 import type { Plugin } from 'vite';
-import { shadowRootSelector } from '../src/surface/root-selector';
+import { shadowRootSelector } from './root-selector';
 import { escapeNonAscii } from './to-utf8';
 
 const MODULE_ID = 'virtual:surface-css';

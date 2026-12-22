@@ -82,11 +82,11 @@ Desktop Safari native fullscreen and iOS are separate acceptance targets. Automa
 | Browser-rendered extension descriptions and menu labels              | `public/_locales/*/messages.json` |
 | Store listing text, screenshots and capture instructions             | `assets/store/`                   |
 
-The project uses WXT, React, Mantine and TypeScript, with [aie-wxt-mantine-surface-template](https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template) as its foundation.
+The project uses WXT, React, Mantine and TypeScript, with [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template) as its foundation.
 
 ## Sync the foundation
 
-The shared infrastructure tracks template `main` at commit `f80a14879378189836e115b5e98e875ac906e2dd`.
+The shared infrastructure tracks template `main` at commit `531a07b05f4af5d9a9201ce45563f2c58fec1303`.
 [.template-sync.json](./.template-sync.json) records the baseline and application adaptations. The repositories have independent histories: compare subsequent template commits and port the relevant changes, preserving Interline's entrypoints, theme, locale-owned direction, services and bundle limits.
 
 WXT 0.21 uses `@webext-core/isolated-element` 3.0.0 in the lockfile. Its container is a div directly inside the shadow root. Surface CSS is bundled through `virtual:surface-css` and adopted once by the host and satellites; `surface-css/` contains audit copies excluded from ZIP packages. Keep the Chrome and Firefox CSS audits in CI. Satellites capture dynamic theme styles only while needed, and release them when the last satellite is destroyed.
