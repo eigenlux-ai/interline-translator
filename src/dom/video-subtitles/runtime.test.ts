@@ -882,6 +882,47 @@ describe('YouTube subtitle runtime integration', () => {
     expect(latest.status).toBe('fetch-failed');
   });
 
+  it('does not replan on every video frame while DOM fallback or an ad shows the same content', () => {
+    let frame = () => {};
+    const prototype = HTMLVideoElement.prototype as Partial<HTMLVideoElement>;
+    prototype.requestVideoFrameCallback = (callback) => {
+      frame = () => callback(0, {} as VideoFrameCallbackMetadata);
+      return 1;
+    };
+    prototype.cancelVideoFrameCallback = () => {};
+    try {
+      setup(true);
+      vi.advanceTimersByTime(3000);
+      document.querySelector('.ytp-caption-segment')!.textContent = 'A stable sentence';
+      video.dispatchEvent(new Event('timeupdate'));
+      vi.advanceTimersByTime(450);
+      const replans = () => {
+        const timers = vi.spyOn(window, 'setTimeout');
+        for (let index = 0; index < 20; index++) {
+          frame();
+          vi.advanceTimersByTime(16);
+        }
+        const count = timers.mock.calls.length;
+        timers.mockRestore();
+        return count;
+      };
+      expect(latest.original).toBe('A stable sentence');
+      expect(replans()).toBe(0);
+      track();
+      expect(replans()).toBe(0);
+      // Entering an ad is one change, not one per frame, and leaving it replans without a media event.
+      document.querySelector('#movie_player')!.classList.add('ad-showing');
+      expect(replans()).toBe(1);
+      expect(windows.at(-1)?.subscriptions).toEqual([]);
+      document.querySelector('#movie_player')!.classList.remove('ad-showing');
+      expect(replans()).toBe(1);
+      expect(windows.at(-1)?.subscriptions[0].text).toBe('Hello world');
+    } finally {
+      delete prototype.requestVideoFrameCallback;
+      delete prototype.cancelVideoFrameCallback;
+    }
+  });
+
   it('surfaces a DOM translation failure, keeps the original, and resubmits from retry', () => {
     setup(true);
     vi.advanceTimersByTime(3000);

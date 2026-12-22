@@ -4,6 +4,7 @@ import {
   subtitleFingerprint,
   SubtitleSessionState,
   SubtitleTimeline,
+  type PlaybackState,
   type SubtitleCue,
   type SubtitleIdentity,
 } from '@/core/subtitles';
@@ -130,6 +131,18 @@ export function createSubtitleRuntime(
           .map((cue) => cue.text)
           .join('\n')
       : '';
+  /** What a plan depends on at one instant; frames replan only when it changes. */
+  const cueSignature = ({ timeMs, adPlaying, seeking }: PlaybackState) =>
+    adPlaying || seeking
+      ? 'suppressed'
+      : [state.timeline, targetTimeline]
+          .map((timeline) =>
+            timeline
+              .at(timeMs)
+              .map((cue) => cue.id)
+              .join('|')
+          )
+          .join('::');
   let uiVideo: string | null = null;
   let resumeVideo: string | null = null;
   let uiState: VideoSubtitleUiState = { open: false };
@@ -460,6 +473,7 @@ export function createSubtitleRuntime(
     }
     const playback = adapter.playback.snapshot();
     state.updatePlayback(playback);
+    frameSignature = cueSignature(playback);
     const subscriptions: SubtitleSubscription[] = [];
     const human = humanAt(playback.timeMs);
     const canTranslate =
@@ -485,10 +499,6 @@ export function createSubtitleRuntime(
         : planned.current.some((cue) => !state.translation(cue)) && canTranslate
           ? 'loading'
           : 'ready';
-      frameSignature = `${planned.current.map((cue) => cue.id).join('|')}::${targetTimeline
-        .at(playback.timeMs)
-        .map((cue) => cue.id)
-        .join('|')}`;
       if (canTranslate) {
         const add = (cue: SubtitleCue, priority: 'current' | 'prefetch') => {
           if (
@@ -849,15 +859,7 @@ export function createSubtitleRuntime(
             adapter.playback.subscribe(() => update()),
             adapter.playback.subscribeFrames(() => {
               paint();
-              const current = state.timeline
-                .at(state.playback.timeMs)
-                .map((cue) => cue.id)
-                .join('|');
-              const target = targetTimeline
-                .at(state.playback.timeMs)
-                .map((cue) => cue.id)
-                .join('|');
-              if (`${current}::${target}` !== frameSignature) queuePlan();
+              if (cueSignature(state.playback) !== frameSignature) queuePlan();
             }),
           ];
           if (resumeVideo === adapter.videoId() || platformSettings(adapter.id)?.autoEnable) start();
