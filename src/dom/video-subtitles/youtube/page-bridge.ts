@@ -861,7 +861,8 @@ export function installYoutubeBridge(win: Window): () => void {
             const header = res.headers.get('retry-after')?.trim() ?? '';
             const requested = /^\d+(?:\.\d+)?$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
             const delay = retryDelay(backoff, 300_000, Number.isFinite(requested) ? Math.max(0, requested) : 0);
-            endpointRetryAt = Date.now() + delay;
+            // Source and target requests overlap; the longest server minimum wins.
+            endpointRetryAt = Math.max(endpointRetryAt, Date.now() + delay);
             // A temporary endpoint refusal must not permanently exhaust this track.
             budget.attempts = 0;
             budget.retryAt = endpointRetryAt;

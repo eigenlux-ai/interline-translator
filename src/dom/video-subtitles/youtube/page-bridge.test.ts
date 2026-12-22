@@ -607,6 +607,36 @@ describe('recoverable YouTube network bridge', () => {
     expect(fetched).toHaveBeenCalledTimes(2);
   });
 
+  it('never shortens a longer Retry-After when a concurrent 429 omits the header', async () => {
+    const target = { ...track, vssId: '.fr', languageCode: 'fr', baseUrl: baseUrl.replace('lang=en', 'lang=fr') };
+    Object.assign(win.document.querySelector('#movie_player')!, {
+      getPlayerResponse: () => ({
+        videoDetails: { videoId: 'video_123' },
+        captions: { playerCaptionsTracklistRenderer: { captionTracks: [track, target] } },
+      }),
+    });
+    const target429 = Promise.withResolvers<Response>();
+    fetched
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '600' } }))
+      .mockReturnValueOnce(target429.promise);
+    dispose = installYoutubeBridge(win);
+    read();
+    read('target', undefined, false, false, 'fr');
+    await settle();
+    target429.resolve(new Response('', { status: 429 }));
+    await settle();
+    expect(responses().at(-1)).toMatchObject({ requestId: 'target', error: 'rateLimit', retryDelayMs: 600_000 });
+    await vi.advanceTimersByTimeAsync(599_000);
+    read('early', undefined, false, true);
+    await settle();
+    expect(fetched).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1000);
+    read('allowed', undefined, false, true);
+    await settle();
+    expect(fetched).toHaveBeenCalledTimes(3);
+    expect(responses().at(-1)?.text).toBe(body);
+  });
+
   it('uses audio defaults, retains transient selections and follows explicit manual or ASR choices', async () => {
     const tracks = [
       track,
