@@ -78,8 +78,8 @@ function scriptStream(deltas: string[], opts?: { error?: Error; finishReason?: s
   streamTextMock.mockImplementation((callOpts: { onError?: (e: { error: unknown }) => void }) => {
     if (opts?.error) callOpts.onError?.({ error: opts.error });
     return {
-      textStream: (async function* () {
-        for (const d of deltas) yield d;
+      fullStream: (async function* () {
+        for (const d of deltas) yield { type: 'text-delta', text: d };
       })(),
       finishReason: Promise.resolve(opts?.finishReason ?? 'stop'),
     };
@@ -148,8 +148,8 @@ describe('handleStart — error/abort semantics', () => {
 
   it('watchdog timeout → error (a truncated stream must not present as done)', async () => {
     streamTextMock.mockImplementation(() => ({
-      textStream: (async function* () {
-        yield '一半';
+      fullStream: (async function* () {
+        yield { type: 'text-delta', text: '一半' };
         watchdogTimedOut = true;
       })(),
       finishReason: Promise.resolve('stop'),
@@ -164,8 +164,8 @@ describe('handleStart — error/abort semantics', () => {
   it('user cancel → silent stop (no done, no error) and nothing cached', async () => {
     const c = makeClient();
     streamTextMock.mockImplementation(() => ({
-      textStream: (async function* () {
-        yield '开';
+      fullStream: (async function* () {
+        yield { type: 'text-delta', text: '开' };
         c.cancel('a'); // cancel arrives mid-stream
         // ai-sdk abort semantics: the stream just ends cleanly here.
       })(),

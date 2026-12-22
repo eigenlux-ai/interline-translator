@@ -519,3 +519,116 @@ describe('rich undo snapshots — Undo must not flatten the document', () => {
     expect(editable.innerHTML).toBe('<p>hello world</p>'); // plain restore, NOT the foreign payload
   });
 });
+
+describe('resolveEditor — a field nested in an editor never resolves to the outer one', () => {
+  const instance = () => ({ setText() {}, getText: () => 'outer\n' });
+  const add = (parent: Element, tag: string, attrs: Record<string, string> = {}) => {
+    const el = document.createElement(tag);
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+    return parent.appendChild(el);
+  };
+  const reactFiber = (el: Element, props: object, parent: object | null = null) => {
+    const fiber = { memoizedProps: props, return: parent };
+    return Object.assign(el, { __reactFiber$fake: fiber }) && fiber;
+  };
+  const slate = () => ({ insertText() {}, apply() {}, children: [{ children: [{ text: 'outer' }] }] });
+
+  /** One reachable outer editor per adapter, mounted the way its library does. */
+  const OUTER: Record<string, () => Element> = {
+    slate: () => {
+      const root = add(document.body, 'div', { 'data-slate-editor': 'true' });
+      reactFiber(root, { editor: slate() });
+      return root;
+    },
+    wangeditor: () => {
+      const root = add(document.body, 'div', { 'data-slate-editor': 'true' });
+      const editor = { getText: () => 'outer', setHtml() {} };
+      vi.stubGlobal('wangEditor', { DomEditor: { toSlateNode: () => editor } });
+      return root;
+    },
+    draft: () => {
+      const root = add(document.body, 'div', { class: 'public-DraftEditor-content' });
+      reactFiber(root, { editorState: { getCurrentContent() {} }, onChange() {} });
+      return root;
+    },
+    lexical: () =>
+      Object.assign(add(document.body, 'div', { 'data-lexical-editor': 'true' }), {
+        __lexicalEditor: { setEditorState() {}, parseEditorState() {} },
+      }),
+    quill: () => {
+      const container = Object.assign(add(document.body, 'div'), { __quill: instance() });
+      return add(container, 'div', { class: 'ql-editor' });
+    },
+    ckeditor5: () =>
+      Object.assign(add(document.body, 'div', { class: 'ck-content' }), { ckeditorInstance: { setData() {} } }),
+    tiptap: () =>
+      Object.assign(add(document.body, 'div', { class: 'ProseMirror' }), {
+        editor: { commands: { setContent() {} } },
+      }),
+    tinymce: () => {
+      const root = add(document.body, 'div', { class: 'mce-content-body' });
+      vi.stubGlobal('tinymce', { get: () => [{ getBody: () => root, setContent() {} }] });
+      return root;
+    },
+    codemirror: () =>
+      Object.assign(add(document.body, 'div', { class: 'cm-content' }), {
+        cmTile: { view: { dispatch() {}, state: { doc: 'outer' } } },
+      }),
+    prosemirror: () =>
+      Object.assign(add(document.body, 'div', { class: 'ProseMirror' }), { pmView: { dispatch() {}, state: {} } }),
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  describe.each(Object.keys(OUTER))('%s', (name) => {
+    let outer: Element;
+    let island: Element;
+    beforeEach(() => {
+      outer = OUTER[name]();
+      outer.setAttribute('contenteditable', 'true');
+      island = add(outer, 'div', { contenteditable: 'false' });
+    });
+
+    it('resolves from its body and from a descendant it edits', () => {
+      expect(resolveEditor(outer)?.name).toBe(name);
+      expect(resolveEditor(add(outer, 'a'))?.name).toBe(name);
+    });
+
+    it('misses for a nested native field or editing host', () => {
+      expect(resolveEditor(add(island, 'input'))).toBeNull();
+      expect(resolveEditor(add(island, 'textarea'))).toBeNull();
+      expect(resolveEditor(add(island, 'div', { contenteditable: 'true' }))).toBeNull();
+    });
+
+    it('misses for a nested editor whose own instance is unreachable', () => {
+      const attrs = { contenteditable: 'true' };
+      const cls = name === 'codemirror' ? 'ql-editor' : 'cm-content';
+      expect(resolveEditor(add(island, 'div', { ...attrs, class: cls }))).toBeNull();
+    });
+  });
+
+  it('does not climb the React tree from a nested editor into an outer Slate', () => {
+    const outer = add(document.body, 'div', { 'data-slate-editor': 'true', contenteditable: 'true' });
+    const fiber = reactFiber(outer, { editor: slate() });
+    const nested = add(add(outer, 'div', { contenteditable: 'false' }), 'div', {
+      'data-lexical-editor': 'true',
+      contenteditable: 'true',
+    });
+    reactFiber(nested, {}, fiber);
+    expect(resolveEditor(nested)).toBeNull();
+  });
+
+  it('resolves a Monaco embedded in another Monaco (peek view) to the inner instance', () => {
+    const outer = add(document.body, 'div', { class: 'monaco-editor' });
+    const inner = add(add(outer, 'div'), 'div', { class: 'monaco-editor' });
+    const editor = (dom: Element, value: string) => ({
+      getDomNode: () => dom,
+      getModel: () => ({ getValue: () => value }),
+      executeEdits() {},
+    });
+    vi.stubGlobal('monaco', { editor: { getEditors: () => [editor(outer, 'outer'), editor(inner, 'inner')] } });
+    expect(resolveEditor(add(inner, 'textarea', { class: 'inputarea' }))?.handle.read()).toBe('inner');
+    expect(resolveEditor(add(outer, 'textarea', { class: 'inputarea' }))?.handle.read()).toBe('outer');
+    expect(resolveEditor(add(outer, 'textarea'))).toBeNull();
+  });
+});

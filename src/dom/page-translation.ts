@@ -682,7 +682,9 @@ export class PageTranslator {
       // START inside them (typing = characterData on a line-div deep in the
       // editor). Without this chain re-check we'd inject translation into content the
       // user is writing. Gates every dynamic entry below.
-      const skippedContext = targetEl !== null && inSkippedAncestry(targetEl, this.root);
+      // A shadow root is judged by its host.
+      const contextEl = targetEl ?? (m.target as ShadowRoot).host;
+      const skippedContext = inSkippedAncestry(contextEl, this.root);
 
       if (m.type === 'attributes') {
         // Visibility changes inside a unit can change its source text. Queue
@@ -845,7 +847,7 @@ export class PageTranslator {
   }
 
   private shouldRetireUnit(el: Element, unit: TranslationUnit): boolean {
-    if (inSkippedAncestry(el)) {
+    if (inSkippedAncestry(el, this.root)) {
       // Overflow menus (e.g. GitHub's repository tabs) hide wrapped items with
       // aria-hidden and visibility:hidden, then keep measuring their width.
       // Removing an in-flow gloss makes the tab fit again and restarts translation.
@@ -855,7 +857,7 @@ export class PageTranslator {
       if (!gloss || win.getComputedStyle(gloss).visibility !== 'hidden') return true;
       // A reveal rechecks the source text. Explicit exclusions (editors,
       // translate=no, etc.) still retire it, even while the tab is hidden.
-      return inSkippedAncestry(el, undefined, { ignoreAriaHidden: true });
+      return inSkippedAncestry(el, this.root, { ignoreAriaHidden: true });
     }
     return this.sourceHidden(el) || visibleText(el).replace(/\s+/g, ' ').trim() !== unit.text;
   }
@@ -870,7 +872,7 @@ export class PageTranslator {
     this.retireUnit(id);
     // A stale marker can also arrive on a host clone with no tracked unit.
     if (el.getAttribute(DATA_OMNI.walkId) === id) unmarkSource(el);
-    if (!inSkippedAncestry(el) && !this.sourceHidden(el)) this.scan(el);
+    if (!inSkippedAncestry(el, this.root) && !this.sourceHidden(el)) this.scan(el);
   }
 
   /**

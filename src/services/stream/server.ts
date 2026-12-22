@@ -35,7 +35,7 @@ import { createThinkStripper } from '@/services/translation/reasoning';
 import { handleBatchStart } from './batch-server';
 import { runStreamHandler } from './handler';
 import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME, type StreamServerMessage } from './index';
-import { makeWatchdog, shortStopError, watchdogError } from './limiter';
+import { makeWatchdog, shortStopError, textDeltas, watchdogError } from './limiter';
 
 /** The runtime Port type, extracted from the onConnect listener signature. */
 type RuntimePort = Parameters<Parameters<typeof browser.runtime.onConnect.addListener>[0]>[0];
@@ -45,11 +45,11 @@ type RuntimePort = Parameters<Parameters<typeof browser.runtime.onConnect.addLis
  * the full (think-stripped) text — or null when the caller aborted.
  *
  * Two ai-sdk 6 semantics are load-bearing here:
- *   - `textStream` does NOT throw on provider-side errors (bad key, 4xx/5xx,
+ *   - the stream does NOT throw on provider-side errors (bad key, 4xx/5xx,
  *     rate limits) — they arrive via `onError` while the stream simply ENDS.
  *     We capture and re-throw after the loop, else a failed call posts `done`
  *     with zero chunks and the UI renders a silent empty "success".
- *   - `textStream` does NOT throw on ABORT either — the stream ends cleanly.
+ *   - the stream does NOT throw on ABORT either — it just ends cleanly.
  *     So after the loop we must distinguish: user cancel → silent stop;
  *     watchdog timeout → a TRUNCATED result that must surface as an error,
  *     never as a quietly-shortened success.
@@ -81,8 +81,7 @@ async function pumpModelStream(
     post({ type: 'chunk', requestId, delta });
   };
   try {
-    for await (const delta of result.textStream) {
-      watchdog.beat(); // the ceiling is on SILENCE — a slow-but-live stream must not trip it
+    for await (const delta of textDeltas(result.fullStream, watchdog)) {
       emit(strip.push(delta));
     }
   } finally {

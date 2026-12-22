@@ -3046,6 +3046,116 @@ it.each(['hidden', 'revealed'])('ignores retired clipped source batch results wh
   }
 });
 
+describe.each([
+  ['translate', 'no'],
+  ['class', 'notranslate'],
+])('opt-out boundary for %s="%s"', (attr, value) => {
+  const html = document.documentElement;
+  const glosses = (root: ParentNode = document) => [...root.querySelectorAll(`[${DATA_OMNI.translated}]`)];
+  const items = () => translateBatch.mock.calls.flatMap(([r]) => (r as { items: string[] }).items);
+  const start = async (markup: string, count: number) => {
+    document.body.innerHTML = markup;
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await waitForDone(count);
+  };
+  afterEach(() => html.removeAttribute(attr));
+
+  it.each([
+    ['unit', 'p'],
+    ['wrapper', 'section'],
+    ['body', 'body'],
+  ])('keeps translations after a class and style change on the %s when html opts out', async (_, selector) => {
+    html.setAttribute(attr, value);
+    await start('<section><p>First paragraph</p><p>Second paragraph</p></section>', 2);
+    const before = glosses();
+    const el = document.querySelector<HTMLElement>(selector)!;
+    el.classList.add('is-active');
+    el.style.color = 'red';
+    await tick(400);
+    expect(glosses()).toEqual(before);
+    expect(items()).toEqual(['First paragraph', 'Second paragraph']);
+  });
+
+  it('retranslates changed text when html opts out', async () => {
+    html.setAttribute(attr, value);
+    await start('<p>Original text</p>', 1);
+    document.querySelector('p')!.firstChild!.nodeValue = 'Updated text';
+    await waitFor(() => glosses()[0]?.textContent === '[t]Updated text');
+    expect(glosses().map((g) => g.textContent)).toEqual(['[t]Updated text']);
+    expect(items()).toEqual(['Original text', 'Updated text']);
+  });
+
+  it('keeps translations inside a shadow root when html opts out', async () => {
+    html.setAttribute(attr, value);
+    document.body.innerHTML = '<div></div>';
+    const shadow = document.querySelector('div')!.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<p>Shadow paragraph</p>';
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await waitForDone(1, shadow);
+    const before = glosses(shadow);
+    shadow.querySelector('p')!.classList.add('is-active');
+    await tick(400);
+    expect(glosses(shadow)).toEqual(before);
+    expect(items()).toEqual(['Shadow paragraph']);
+  });
+
+  it('ignores opt-outs above a root inside a shadow tree', async () => {
+    document.body.innerHTML = '<div></div>';
+    const host = document.querySelector('div')!;
+    host.setAttribute(attr, value);
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<main><p>Shadow paragraph</p></main>';
+    const root = shadow.querySelector('main')!;
+    new PageTranslator(root, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await waitForDone(1, shadow);
+    const before = glosses(shadow);
+    root.classList.add('is-active');
+    await tick(400);
+    expect(glosses(shadow)).toEqual(before);
+    expect(items()).toEqual(['Shadow paragraph']);
+  });
+
+  it.each([
+    ['unit', 'p'],
+    ['wrapper', 'section'],
+    ['root', 'body'],
+  ])('retires translations when the %s opts out and restores them afterwards', async (_, selector) => {
+    html.setAttribute(attr, value);
+    await start('<section><p>Private paragraph</p></section>', 1);
+    const el = document.querySelector(selector)!;
+    el.setAttribute(attr, value);
+    await waitFor(() => glosses().length === 0);
+    expect(glosses()).toHaveLength(0);
+    el.removeAttribute(attr);
+    await waitForDone(1);
+  });
+
+  it('does not translate content added while the root itself opts out', async () => {
+    document.body.setAttribute(attr, value);
+    await start('', 0);
+    document.body.innerHTML = '<p>Added paragraph</p>';
+    await tick(400);
+    expect(items()).toEqual([]);
+    document.body.removeAttribute(attr);
+    await waitForDone(1);
+  });
+
+  it('does not translate content added to a shadow root whose host opts out', async () => {
+    document.body.innerHTML = '<div></div>';
+    const host = document.querySelector('div')!;
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<p>First paragraph</p>';
+    new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+    await waitForDone(1, shadow);
+    host.setAttribute(attr, value);
+    await waitFor(() => glosses(shadow).length === 0);
+    shadow.append(Object.assign(document.createElement('p'), { textContent: 'Added paragraph' }));
+    await tick(400);
+    expect(glosses(shadow)).toHaveLength(0);
+    expect(items()).toEqual(['First paragraph']);
+  });
+});
+
 describe('re-injection HTML cache (lastHtmlById) LRU cap', () => {
   // White-box peeks: the cache is private by design and invisible from the DOM
   // (an evicted unit still renders — only its zero-network heal source is gone).

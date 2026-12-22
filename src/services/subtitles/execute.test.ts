@@ -46,8 +46,8 @@ describe('subtitle actual execution', () => {
       const salt = options.prompt.match(/\[\[([a-f0-9]+)#1\]\]/)[1];
       return {
         finishReason: Promise.resolve('stop'),
-        textStream: (async function* () {
-          yield `[[${salt}#1]]世界`;
+        fullStream: (async function* () {
+          yield { type: 'text-delta', text: `[[${salt}#1]]世界` };
         })(),
       };
     });
@@ -70,8 +70,8 @@ describe('subtitle actual execution', () => {
       expect(options.system).toContain('explicit second');
       return {
         finishReason: Promise.resolve('stop'),
-        textStream: (async function* () {
-          yield `[[${salt}#1]]你好`;
+        fullStream: (async function* () {
+          yield { type: 'text-delta', text: `[[${salt}#1]]你好` };
         })(),
       };
     });
@@ -81,14 +81,14 @@ describe('subtitle actual execution', () => {
   it('rejects partial output from a failed or capped upstream instead of returning success', async () => {
     mocks.stream.mockImplementation((_options) => ({
       finishReason: Promise.resolve('length'),
-      textStream: (async function* () {
-        yield 'partial';
+      fullStream: (async function* () {
+        yield { type: 'text-delta', text: 'partial' };
       })(),
     }));
     await expect(executeSubtitleBatch(input())).rejects.toThrow(/token limit/);
     mocks.stream.mockImplementation((options) => {
       options.onError({ error: new Error('upstream failed') });
-      return { finishReason: Promise.resolve('error'), textStream: (async function* () {})() };
+      return { finishReason: Promise.resolve('error'), fullStream: (async function* () {})() };
     });
     await expect(executeSubtitleBatch(input())).rejects.toThrow('upstream failed');
     expect(sharedAdmission.activeCount).toBe(0);

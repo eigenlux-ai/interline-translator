@@ -37,7 +37,7 @@ import { expertDivergesBatchCache, resolvePromptStyle } from '@/services/transla
 import { createLlmModel } from '@/services/translation/provider/llm';
 import { createThinkStripper } from '@/services/translation/reasoning';
 import { runStreamHandler } from './handler';
-import { makeWatchdog, shortStopError, watchdogError, withStreamSlot } from './limiter';
+import { makeWatchdog, shortStopError, textDeltas, watchdogError, withStreamSlot } from './limiter';
 
 type RuntimePort = Parameters<Parameters<typeof browser.runtime.onConnect.addListener>[0]>[0];
 
@@ -243,7 +243,7 @@ export async function handleBatchStart(
             system,
             prompt,
             abortSignal: watchdog.signal,
-            // ai-sdk 6: provider errors do NOT throw out of textStream — they only
+            // ai-sdk 6: provider errors do NOT throw out of the stream — they only
             // reach onError while the stream ends cleanly. Without this capture a
             // bad key / 429 looked like "the model dropped every segment" and got
             // amplified into one doomed fallback call PER SEGMENT.
@@ -261,8 +261,7 @@ export async function handleBatchStart(
           // real one).
           const strip = createThinkStripper();
           try {
-            for await (const delta of result.textStream) {
-              watchdog.beat(); // the ceiling is on SILENCE — a slow-but-live stream must not trip it
+            for await (const delta of textDeltas(result.fullStream, watchdog)) {
               apply(parser.push(strip.push(delta)));
             }
           } finally {

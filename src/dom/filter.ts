@@ -251,20 +251,23 @@ export function isOwnShadowHost(el: Element): boolean {
  * characterData on a line-div deep in the editor). Every dynamic entry point
  * must re-check the chain, or it injects translation into content the user is writing
  * (and the editor fights it forever). Crosses shadow boundaries via the host.
+ * With `root`, the check ends there, root included: a walk tests its own root
+ * but nothing above it, so an opt-out on <html> does not exclude a <body> walk.
  * ignoreAriaHidden lets a caller check for other exclusions on a gloss the host
  * already hides with its source.
  */
-export function inSkippedAncestry(el: Element, boundary?: Node, { ignoreAriaHidden = false } = {}): boolean {
+export function inSkippedAncestry(el: Element, root?: Element, { ignoreAriaHidden = false } = {}): boolean {
   // Inherited contenteditable resolves without a chain walk where supported.
   if ((el as HTMLElement).isContentEditable) return true;
-  for (let cur: Element | null = el; cur && cur !== boundary; ) {
+  for (let cur: Element | null = el; cur; ) {
     if (SKIP_TAGS.has(tag(cur)) || isCodePre(cur) || isVideoCaptionContainer(cur)) return true;
     if (cur.getAttribute('translate') === 'no') return true;
     if (cur.classList?.contains('notranslate')) return true;
     if (!ignoreAriaHidden && isAriaHidden(cur)) return true;
     if (cur.matches(EDITOR_SELECTOR)) return true;
-    const root = cur.getRootNode();
-    cur = cur.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+    if (cur === root) break;
+    const tree = cur.getRootNode();
+    cur = cur.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
   }
   return false;
 }

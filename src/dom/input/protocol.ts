@@ -102,7 +102,7 @@ export interface InjectResponse {
 export const CODE_EDITOR_SELECTOR = [
   '.cm-content', // CodeMirror 6 (content only — search panel lives outside it)
   '.monaco-editor textarea.inputarea', // Monaco's OWN input conduit only
-  '.CodeMirror textarea', // CodeMirror 5 hidden conduit (dialog uses <input>)
+  '.CodeMirror > div:not([class]) > textarea', // CodeMirror 5 hidden conduit only, not dialog or widget fields
 ].join(',');
 
 /**
@@ -128,6 +128,22 @@ export const MAIN_WORLD_EDITOR_SELECTOR = [
   '.ProseMirror', // ProseMirror, TipTap
   CODE_EDITOR_SELECTOR,
 ].join(',');
+
+/**
+ * The editor body or conduit that `el` stands for, or null when `el` belongs
+ * to no main-world editor. Only the NEAREST editor counts, and only while no
+ * other field sits between it and `el`: a native input or an editing host of
+ * its own inside a node view (image caption, embedded code block) holds its own
+ * text, and resolving it to the editor around it would replace that whole
+ * document. A focused descendant without its own editing host is edited by the
+ * editor, so it still resolves. Both worlds use this one rule: the bridge to
+ * route, the adapters to pick the instance they may write to.
+ */
+export function owningEditor(el: Element): Element | null {
+  const root = el.closest(MAIN_WORLD_EDITOR_SELECTOR);
+  const field = el.closest('input, textarea, [contenteditable]');
+  return root && field && field !== root && root.contains(field) ? null : root;
+}
 
 /**
  * Strip the trigger's own residue: the N-space gesture can only ever deposit
