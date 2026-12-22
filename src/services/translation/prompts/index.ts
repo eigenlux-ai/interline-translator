@@ -199,12 +199,11 @@ export function validateExpertTemplates(expert: PromptExpertConfig): ExpertTempl
 }
 
 /**
- * Does the active expert config make the BATCH pipeline's prompts diverge
- * from the single-translation semantics the cache keys are derived from?
- * When true the batch server must NOT read or write the shared per-segment
- * cache: a batch takeover template changes batch output without re-keying,
- * and a single takeover changes the KEYS without changing batch output —
- * either way cached entries would lie about what produced them.
+ * Does the active expert config keep the BATCH pipeline out of the shared
+ * per-segment cache? A usable batch template does: it changes batch output
+ * without re-keying. A single SYSTEM template does too. A single USER template
+ * does not: batch prompts never use it, and the batch server derives its keys
+ * without it.
  */
 export function expertDivergesBatchCache(prompt: PromptConfig): boolean {
   return Boolean(prompt.expert?.single?.system) || isValidBatchSystemTemplate(prompt.expert?.batch?.system);

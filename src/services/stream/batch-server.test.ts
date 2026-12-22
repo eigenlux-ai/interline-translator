@@ -10,6 +10,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BatchStreamStart, Config, ProviderConfig } from '@/data/models';
+import { singleTranslationKey } from '@/services/translation/cache/cache-key';
 import { dexieCache } from '@/services/translation/cache/db';
 import { makeTestConfig } from '@/test-utils/config';
 import { handleBatchStart } from './batch-server';
@@ -297,6 +298,28 @@ describe('handleBatchStart — cache/prompt consistency', () => {
     ]);
     expect(cacheStore.size).toBe(1); // only the seed — the streamed result was NOT written
     expect(dexieCache.get).not.toHaveBeenCalled(); // and nothing was read
+  });
+
+  it('a user-only single template keeps the page cache, under a key that does not claim the template', async () => {
+    const cfg = makeConfig();
+    cfg.prompt = { styles: [], siteRules: [], expert: { single: { user: 'Translate politely: {text}' } } };
+    getConfigMock.mockResolvedValue(cfg);
+    scriptStream((salt) => [`[[${salt}#1]]译文`]);
+    await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+
+    const keyUnder = async (config: Config) =>
+      (await singleTranslationKey('hello', llmProvider, 'auto', 'zh-CN', config)).key;
+    expect([...cacheStore.keys()]).toEqual([await keyUnder(makeConfig())]);
+    expect(cacheStore.has(await keyUnder(cfg))).toBe(false);
+
+    // The next visit is served from the cache, and never from an entry the template produced.
+    cacheStore.set(await keyUnder(cfg), '模板译文');
+    const { port, posted } = makePort();
+    await handleBatchStart(port, startMsg(['hello']), new Map());
+    expect(streamTextMock).toHaveBeenCalledTimes(1);
+    expect(posted.filter((m) => m.type === 'segDone')).toEqual([
+      { type: 'segDone', requestId: 'r1', index: 1, text: '译文' },
+    ]);
   });
 
   it('a segment whose glossary term was squeezed out of the capped union is NOT cached', async () => {
