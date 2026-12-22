@@ -162,6 +162,7 @@
   "gloss_copied": "コピーしました",
   "gloss_copy": "訳文をコピー",
   "sel_copy": "コピー",
+  "sel_copy_failed": "コピーできませんでした。訳文を選択して手動でコピーしてください。",
   "sel_translate_aria": "選択した文章を翻訳",
   "sel_translation_complete": "翻訳が完了しました",
   "sel_notes": "注釈",

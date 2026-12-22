@@ -210,6 +210,35 @@ function capturePageSelection() {
   };
 }
 
+/**
+ * Copy where `navigator.clipboard` is missing (http pages) or refuses. The
+ * legacy command copies the focused field's selection, so focus and the page
+ * selection move for a moment and are put back.
+ */
+function copyWithCommand(text: string, container: HTMLElement): boolean {
+  const restoreSelection = capturePageSelection();
+  const focused = document.activeElement as HTMLElement | null;
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.readOnly = true;
+  field.style.cssText = 'position:fixed;top:0;opacity:0';
+  // The page's own copy handlers must not rewrite or block this one.
+  field.addEventListener('copy', (e) => e.stopPropagation());
+  container.append(field);
+  field.focus({ preventScroll: true });
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    // Unsupported: reported like a refused copy.
+  }
+  field.remove();
+  focused?.focus({ preventScroll: true });
+  restoreSelection?.();
+  return copied;
+}
+
 export default function SelectionApp() {
   const theme = useMantineTheme();
   const reducedMotion = useReducedMotion(undefined, { getInitialValueInEffect: false });
@@ -225,6 +254,8 @@ export default function SelectionApp() {
   /** The language the result was requested in; the setting may change while the card is open. */
   const [resultLang, setResultLang] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [{ text: notes, loading: notesLoading, failure: notesFailure }, setNotes] = useState(emptyStream);
   const [config] = usePublicConfig();
@@ -430,6 +461,7 @@ export default function SelectionApp() {
     setOpen(true);
     setResultLang(config.translate.target);
     setCopied(false);
+    setCopyFailed(false);
     setNotesOpen(false);
     setNotes(emptyStream);
     return readCardStream(
@@ -456,14 +488,18 @@ export default function SelectionApp() {
 
   const copyResult = async () => {
     const id = reqId.current;
-    if (!navigator.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(result);
-    } catch {
-      return;
+    let done = false;
+    if (navigator.clipboard) {
+      done = await navigator.clipboard.writeText(result).then(
+        () => true,
+        () => false
+      );
+      if (id !== reqId.current) return;
     }
-    if (id !== reqId.current) return;
+    done ||= !!rootRef.current && copyWithCommand(result, rootRef.current);
     window.clearTimeout(copiedTimer.current);
+    setCopyFailed(!done);
+    if (!done) return setCopied(false);
     setCopied(true);
     copiedTimer.current = window.setTimeout(() => setCopied(false), 1200);
   };
@@ -485,6 +521,7 @@ export default function SelectionApp() {
 
   return (
     <Box
+      ref={rootRef}
       data-omni-selection-ui=""
       onKeyDown={(e) => {
         if (e.key === 'Escape') dismiss();
@@ -712,6 +749,11 @@ export default function SelectionApp() {
                     >
                       {result}
                     </Text>
+                    {copyFailed && (
+                      <Text size="xs" c="var(--glass-error)" mt={8} role="alert">
+                        {m.sel_copy_failed()}
+                      </Text>
+                    )}
 
                     {canAnnotate && result && !loading && (
                       <Box {...userClicksOnly} mt={12} pt={8} style={{ borderTop: '1px solid var(--interline-hair)' }}>

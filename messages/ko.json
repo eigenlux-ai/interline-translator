@@ -162,6 +162,7 @@
   "gloss_copied": "복사됨",
   "gloss_copy": "번역문 복사",
   "sel_copy": "복사",
+  "sel_copy_failed": "복사하지 못했습니다. 번역문을 선택해 직접 복사하세요.",
   "sel_translate_aria": "선택한 텍스트 번역",
   "sel_translation_complete": "번역이 완료되었습니다",
   "sel_notes": "해설",

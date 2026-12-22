@@ -162,6 +162,7 @@
   "gloss_copied": "已複製",
   "gloss_copy": "複製譯文",
   "sel_copy": "複製",
+  "sel_copy_failed": "複製失敗，請選取譯文手動複製。",
   "sel_translate_aria": "翻譯所選文字",
   "sel_translation_complete": "翻譯完成",
   "sel_notes": "註解",

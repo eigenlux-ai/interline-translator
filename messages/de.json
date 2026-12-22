@@ -162,6 +162,7 @@
   "gloss_copied": "Kopiert",
   "gloss_copy": "Übersetzung kopieren",
   "sel_copy": "Kopieren",
+  "sel_copy_failed": "Kopieren fehlgeschlagen. Markieren Sie die Übersetzung und kopieren Sie sie manuell.",
   "sel_translate_aria": "Auswahl übersetzen",
   "sel_translation_complete": "Übersetzung abgeschlossen",
   "sel_notes": "Anmerkungen",

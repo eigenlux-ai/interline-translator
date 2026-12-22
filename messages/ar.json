@@ -162,6 +162,7 @@
   "gloss_copied": "تم النسخ",
   "gloss_copy": "نسخ الترجمة",
   "sel_copy": "نسخ",
+  "sel_copy_failed": "تعذّر النسخ. حدّد الترجمة وانسخها يدويًا.",
   "sel_translate_aria": "ترجمة النص المحدد",
   "sel_translation_complete": "اكتملت الترجمة",
   "sel_notes": "شروح",

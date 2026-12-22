@@ -1296,3 +1296,60 @@ describe('reading aloud', () => {
     expect(cancel).toHaveBeenCalledOnce();
   });
 });
+
+describe('copying where the async clipboard is unavailable or refuses', () => {
+  /** Runs the legacy command the way browsers do: a copy event at the focused field. */
+  function legacyCopy(works: boolean) {
+    const copied: string[] = [];
+    const execCommand = vi.fn(() => {
+      const field = document.activeElement as HTMLTextAreaElement;
+      if (works) copied.push(field.value.slice(field.selectionStart, field.selectionEnd));
+      return works;
+    });
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand });
+    onTestFinished(() => void Reflect.deleteProperty(document, 'execCommand'));
+    return copied;
+  }
+  const withoutClipboard = () => vi.stubGlobal('navigator', { ...navigator, clipboard: undefined });
+
+  async function copyResult() {
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    const button = view.getByRole('button', { name: m.sel_copy() });
+    button.focus();
+    await act(async () => button.click());
+    return { view, button };
+  }
+
+  it('copies on an http page, returning focus and leaving nothing behind', async () => {
+    withoutClipboard();
+    const copied = legacyCopy(true);
+    const { view, button } = await copyResult();
+    expect(copied).toEqual(['译文']);
+    expect(button.getAttribute('aria-label')).toBe(m.gloss_copied());
+    expect(document.activeElement).toBe(button);
+    expect(view.baseElement.querySelector('textarea')).toBeNull();
+    expect(view.queryByRole('alert')).toBeNull();
+  });
+
+  it('falls back when the clipboard refuses the write', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+    onTestFinished(() => write.mockRestore());
+    const copied = legacyCopy(true);
+    const { button } = await copyResult();
+    expect(copied).toEqual(['译文']);
+    expect(button.getAttribute('aria-label')).toBe(m.gloss_copied());
+  });
+
+  it('shows and announces a failure until a copy succeeds', async () => {
+    withoutClipboard();
+    legacyCopy(false);
+    const { view, button } = await copyResult();
+    expect(view.getByRole('alert').textContent).toBe(m.sel_copy_failed());
+    expect(button.getAttribute('aria-label')).toBe(m.sel_copy());
+    legacyCopy(true);
+    await act(async () => button.click());
+    expect(view.queryByRole('alert')).toBeNull();
+    expect(button.getAttribute('aria-label')).toBe(m.gloss_copied());
+  });
+});
