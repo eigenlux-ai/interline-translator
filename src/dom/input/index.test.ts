@@ -1118,21 +1118,32 @@ describe('InputTranslator re-translate cutoff', () => {
   });
 
   it('the wait for the cutoff spends the same deadline the background gets', async () => {
-    const input = field();
-    let release!: (v: number) => void;
-    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
-    t.start();
-    const before = Date.now();
-    trigger(input);
-    await tick();
-    await new Promise((r) => setTimeout(r, 20)); // the frame answers late
-    release(1234);
-    await tick();
-    const deadline = translate.mock.calls[0][2] as number;
-    // Fixed when the gesture started (budget 50ms in this suite), not when the request left.
-    expect(deadline).toBeLessThanOrEqual(before + 50 + 5);
-    expect(deadline).toBeLessThan(Date.now() + 50 - 10);
-    t.stop();
+    vi.useFakeTimers();
+    // AbortSignal.timeout runs on the real clock, so a slow machine could abort the wait.
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(new DOMException('timed out', 'TimeoutError')), ms);
+      return controller.signal;
+    });
+    try {
+      const input = field();
+      let release!: (v: number) => void;
+      const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+      t.start();
+      const before = Date.now();
+      trigger(input);
+      await vi.advanceTimersByTimeAsync(30); // the frame answers late
+      expect(translate).not.toHaveBeenCalled();
+      release(1234);
+      await vi.advanceTimersByTimeAsync(0);
+      // Fixed when the gesture started (budget 50ms in this suite), not when the request left.
+      expect(Date.now()).toBe(before + 30);
+      expect(translate.mock.calls[0][2]).toBe(before + 50);
+      t.stop();
+    } finally {
+      timeout.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it('omits the field when there is no cutoff', async () => {
