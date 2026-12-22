@@ -3,6 +3,7 @@ import "blocks/reading-sample.elyx" as libReadingSample
 import "screens/reading/Bilingual.elyx" as libBilingual
 import "controls/seal.elyx" as libSeal
 import "blocks/input.elyx" as libInput
+import "screens/input/UndoError.elyx" as libUndoError
 
 export Written = frame {
   left: 0px,
@@ -40,7 +41,13 @@ export Written = frame {
       }
     }
 
-    undoTranslation = frame : libInput.undoTranslation {}
+    undoTranslation = frame : libInput.undoTranslation {
+      pill {
+        connections[1].target: libUndoError.UndoError,
+        connections[0].label: "还原成功",
+        connections[1].label: "还原失败"
+      }
+    }
   }
 
   draftNote = frame : libReadingSample.draftNote {

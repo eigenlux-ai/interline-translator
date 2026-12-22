@@ -13,12 +13,13 @@ import "screens/options/Cache/TabletCache.elyx" as libTabletCache
 import "screens/options/Backup/TabletBackup.elyx" as libTabletBackup
 import "screens/options/About/TabletAbout.elyx" as libTabletAbout
 import "blocks/navigation-tablet.elyx" as libNavigationTablet
+import "resources/assets/chevron.svg" as artChevron
 
 export TabletStyles = frame {
   left: 0px,
   top: 0px,
   width: 1024px,
-  height: 891px,
+  height: 897px,
   fill: color.ui.paper,
   overflow: .clip,
   children: [masthead, navFrame, workspace, footer],
@@ -99,7 +100,7 @@ export TabletStyles = frame {
     left: 240px,
     top: 24px,
     width: 754px,
-    height: 843.39px,
+    height: 848.69px,
     fill: color.ui.raised,
     border: color.ui.rule,
     corner-radius: metric.radius.sheet,
@@ -109,7 +110,7 @@ export TabletStyles = frame {
       left: 25px,
       top: 25px,
       width: 704px,
-      height: 675.99px,
+      height: 681.29px,
       layout: {
         stack: {
           direction: .column,
@@ -180,7 +181,7 @@ export TabletStyles = frame {
 
       stack = frame {
         width: 704px,
-        height: 585.99px,
+        height: 591.29px,
         layout: {
           stack: {
             direction: .column,
@@ -834,77 +835,78 @@ export TabletStyles = frame {
 
         stack2 = frame {
           width: 704px,
-          height: 51px,
+          height: 56.3px,
           layout: {stack: {direction: .column, align-items: .center}},
           children: stack,
 
           stack = frame {
             width: 704px,
-            height: 51px,
-            layout: {stack: {direction: .column, align-items: .center}},
-            children: switch,
+            height: 56.3px,
+            layout: {
+              stack: {
+                direction: .column,
+                align-items: .center,
+                item-gap: metric.space.small
+              }
+            },
+            children: [expertToggle, expertDescription],
 
-            switch = frame {
+            expertToggle = frame {
               width: 704px,
-              height: 51px,
-              children: switchBody,
+              height: 28.3px,
+              children: expertTemplates,
 
-              switchBody = frame {
-                left: 0px,
+              expertTemplates = frame {
+                left: -8px,
                 top: 0px,
-                width: 704px,
-                height: 51px,
-                layout: {stack: {}},
-                children: [switchTrack, switchLabelWrapper],
+                width: 720px,
+                height: 28.3px,
+                children: row,
 
-                switchTrack = frame : libSwitches.switchOff {}
+                row = frame {
+                  left: 8px,
+                  top: 4px,
+                  width: 704px,
+                  height: 20.3px,
+                  children: [glyph, label],
 
-                switchLabelWrapper = frame {
-                  width: 552px,
-                  height: 51px,
-                  layout: {
-                    stack: {
-                      direction: .column,
-                      align-items: .center,
-                      item-gap: 5px
-                    }
-                  },
-                  children: [switchLabel, switchDescription],
-
-                  switchLabel = frame {
-                    width: 552px,
-                    height: 20px,
-                    children: label,
-
-                    label = text {
-                      left: 12px,
-                      top: 1.5px,
-                      fill: color.ui.ink,
-                      contents: "专家模式",
-                      font-size: metric.size.sm,
-                      font-family: metric.family.ui,
-                      font-style: "Semibold",
-                      line-height: 1.18
-                    }
+                  glyph = asset {
+                    left: 0px,
+                    top: 4.15px,
+                    width: 12px,
+                    height: 12px,
+                    fill: color.ui.soft,
+                    contents: artChevron
                   }
 
-                  switchDescription = frame {
-                    width: 552px,
-                    height: 18px,
-                    children: label,
-
-                    label = text {
-                      left: 12px,
-                      top: 2px,
-                      fill: color.ui.soft,
-                      contents: "自定义完整的提示词模板，例如添加翻译示例。使用自定义模板时，对应翻译模式不再附加风格指令。",
-                      font-size: metric.size.xs,
-                      font-family: metric.family.ui,
-                      font-style: "Regular",
-                      line-height: 1.17
-                    }
+                  label = text {
+                    left: 20px,
+                    top: 1.5px,
+                    fill: color.ui.ink,
+                    contents: "专家模板",
+                    font-size: metric.size.sm,
+                    font-family: metric.family.ui,
+                    font-style: "Medium",
+                    line-height: 1.18
                   }
                 }
+              }
+            }
+
+            expertDescription = frame {
+              width: 704px,
+              height: 18px,
+              children: label,
+
+              label = text {
+                left: 0px,
+                top: 2px,
+                fill: color.ui.soft,
+                contents: "自定义完整的提示词模板，例如添加翻译示例。使用自定义模板时，对应翻译模式不再附加风格指令。",
+                font-size: metric.size.xs,
+                font-family: metric.family.ui,
+                font-style: "Regular",
+                line-height: 1.17
               }
             }
           }
@@ -915,6 +917,6 @@ export TabletStyles = frame {
 
   footer = frame : libNavigationTablet.signature {
     left: 24px,
-    top: 809.39px
+    top: 814.69px
   }
 }

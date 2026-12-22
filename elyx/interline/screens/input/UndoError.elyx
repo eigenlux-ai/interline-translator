@@ -1,0 +1,64 @@
+import "tokens/metrics.elyx" as metric
+import "blocks/reading-sample.elyx" as libReadingSample
+import "screens/reading/Bilingual.elyx" as libBilingual
+import "controls/seal.elyx" as libSeal
+import "blocks/input.elyx" as libInput
+
+export UndoError = frame {
+  left: 0px,
+  top: 0px,
+  width: 1120px,
+  height: 760px,
+  fill: rgb(100%, 99.2157%, 97.2549%),
+  overflow: .clip,
+  children: [masthead, article, draftNote, launcher],
+
+  masthead = frame : libReadingSample.masthead {
+    left: 52px,
+    top: 0px
+  }
+
+  article = frame : libInput.replyForm {
+    left: 52px,
+    top: 77px,
+
+    editor {
+      textarea {
+        value {
+          contents: "Thanks for the suggestion! I’ll add a clearer example.",
+          font-family: metric.family.latin
+        }
+      }
+
+      feedback {
+        overrides: [
+          insert(
+            failedRestore,
+            after = libInput.replyForm.editor.feedback.hint2
+          )
+        ]
+      }
+    }
+
+    failedRestore = frame : libInput.failedRestore {}
+  }
+
+  draftNote = frame : libReadingSample.draftNote {
+    left: 858px,
+    top: 104px
+  }
+
+  launcher = frame {
+    left: 1078px,
+    top: 623.2px,
+    width: 34px,
+    height: 34px,
+    children: activeSeal,
+
+    activeSeal = frame : libSeal.activeSeal {
+      left: 0px,
+      top: 0px,
+      connections[0].target: libBilingual.Bilingual
+    }
+  }
+}

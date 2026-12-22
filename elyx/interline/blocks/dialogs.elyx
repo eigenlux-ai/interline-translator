@@ -16,7 +16,7 @@ export createStyle = frame {
   left: 0px,
   top: 0px,
   width: 620px,
-  height: 610.29px,
+  height: 604.59px,
   layout: {stack: {direction: .column, align-items: .center}},
   fill: color.ui.raised,
   border: color.ui.hairStrong,
@@ -96,14 +96,14 @@ export createStyle = frame {
 
   modalBody = frame {
     width: 620px,
-    height: 550.29px,
+    height: 544.59px,
     children: stack,
 
     stack = frame {
       left: 16px,
       top: 0px,
       width: 588px,
-      height: 534.29px,
+      height: 528.59px,
       layout: {
         stack: {
           direction: .column,
@@ -152,7 +152,7 @@ export createStyle = frame {
 
       stack = frame {
         width: 588px,
-        height: 159.8px,
+        height: 154.1px,
         layout: {
           stack: {
             direction: .column,
@@ -160,93 +160,22 @@ export createStyle = frame {
             item-gap: metric.space.xs
           }
         },
-        children: [row, description, inputWrapper],
+        children: [directivesLabel, description, inputWrapper],
 
-        row = frame {
+        directivesLabel = frame {
           width: 588px,
-          height: .auto,
-          layout: {stack: {align-items: .center, item-gap: 174.48px}},
-          children: [description, row],
+          height: 20.3px,
+          children: label,
 
-          description = frame {
-            width: 56px,
-            height: 20.3px,
-            children: label,
-
-            label = text {
-              left: 0px,
-              top: 1.5px,
-              fill: color.ui.ink,
-              contents: "风格指令",
-              font-size: metric.size.sm,
-              font-family: metric.family.ui,
-              font-style: "Medium",
-              line-height: 1.18
-            }
-          }
-
-          row = frame {
-            width: 357.52px,
-            height: .auto,
-            layout: {stack: {align-items: .center, item-gap: metric.space.tiny}},
-            children: [description, button, button2, button3, button4],
-
-            description = frame {
-              width: 60px,
-              height: 16.8px,
-              children: label,
-
-              label = text {
-                left: 0px,
-                top: 1px,
-                fill: color.ui.soft,
-                contents: "插入变量：",
-                font-size: metric.size.xs,
-                font-family: metric.family.ui,
-                font-style: "Regular",
-                line-height: 1.17
-              }
-            }
-
-            button = frame : libButtons.compactSubtleAction {
-              props: {
-                label: "{target}",
-                mono: .true,
-                size: "compact-sm",
-                variant: "subtle"
-              },
-              width: 75.8px
-            }
-
-            button2 = frame : libButtons.compactSubtleAction {
-              props: {
-                label: "{source}",
-                mono: .true,
-                size: "compact-sm",
-                variant: "subtle"
-              },
-              width: 75.8px
-            }
-
-            button3 = frame : libButtons.compactSubtleAction {
-              props: {
-                label: "{text}",
-                mono: .true,
-                size: "compact-sm",
-                variant: "subtle"
-              },
-              width: 61.35px
-            }
-
-            button4 = frame : libButtons.compactSubtleAction {
-              props: {
-                label: "{title}",
-                mono: .true,
-                size: "compact-sm",
-                variant: "subtle"
-              },
-              width: 68.58px
-            }
+          label = text {
+            left: 0px,
+            top: 1.5px,
+            fill: color.ui.ink,
+            contents: "风格指令",
+            font-size: metric.size.sm,
+            font-family: metric.family.ui,
+            font-style: "Medium",
+            line-height: 1.18
           }
         }
 
@@ -874,7 +803,7 @@ export disableCache = frame : createStyle {
             after = createStyle.modalBody.stack.stack.description
           ),
           remove(createStyle.modalBody.stack.stack.inputWrapper),
-          remove(createStyle.modalBody.stack.stack.row)
+          remove(createStyle.modalBody.stack.stack.directivesLabel)
         ],
 
         description {
@@ -986,7 +915,7 @@ export httpValidation = frame : createStyle {
       stack {
         overrides: [
           remove(createStyle.modalBody.stack.stack.inputWrapper),
-          remove(createStyle.modalBody.stack.stack.row)
+          remove(createStyle.modalBody.stack.stack.directivesLabel)
         ],
         width: 408px,
         height: 20.3px,

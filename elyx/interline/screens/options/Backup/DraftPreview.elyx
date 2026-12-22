@@ -12,10 +12,10 @@ import "controls/buttons.elyx" as libButtons
 import "screens/options/Cache.elyx" as libCache
 import "screens/options/About.elyx" as libAbout
 import "screens/options/Backup/ExportWarning.elyx" as libExportWarning
-import "screens/options/Backup/Imported.elyx" as libImported
 import "resources/assets/checkCircle.svg" as artCheckCircle
 import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
 import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
+import "screens/options/Backup/ImportWarning.elyx" as libImportWarning
 
 export DraftPreview = frame {
   left: 0px,
@@ -112,7 +112,7 @@ export DraftPreview = frame {
       left: 33px,
       top: 33px,
       width: 1044px,
-      height: 378.3px,
+      height: 438.9px,
       layout: {
         stack: {
           direction: .column,
@@ -183,13 +183,13 @@ export DraftPreview = frame {
 
       stack = frame {
         width: 1044px,
-        height: 288.3px,
+        height: 348.9px,
         layout: {stack: {direction: .column, align-items: .center}},
         children: stack,
 
         stack = frame {
           width: 1044px,
-          height: 288.3px,
+          height: 348.9px,
           layout: {
             stack: {
               direction: .column,
@@ -314,7 +314,7 @@ export DraftPreview = frame {
 
           panel = frame {
             width: 1044px,
-            height: 92px,
+            height: 152.6px,
             fill: color.ui.raised,
             border: color.ui.rule,
             corner-radius: metric.radius.panel,
@@ -324,7 +324,7 @@ export DraftPreview = frame {
               left: 17px,
               top: 17px,
               width: 1010px,
-              height: 58px,
+              height: 118.6px,
               layout: {
                 stack: {
                   direction: .column,
@@ -332,7 +332,7 @@ export DraftPreview = frame {
                   item-gap: metric.space.small
                 }
               },
-              children: [row, row2],
+              children: [row, replaceNotice, row2, lossCount],
 
               row = frame {
                 width: 1010px,
@@ -380,7 +380,24 @@ export DraftPreview = frame {
                     variant: "filled"
                   },
                   width: 102px,
-                  connections[0].target: libImported.Imported
+                  connections[0].target: libImportWarning.ImportWarning
+                }
+              }
+
+              replaceNotice = frame {
+                width: 1010px,
+                height: 20.3px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 1.5px,
+                  fill: color.ui.ink,
+                  contents: "导入会替换当前的所有设置。",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Regular",
+                  line-height: 1.18
                 }
               }
 
@@ -477,6 +494,23 @@ export DraftPreview = frame {
                       letter-spacing: 2.08%
                     }
                   }
+                }
+              }
+
+              lossCount = frame {
+                width: 1010px,
+                height: 20.3px,
+                children: label,
+
+                label = text {
+                  left: 0px,
+                  top: 1.5px,
+                  fill: color.ui.danger,
+                  contents: "将丢失已保存凭据的引擎：1",
+                  font-size: metric.size.sm,
+                  font-family: metric.family.ui,
+                  font-style: "Regular",
+                  line-height: 1.18
                 }
               }
             }

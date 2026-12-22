@@ -148,6 +148,7 @@ export undoTranslation = frame {
   }
 }
 
+@variants(failedRestore)
 export failedTranslation = frame {
   left: 0px,
   top: 210px,
@@ -192,6 +193,20 @@ export failedTranslation = frame {
       font-family: metric.family.ui,
       font-style: "Medium",
       line-height: 1.42
+    }
+  }
+}
+
+export failedRestore = frame : failedTranslation {
+  left: 0px,
+  top: 425px,
+  width: 282px,
+
+  pill {
+    width: 282px,
+
+    label {
+      contents: "未能还原原文，请检查输入框中的内容。"
     }
   }
 }

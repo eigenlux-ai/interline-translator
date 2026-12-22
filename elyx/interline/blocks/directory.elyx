@@ -21,6 +21,12 @@ import "screens/options/Glossary/Presets.elyx" as libPresets
 import "screens/options/Glossary/DeleteSet.elyx" as libDeleteSet
 import "screens/options/Glossary/TermSearch.elyx" as libTermSearch
 import "screens/options/Glossary/NoTerms.elyx" as libNoTerms
+import "screens/options/Backup/DraftPreview.elyx" as libDraftPreview
+import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
+import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
+import "screens/options/Backup/ImportDone.elyx" as libImportDone
+import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
+import "screens/options/Backup/ImportWarning.elyx" as libImportWarning
 import "screens/options/Cache/Cached.elyx" as libCached
 import "screens/options/Cache/EditCache.elyx" as libEditCache
 import "screens/options/Cache/CacheWarning.elyx" as libCacheWarning
@@ -41,17 +47,12 @@ import "screens/options/Providers/ImportedParameters.elyx" as libImportedParamet
 import "screens/options/Providers/EnabledEngine.elyx" as libEnabledEngine
 import "screens/options/Providers/EditEngine.elyx" as libEditEngine
 import "screens/options/Providers/LocalParameters.elyx" as libLocalParameters
-import "screens/options/Backup/ResetWarning.elyx" as libResetWarning
-import "screens/options/Backup/ImportPreview.elyx" as libImportPreview
-import "screens/options/Backup/ImportDone.elyx" as libImportDone
-import "screens/options/Backup/ImportFailed.elyx" as libImportFailed
 import "screens/options/Backup/HttpWarning.elyx" as libHttpWarning
 import "screens/options/Cache/CacheSaved.elyx" as libCacheSaved
 import "screens/options/Cache/CacheFailed.elyx" as libCacheFailed
 import "screens/options/Cache/ClearCache.elyx" as libClearCache
 import "screens/options/Backup/ResetDone.elyx" as libResetDone
 import "screens/options/Backup/ResetFailed.elyx" as libResetFailed
-import "screens/options/Backup/DraftPreview.elyx" as libDraftPreview
 import "screens/options/Backup/InvalidBackup.elyx" as libInvalidBackup
 import "screens/options/Cache/CachePolicy.elyx" as libCachePolicy
 import "screens/options/Sites/SiteRule.elyx" as libSiteRule
@@ -82,6 +83,7 @@ import "screens/selection/Selected.elyx" as libSelected
 import "screens/selection/WithNotes.elyx" as libWithNotes
 import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
 import "screens/selection/SelectionCard.elyx" as libSelectionCard
+import "screens/selection/CopyError.elyx" as libCopyError
 import "screens/selection/SelectionError.elyx" as libSelectionError
 import "screens/selection/ProviderNotice.elyx" as libProviderNotice
 import "screens/selection/Pinned.elyx" as libPinned
@@ -91,6 +93,7 @@ import "screens/reading/Launcher.elyx" as libLauncher
 import "screens/input/Writing.elyx" as libWriting
 import "screens/input/WritingPending.elyx" as libWritingPending
 import "screens/input/Written.elyx" as libWritten
+import "screens/input/UndoError.elyx" as libUndoError
 import "screens/input/WriteError.elyx" as libWriteError
 import "screens/player/PlayerOff.elyx" as libPlayerOff
 import "screens/player/Playing.elyx" as libPlaying
@@ -231,6 +234,7 @@ export directory = frame {
     openSelectionCard,
     openSelectionLoading,
     openSelectionError,
+    openCopyError,
     openPinned,
     openWithNotes,
     openNotesLoading,
@@ -241,6 +245,7 @@ export directory = frame {
     openWritingPending,
     openWritten,
     openWriteError,
+    openUndoError,
     section1x0,
     openPlayerOff,
     openPlayerLoading,
@@ -335,6 +340,7 @@ export directory = frame {
     openExportWarning,
     openInvalidBackup,
     openDraftPreview,
+    openImportWarning,
     openImportPreview,
     openHttpWarning,
     openImported,
@@ -469,7 +475,7 @@ export directory = frame {
     top: 61px,
     right: 64px,
     fill: color.ui.soft,
-    contents: "193 个页面与状态",
+    contents: "196 个页面与状态",
     font-size: 40,
     font-family: metric.family.ui,
     font-style: "Regular"
@@ -828,9 +834,28 @@ export directory = frame {
     }
   }
 
-  openPinned = frame {
+  openCopyError = frame {
     left: 64px,
     top: 1107px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libCopyError.CopyError},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "CopyError",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openPinned = frame {
+    left: 64px,
+    top: 1156px,
     width: 732px,
     height: 49px,
     connections: {target: libPinned.Pinned},
@@ -849,7 +874,7 @@ export directory = frame {
 
   openWithNotes = frame {
     left: 64px,
-    top: 1156px,
+    top: 1205px,
     width: 732px,
     height: 49px,
     connections: {target: libWithNotes.WithNotes},
@@ -868,7 +893,7 @@ export directory = frame {
 
   openNotesLoading = frame {
     left: 64px,
-    top: 1205px,
+    top: 1254px,
     width: 732px,
     height: 49px,
     connections: {target: libNotesLoading.NotesLoading},
@@ -887,7 +912,7 @@ export directory = frame {
 
   openAnnotation = frame {
     left: 64px,
-    top: 1254px,
+    top: 1303px,
     width: 732px,
     height: 49px,
     connections: {target: libAnnotation.Annotation},
@@ -906,7 +931,7 @@ export directory = frame {
 
   openProviderNotice = frame {
     left: 64px,
-    top: 1303px,
+    top: 1352px,
     width: 732px,
     height: 49px,
     connections: {target: libProviderNotice.ProviderNotice},
@@ -925,7 +950,7 @@ export directory = frame {
 
   section0x2 = text {
     left: 64px,
-    top: 1404px,
+    top: 1453px,
     fill: color.ui.accentInk,
     contents: "输入框",
     font-size: 40,
@@ -935,7 +960,7 @@ export directory = frame {
 
   openWriting = frame {
     left: 64px,
-    top: 1470px,
+    top: 1519px,
     width: 732px,
     height: 49px,
     connections: {target: libWriting.Writing},
@@ -954,7 +979,7 @@ export directory = frame {
 
   openWritingPending = frame {
     left: 64px,
-    top: 1519px,
+    top: 1568px,
     width: 732px,
     height: 49px,
     connections: {target: libWritingPending.WritingPending},
@@ -973,7 +998,7 @@ export directory = frame {
 
   openWritten = frame {
     left: 64px,
-    top: 1568px,
+    top: 1617px,
     width: 732px,
     height: 49px,
     connections: {target: libWritten.Written},
@@ -992,7 +1017,7 @@ export directory = frame {
 
   openWriteError = frame {
     left: 64px,
-    top: 1617px,
+    top: 1666px,
     width: 732px,
     height: 49px,
     connections: {target: libWriteError.WriteError},
@@ -1003,6 +1028,25 @@ export directory = frame {
       top: 0px,
       fill: color.ui.ink,
       contents: "WriteError",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openUndoError = frame {
+    left: 64px,
+    top: 1715px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libUndoError.UndoError},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "UndoError",
       font-size: 31,
       font-family: metric.family.ui,
       font-style: "Regular"
@@ -2741,9 +2785,28 @@ export directory = frame {
     }
   }
 
-  openImportPreview = frame {
+  openImportWarning = frame {
     left: 2368px,
     top: 1568px,
+    width: 732px,
+    height: 49px,
+    connections: {target: libImportWarning.ImportWarning},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "ImportWarning",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular"
+    }
+  }
+
+  openImportPreview = frame {
+    left: 2368px,
+    top: 1617px,
     width: 732px,
     height: 49px,
     connections: {target: libImportPreview.ImportPreview},
@@ -2762,7 +2825,7 @@ export directory = frame {
 
   openHttpWarning = frame {
     left: 2368px,
-    top: 1617px,
+    top: 1666px,
     width: 732px,
     height: 49px,
     connections: {target: libHttpWarning.HttpWarning},
@@ -2781,7 +2844,7 @@ export directory = frame {
 
   openImported = frame {
     left: 2368px,
-    top: 1666px,
+    top: 1715px,
     width: 732px,
     height: 49px,
     connections: {target: libImported.Imported},
@@ -2800,7 +2863,7 @@ export directory = frame {
 
   openImportDone = frame {
     left: 2368px,
-    top: 1715px,
+    top: 1764px,
     width: 732px,
     height: 49px,
     connections: {target: libImportDone.ImportDone},
@@ -2819,7 +2882,7 @@ export directory = frame {
 
   openImportFailed = frame {
     left: 2368px,
-    top: 1764px,
+    top: 1813px,
     width: 732px,
     height: 49px,
     connections: {target: libImportFailed.ImportFailed},
@@ -2838,7 +2901,7 @@ export directory = frame {
 
   openResetWarning = frame {
     left: 2368px,
-    top: 1813px,
+    top: 1862px,
     width: 732px,
     height: 49px,
     connections: {target: libResetWarning.ResetWarning},
@@ -2857,7 +2920,7 @@ export directory = frame {
 
   openResetDone = frame {
     left: 2368px,
-    top: 1862px,
+    top: 1911px,
     width: 732px,
     height: 49px,
     connections: {target: libResetDone.ResetDone},
@@ -2876,7 +2939,7 @@ export directory = frame {
 
   openResetFailed = frame {
     left: 2368px,
-    top: 1911px,
+    top: 1960px,
     width: 732px,
     height: 49px,
     connections: {target: libResetFailed.ResetFailed},

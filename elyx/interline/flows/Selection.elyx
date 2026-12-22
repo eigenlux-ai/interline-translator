@@ -1,6 +1,7 @@
 import "screens/selection/Selected.elyx" as libSelected
 import "screens/selection/SelectionLoading.elyx" as libSelectionLoading
 import "screens/selection/SelectionCard.elyx" as libSelectionCard
+import "screens/selection/CopyError.elyx" as libCopyError
 import "screens/selection/SelectionError.elyx" as libSelectionError
 import "screens/selection/ProviderNotice.elyx" as libProviderNotice
 import "screens/selection/Pinned.elyx" as libPinned
@@ -33,4 +34,9 @@ SelectionLoading = frame : libSelectionLoading.SelectionLoading {
 ProviderNotice = frame : libProviderNotice.ProviderNotice {
   left: 2940px,
   top: 1000px
+}
+
+CopyError = frame : libCopyError.CopyError {
+  left: 0px,
+  top: 2000px
 }
