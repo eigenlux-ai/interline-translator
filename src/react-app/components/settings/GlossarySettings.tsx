@@ -28,6 +28,8 @@ import {
 import { useDebouncedValue } from '@mantine/hooks';
 import { randomId } from '@/core/uid';
 import { AlertCircleIcon, CheckCircleIcon, PlusIcon, SearchIcon, TrashIcon } from '@/react-app/components/icons';
+import { isSubmitEnter } from '@/react-app/enter-key';
+import { reportSave } from '@/react-app/save-failed';
 import type { Config, GlossaryEntry, GlossarySet } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import {
@@ -138,20 +140,20 @@ export default function GlossarySettings({ config, onSave }: GlossarySettingsPro
     }
   };
   const patchSet = (id: string, patch: Partial<GlossarySet>) =>
-    save(config.glossary.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+    reportSave(save(config.glossary.map((s) => (s.id === id ? { ...s, ...patch } : s))));
 
   const addSet = () => {
     const name = newName.trim();
     if (!name) return;
     const id = randomId();
-    save([...config.glossary, { id, name, enabled: true, entries: [] }]);
+    reportSave(save([...config.glossary, { id, name, enabled: true, entries: [] }]));
     setNewName('');
     setOpenSet(id);
   };
 
   const addPreset = (preset: { name: () => string; entries: GlossaryEntry[] }) => {
     const id = randomId();
-    save([...config.glossary, { id, name: preset.name(), enabled: true, entries: [...preset.entries] }]);
+    reportSave(save([...config.glossary, { id, name: preset.name(), enabled: true, entries: [...preset.entries] }]));
     setOpenSet(id);
   };
 
@@ -163,7 +165,7 @@ export default function GlossarySettings({ config, onSave }: GlossarySettingsPro
           placeholder={m.glossary_set_name_ph()}
           value={newName}
           onChange={(e) => setNewName(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && addSet()}
+          onKeyDown={(e) => isSubmitEnter(e) && addSet()}
           style={{ flex: '1 1 200px' }}
         />
         <Button
@@ -379,14 +381,14 @@ function SetPanel({
           placeholder={m.glossary_target_ph()}
           value={target}
           onChange={(e) => setTarget(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && addEntry()}
+          onKeyDown={(e) => isSubmitEnter(e) && addEntry()}
           style={{ flex: '1 1 110px' }}
         />
         <TextInput
           label={m.glossary_note_label()}
           value={note}
           onChange={(e) => setNote(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && addEntry()}
+          onKeyDown={(e) => isSubmitEnter(e) && addEntry()}
           style={{ flex: '1 1 130px' }}
         />
         <Button

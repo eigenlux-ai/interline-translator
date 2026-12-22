@@ -4,6 +4,7 @@ import { createDiagnosticBuffer, observeSubtitleDiagnostics } from '@/core/subti
 import { isSiteEnabled } from '@/services/config/site-control';
 import { getConfig, watchConfig } from '@/services/config/storage';
 import { resolveSubtitleProvider } from '@/services/config/video-subtitles';
+import { assertExtensionPage } from '@/services/extension-page';
 import { SubtitleRequestManager } from './manager';
 import { isSubtitleWindow, SUBTITLE_PORT_NAME, type SubtitleClientMessage } from './protocol';
 import { subtitleSenderContext } from './sender';
@@ -34,13 +35,7 @@ export function registerSubtitleServer(): void {
     }
   });
   onMessage('exportSubtitleDiagnostics', ({ sender }) => {
-    const extensionOrigin = browser.runtime.getURL('');
-    if (
-      sender.id !== browser.runtime.id ||
-      !sender.url?.startsWith(extensionOrigin) ||
-      sender.tab?.url?.startsWith('https:')
-    )
-      throw new Error('Unauthorized diagnostics request');
+    assertExtensionPage(sender);
     return { version: 1, events: diagnostics.snapshot() };
   });
   onMessage('getSubtitleContext', ({ sender }) => {

@@ -24,7 +24,7 @@
  * as a no-op without escalating to destructive DOM rewrites.
  */
 
-import { getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
+import { hasFocus, readEditableText, type EditableKind } from './active-element';
 import { confirmModelMiss, injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
 import { CODE_EDITOR_SELECTOR, squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
 
@@ -182,14 +182,7 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, veri
     owned = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
     await sleep(120);
     if (verifyFallback && !(await confirmModelMiss(el))) return null;
-    const active = getDeepActiveElement();
-    if (
-      interrupted ||
-      signal?.aborted ||
-      !matchesDom(el, snapshot, html) ||
-      (active !== el && !(active && el.contains(active))) ||
-      !ownsSelection()
-    ) {
+    if (interrupted || signal?.aborted || !matchesDom(el, snapshot, html) || !hasFocus(el) || !ownsSelection()) {
       restore();
       return null;
     }
@@ -298,8 +291,7 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
       }
       if (signal?.aborted) return false;
       if (guard.interrupted()) return landed || !!first;
-      const focused = getDeepActiveElement();
-      if (focused !== el && !(focused && el.contains(focused))) return false;
+      if (!hasFocus(el)) return false;
       // Never retry a synchronous landing. A full rollback means rejection,
       // while any other subsequent edit belongs to the host and gets no Undo.
       const current = readEditableText(el);
@@ -410,7 +402,7 @@ export async function replaceEditableText(
     // (Monaco/CM5) — writing IT would change nothing visible while reporting
     // success. Only the original adapter can verify a rich document.
     if (undo || opts.expectedRich || kind !== 'contenteditable') return false;
-    if (opts.signal?.aborted || !matchesDom(el, current, opts.expectedHtmlBefore)) return false;
+    if (opts.signal?.aborted || !hasFocus(el) || !matchesDom(el, current, opts.expectedHtmlBefore)) return false;
   } else if (
     !undo &&
     opts.expectedBefore !== undefined &&

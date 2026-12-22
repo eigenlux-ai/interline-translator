@@ -51,7 +51,7 @@ export interface ProviderConfig {
   kind: ProviderKind;
   /** Human label shown in settings; defaults to a kind-derived name. */
   label?: string;
-  /** One or more API keys; the engine rotates across them. Empty for `google-mt`. */
+  /** API keys; requests use only the first (see `effectiveApiKey`). Empty for `google-mt`. */
   apiKeys: string[];
   /** Override base URL (openai-compatible / corporate proxy). */
   baseURL?: string;

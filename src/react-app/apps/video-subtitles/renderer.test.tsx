@@ -4,9 +4,11 @@ import { MantineProvider } from '@mantine/core';
 import { act, cleanup, fireEvent, render as renderTree } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SurfaceProvider } from '@/surface/context';
+import * as satellites from '@/surface/satellite';
 import { SatelliteOutlet } from '@/surface/satellite';
 import { SATELLITE_TAG } from '@/constants';
 import type { VideoSubtitleView } from '@/dom/video-subtitles/runtime';
+import { syncUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages';
 import { defaultVideoSubtitles } from '@/services/config/video-subtitles';
 import { mountVideoSubtitleRenderer, PlayerSubtitles } from './renderer';
@@ -295,6 +297,53 @@ it('mounts through the host outlet, shares styles/theme, preserves controls acro
   await act(async () => renderer.dispose());
   expect(player.querySelector(SATELLITE_TAG)).toBeNull();
   expect(renderer.isConnected?.()).toBe(false);
+});
+
+it('updates the satellite only for a view that renders differently', () => {
+  const update = vi.fn();
+  const create = vi.spyOn(satellites, 'createSatellite').mockImplementation((anchor) => {
+    const hostElement = document.createElement('div');
+    anchor.append(hostElement);
+    return { hostElement, update, destroy: () => hostElement.remove() } as unknown as satellites.SatelliteHandle;
+  });
+  const renderer = mountVideoSubtitleRenderer(document.createElement('div'), actions());
+  const base = { ...fixture(), assistance: { kind: 'buffering' as const, canBuffer: true, completed: 1, total: 3 } };
+  const same = () => ({ ...base, assistance: { ...base.assistance } });
+  for (let index = 0; index < 3; index++) renderer.render(same());
+  expect(update).toHaveBeenCalledTimes(1);
+  const changes: Partial<VideoSubtitleView>[] = [
+    { enabled: false },
+    { original: 'Bye' },
+    { translation: '' },
+    { status: 'loading' },
+    { sourceLanguage: 'fr' },
+    { settings: { ...base.settings } },
+    { assistance: { ...base.assistance, completed: 2 } },
+    { assistance: undefined },
+  ];
+  for (const change of changes) {
+    update.mockClear();
+    renderer.render({ ...same(), ...change });
+    renderer.render(same());
+    expect(update, JSON.stringify(Object.keys(change))).toHaveBeenCalledTimes(2);
+  }
+  update.mockClear();
+  update.mockImplementationOnce(() => {
+    throw new Error('not shown');
+  });
+  expect(() => renderer.render({ ...same(), original: 'Bye' })).toThrow('not shown');
+  renderer.render({ ...same(), original: 'Bye' });
+  expect(update).toHaveBeenCalledTimes(2);
+  update.mockClear();
+  try {
+    syncUiLocale('ja', 'en');
+    renderer.render({ ...same(), original: 'Bye' });
+    expect(update).toHaveBeenCalledTimes(1);
+  } finally {
+    syncUiLocale('en', 'en');
+  }
+  renderer.dispose();
+  create.mockRestore();
 });
 
 describe('re-translate subtitles', () => {

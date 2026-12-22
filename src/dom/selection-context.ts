@@ -6,12 +6,13 @@
  * pronouns, ellipses and terminology — so we climb from the selection to its
  * containing block and take the visible text of the adjacent block siblings.
  *
- * Best-effort by design: no computed styles (works in non-layout DOMs), a
- * fixed block-tag list instead of display: queries, and our own injected translation
- * stripped so a translated page doesn't feed translations back as "context".
+ * The containing block is found by a fixed block-tag list, not `display`. The
+ * neighbor text follows the same rules as the selection itself (./rendered-text):
+ * computed styles keep hidden content out, and our own translations are skipped
+ * so a translated page doesn't feed them back as "context".
  */
 
-import { DATA_OMNI } from '@/constants';
+import { renderedLine } from './rendered-text';
 
 /** Tags treated as the selection's containing "paragraph". */
 const BLOCK_TAGS = new Set([
@@ -50,13 +51,6 @@ function containingBlock(node: Node | null): Element | null {
   return null;
 }
 
-/** Visible text of an element with our injected translation removed. */
-function textWithoutGloss(el: Element): string {
-  const clone = el.cloneNode(true) as Element;
-  clone.querySelectorAll(`[${DATA_OMNI.translated}]`).forEach((g) => g.remove());
-  return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
-}
-
 /**
  * The paragraphs immediately before and after the selection (either may be
  * absent), capped per entry. Empty array when the selection is long enough to
@@ -70,8 +64,8 @@ export function selectionNeighbors(selection: Selection): string[] {
   const out: string[] = [];
   for (const sibling of [block.previousElementSibling, block.nextElementSibling]) {
     if (!sibling) continue;
-    const text = textWithoutGloss(sibling);
-    if (text) out.push(text.slice(0, NEIGHBOR_MAX_CHARS));
+    const text = renderedLine(sibling, NEIGHBOR_MAX_CHARS);
+    if (text) out.push(text);
   }
   return out;
 }

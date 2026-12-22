@@ -4,6 +4,7 @@ import {
   subtitleFingerprint,
   SubtitleSessionState,
   SubtitleTimeline,
+  type PlaybackState,
   type SubtitleCue,
   type SubtitleIdentity,
 } from '@/core/subtitles';
@@ -93,6 +94,12 @@ export interface VideoSubtitleRuntimePorts {
   more(): void;
 }
 
+/** Session retries of one cue, on top of the background's own attempts. */
+const MAX_CUE_RETRIES = 3;
+const CUE_RETRY_BASE_MS = 2000;
+/** Playback distance at which a failed upcoming cue is worth another request. */
+const CUE_RETRY_AHEAD_MS = 10_000;
+
 function boundedSubscriptions(items: SubtitleSubscription[]): SubtitleSubscription[] {
   let budget = 100_000;
   return items
@@ -130,6 +137,18 @@ export function createSubtitleRuntime(
           .map((cue) => cue.text)
           .join('\n')
       : '';
+  /** What a plan depends on at one instant; frames replan only when it changes. */
+  const cueSignature = ({ timeMs, adPlaying, seeking }: PlaybackState) =>
+    adPlaying || seeking
+      ? 'suppressed'
+      : [state.timeline, targetTimeline]
+          .map((timeline) =>
+            timeline
+              .at(timeMs)
+              .map((cue) => cue.id)
+              .join('|')
+          )
+          .join('::');
   let uiVideo: string | null = null;
   let resumeVideo: string | null = null;
   let uiState: VideoSubtitleUiState = { open: false };
@@ -157,6 +176,41 @@ export function createSubtitleRuntime(
   let freshSince: number | undefined;
   const identities = new Map<string, SubtitleIdentity>();
   const failures = new Set<string>();
+  // Retryable failures per cue. A failed cue without an entry failed for good.
+  const retryableFailures = new Map<string, number>();
+  // One delay for the whole session: cues failing together are one outage.
+  let cueRetryAt = 0,
+    cueRetryStreak = 0;
+  const recordFailure = (id: string, retryable: boolean) => {
+    failures.add(id);
+    if (!retryable) {
+      retryableFailures.delete(id);
+      return;
+    }
+    retryableFailures.set(id, (retryableFailures.get(id) ?? 0) + 1);
+    if (Date.now() < cueRetryAt) return;
+    cueRetryAt = Date.now() + retryDelay(CUE_RETRY_BASE_MS * 2 ** Math.min(cueRetryStreak, 5), 30_000);
+    cueRetryStreak += 1;
+  };
+  const recordSuccess = () => {
+    cueRetryStreak = 0;
+    // The engine answers again: do not sit out a delay grown during the outage.
+    cueRetryAt = Math.min(cueRetryAt, Date.now() + CUE_RETRY_BASE_MS);
+  };
+  const clearFailure = (id: string) => {
+    failures.delete(id);
+    retryableFailures.delete(id);
+  };
+  const clearFailures = () => {
+    failures.clear();
+    retryableFailures.clear();
+    cueRetryAt = 0;
+    cueRetryStreak = 0;
+  };
+  /** Lets a failed cue be requested again, keeping its count so the retries stay bounded. */
+  const releaseFailure = (id: string) => {
+    if (Date.now() >= cueRetryAt && (retryableFailures.get(id) ?? Infinity) <= MAX_CUE_RETRIES) failures.delete(id);
+  };
   const desired = new Set<string>();
   // In-band live captions expose no portable timestamps. Reuse exact translated
   // text when native DVR playback renders it again; never invent a cue interval.
@@ -192,7 +246,7 @@ export function createSubtitleRuntime(
     diagnostic({ event: 'session-reset', generation });
     state.invalidate();
     identities.clear();
-    failures.clear();
+    clearFailures();
     desired.clear();
     liveDomTranslations.clear();
     signature = '';
@@ -217,7 +271,7 @@ export function createSubtitleRuntime(
       const cached = metadata?.live ? liveDomTranslations.get(value.text) : undefined;
       if (!growingLive) {
         domPrefixTranslation = '';
-        failures.delete('current');
+        clearFailure('current');
         domTranslation = cached ?? '';
         domStable = '';
         domVersion = String(value.contentVersion);
@@ -245,7 +299,7 @@ export function createSubtitleRuntime(
           return;
         }
         if (domStable !== value.text) {
-          failures.delete('current');
+          clearFailure('current');
           domPrefixTranslation = metadata?.live ? domTranslation || domPrefixTranslation : '';
           domStable = value.text;
           domVersion = String(value.contentVersion);
@@ -389,12 +443,12 @@ export function createSubtitleRuntime(
         return;
       }
       if (value.type === 'completed' && value.text) state.acceptResult(identity, value.text);
-      else if (value.type === 'failed') failures.add(value.cueId);
+      else if (value.type === 'failed') recordFailure(value.cueId, !!value.error?.retryable);
     } else if (value.contentVersion === domVersion && value.cueId === 'current') {
       if (value.type === 'completed') {
         domTranslation = value.text ?? '';
         rememberLiveDom(domStable, domTranslation);
-      } else if (value.type === 'failed') failures.add('current');
+      } else if (value.type === 'failed') recordFailure('current', !!value.error?.retryable);
       // The stabilizer has already emitted the final growing sentence. Drain it
       // after this prefix settles, even if the native caption never changes again.
       if (deferredDom && deferredDom.text !== domStable) {
@@ -402,13 +456,14 @@ export function createSubtitleRuntime(
         domStable = deferredDom.text;
         domVersion = String(deferredDom.contentVersion);
         domTranslation = '';
-        failures.delete('current');
+        clearFailure('current');
         deferredDom = null;
       }
     } else {
       diagnostic({ event: 'translation-stale', generation });
       return;
     }
+    if (value.type === 'completed') recordSuccess();
     if (value.type === 'completed' || value.type === 'failed')
       diagnostic({
         event: value.type === 'completed' ? 'translation-completed' : 'translation-failed',
@@ -460,6 +515,7 @@ export function createSubtitleRuntime(
     }
     const playback = adapter.playback.snapshot();
     state.updatePlayback(playback);
+    frameSignature = cueSignature(playback);
     const subscriptions: SubtitleSubscription[] = [];
     const human = humanAt(playback.timeMs);
     const canTranslate =
@@ -479,16 +535,18 @@ export function createSubtitleRuntime(
         const currentIds = new Set(planned.current.map((cue) => cue.id));
         planned.upcoming = buffering.cues.filter((cue) => !currentIds.has(cue.id));
       }
+      if (canTranslate) {
+        // The viewer waits for every cue of a paused buffer, however far ahead.
+        const ahead = buffering ? Infinity : CUE_RETRY_AHEAD_MS * Math.max(1, playback.playbackRate);
+        for (const cue of [...planned.current, ...planned.upcoming])
+          if (cue.startMs - playback.timeMs <= ahead) releaseFailure(cue.id);
+      }
       if (!metadata?.live) original = planned.current.map((cue) => cue.text).join('\n');
       status = planned.current.some((cue) => failures.has(cue.id))
         ? 'translation-failed'
         : planned.current.some((cue) => !state.translation(cue)) && canTranslate
           ? 'loading'
           : 'ready';
-      frameSignature = `${planned.current.map((cue) => cue.id).join('|')}::${targetTimeline
-        .at(playback.timeMs)
-        .map((cue) => cue.id)
-        .join('|')}`;
       if (canTranslate) {
         const add = (cue: SubtitleCue, priority: 'current' | 'prefetch') => {
           if (
@@ -526,6 +584,7 @@ export function createSubtitleRuntime(
       // Native-caption gaps are normal once DOM fallback has supplied text.
       // Repeated full-track fetch errors must not replace this usable source.
       if (domSourceAvailable && !domStable) status = 'dom';
+      if (canTranslate) releaseFailure('current');
       if (domStable)
         status = failures.has('current') ? 'translation-failed' : canTranslate && !domTranslation ? 'loading' : 'dom';
       if (canTranslate && !human && domStable && !domTranslation && !failures.has('current')) {
@@ -593,7 +652,6 @@ export function createSubtitleRuntime(
         return;
       targetTimeline = new SubtitleTimeline(value.track?.cues ?? []);
       if (!value.pending) targetWaitUntil = 0;
-      signature = '';
     } else if (value.type === 'metadata') {
       if (
         metadata?.trackId !== value.value.trackId ||
@@ -615,7 +673,9 @@ export function createSubtitleRuntime(
         const retained = new Set(
           value.track.cues.filter((cue) => previous.get(cue.id) === JSON.stringify(cue)).map((cue) => cue.id)
         );
-        for (const id of failures) if (!retained.has(id)) failures.delete(id);
+        // The DOM line keeps its bounded retries: packets arrive far more often than those are due.
+        for (const id of [...retryableFailures.keys(), ...failures])
+          if (id !== 'current' && !retained.has(id)) clearFailure(id);
         state.updatePlayback(playback);
         state.updateLiveTrack(value.track);
       } else {
@@ -661,7 +721,7 @@ export function createSubtitleRuntime(
     update();
   };
   const retry = () => {
-    failures.clear();
+    clearFailures();
     reconnectAt = 0;
     signature = '';
     if (buffering) {
@@ -687,7 +747,7 @@ export function createSubtitleRuntime(
     state.invalidate();
     lag.reset();
     identities.clear();
-    failures.clear();
+    clearFailures();
     desired.clear();
     liveDomTranslations.clear();
     domTranslation = '';
@@ -850,15 +910,7 @@ export function createSubtitleRuntime(
             adapter.playback.subscribe(() => update()),
             adapter.playback.subscribeFrames(() => {
               paint();
-              const current = state.timeline
-                .at(state.playback.timeMs)
-                .map((cue) => cue.id)
-                .join('|');
-              const target = targetTimeline
-                .at(state.playback.timeMs)
-                .map((cue) => cue.id)
-                .join('|');
-              if (`${current}::${target}` !== frameSignature) queuePlan();
+              if (cueSignature(state.playback) !== frameSignature) queuePlan();
             }),
           ];
           if (resumeVideo === adapter.videoId() || platformSettings(adapter.id)?.autoEnable) start();

@@ -162,6 +162,7 @@
   "gloss_copied": "Copied",
   "gloss_copy": "Copy translation",
   "sel_copy": "Copy",
+  "sel_copy_failed": "Couldn't copy. Select the translation and copy it yourself.",
   "sel_translate_aria": "Translate selection",
   "sel_translation_complete": "Translation complete",
   "sel_notes": "Notes",
@@ -209,7 +210,7 @@
   "styles_preview_label": "System prompt preview",
   "styles_save": "Save",
   "styles_cancel": "Cancel",
-  "expert_toggle": "Expert mode",
+  "expert_toggle": "Expert templates",
   "expert_desc": "Customize the full prompt templates, for example by adding translation examples. Custom templates replace the style instructions for the corresponding translation mode.",
   "expert_single_system_label": "Single translation · system template",
   "expert_single_user_label": "Single translation · user template (must contain {text})",
@@ -271,7 +272,6 @@
   "provider_reasoning_required": "Reasoning required",
   "provider_reasoning_required_desc": "This model requires reasoning. This switch cannot turn it off.",
   "provider_temperature_fixed_desc": "This model uses a fixed sampling temperature. Custom temperature settings are ignored.",
-  "expert_insert_variable": "Insert variable:",
   "glossary_presets": "Preset glossaries (English → Simplified Chinese)",
   "glossary_empty": "No glossaries yet",
   "glossary_empty_hint": "Create a glossary, import a CSV/TSV/JSON file, or choose an English-to-Simplified-Chinese preset below.",
@@ -411,5 +411,6 @@
   "backup_http_title": "Validate over HTTP?",
   "backup_http_warning": "These servers use unencrypted connections. Anyone on the network could read API keys sent during validation.",
   "backup_drafts_open_providers": "Go to Engines",
-  "backup_drafts_check_interrupted": "The check did not finish. The engines still need validation; try again."
+  "backup_drafts_check_interrupted": "The check did not finish. The engines still need validation; try again.",
+  "input_restore_failed": "Couldn’t restore the original. Please check your text."
 }

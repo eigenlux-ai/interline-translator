@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DATA_OMNI } from '@/constants';
 import { selectionNeighbors } from './selection-context';
 
@@ -52,5 +52,40 @@ describe('selectionNeighbors', () => {
     document.body.innerHTML = '<p>Prev.</p><p id="b"><em><strong id="t">deep</strong></em></p><p>Next.</p>';
     const sel = selectIn(document.getElementById('t')!);
     expect(selectionNeighbors(sel)).toEqual(['Prev.', 'Next.']);
+  });
+
+  it('leaves out neighbor text the page does not render', () => {
+    document.body.innerHTML =
+      '<div>Shown<script>code()</script><style>.a{}</style><span hidden>attr</span>' +
+      '<span style="display:none">css</span><details><summary>Question</summary><p>Folded</p></details></div>' +
+      '<p id="b">Sel.</p>';
+    expect(selectionNeighbors(selectIn(document.getElementById('b')!))).toEqual(['Shown Question']);
+  });
+
+  it.each([
+    ['a script', '<script>code()</script>'],
+    ['a hidden block', '<p style="display:none">secret</p>'],
+    ['our own translation', `<div ${DATA_OMNI.translated}="">译文</div>`],
+  ])('yields nothing for a sibling that is %s', (_, sibling) => {
+    document.body.innerHTML = `${sibling}<p id="b">Sel.</p><p>Next.</p>`;
+    expect(selectionNeighbors(selectIn(document.getElementById('b')!))).toEqual(['Next.']);
+  });
+
+  it('puts neighbor blocks and preformatted text on one line', () => {
+    document.body.innerHTML =
+      '<ul><li>One</li><li>Two</li></ul><p id="b">Sel.</p><pre style="white-space: pre">a\n    b</pre>';
+    expect(selectionNeighbors(selectIn(document.getElementById('b')!))).toEqual(['One Two', 'a b']);
+  });
+
+  it('stops reading a huge sibling once the cap is reached', () => {
+    document.body.innerHTML = `<p id="b">Sel.</p><div>${'<p>0123456789</p>'.repeat(2000)}</div>`;
+    const sel = selectIn(document.getElementById('b')!);
+    const styles = vi.spyOn(window, 'getComputedStyle');
+    const out = selectionNeighbors(sel);
+    const reads = styles.mock.calls.length;
+    styles.mockRestore();
+    expect(out[0]).toHaveLength(240);
+    expect(out[0].startsWith('0123456789 0123456789')).toBe(true);
+    expect(reads).toBeLessThan(200);
   });
 });

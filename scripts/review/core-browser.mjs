@@ -716,9 +716,9 @@ try {
       'chrome.runtime.sendMessage(' +
         JSON.stringify({
           id: Math.floor(Math.random() * 100000),
-          type: 'proxy-service.TranslationService',
+          type: method,
           timestamp: Date.now(),
-          data: { path: [method], args: [arg] },
+          data: arg,
         }) +
         ')'
     );

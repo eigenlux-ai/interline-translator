@@ -1,4 +1,4 @@
-import { subtitleFingerprint, type PlaybackState } from '@/core/subtitles';
+import { subtitleFingerprint, type PlaybackState, type SubtitleTrack } from '@/core/subtitles';
 import { recordSubtitleDiagnostic as diagnostic } from '@/core/subtitles/diagnostics';
 import { LiveSubtitleBuffer } from '@/core/subtitles/live';
 import { PROJECT_PREFIX } from '@/constants';
@@ -86,11 +86,23 @@ export function createYoutubeAdapter(
     targetTrackId = '',
     rawTarget = '';
   let lastTargetReadAt = -Infinity;
-  const clearTarget = () => {
+  let emittedTarget = '';
+  /** Every poll answers for the target track; only a different answer is news. */
+  const emitTarget = (track: SubtitleTrack | null, pending = false) => {
+    if (!active) return;
+    const next = JSON.stringify([targetLanguage, track?.contentVersion, pending]);
+    if (next === emittedTarget) return;
+    emittedTarget = next;
+    emit({ type: 'targetTrack', track, language: targetLanguage, pending });
+  };
+  const forgetTarget = () => {
     targetTrackId = '';
     rawTarget = '';
     targetRequests.clear();
-    emit({ type: 'targetTrack', track: null, language: targetLanguage, pending: !!targetLanguage && !live });
+  };
+  const clearTarget = () => {
+    forgetTarget();
+    emitTarget(null, !!targetLanguage && !live);
   };
   const readTarget = (resetRetry = false) => {
     if (!active || !targetLanguage || live || Date.now() - lastTargetReadAt < 200) return;
@@ -243,9 +255,12 @@ export function createYoutubeAdapter(
     }
   };
   const restoreNative = () => {
+    if (player.getAttribute(custodyAttribute) === custodyId) player.removeAttribute(custodyAttribute);
+  };
+  const releaseCustody = () => {
+    restoreNative();
     hiddenStyle?.remove();
     hiddenStyle = null;
-    if (player.getAttribute(custodyAttribute) === custodyId) player.removeAttribute(custodyAttribute);
   };
   const onMessage = (message: MessageEvent) => {
     if (
@@ -289,25 +304,26 @@ export function createYoutubeAdapter(
         target.kind !== 'manual' ||
         captionLanguage(target.language) !== captionLanguage(targetLanguage)
       ) {
-        clearTarget();
-        emit({ type: 'targetTrack', track: null, language: targetLanguage });
+        forgetTarget();
+        emitTarget(null);
         return;
       }
       if (targetTrackId !== target.id) {
         rawTarget = '';
         targetTrackId = target.id;
-        emit({ type: 'targetTrack', track: null, language: targetLanguage, pending: !data.error });
+        emitTarget(null, !data.error);
       }
-      if (data.error) emit({ type: 'targetTrack', track: null, language: targetLanguage });
+      if (data.error) emitTarget(null);
       if (data.text && data.text !== rawTarget) {
         try {
           const cues = parseYouTubeTimedText(data.text);
           if (!cues.length) return;
           rawTarget = data.text;
-          emit({
-            type: 'targetTrack',
-            language: targetLanguage,
-            track: { videoId, ...target, contentVersion: subtitleFingerprint(`${targetTrackId}:${rawTarget}`), cues },
+          emitTarget({
+            videoId,
+            ...target,
+            contentVersion: subtitleFingerprint(`${targetTrackId}:${rawTarget}`),
+            cues,
           });
         } catch {
           /* Invalid target data falls back to the existing translation path. */
@@ -410,15 +426,14 @@ export function createYoutubeAdapter(
     active = false;
     bridge('stop');
     requests.clear();
-    targetRequests.clear();
-    rawTarget = '';
-    targetTrackId = '';
+    forgetTarget();
+    emittedTarget = '';
     lastTargetReadAt = -Infinity;
     observer?.disconnect();
     observer = null;
     captionContainer = null;
     cancelFrames();
-    restoreNative();
+    releaseCustody();
     rawTrack = '';
     trackId = '';
     domLanguage = undefined;
@@ -435,6 +450,7 @@ export function createYoutubeAdapter(
   const dispose = () => {
     if (disposed) return;
     stop();
+    releaseCustody();
     disposed = true;
     events.forEach((name) => video.removeEventListener(name, playbackChanged));
     win.document.removeEventListener('visibilitychange', visibilityChanged);
@@ -486,10 +502,12 @@ export function createYoutubeAdapter(
     hideNativeCaptions() {
       if (!hiddenStyle) {
         hiddenStyle = win.document.createElement('style');
-        player.setAttribute(custodyAttribute, custodyId);
         hiddenStyle.textContent = `[${custodyAttribute}="${custodyId}"] .ytp-caption-window-container { visibility: hidden !important; }`;
-        player.append(hiddenStyle);
       }
+      // The overlay is kept as the player's last child, so the rule goes first and
+      // stays there: only the attribute changes as cues come and go.
+      if (hiddenStyle.parentNode !== player) player.prepend(hiddenStyle);
+      player.setAttribute(custodyAttribute, custodyId);
       return restoreNative;
     },
     start() {

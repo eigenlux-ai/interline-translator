@@ -162,6 +162,7 @@
   "gloss_copied": "コピーしました",
   "gloss_copy": "訳文をコピー",
   "sel_copy": "コピー",
+  "sel_copy_failed": "コピーできませんでした。訳文を選択して手動でコピーしてください。",
   "sel_translate_aria": "選択した文章を翻訳",
   "sel_translation_complete": "翻訳が完了しました",
   "sel_notes": "注釈",
@@ -209,7 +210,7 @@
   "styles_preview_label": "システムプロンプトのプレビュー",
   "styles_save": "保存",
   "styles_cancel": "キャンセル",
-  "expert_toggle": "エキスパートモード",
+  "expert_toggle": "エキスパートテンプレート",
   "expert_desc": "翻訳例を加えるなど、プロンプトテンプレート全体を編集できます。独自のテンプレートを使う翻訳モードには、スタイル指示が追加されません。",
   "expert_single_system_label": "単発翻訳 · システムテンプレート",
   "expert_single_user_label": "単発翻訳 · ユーザーテンプレート（{text} 必須）",
@@ -271,7 +272,6 @@
   "provider_reasoning_required": "推論必須",
   "provider_reasoning_required_desc": "このモデルでは推論が必須です。このスイッチでは無効にできません。",
   "provider_temperature_fixed_desc": "このモデルのサンプリング温度は固定されています。独自の温度設定は適用されません。",
-  "expert_insert_variable": "変数を挿入：",
   "glossary_presets": "プリセット用語集（英語 → 簡体字中国語）",
   "glossary_empty": "用語集はまだありません",
   "glossary_empty_hint": "用語集を作成するか、CSV/TSV/JSON を読み込むか、下の英語から簡体字中国語へのプリセットを選んでください。",
@@ -411,5 +411,6 @@
   "backup_http_title": "HTTP で検証しますか？",
   "backup_http_warning": "以下のサーバーとの通信は暗号化されません。検証時に送信される API キーが第三者に読み取られるおそれがあります。",
   "backup_drafts_open_providers": "エンジン設定へ",
-  "backup_drafts_check_interrupted": "チェックが完了しませんでした。エンジンは未検証のままです。もう一度お試しください。"
+  "backup_drafts_check_interrupted": "チェックが完了しませんでした。エンジンは未検証のままです。もう一度お試しください。",
+  "input_restore_failed": "原文に戻せませんでした。入力内容をご確認ください"
 }

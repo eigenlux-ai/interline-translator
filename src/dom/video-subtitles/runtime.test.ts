@@ -618,6 +618,42 @@ describe('YouTube subtitle runtime integration', () => {
     expect(latest.translation).not.toBe('过期人工字幕');
   });
 
+  it('reports a missing human track once and does not resend an unchanged window on later polls', () => {
+    const config = setup();
+    config.config.translation.preferHumanCaptions = true;
+    runtime.configure(config);
+    actions.toggle();
+    track();
+    targetTrack(null);
+    const sent = windows.length;
+    expect(sent).toBeGreaterThan(0);
+    const painted = vi.fn();
+    const poll = () => {
+      vi.advanceTimersByTime(1000);
+      const before = latest;
+      targetTrack(null);
+      if (latest !== before) painted();
+    };
+    for (let index = 0; index < 5; index++) poll();
+    expect(windows).toHaveLength(sent);
+    expect(painted).not.toHaveBeenCalled();
+    // A track that appears later, and its removal, are both changes.
+    vi.advanceTimersByTime(1000);
+    targetTrack([{ tStartMs: 0, dDurationMs: 5000, segs: [{ utf8: '人工字幕' }] }]);
+    expect(latest.translation).toBe('人工字幕');
+    vi.advanceTimersByTime(1000);
+    targetTrack(null);
+    expect(latest.translation).toBe('');
+    expect(windows.at(-1)?.subscriptions[0].text).toBe('Hello world');
+    // A restarted session waits for the answer again, so it is reported again.
+    actions.toggle();
+    actions.toggle();
+    track();
+    const restarted = windows.length;
+    targetTrack(null);
+    expect(windows.length).toBeGreaterThan(restarted);
+  });
+
   it('bounds the initial human-caption wait when the target request never completes', () => {
     const config = setup();
     config.config.translation.preferHumanCaptions = true;
@@ -844,6 +880,47 @@ describe('YouTube subtitle runtime integration', () => {
     }
     fetchFailure('new-track');
     expect(latest.status).toBe('fetch-failed');
+  });
+
+  it('does not replan on every video frame while DOM fallback or an ad shows the same content', () => {
+    let frame = () => {};
+    const prototype = HTMLVideoElement.prototype as Partial<HTMLVideoElement>;
+    prototype.requestVideoFrameCallback = (callback) => {
+      frame = () => callback(0, {} as VideoFrameCallbackMetadata);
+      return 1;
+    };
+    prototype.cancelVideoFrameCallback = () => {};
+    try {
+      setup(true);
+      vi.advanceTimersByTime(3000);
+      document.querySelector('.ytp-caption-segment')!.textContent = 'A stable sentence';
+      video.dispatchEvent(new Event('timeupdate'));
+      vi.advanceTimersByTime(450);
+      const replans = () => {
+        const timers = vi.spyOn(window, 'setTimeout');
+        for (let index = 0; index < 20; index++) {
+          frame();
+          vi.advanceTimersByTime(16);
+        }
+        const count = timers.mock.calls.length;
+        timers.mockRestore();
+        return count;
+      };
+      expect(latest.original).toBe('A stable sentence');
+      expect(replans()).toBe(0);
+      track();
+      expect(replans()).toBe(0);
+      // Entering an ad is one change, not one per frame, and leaving it replans without a media event.
+      document.querySelector('#movie_player')!.classList.add('ad-showing');
+      expect(replans()).toBe(1);
+      expect(windows.at(-1)?.subscriptions).toEqual([]);
+      document.querySelector('#movie_player')!.classList.remove('ad-showing');
+      expect(replans()).toBe(1);
+      expect(windows.at(-1)?.subscriptions[0].text).toBe('Hello world');
+    } finally {
+      delete prototype.requestVideoFrameCallback;
+      delete prototype.cancelVideoFrameCallback;
+    }
   });
 
   it('surfaces a DOM translation failure, keeps the original, and resubmits from retry', () => {
@@ -1167,6 +1244,122 @@ describe('YouTube subtitle runtime integration', () => {
     vi.mocked(window.postMessage).mockClear();
     vi.advanceTimersByTime(200);
     expect(vi.mocked(window.postMessage).mock.calls.some(([data]) => data.resetRetry === true)).toBe(false);
+  });
+});
+
+describe('recovery from translation failures', () => {
+  const fail = (subscriptionId: string, retryable = true) => {
+    const from = windows.findLast((w) => w.subscriptions.some((s) => s.subscriptionId === subscriptionId))!;
+    emit({
+      version: 1,
+      type: 'failed',
+      generation: from.generation,
+      trackVersion: from.trackVersion,
+      ...from.subscriptions.find((s) => s.subscriptionId === subscriptionId)!,
+      error: { code: 'translation-failed', retryable },
+    });
+  };
+  /** How often a cue was asked for: it counts each time it appears in a window it was absent from. */
+  const requests = (text: string) =>
+    windows.filter(
+      (w, index) =>
+        w.subscriptions.some((s) => s.text === text) && !windows[index - 1]?.subscriptions.some((s) => s.text === text)
+    ).length;
+  const wanted = () => windows.at(-1)!.subscriptions.map((s) => s.text);
+  const seek = (seconds: number) => {
+    video.currentTime = seconds;
+    video.dispatchEvent(new Event('timeupdate'));
+  };
+
+  it('retries a failed upcoming cue once it is near, not while it is far ahead', () => {
+    setup(true).config.requests.mtLookAheadSeconds = 60;
+    track('Now', 'en', false, 20_000); // 'Next line' starts at 21 s.
+    const next = windows.at(-1)!.subscriptions.find((s) => s.text === 'Next line')!;
+    complete();
+    fail(next.subscriptionId);
+    vi.advanceTimersByTime(60_000);
+    expect(wanted()).toEqual([]);
+    seek(12);
+    expect(wanted()).toEqual(['Next line']);
+    complete(undefined, '下一句');
+    seek(21.5);
+    expect(latest.translation).toBe('下一句');
+  });
+
+  it('retries the current cue a bounded number of times with growing delays', () => {
+    setup(true);
+    track();
+    const failNow = () => fail(windows.at(-1)!.subscriptions.find((s) => s.text === 'Hello world')!.subscriptionId);
+    for (const delay of [2000, 4000, 8000]) {
+      failNow();
+      expect(latest.status).toBe('translation-failed');
+      vi.advanceTimersByTime(delay - 1000);
+      expect(wanted()).not.toContain('Hello world');
+      vi.advanceTimersByTime(1000);
+      expect(wanted()).toContain('Hello world');
+      expect(latest.status).toBe('loading');
+    }
+    failNow();
+    vi.advanceTimersByTime(300_000);
+    expect(requests('Hello world')).toBe(4);
+    expect(latest.status).toBe('translation-failed');
+    actions.retry();
+    expect(wanted()).toContain('Hello world');
+  });
+
+  it('shares one delay between cues that fail together', () => {
+    setup(true);
+    track();
+    const [current, next] = windows.at(-1)!.subscriptions;
+    fail(current.subscriptionId);
+    fail(next.subscriptionId);
+    const sent = windows.length;
+    vi.advanceTimersByTime(1000);
+    expect(windows.length).toBe(sent);
+    vi.advanceTimersByTime(1000);
+    expect(windows.length).toBe(sent + 1);
+    expect(wanted()).toEqual(['Hello world', 'Next line']);
+  });
+
+  it('never retries a permanent failure by itself', () => {
+    setup(true);
+    track();
+    fail(windows.at(-1)!.subscriptions[0].subscriptionId, false);
+    vi.advanceTimersByTime(300_000);
+    expect(requests('Hello world')).toBe(1);
+    expect(latest.status).toBe('translation-failed');
+  });
+
+  it('does not let incoming live packets renew the retries of a DOM line', () => {
+    setup(true);
+    track('ignored', 'en', true);
+    vi.advanceTimersByTime(3000);
+    // Packets describe later cues, so the DOM line stays the displayed source.
+    livePacket(1, [{ start: 5000, end: 6000, text: 'Later 1' }]);
+    document.querySelector('.ytp-caption-segment')!.textContent = 'A live line';
+    video.dispatchEvent(new Event('timeupdate'));
+    vi.advanceTimersByTime(450);
+    fail(windows.at(-1)!.subscriptions.find((s) => s.text === 'A live line')!.subscriptionId);
+    vi.advanceTimersByTime(1000);
+    livePacket(2, [{ start: 5000, end: 6000, text: 'Later 2' }]);
+    expect(latest.status).toBe('translation-failed');
+    expect(requests('A live line')).toBe(1);
+  });
+
+  it.each([true, false])('treats the DOM fallback line the same way (retryable: %s)', (retryable) => {
+    setup(true);
+    vi.advanceTimersByTime(3000);
+    document.querySelector('.ytp-caption-segment')!.textContent = 'A stable sentence';
+    video.dispatchEvent(new Event('timeupdate'));
+    vi.advanceTimersByTime(450);
+    fail(windows.at(-1)!.subscriptions[0].subscriptionId, retryable);
+    expect(latest.status).toBe('translation-failed');
+    vi.advanceTimersByTime(3000);
+    expect(requests('A stable sentence')).toBe(retryable ? 2 : 1);
+    if (!retryable) return;
+    complete();
+    expect(latest.translation).toBe('你好');
+    expect(latest.status).toBe('dom');
   });
 });
 

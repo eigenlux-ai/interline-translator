@@ -344,6 +344,40 @@ describe('recoverable YouTube network bridge', () => {
     expect(win.fetch).not.toBe(fetched);
   });
 
+  it('keeps wrappers other scripts add after ours across bfcache and never wraps twice', async () => {
+    const xhr = browser.XMLHttpRequest.prototype;
+    const originalSend = xhr.send;
+    dispose = installYoutubeBridge(win);
+    const ours = { fetch: win.fetch, open: xhr.open };
+    const outerFetch = vi.fn<typeof fetch>((...args) => Reflect.apply(ours.fetch, win, args));
+    const outerOpen = vi.fn(function (this: unknown, ...args: unknown[]) {
+      return Reflect.apply(ours.open, this, args);
+    });
+    win.fetch = outerFetch;
+    xhr.open = outerOpen as unknown as typeof xhr.open;
+    for (let index = 0; index < 2; index += 1) {
+      const hidden = new browser.Event('pagehide');
+      Object.defineProperty(hidden, 'persisted', { value: true });
+      win.dispatchEvent(hidden as unknown as Event);
+      expect(xhr.send).toBe(originalSend);
+      win.dispatchEvent(new browser.Event('pageshow') as unknown as Event);
+      expect(win.fetch).toBe(outerFetch);
+      expect(xhr.open).toBe(outerOpen);
+      expect(xhr.send).not.toBe(originalSend);
+    }
+    await win.fetch(baseUrl);
+    await settle();
+    expect(outerFetch).toHaveBeenCalledTimes(1);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    read('captured-through-chain');
+    await settle();
+    expect(responses().at(-1)?.text).toBe(body);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    dispose();
+    expect(win.fetch).toBe(outerFetch);
+    expect(xhr.send).toBe(originalSend);
+  });
+
   it('captures native captions after a long ad without initiating requests while disabled', async () => {
     dispose = installYoutubeBridge(win);
     const player = win.document.querySelector('#movie_player')!;
@@ -605,6 +639,36 @@ describe('recoverable YouTube network bridge', () => {
     await settle();
     expect(responses().at(-1)?.error).toBe('rateLimit');
     expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it('never shortens a longer Retry-After when a concurrent 429 omits the header', async () => {
+    const target = { ...track, vssId: '.fr', languageCode: 'fr', baseUrl: baseUrl.replace('lang=en', 'lang=fr') };
+    Object.assign(win.document.querySelector('#movie_player')!, {
+      getPlayerResponse: () => ({
+        videoDetails: { videoId: 'video_123' },
+        captions: { playerCaptionsTracklistRenderer: { captionTracks: [track, target] } },
+      }),
+    });
+    const target429 = Promise.withResolvers<Response>();
+    fetched
+      .mockResolvedValueOnce(new Response('', { status: 429, headers: { 'retry-after': '600' } }))
+      .mockReturnValueOnce(target429.promise);
+    dispose = installYoutubeBridge(win);
+    read();
+    read('target', undefined, false, false, 'fr');
+    await settle();
+    target429.resolve(new Response('', { status: 429 }));
+    await settle();
+    expect(responses().at(-1)).toMatchObject({ requestId: 'target', error: 'rateLimit', retryDelayMs: 600_000 });
+    await vi.advanceTimersByTimeAsync(599_000);
+    read('early', undefined, false, true);
+    await settle();
+    expect(fetched).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1000);
+    read('allowed', undefined, false, true);
+    await settle();
+    expect(fetched).toHaveBeenCalledTimes(3);
+    expect(responses().at(-1)?.text).toBe(body);
   });
 
   it('uses audio defaults, retains transient selections and follows explicit manual or ASR choices', async () => {
@@ -877,6 +941,107 @@ describe('recoverable YouTube network bridge', () => {
     stop();
     expect(enabled).toBe(true);
     expect(toggle).toHaveBeenCalledTimes(3);
+  });
+  describe('native captions across video navigation on one player', () => {
+    let enabled: boolean;
+    let selected: { vss_id: string; languageCode: string };
+    let videoId: string;
+    const toggle = vi.fn(() => {
+      enabled = !enabled;
+    });
+    beforeEach(() => {
+      enabled = false;
+      selected = { vss_id: '.en', languageCode: 'en' };
+      videoId = 'video_123';
+      toggle.mockClear();
+      Object.assign(win.document.querySelector('#movie_player')!, {
+        getPlayerResponse: () => ({
+          videoDetails: { videoId },
+          captions: {
+            playerCaptionsTracklistRenderer: {
+              captionTracks: ['en', 'fr'].map((lang) => ({
+                vssId: `.${lang}`,
+                languageCode: lang,
+                baseUrl: `https://www.youtube.com/api/timedtext?v=${videoId}&lang=${lang}`,
+              })),
+            },
+          },
+        }),
+        getOption: () => selected,
+        isSubtitlesOn: () => enabled,
+        toggleSubtitles: toggle,
+      });
+      dispose = installYoutubeBridge(win);
+    });
+    const navigateStart = () => win.document.dispatchEvent(new browser.Event('yt-navigate-start') as unknown as Event);
+    const showNextVideo = () => {
+      videoId = 'other_123';
+      browser.happyDOM.setURL(`https://www.youtube.com/watch?v=${videoId}`);
+    };
+
+    it('turns captions it enabled back off, and owns them again only after a read of the next video', async () => {
+      read('first', undefined, true);
+      await settle();
+      expect(enabled).toBe(true);
+      navigateStart();
+      expect(enabled).toBe(false);
+      showNextVideo();
+      win.document.dispatchEvent(new browser.Event('yt-navigate-finish') as unknown as Event);
+      expect(enabled).toBe(false);
+      await vi.advanceTimersByTimeAsync(250);
+      read('second', undefined, true);
+      await settle();
+      expect(enabled).toBe(true);
+      stop();
+      expect(enabled).toBe(false);
+    });
+
+    it('restores when the player already shows the next video and its own default track', async () => {
+      read('first', undefined, true);
+      await settle();
+      showNextVideo();
+      selected = { vss_id: '.fr', languageCode: 'fr' };
+      await vi.advanceTimersByTimeAsync(250);
+      read('second');
+      await settle();
+      expect(enabled).toBe(false);
+    });
+
+    it('keeps captions the user had on before Interline started', async () => {
+      enabled = true;
+      read('first', undefined, true);
+      await settle();
+      navigateStart();
+      showNextVideo();
+      await vi.advanceTimersByTimeAsync(250);
+      read('second', undefined, true);
+      await settle();
+      stop();
+      expect(enabled).toBe(true);
+      expect(toggle).not.toHaveBeenCalled();
+    });
+
+    it.each(['navigation event', 'next video already loaded'])(
+      'keeps captions after the user picked another track (%s)',
+      async (order) => {
+        read('first', undefined, true);
+        await settle();
+        selected = { vss_id: '.fr', languageCode: 'fr' };
+        await vi.advanceTimersByTimeAsync(250);
+        read('poll', undefined, true);
+        await settle();
+        if (order === 'navigation event') navigateStart();
+        else {
+          showNextVideo();
+          selected = { vss_id: '.en', languageCode: 'en' };
+          await vi.advanceTimersByTimeAsync(250);
+          read('second', undefined, true);
+          await settle();
+        }
+        expect(enabled).toBe(true);
+        expect(toggle).toHaveBeenCalledTimes(1);
+      }
+    );
   });
   it('caps direct acquisition at three attempts and still recovers from a later native capture', async () => {
     fetched.mockImplementation(async () => new Response('', { status: 403 }));

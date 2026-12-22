@@ -1,5 +1,6 @@
 import { Component, useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ActionIcon, Button, CloseButton, Group, Select, Stack, Switch, Text, VisuallyHidden } from '@mantine/core';
+import { shallowEqual } from '@mantine/hooks';
 import { createSatellite } from '@/surface/satellite';
 import { isYoutubeEmbed, isYoutubeShorts } from '@/core/subtitles/youtube-url';
 import { GearIcon } from '@/react-app/components/icons';
@@ -433,6 +434,11 @@ class SubtitleBoundary extends Component<{ children: ReactNode; fail(): void }, 
   }
 }
 
+/** Every field counts. The runtime replaces `settings` on change but builds `assistance` anew each time. */
+const sameView = (a: VideoSubtitleView, b: VideoSubtitleView) =>
+  shallowEqual(a.assistance, b.assistance) &&
+  shallowEqual({ ...a, assistance: undefined }, { ...b, assistance: undefined });
+
 export function mountVideoSubtitleRenderer(
   player: HTMLElement,
   actions: Actions,
@@ -445,15 +451,20 @@ export function mountVideoSubtitleRenderer(
   host.dataset.videoSubtitles = '';
   if (isYoutubeEmbed(player.ownerDocument.location.href) || isYoutubeShorts(player.ownerDocument.location.href))
     host.dataset.videoSubtitlesTopControls = '';
+  let shown: { view: VideoSubtitleView; locale: string } | undefined;
   return {
     isConnected: () => host.isConnected && host.parentElement === player,
     render: (view) => {
       native?.render(view);
+      // The runtime paints on every video frame; React only needs the views that differ.
+      const locale = getUiLocale();
+      if (shown?.locale === locale && sameView(shown.view, view)) return;
       satellite.update(
         <SubtitleBoundary fail={actions.fail}>
           <PlayerSubtitles view={view} actions={actions} />
         </SubtitleBoundary>
       );
+      shown = { view, locale };
     },
     dispose: () => {
       native?.dispose();

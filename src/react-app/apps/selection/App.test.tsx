@@ -4,8 +4,9 @@ import { MantineProvider } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { storage } from '#imports';
-import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { interlineTheme } from '@/react-app/managers/VisualManager/theme';
+import { actAsUser, fromPageScript } from '@/react-app/user-events.test-util';
 import { m } from '@/paraglide/messages.js';
 import { defaultPublicConfig, PUBLIC_CONFIG_KEY } from '@/services/config/public';
 import { SelectionProviderError } from '@/services/stream';
@@ -27,14 +28,10 @@ vi.mock('@/services/stream/client', () => ({
 }));
 
 function mockSelection(text: string, rect: Partial<DOMRect>, focus?: { node: Node; offset: number }) {
-  const range = {
-    getBoundingClientRect: () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 10, height: 10, ...rect }),
-    cloneContents: () => {
-      const frag = document.createDocumentFragment();
-      frag.appendChild(document.createTextNode(text));
-      return frag;
-    },
-  };
+  const range = document.createRange();
+  range.selectNodeContents(document.createTextNode(text));
+  range.getBoundingClientRect = () =>
+    ({ left: 0, right: 0, top: 0, bottom: 0, width: 10, height: 10, ...rect }) as DOMRect;
   vi.stubGlobal('getSelection', () => ({
     toString: () => text,
     rangeCount: 1,
@@ -58,12 +55,9 @@ function stubCaretRect(rect: Partial<DOMRect>) {
   onTestFinished(() => spy.mockRestore());
 }
 
-// Re-translation and fresh retries require a user gesture.
-function trustedClick(button: HTMLElement) {
-  const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-  Object.defineProperty(event, 'isTrusted', { value: true });
-  button.dispatchEvent(event);
-}
+/** A click from a page script reaching into the open shadow root. */
+const scriptClick = (target: HTMLElement) =>
+  void target.dispatchEvent(fromPageScript(new MouseEvent('click', { bubbles: true, cancelable: true })));
 
 const mouseUp = () => document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
@@ -109,7 +103,12 @@ async function openCard(baseElement: HTMLElement) {
   });
 }
 
+let stopActing: () => void;
+beforeEach(() => {
+  stopActing = actAsUser();
+});
 afterEach(() => {
+  stopActing();
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -194,7 +193,7 @@ describe('SelectionApp', () => {
     fireEvent.click(copy());
     expect(write).toHaveBeenCalledWith('First result');
 
-    await act(async () => trustedClick(view.getByRole('button', { name: m.sel_retranslate() })));
+    await act(async () => view.getByRole('button', { name: m.sel_retranslate() }).click());
     await view.findByText('New result');
     expect(translate).toHaveBeenCalledTimes(2);
     expect(translate.mock.calls[1][0].text).toBe(translate.mock.calls[0][0].text);
@@ -295,7 +294,7 @@ describe('SelectionApp', () => {
         <SelectionApp />
       </MantineProvider>
     );
-    // Real Range over the real DOM — cloneContents must strip the gloss.
+    // Real Range over the real DOM — reading the source must skip the gloss.
     // (happy-dom has no layout: stub the rect or the zero-size guard bails.)
     const range = document.createRange();
     range.selectNodeContents(p);
@@ -1088,14 +1087,14 @@ it('re-translates the selection once, skipping its cached translation, only on a
   const button = baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!;
   expect(button).not.toBeNull();
   await act(async () => {
-    button.click(); // synthetic: ignored
+    scriptClick(button); // ignored
     await tick();
   });
   expect(spy).toHaveBeenCalledTimes(1);
 
   const now = vi.spyOn(Date, 'now').mockReturnValue(4_242);
   await act(async () => {
-    trustedClick(button);
+    button.click();
     await tick(40);
   });
   now.mockRestore();
@@ -1135,7 +1134,7 @@ it('keeps keyboard focus on the re-translate button while it runs', async () => 
   const focused = () => (button.getRootNode() as Document | ShadowRoot).activeElement;
   button.focus();
   await act(async () => {
-    trustedClick(button);
+    button.click();
     await tick();
   });
   // Running: the same button stays mounted, focused and inert.
@@ -1143,7 +1142,7 @@ it('keeps keyboard focus on the re-translate button while it runs', async () => 
   expect(focused()).toBe(button);
   expect(button.getAttribute('aria-disabled')).toBe('true');
   await act(async () => {
-    trustedClick(button); // a second activation while busy is ignored
+    button.click(); // a second activation while busy is ignored
     await tick();
   });
   expect(spy).toHaveBeenCalledTimes(2);
@@ -1171,7 +1170,7 @@ it('retrying a failed re-translate re-translates again instead of reading back t
   });
   const now = vi.spyOn(Date, 'now').mockReturnValue(5_000);
   await act(async () => {
-    trustedClick(baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!);
+    baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_retranslate()}"]`)!.click();
     await tick(40);
   });
   now.mockReturnValue(6_000);
@@ -1179,12 +1178,12 @@ it('retrying a failed re-translate re-translates again instead of reading back t
   await waitFor(() => expect(retry()).toBeDefined());
 
   await act(async () => {
-    retry().click(); // synthetic: a fresh retry spends quota, so it is ignored
+    scriptClick(retry()); // ignored
     await tick();
   });
   expect(spy).toHaveBeenCalledTimes(2);
   await act(async () => {
-    trustedClick(retry());
+    retry().click();
     await tick(40);
   });
   now.mockRestore();
@@ -1214,4 +1213,157 @@ it('retrying an ordinary failed translation stays ordinary', async () => {
   });
   expect(spy).toHaveBeenCalledTimes(2);
   expect(spy.mock.calls[1][0]).not.toHaveProperty('freshSince');
+});
+
+describe('clicks made by a page script', () => {
+  const settle = (target: HTMLElement) =>
+    act(async () => {
+      scriptClick(target);
+      await tick(40);
+    });
+
+  it('cannot start a translation, notes or a retry', async () => {
+    await storage.setItem(PUBLIC_CONFIG_KEY, { ...defaultPublicConfig(), defaultProviderKind: 'openai' });
+    const { streamTranslate, streamAnnotate } = await import('@/services/stream/client');
+    const translate = vi.mocked(streamTranslate).mockClear();
+    const annotate = vi.mocked(streamAnnotate).mockClear();
+    const failed = async function* () {
+      yield* [];
+      throw new Error('network error');
+    };
+    const view = await mountWithSelection();
+    const button = (name: string | RegExp) => view.getByRole('button', { name });
+
+    await settle(pill(view.baseElement)!);
+    expect(translate).not.toHaveBeenCalled();
+
+    translate.mockImplementationOnce(failed);
+    await openCard(view.baseElement);
+    await settle(button(m.common_retry()));
+    expect(translate).toHaveBeenCalledTimes(1);
+    fireEvent.click(button(m.common_retry()));
+    await view.findByText('译文');
+    expect(translate).toHaveBeenCalledTimes(2);
+
+    await settle(button(m.sel_retranslate()));
+    expect(translate).toHaveBeenCalledTimes(2);
+
+    const notes = new RegExp(m.sel_notes());
+    await settle(button(notes));
+    expect(annotate).not.toHaveBeenCalled();
+    annotate.mockImplementationOnce(failed);
+    fireEvent.click(button(notes));
+    await view.findByRole('alert');
+    await settle(button(m.common_retry()));
+    expect(annotate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('reading aloud', () => {
+  async function readAloud() {
+    const speak = vi.fn((utterance: { onstart: () => void }) => utterance.onstart());
+    const cancel = vi.fn();
+    vi.stubGlobal('speechSynthesis', { speak, cancel });
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(public text: string) {}
+      }
+    );
+    const config = defaultPublicConfig();
+    const store = (target: string) =>
+      storage.setItem(PUBLIC_CONFIG_KEY, { ...config, translate: { ...config.translate, target } });
+    await store('ja');
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    // A later language choice does not change what this result was translated into.
+    await act(() => store('fr'));
+    fireEvent.click(view.getByRole('button', { name: m.sel_speak() }));
+    expect(speak.mock.calls[0][0]).toMatchObject({ text: '译文', lang: 'ja' });
+    expect(cancel).not.toHaveBeenCalled();
+    return { view, cancel };
+  }
+
+  it('uses the language of the result and stops when the card closes', async () => {
+    const { view, cancel } = await readAloud();
+    fireEvent.click(view.getByRole('button', { name: m.common_close() }));
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it('stops when the result is replaced', async () => {
+    const { view, cancel } = await readAloud();
+    fireEvent.click(view.getByRole('button', { name: m.sel_retranslate() }));
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+});
+
+describe('copying where the async clipboard is unavailable or refuses', () => {
+  /** Runs the legacy command the way browsers do: a copy event at the focused field. */
+  function legacyCopy(works: boolean) {
+    const copied: string[] = [];
+    const execCommand = vi.fn(() => {
+      const field = document.activeElement as HTMLTextAreaElement;
+      if (works) copied.push(field.value.slice(field.selectionStart, field.selectionEnd));
+      return works;
+    });
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand });
+    onTestFinished(() => void Reflect.deleteProperty(document, 'execCommand'));
+    return copied;
+  }
+  const withoutClipboard = () => vi.stubGlobal('navigator', { ...navigator, clipboard: undefined });
+
+  async function copyResult() {
+    const view = await mountWithSelection();
+    await openCard(view.baseElement);
+    const button = view.getByRole('button', { name: m.sel_copy() });
+    button.focus();
+    await act(async () => button.click());
+    return { view, button };
+  }
+
+  it('copies on an http page, returning focus and leaving nothing behind', async () => {
+    withoutClipboard();
+    const copied = legacyCopy(true);
+    const { view, button } = await copyResult();
+    expect(copied).toEqual(['译文']);
+    expect(button.getAttribute('aria-label')).toBe(m.gloss_copied());
+    expect(document.activeElement).toBe(button);
+    expect(view.baseElement.querySelector('textarea')).toBeNull();
+    expect(view.queryByRole('alert')).toBeNull();
+  });
+
+  it('falls back when the clipboard refuses the write', async () => {
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+    onTestFinished(() => write.mockRestore());
+    const copied = legacyCopy(true);
+    const { button } = await copyResult();
+    expect(copied).toEqual(['译文']);
+    expect(button.getAttribute('aria-label')).toBe(m.gloss_copied());
+  });
+
+  it('shows and announces a failure until a copy succeeds', async () => {
+    withoutClipboard();
+    legacyCopy(false);
+    const { view, button } = await copyResult();
+    expect(view.getByRole('alert').textContent).toBe(m.sel_copy_failed());
+    expect(button.getAttribute('aria-label')).toBe(m.sel_copy());
+    legacyCopy(true);
+    await act(async () => button.click());
+    expect(view.queryByRole('alert')).toBeNull();
+    expect(button.getAttribute('aria-label')).toBe(m.gloss_copied());
+  });
+});
+
+it('marks the result with its language and lets the text set its direction', async () => {
+  const config = defaultPublicConfig();
+  await storage.setItem(PUBLIC_CONFIG_KEY, {
+    ...config,
+    uiLanguage: 'en',
+    translate: { ...config.translate, target: 'ar' },
+  });
+  const view = await mountWithSelection();
+  await openCard(view.baseElement);
+  const result = view.getByText('译文');
+  expect(result.getAttribute('lang')).toBe('ar');
+  expect(result.getAttribute('dir')).toBe('auto');
 });

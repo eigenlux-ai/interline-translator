@@ -20,6 +20,7 @@ import { browser, storage } from '#imports';
 import { onMessage } from '@/core/messaging';
 import { PROJECT_PREFIX } from '@/constants';
 import type { Config, VideoSubtitlesPatch } from '@/data/models';
+import { isExtensionPage } from '@/services/extension-page';
 import { mergeConfigEdits } from './merge';
 import {
   CONFIG_SERVICE_KEY,
@@ -71,10 +72,7 @@ export function registerConfigGateway(): void {
   // Trusted options saves use the SAME queue as player field patches. A base
   // snapshot makes an unrelated edit preserve fields changed in the meantime.
   onMessage('editConfig', ({ data: message, sender }) => {
-    // Firefox supplies sender.tab for trusted options tabs too; the browser-
-    // asserted extension URL is the trust boundary, not absence of a tab.
-    const trusted = sender.id === browser.runtime.id && sender.url?.startsWith(browser.runtime.getURL(''));
-    if (!trusted) return { ok: false };
+    if (!isExtensionPage(sender)) return { ok: false };
     return enqueueWrite(async () => {
       const next = configSchema.parse(message.next);
       const base = configSchema.parse(message.base);

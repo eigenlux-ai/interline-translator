@@ -159,6 +159,68 @@ describe('independent subtitle request manager', () => {
     expect(h.manager.size).toBe(0);
     h.manager.close('one');
   });
+  describe('with a Retry-After from the provider', () => {
+    const limited = (retryAfter: string) => ({ statusCode: 429, responseHeaders: { 'retry-after': retryAfter } });
+
+    it('starts nothing for that provider before the minimum, whoever asks', async () => {
+      const h = harness();
+      h.manager.open('two', '2:document', () => {});
+      await h.manager.updateWindow('one', windowOf([cue('a', 'current')]));
+      await settle();
+      h.calls[0].reject(limited('60'));
+      await settle();
+      // A retry by hand, another video and another tab all resubscribe.
+      await h.manager.updateWindow('one', windowOf([cue('a', 'current'), cue('b')], 2));
+      await h.manager.updateWindow('two', windowOf([cue('c', 'current')]));
+      await vi.advanceTimersByTimeAsync(59_999);
+      expect(h.calls).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(h.calls.slice(1).map((call) => call.input.items[0].key)).toEqual(expect.arrayContaining(['a', 'b', 'c']));
+      expect(h.calls).toHaveLength(4);
+    });
+
+    it('holds a batch already waiting for its rate slot, then starts it', async () => {
+      const h = harness('google-mt', { requestsPerSecond: 0.1 });
+      await h.manager.updateWindow('one', windowOf([cue('a', 'current'), cue('b')]));
+      await settle();
+      expect(h.calls).toHaveLength(1);
+      h.calls[0].reject(limited('30'));
+      await vi.advanceTimersByTimeAsync(29_999);
+      expect(h.calls).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(h.calls.length).toBeGreaterThan(1);
+    });
+
+    it('reports the failure when the minimum outlasts the execution budget', async () => {
+      const h = harness();
+      await h.manager.updateWindow('one', windowOf([cue('a', 'current')]));
+      await settle();
+      h.calls[0].reject(limited('3600'));
+      await settle();
+      expect(h.events.at(-1)).toMatchObject({ type: 'failed', error: { retryable: true } });
+      // Asking again fails at once rather than pending for an hour.
+      await h.manager.updateWindow('one', windowOf([cue('b', 'current')], 2));
+      await settle();
+      expect(h.events.at(-1)).toMatchObject({ type: 'failed', cueId: 'b', error: { retryable: true } });
+      expect(h.calls).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(3_600_000);
+      await h.manager.updateWindow('one', windowOf([cue('a', 'current')], 3));
+      await settle();
+      expect(h.calls).toHaveLength(2);
+    });
+
+    it('lets changed provider settings start at once', async () => {
+      const h = harness();
+      await h.manager.updateWindow('one', windowOf([cue('a', 'current')]));
+      await settle();
+      h.calls[0].reject(limited('3600'));
+      await settle();
+      h.config.providers[0] = { ...h.config.providers[0], apiKeys: ['another-key'] };
+      await h.manager.updateWindow('one', windowOf([cue('a', 'current')], 2));
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(h.calls).toHaveLength(2);
+    });
+  });
   it('does not resurrect a window whose asynchronous config preparation completed after close', async () => {
     let ready!: () => void;
     const events: SubtitleTranslationEvent[] = [];

@@ -42,8 +42,10 @@ import {
 import { humanizeError } from '@/react-app/error-copy';
 import { usePointerDrag, type DragPoint } from '@/react-app/hooks/usePointerDrag';
 import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
-import { DATA_OMNI, Z_INDEX } from '@/constants';
+import { userClicksOnly } from '@/react-app/user-click';
+import { Z_INDEX } from '@/constants';
 import { RTL_UI_LANGS } from '@/data/models/lang';
+import { selectionSourceText } from '@/dom/rendered-text';
 import { selectionNeighbors } from '@/dom/selection-context';
 import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
 import { syncUiLocaleFrom } from '@/i18n';
@@ -51,6 +53,7 @@ import { m } from '@/paraglide/messages.js';
 import { isSiteEnabled } from '@/services/config/site-control';
 import { SelectionProviderError } from '@/services/stream';
 import { streamAnnotate, streamTranslate } from '@/services/stream/client';
+import { speak, stopSpeaking } from './speech';
 
 interface SelectionInfo {
   text: string;
@@ -184,21 +187,6 @@ function isOwnUi(e: Event): boolean {
   return e.composedPath().some((n) => (n as HTMLElement)?.dataset?.omniSelectionUi !== undefined);
 }
 
-/**
- * The selection's text EXCLUDING our own injected translation. On a translated page a
- * paragraph sweep drags the gloss along — `sel.toString()` would send a
- * Chinese-English mash back to the engine and present garbage as the result.
- */
-function selectionSourceText(sel: Selection): string {
-  let text = '';
-  for (let i = 0; i < sel.rangeCount; i++) {
-    const fragment = sel.getRangeAt(i).cloneContents();
-    fragment.querySelectorAll(`[${DATA_OMNI.translated}]`).forEach((gloss) => gloss.remove());
-    text += fragment.textContent ?? '';
-  }
-  return text.trim();
-}
-
 /** Capture before the pill unmounts: moving focus into the shadow can collapse a backwards page selection. */
 function capturePageSelection() {
   const selection = window.getSelection();
@@ -222,6 +210,35 @@ function capturePageSelection() {
   };
 }
 
+/**
+ * Copy where `navigator.clipboard` is missing (http pages) or refuses. The
+ * legacy command copies the focused field's selection, so focus and the page
+ * selection move for a moment and are put back.
+ */
+function copyWithCommand(text: string, container: HTMLElement): boolean {
+  const restoreSelection = capturePageSelection();
+  const focused = document.activeElement as HTMLElement | null;
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.readOnly = true;
+  field.style.cssText = 'position:fixed;top:0;opacity:0';
+  // The page's own copy handlers must not rewrite or block this one.
+  field.addEventListener('copy', (e) => e.stopPropagation());
+  container.append(field);
+  field.focus({ preventScroll: true });
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    // Unsupported: reported like a refused copy.
+  }
+  field.remove();
+  focused?.focus({ preventScroll: true });
+  restoreSelection?.();
+  return copied;
+}
+
 export default function SelectionApp() {
   const theme = useMantineTheme();
   const reducedMotion = useReducedMotion(undefined, { getInitialValueInEffect: false });
@@ -234,7 +251,11 @@ export default function SelectionApp() {
    *  or a dismiss drops it and the card falls back to the anchor. */
   const [manualPos, setManualPos] = useState<DragPoint | null>(null);
   const [{ text: result, loading, failure }, setTranslation] = useState(emptyStream);
+  /** The language the result was requested in; the setting may change while the card is open. */
+  const [resultLang, setResultLang] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [{ text: notes, loading: notesLoading, failure: notesFailure }, setNotes] = useState(emptyStream);
   const [config] = usePublicConfig();
@@ -252,6 +273,7 @@ export default function SelectionApp() {
     window.clearTimeout(copiedTimer.current);
     pending.current?.abort();
     pending.current = null;
+    stopSpeaking();
   }, []);
   useEffect(() => () => invalidate(), [invalidate]);
   const pillRef = useRef<HTMLButtonElement>(null);
@@ -339,7 +361,7 @@ export default function SelectionApp() {
     const settle = (point: { x: number; y: number } | null) => {
       if (pinned) return;
       const s = window.getSelection();
-      const text = s && s.rangeCount > 0 ? selectionSourceText(s) : '';
+      const text = s && s.rangeCount > 0 ? selectionSourceText(s, MAX_SELECTION) : '';
       if (!text || text.length > MAX_SELECTION) {
         dismiss();
         return;
@@ -437,7 +459,9 @@ export default function SelectionApp() {
     const controller = new AbortController();
     pending.current = controller;
     setOpen(true);
+    setResultLang(config.translate.target);
     setCopied(false);
+    setCopyFailed(false);
     setNotesOpen(false);
     setNotes(emptyStream);
     return readCardStream(
@@ -464,24 +488,20 @@ export default function SelectionApp() {
 
   const copyResult = async () => {
     const id = reqId.current;
-    if (!navigator.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(result);
-    } catch {
-      return;
+    let done = false;
+    if (navigator.clipboard) {
+      done = await navigator.clipboard.writeText(result).then(
+        () => true,
+        () => false
+      );
+      if (id !== reqId.current) return;
     }
-    if (id !== reqId.current) return;
+    done ||= !!rootRef.current && copyWithCommand(result, rootRef.current);
     window.clearTimeout(copiedTimer.current);
+    setCopyFailed(!done);
+    if (!done) return setCopied(false);
     setCopied(true);
     copiedTimer.current = window.setTimeout(() => setCopied(false), 1200);
-  };
-
-  const speak = (txt: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && txt) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(txt);
-      window.speechSynthesis.speak(utter);
-    }
   };
 
   if (!sel || !siteEnabled) return null;
@@ -501,6 +521,7 @@ export default function SelectionApp() {
 
   return (
     <Box
+      ref={rootRef}
       data-omni-selection-ui=""
       onKeyDown={(e) => {
         if (e.key === 'Escape') dismiss();
@@ -518,6 +539,7 @@ export default function SelectionApp() {
       {!open && (
         <UnstyledButton
           ref={pillRef}
+          {...userClicksOnly}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             focusCardOnMount.current = e.detail === 0 ? { restoreSelection: capturePageSelection() } : null;
@@ -620,7 +642,7 @@ export default function SelectionApp() {
                           size="sm"
                           variant="subtle"
                           color="gray"
-                          onClick={() => speak(result)}
+                          onClick={() => speak(result, resultLang)}
                           aria-label={m.sel_speak()}
                         >
                           <VolumeIcon width={16} height={16} />
@@ -649,10 +671,9 @@ export default function SelectionApp() {
                         color="gray"
                         aria-disabled={loading || undefined}
                         data-disabled={loading || undefined}
-                        onClick={(e) => {
-                          // Re-translating spends quota: only a real click may ask.
-                          if (loading || !e.nativeEvent.isTrusted) return;
-                          void translate(true);
+                        {...userClicksOnly}
+                        onClick={() => {
+                          if (!loading) void translate(true);
                         }}
                         aria-label={m.sel_retranslate()}
                       >
@@ -705,12 +726,8 @@ export default function SelectionApp() {
                       {error}
                     </Text>
                     <UnstyledButton
-                      onClick={(e) => {
-                        const fresh = lastFresh.current;
-                        // Retrying a re-translate spends quota again: a real click only.
-                        if (fresh && !e.nativeEvent.isTrusted) return;
-                        void translate(fresh);
-                      }}
+                      {...userClicksOnly}
+                      onClick={() => void translate(lastFresh.current)}
                       className={overlays.link}
                       fz={14}
                     >
@@ -720,20 +737,28 @@ export default function SelectionApp() {
                 ) : (
                   <>
                     <Text
+                      lang={resultLang}
+                      dir="auto"
                       style={{
                         fontFamily: fontKai,
                         fontSize: 15,
                         lineHeight: 1.8,
                         color: other.gloss[scheme],
+                        whiteSpace: 'pre-wrap',
                         wordBreak: 'break-word',
                         letterSpacing: '0.01em',
                       }}
                     >
                       {result}
                     </Text>
+                    {copyFailed && (
+                      <Text size="xs" c="var(--glass-error)" mt={8} role="alert">
+                        {m.sel_copy_failed()}
+                      </Text>
+                    )}
 
                     {canAnnotate && result && !loading && (
-                      <Box mt={12} pt={8} style={{ borderTop: '1px solid var(--interline-hair)' }}>
+                      <Box {...userClicksOnly} mt={12} pt={8} style={{ borderTop: '1px solid var(--interline-hair)' }}>
                         <UnstyledButton
                           onClick={() => {
                             const next = !notesOpen;
@@ -787,6 +812,7 @@ export default function SelectionApp() {
                               </Group>
                             ) : (
                               <Text
+                                dir="auto"
                                 style={{
                                   fontFamily: fontKai,
                                   fontSize: 14,

@@ -162,6 +162,7 @@
   "gloss_copied": "복사됨",
   "gloss_copy": "번역문 복사",
   "sel_copy": "복사",
+  "sel_copy_failed": "복사하지 못했습니다. 번역문을 선택해 직접 복사하세요.",
   "sel_translate_aria": "선택한 텍스트 번역",
   "sel_translation_complete": "번역이 완료되었습니다",
   "sel_notes": "해설",
@@ -209,7 +210,7 @@
   "styles_preview_label": "시스템 프롬프트 미리보기",
   "styles_save": "저장",
   "styles_cancel": "취소",
-  "expert_toggle": "전문가 모드",
+  "expert_toggle": "전문가 템플릿",
   "expert_desc": "번역 예시를 추가하는 등 프롬프트 템플릿 전체를 수정할 수 있습니다. 사용자 템플릿을 사용하는 번역 모드에는 문체 지시가 추가되지 않습니다.",
   "expert_single_system_label": "단건 번역 · 시스템 템플릿",
   "expert_single_user_label": "단건 번역 · 사용자 템플릿({text} 필수)",
@@ -271,7 +272,6 @@
   "provider_reasoning_required": "추론 필수",
   "provider_reasoning_required_desc": "이 모델은 추론이 필수이므로 이 스위치로 끌 수 없습니다.",
   "provider_temperature_fixed_desc": "이 모델은 샘플링 온도가 고정되어 있습니다. 사용자 지정 온도는 적용되지 않습니다.",
-  "expert_insert_variable": "변수 삽입:",
   "glossary_presets": "기본 용어집(영어 → 중국어 간체)",
   "glossary_empty": "아직 용어집이 없습니다",
   "glossary_empty_hint": "용어집을 만들거나 CSV/TSV/JSON 파일을 가져오세요. 아래 영어→중국어 간체 용어집을 선택할 수도 있습니다.",
@@ -411,5 +411,6 @@
   "backup_http_title": "HTTP로 검증할까요?",
   "backup_http_warning": "다음 서버는 암호화되지 않은 연결을 사용합니다. 검증 중 전송되는 API 키가 노출될 수 있습니다.",
   "backup_drafts_open_providers": "엔진 설정으로 이동",
-  "backup_drafts_check_interrupted": "확인이 완료되지 않았습니다. 엔진은 아직 검증이 필요합니다. 다시 시도하세요."
+  "backup_drafts_check_interrupted": "확인이 완료되지 않았습니다. 엔진은 아직 검증이 필요합니다. 다시 시도하세요.",
+  "input_restore_failed": "원문을 복원하지 못했습니다. 입력한 내용을 확인해 주세요"
 }

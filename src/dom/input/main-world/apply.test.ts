@@ -44,6 +44,59 @@ describe('buildLexicalState', () => {
   });
 });
 
+describe('lexicalText — line structure', () => {
+  const text = (value: string) => ({ type: 'text', text: value });
+  const node = (type: string, ...children: object[]) => ({ type, children });
+  const read = (...children: object[]) => lexicalText({ root: { type: 'root', children } });
+
+  it('reads a soft break as a newline', () => {
+    expect(read(node('paragraph', text('one'), { type: 'linebreak' }, text('two')))).toBe('one\ntwo');
+  });
+
+  it('puts list items, nested lists and table cells on their own lines', () => {
+    const nested = node('list', node('listitem', text('b')), node('listitem', text('c')));
+    expect(
+      read(node('list', node('listitem', text('a')), node('listitem', nested)), node('paragraph', text('d')))
+    ).toBe('a\nb\nc\nd');
+    expect(read(node('list', node('listitem', text('a'), nested)))).toBe('a\nb\nc');
+    const cell = (value: string) => node('tablecell', node('paragraph', text(value)));
+    expect(read(node('table', node('tablerow', cell('1'), cell('2'))))).toBe('1\n2');
+  });
+
+  it('keeps inline elements on the line, adjacent ones included', () => {
+    expect(read(node('paragraph', text('see '), node('link', text('this')), node('my-inline', text(' now'))))).toBe(
+      'see this now'
+    );
+    expect(read(node('paragraph', node('link', text('a')), node('link', text('b'))))).toBe('ab');
+  });
+
+  it('translates and undoes a list with soft breaks', async () => {
+    const original = {
+      root: node(
+        'root',
+        node('list', node('listitem', text('a'), { type: 'linebreak' }, text('b')), node('listitem', text('c')))
+      ),
+    };
+    let state: object = original;
+    const dom = document.body.appendChild(document.createElement('div'));
+    dom.setAttribute('data-lexical-editor', 'true');
+    Object.assign(dom, {
+      __lexicalEditor: {
+        getEditorState: () => ({ toJSON: () => state }),
+        parseEditorState: (json: string) => JSON.parse(json),
+        setEditorState: (next: object) => (state = next),
+      },
+    });
+    const before = readEditor(dom)!;
+    expect(before.text).toBe('a\nb\nc');
+    const written = await applyToEditor(dom, 'A\nB\nC', before.text, undefined, false, before.rich);
+    expect(written).toMatchObject({ status: 'applied', text: 'A\nB\nC' });
+    const undone = await applyToEditor(dom, before.text, written.text, before.rich, true, written.rich);
+    expect(undone).toMatchObject({ status: 'applied', text: 'a\nb\nc' });
+    expect(state).toEqual(original);
+  });
+});
+
 describe('slateStart / slateEnd / slateText', () => {
   it('spans a single paragraph from offset 0 to the leaf length', () => {
     const children = [{ type: 'paragraph', children: [{ text: 'hello' }] }];
@@ -63,6 +116,14 @@ describe('slateStart / slateEnd / slateText', () => {
   it('handles an empty leaf (offset 0)', () => {
     const children = [{ type: 'paragraph', children: [{ text: '' }] }];
     expect(slateEnd(children)).toEqual({ path: [0, 0], offset: 0 });
+  });
+
+  it('slateText puts nested blocks on their own lines and keeps inlines together', () => {
+    const item = (...children: object[]) => ({ type: 'item', children });
+    const link = { type: 'link', children: [{ text: 'link' }] };
+    const nested = { type: 'list', children: [item({ text: 'b' }), item({ text: 'c' })] };
+    expect(slateText([{ type: 'list', children: [item(item({ text: 'a' }), nested)] }])).toBe('a\nb\nc');
+    expect(slateText([item({ text: 'a ' }, link, { text: '' }, link, { text: ' z' })])).toBe('a linklink z');
   });
 
   it('slateText joins top-level blocks with newlines, concatenating inline leaves', () => {

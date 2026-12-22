@@ -51,6 +51,8 @@ describe('preference number editing', () => {
   it('allows a fractional request rate and commits it with Enter', () => {
     const { input, commit } = setup(2, 0.1, 10);
     for (const value of ['0', '0.', '0.5']) fireEvent.change(input, { target: { value } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
     expect(commit).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(commit).toHaveBeenCalledExactlyOnceWith(0.5);

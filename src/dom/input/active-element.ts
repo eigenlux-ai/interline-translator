@@ -27,18 +27,63 @@ export function getDeepActiveElement(root: Document | ShadowRoot = document): El
   }
 }
 
+/** Elements that take typing for themselves, whatever editor surrounds them. */
+const FIELD_SELECTOR = 'input, textarea, select, iframe, [contenteditable]:not([contenteditable="false"])';
+
+/**
+ * Has a readable parent page moved focus off this frame? The frame's own
+ * activeElement never changes then. Parents keep pointing at the frame when
+ * the user merely switches windows or tabs, unlike `document.hasFocus()`.
+ */
+function parentTookFocus(): boolean {
+  try {
+    for (let win: Window = window; win.parent !== win; win = win.parent) {
+      const frame = win.frameElement;
+      if (!frame) return false; // cross-origin parent
+      if ((frame.getRootNode() as Document | ShadowRoot).activeElement !== frame) return true;
+    }
+  } catch {
+    // Unreadable parent: only this frame's own focus is known.
+  }
+  return false;
+}
+
+/** Is `el` still being edited? Focus in another field nested inside it has moved away. */
+export function hasFocus(el: Element): boolean {
+  const active = getDeepActiveElement();
+  if (!active || !el.contains(active) || parentTookFocus()) return false;
+  const field = active === el ? el : active.closest(FIELD_SELECTOR);
+  return !field || field === el || !el.contains(field);
+}
+
 /** Text-bearing <input> types we translate (skip password/email/number/etc.). */
 const TEXTUAL_INPUT_TYPES = new Set(['text', 'search', 'url', '']);
+
+/** Autofill hints for passwords, verification codes and payment cards. */
+const SECRET_AUTOCOMPLETE = /(?:^|\s)(?:current-password|new-password|one-time-code|cc-\S+)(?=\s|$)/i;
+
+/** Fields seen as type=password. A "show password" button turns them into plain text fields. */
+const passwords = new WeakSet<Element>();
+
+/** Remember the focused field if it is a password, before the page can reveal it. */
+export function noteFocusedPassword(): void {
+  const el = getDeepActiveElement();
+  if (el instanceof HTMLInputElement && el.type === 'password') passwords.add(el);
+}
+
+function isSecret(el: Element): boolean {
+  return passwords.has(el) || SECRET_AUTOCOMPLETE.test(el.getAttribute('autocomplete') ?? '');
+}
 
 /** Classify an editable element, or null if it isn't a translatable field. */
 export function classifyEditable(el: Element | null): EditableKind | null {
   if (!el) return null;
 
   if (el instanceof HTMLTextAreaElement) {
-    return el.readOnly || el.disabled ? null : 'textarea';
+    return el.readOnly || el.disabled || isSecret(el) ? null : 'textarea';
   }
   if (el instanceof HTMLInputElement) {
-    if (el.readOnly || el.disabled) return null;
+    if (el.readOnly || el.disabled || isSecret(el)) return null;
     // NEVER touch a password field (security) or non-textual inputs.
     return TEXTUAL_INPUT_TYPES.has(el.type) ? 'input' : null;
   }

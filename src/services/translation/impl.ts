@@ -27,8 +27,9 @@ import {
   type TranslateRequest,
   type TranslateResult,
 } from '@/data/models';
-import { isInputTranslationAllowed } from '@/services/config/site-control';
+import { isInputTranslationAllowed, isSiteEnabled } from '@/services/config/site-control';
 import { getConfig } from '@/services/config/storage';
+import { assertExtensionPage, isExtensionPage } from '@/services/extension-page';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
 import { shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
@@ -87,7 +88,7 @@ function assertInputPolicy(config: Config, hosts: readonly string[]): void {
 
 async function translateQueued(
   input: TranslateRequest,
-  admission?: Omit<AdmissionMeta, 'providerId'>,
+  admission: Omit<AdmissionMeta, 'providerId'>,
   inputHosts?: readonly string[]
 ): Promise<TranslateResult> {
   // The cutoff comes from a content script: keep only a valid one, so an
@@ -95,21 +96,23 @@ async function translateQueued(
   const { freshSince, ...rest } = input;
   const cutoff = notBeforeOf(freshSince);
   const req: TranslateRequest = cutoff === undefined ? rest : { ...rest, freshSince: cutoff };
-  const signal = admission?.signal;
+  const signal = admission.signal;
   signal?.throwIfAborted();
   const config = await getConfig();
   if (inputHosts) assertInputPolicy(config, inputHosts);
   const beforeRequest = inputHosts ? async () => assertInputPolicy(await getConfig(), inputHosts) : undefined;
   return queue.enqueue(
-    signal ? '' : `${admission?.owner ?? 'proxy'}:${jobKey(config, req)}`,
+    signal ? '' : `${admission.owner}:${jobKey(config, req)}`,
     () => executeTranslate(req, config, { cache: dexieCache, admission, signal, beforeRequest }),
     0,
     signal
   );
 }
 
+const isBoundedText = (text: unknown): text is string => typeof text === 'string' && text.length <= 100_000;
+
 function assertTranslationRequest(req: TranslateRequest): void {
-  if (!req || typeof req.text !== 'string' || req.text.length > 100_000 || typeof req.source !== 'string') {
+  if (!req || !isBoundedText(req.text) || typeof req.source !== 'string') {
     throw new Error('Invalid translation request');
   }
 }
@@ -150,11 +153,7 @@ export async function translateInputForSender(
 /** The validation never got a translation slot, so it says nothing about the engine. */
 class ValidationNotRun extends Error {}
 
-class TranslationServiceImpl implements TranslationService {
-  translate(req: TranslateRequest): Promise<TranslateResult> {
-    return translateQueued(req);
-  }
-
+const translationService: TranslationService = {
   async detectLang(text: string): Promise<LangCode> {
     // Reuse the free MT endpoint's language detection (no key needed).
     const signal = AbortSignal.timeout(10_000);
@@ -162,91 +161,101 @@ class TranslationServiceImpl implements TranslationService {
       googleFreeTranslate(text.slice(0, 200), 'auto', 'en', undefined, signal)
     );
     return out.detectedSource ?? 'und';
-  }
+  },
+};
 
-  async summarizePage(pageText: string, target: LangCode): Promise<string> {
-    try {
-      const config = await getConfig();
-      const provider = resolveProvider(config);
-      if (provider.kind === 'google-mt') return ''; // MT can't reason — feature is inert
-      const apiKey = requireApiKey(provider);
-      const model = await createLlmModel(provider, apiKey);
-      const { system, prompt } = buildSummaryPrompt(pageText.slice(0, 8000), target);
-      // One-off per page and best-effort: a hung/failed summary must never
-      // block or fail the translation flow it serves.
-      // One deadline covers admission wait and execution; an expired waiter
-      // must leave the queue rather than start a stale summary later.
-      const signal = AbortSignal.timeout(30_000);
-      const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'page', signal }, () =>
-        generateText({
+/**
+ * The page overview, for a page whose site allows translation: the rules of
+ * both the requesting frame and the top document apply, as for page translation.
+ */
+export async function summarizePageForSender(
+  { text, target }: { text: string; target: LangCode },
+  sender: Browser.runtime.MessageSender
+): Promise<string> {
+  try {
+    if (!isBoundedText(text) || typeof target !== 'string' || target.length > 100) return '';
+    // One deadline covers the site check, admission wait and execution; an
+    // expired waiter must leave the queue rather than start a stale summary later.
+    const signal = AbortSignal.timeout(30_000);
+    const scope = await inputSenderContext(sender, browser.runtime.id, topSiteAsker(signal));
+    const config = await getConfig();
+    if (!scope?.hosts.every((host) => isSiteEnabled(config.siteControl, host))) return '';
+    const provider = resolveProvider(config);
+    if (provider.kind === 'google-mt') return ''; // MT can't reason — feature is inert
+    const apiKey = requireApiKey(provider);
+    const model = await createLlmModel(provider, apiKey);
+    const { system, prompt } = buildSummaryPrompt(text.slice(0, 8000), target);
+    // One-off per page and best-effort: a hung/failed summary must never
+    // block or fail the translation flow it serves.
+    const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'page', signal }, () =>
+      generateText({
+        model,
+        system,
+        prompt,
+        abortSignal: signal,
+        maxRetries: 0,
+        ...llmCallOptions(provider),
+      })
+    );
+    return stripThink(gen.text).trim().slice(0, 800);
+  } catch {
+    return '';
+  }
+}
+
+export async function validateProvider(provider: ProviderConfig): Promise<ProviderValidation> {
+  if (provider.kind === 'google-mt') return { ok: true }; // keyless free MT — always usable
+  const apiKey = effectiveApiKey(provider);
+  if (!apiKey && providerRunNeedsKey(provider.kind))
+    return { ok: false, errorCode: 'missing-api-key', error: 'An API key is required.' };
+  if (!provider.model.trim()) return { ok: false, errorCode: 'missing-model', error: 'A model is required.' };
+  try {
+    const model = await createLlmModel(provider, apiKey ?? '');
+    // One tiny completion proves the key + model + endpoint all resolve.
+    // Hard timeout: a stalled endpoint left the settings' Validate button
+    // spinning forever (nothing upstream ever aborted this call).
+    // Engine settings ride along on purpose: the OpenAI reasoning line rejects
+    // a temperature other than 1, so a knob the model refuses must fail HERE,
+    // at the button the user just pressed — not later, on every translation.
+    const signal = AbortSignal.timeout(15_000);
+    // Whether the check got past the shared queue. A wait that expires, or a
+    // full queue, means nothing reached the engine: "busy", never a verdict.
+    let started = false;
+    const gen = await sharedAdmission
+      .run({ providerId: provider.id, kind: 'interactive', signal }, () => {
+        started = true;
+        return generateText({
           model,
-          system,
-          prompt,
+          prompt: 'Reply with the single word: ok',
           abortSignal: signal,
           maxRetries: 0,
           ...llmCallOptions(provider),
-        })
-      );
-      return stripThink(gen.text).trim().slice(0, 800);
-    } catch {
-      return '';
-    }
-  }
-
-  async validateProvider(provider: ProviderConfig): Promise<ProviderValidation> {
-    if (provider.kind === 'google-mt') return { ok: true }; // keyless free MT — always usable
-    const apiKey = effectiveApiKey(provider);
-    if (!apiKey && providerRunNeedsKey(provider.kind))
-      return { ok: false, errorCode: 'missing-api-key', error: 'An API key is required.' };
-    if (!provider.model.trim()) return { ok: false, errorCode: 'missing-model', error: 'A model is required.' };
-    try {
-      const model = await createLlmModel(provider, apiKey ?? '');
-      // One tiny completion proves the key + model + endpoint all resolve.
-      // Hard timeout: a stalled endpoint left the settings' Validate button
-      // spinning forever (nothing upstream ever aborted this call).
-      // Engine settings ride along on purpose: the OpenAI reasoning line rejects
-      // a temperature other than 1, so a knob the model refuses must fail HERE,
-      // at the button the user just pressed — not later, on every translation.
-      const signal = AbortSignal.timeout(15_000);
-      // Whether the check got past the shared queue. A wait that expires, or a
-      // full queue, means nothing reached the engine: "busy", never a verdict.
-      let started = false;
-      const gen = await sharedAdmission
-        .run({ providerId: provider.id, kind: 'interactive', signal }, () => {
-          started = true;
-          return generateText({
-            model,
-            prompt: 'Reply with the single word: ok',
-            abortSignal: signal,
-            maxRetries: 0,
-            ...llmCallOptions(provider),
-          });
-        })
-        .catch((e: unknown) => {
-          if (!started) throw new ValidationNotRun();
-          throw e;
         });
-      // A reply cut short (output cap too low, content filter) is exactly how
-      // real translations with these settings would fail: not a pass.
-      const shortStop = shortStopError(gen.finishReason);
-      if (shortStop) {
-        const errorCode = gen.finishReason === 'length' ? 'output-limit' : 'content-filter';
-        return { ok: false, errorCode, error: shortStop.message };
-      }
-      // Asked for one word, a working engine always says something; an empty
-      // reply (after reasoning is stripped) would fail every translation.
-      const reply = stripThink(gen.text).trim();
-      if (!reply) return { ok: false, errorCode: 'empty-reply', error: 'The engine returned an empty reply.' };
-      return { ok: true, sample: reply.slice(0, 40) };
-    } catch (e) {
-      if (e instanceof ValidationNotRun) {
-        return { ok: false, errorCode: 'busy', error: 'Translation is busy; the check did not run.' };
-      }
-      if (e instanceof DOMException && e.name === 'TimeoutError') {
-        return { ok: false, errorCode: 'timeout', error: 'Validation timed out after 15 seconds.' };
-      }
-      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+      })
+      .catch((e: unknown) => {
+        if (!started) throw new ValidationNotRun();
+        throw e;
+      });
+    // A reply cut short (output cap too low, content filter) is exactly how
+    // real translations with these settings would fail: not a pass.
+    const shortStop = shortStopError(gen.finishReason);
+    if (shortStop) {
+      const errorCode = gen.finishReason === 'length' ? 'output-limit' : 'content-filter';
+      return { ok: false, errorCode, error: shortStop.message };
     }
+    // Asked for one word, a working engine always says something; an empty
+    // reply (after reasoning is stripped) would fail every translation.
+    const reply = stripThink(gen.text).trim();
+    if (!reply) return { ok: false, errorCode: 'empty-reply', error: 'The engine returned an empty reply.' };
+    return { ok: true, sample: reply.slice(0, 40) };
+  } catch (e) {
+    if (e instanceof ValidationNotRun) {
+      return { ok: false, errorCode: 'busy', error: 'Translation is busy; the check did not run.' };
+    }
+    if (e instanceof DOMException && e.name === 'TimeoutError') {
+      return { ok: false, errorCode: 'timeout', error: 'Validation timed out after 15 seconds.' };
+    }
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
 }
 
@@ -265,7 +274,6 @@ function replyError(error: unknown): Error {
 
 /** Call exactly once from the background entrypoint. */
 export function registerTranslationService() {
-  const service = new TranslationServiceImpl();
   onMessage('getInputContext', async ({ sender }) => {
     const input = await inputSenderContext(
       sender,
@@ -278,7 +286,7 @@ export function registerTranslationService() {
     if (sender.id !== browser.runtime.id) throw new Error('Unauthorized translation request');
     assertTranslationRequest(req);
     const owner = `${sender.tab?.id ?? 'extension'}:${sender.documentId ?? sender.url ?? ''}`;
-    const result = sender.url?.startsWith(browser.runtime.getURL(''))
+    const result = isExtensionPage(sender)
       ? translateQueued(req, { owner, kind: 'interactive' })
       : translateInputForSender(req, sender);
     return result.catch((error: unknown) => {
@@ -286,5 +294,10 @@ export function registerTranslationService() {
       throw replyError(error);
     });
   });
-  return registerService(TRANSLATION_SERVICE_KEY, service);
+  onMessage('summarizePage', ({ data, sender }) => summarizePageForSender(data, sender));
+  onMessage('validateProvider', ({ data, sender }) => {
+    assertExtensionPage(sender);
+    return validateProvider(data);
+  });
+  return registerService(TRANSLATION_SERVICE_KEY, translationService);
 }

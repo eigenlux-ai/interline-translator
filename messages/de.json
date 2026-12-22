@@ -162,6 +162,7 @@
   "gloss_copied": "Kopiert",
   "gloss_copy": "Übersetzung kopieren",
   "sel_copy": "Kopieren",
+  "sel_copy_failed": "Kopieren fehlgeschlagen. Markieren Sie die Übersetzung und kopieren Sie sie manuell.",
   "sel_translate_aria": "Auswahl übersetzen",
   "sel_translation_complete": "Übersetzung abgeschlossen",
   "sel_notes": "Anmerkungen",
@@ -209,7 +210,7 @@
   "styles_preview_label": "Vorschau des System-Prompts",
   "styles_save": "Speichern",
   "styles_cancel": "Abbrechen",
-  "expert_toggle": "Expertenmodus",
+  "expert_toggle": "Expertenvorlagen",
   "expert_desc": "Passen Sie die vollständigen Prompt-Vorlagen an, etwa mit Übersetzungsbeispielen. Eigene Vorlagen ersetzen die Stilvorgaben für den jeweiligen Übersetzungsmodus.",
   "expert_single_system_label": "Einzelübersetzung · System-Vorlage",
   "expert_single_user_label": "Einzelübersetzung · User-Vorlage (muss {text} enthalten)",
@@ -271,7 +272,6 @@
   "provider_reasoning_required": "Reasoning erforderlich",
   "provider_reasoning_required_desc": "Dieses Modell benötigt Reasoning. Dieser Schalter kann es nicht deaktivieren.",
   "provider_temperature_fixed_desc": "Dieses Modell hat eine feste Sampling-Temperatur. Eigene Temperaturwerte werden ignoriert.",
-  "expert_insert_variable": "Variable einfügen:",
   "glossary_presets": "Glossarvorlagen (Englisch → vereinfachtes Chinesisch)",
   "glossary_empty": "Noch keine Glossare",
   "glossary_empty_hint": "Erstellen Sie ein Glossar, importieren Sie eine CSV/TSV/JSON-Datei oder wählen Sie unten eine Vorlage für Englisch–Chinesisch (vereinfacht).",
@@ -411,5 +411,6 @@
   "backup_http_title": "Über HTTP überprüfen?",
   "backup_http_warning": "Die Verbindungen zu diesen Servern sind unverschlüsselt. Bei der Überprüfung gesendete API-Schlüssel können mitgelesen werden.",
   "backup_drafts_open_providers": "Zu den Engines",
-  "backup_drafts_check_interrupted": "Die Prüfung wurde nicht abgeschlossen. Die Engines müssen noch überprüft werden; versuche es erneut."
+  "backup_drafts_check_interrupted": "Die Prüfung wurde nicht abgeschlossen. Die Engines müssen noch überprüft werden; versuche es erneut.",
+  "input_restore_failed": "Original konnte nicht wiederhergestellt werden — bitte prüfen Sie Ihren Text"
 }

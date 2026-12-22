@@ -1,16 +1,16 @@
 /**
 * | output |
 * | --- |
-* | "Insert variable:" |
+* | "Couldn't copy. Select the translation and copy it yourself." |
 *
-* @param {Expert_Insert_VariableInputs} inputs
+* @param {Sel_Copy_FailedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
 * @returns {LocalizedString}
 */
-export const expert_insert_variable: ((inputs?: Expert_Insert_VariableInputs, options?: {
+export const sel_copy_failed: ((inputs?: Sel_Copy_FailedInputs, options?: {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
-}) => LocalizedString) & import("../runtime.js").MessageMetadata<Expert_Insert_VariableInputs, {
+}) => LocalizedString) & import("../runtime.js").MessageMetadata<Sel_Copy_FailedInputs, {
     locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar";
 }, {}>;
 export type LocalizedString = import("../runtime.js").LocalizedString;
-export type Expert_Insert_VariableInputs = {};
+export type Sel_Copy_FailedInputs = {};

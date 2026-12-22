@@ -1,5 +1,5 @@
 import { recordSubtitleDiagnostic as diagnostic } from '@/core/subtitles/diagnostics';
-import { retryDelay } from '@/core/subtitles/retry';
+import { retryAfterMs, retryDelay } from '@/core/subtitles/retry';
 /** Subtitle business queue. Independent from the page queue; transport owns no queue. */
 import type { Config, ProviderConfig } from '@/data/models';
 import { sharedAdmission } from '@/services/translation/admission';
@@ -53,6 +53,8 @@ interface OfferedBatch {
 }
 const MAX_CURRENT_OFFERS = 3;
 const MAX_PREFETCH_OFFERS = 2;
+/** Longer delays overflow setTimeout and fire at once. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
 export interface SubtitleManagerDeps {
   prepare: (
     window: SubtitleWindow,
@@ -70,6 +72,9 @@ function retryable(error: unknown): boolean {
   const status = e?.statusCode ?? e?.status;
   return !status || status === 408 || status === 429 || status >= 500;
 }
+function requestedDelay(error: unknown): number {
+  return retryAfterMs((error as { responseHeaders?: Record<string, string> })?.responseHeaders?.['retry-after']);
+}
 export class SubtitleRequestManager {
   private sessions = new Map<string, Session>();
   private tasks = new Map<string, Task>();
@@ -77,6 +82,8 @@ export class SubtitleRequestManager {
   private offers = new Set<OfferedBatch>();
   private timer?: ReturnType<typeof setTimeout>;
   private scheduled = false;
+  /** Server-set minimum per provider. It binds every session and new task; other settings (such as a new key) are free. */
+  private holds = new Map<string, { until: number; settings: string }>();
   constructor(private readonly deps: SubtitleManagerDeps) {}
   get size(): number {
     return this.tasks.size;
@@ -245,6 +252,14 @@ export class SubtitleRequestManager {
       ...(type === 'failed' ? { error: { code, retryable: canRetry } } : {}),
     });
   }
+  private holdRemaining(provider: ProviderConfig): number {
+    const hold = this.holds.get(provider.id);
+    return hold && hold.settings === JSON.stringify(provider) ? Math.max(0, hold.until - Date.now()) : 0;
+  }
+  private hold(provider: ProviderConfig, delayMs: number): void {
+    const until = Date.now() + Math.max(this.holdRemaining(provider), delayMs);
+    this.holds.set(provider.id, { until, settings: JSON.stringify(provider) });
+  }
   private current(task: Task): boolean {
     return [...task.consumers.values()].some((c) => c.cue.priority === 'current');
   }
@@ -281,7 +296,9 @@ export class SubtitleRequestManager {
       const offers = [...this.offers].filter((offer) => this.currentBatch(offer.tasks) === current).length;
       if (offers >= (current ? MAX_CURRENT_OFFERS : MAX_PREFETCH_OFFERS)) continue;
       const settings = task.config.videoSubtitles.requests;
-      const wait = task.readyAt - now;
+      const held = this.holdRemaining(task.provider);
+      // A hold too long to wait out is reported by run(), after its cache lookup.
+      const wait = Math.max(task.readyAt - now, held < SUBTITLE_LIMITS.totalExecutionMs ? held : 0);
       if (wait > 0) {
         nextWake = Math.min(nextWake, wait);
         continue;
@@ -323,7 +340,19 @@ export class SubtitleRequestManager {
         this.schedule();
       });
     }
-    if (Number.isFinite(nextWake)) this.timer = setTimeout(() => this.schedule(), nextWake);
+    for (const [id, { until }] of this.holds) {
+      if (until > now) nextWake = Math.min(nextWake, until - now);
+      else this.holds.delete(id);
+    }
+    if (Number.isFinite(nextWake))
+      this.timer = setTimeout(
+        () => {
+          // Offered batches wait inside admission, which cannot see a hold end.
+          sharedAdmission.notify();
+          this.schedule();
+        },
+        Math.min(nextWake, MAX_TIMER_MS)
+      );
   }
   private async run(batch: Task[], abort: AbortController, offer: OfferedBatch): Promise<void> {
     const epoch = subtitleCacheEpoch();
@@ -346,6 +375,7 @@ export class SubtitleRequestManager {
       }
       if (!pending.length) return;
       const task = pending[0];
+      if (this.holdRemaining(task.provider) >= SUBTITLE_LIMITS.totalExecutionMs) throw new Error('Provider on hold');
       const liveTask = () => pending.find((item) => this.tasks.get(item.key) === item && item.consumers.size) ?? task;
       const owner = this.sessions.get([...task.consumers.values()][0]?.session)?.owner;
       const results = await (this.deps.execute ?? executeSubtitleBatch)({
@@ -364,6 +394,7 @@ export class SubtitleRequestManager {
           owner,
           canStart: () =>
             !this.preparingBatch(pending) &&
+            !this.holdRemaining(liveTask().provider) &&
             this.active < Math.min(3, liveTask().config.videoSubtitles.requests.maxConcurrent) &&
             (this.currentBatch(pending) ||
               [...this.offers].filter((other) => other.active && !this.currentBatch(other.tasks)).length <
@@ -430,17 +461,20 @@ export class SubtitleRequestManager {
     this.tasks.delete(task.key);
   }
   private fail(task: Task, error: unknown): void {
+    const requested = requestedDelay(error);
+    if (requested) this.hold(task.provider, requested);
+    const minimum = this.holdRemaining(task.provider);
     if (this.tasks.get(task.key) !== task || !task.consumers.size) return;
     if (
       task.attempts < SUBTITLE_LIMITS.maxRetries &&
       retryable(error) &&
-      Date.now() - (task.startedAt ?? Date.now()) < SUBTITLE_LIMITS.totalExecutionMs
+      Date.now() + minimum - (task.startedAt ?? Date.now()) < SUBTITLE_LIMITS.totalExecutionMs
     ) {
       task.attempts++;
       task.state = 'queued';
       task.abort = undefined;
       task.cueAbort = undefined;
-      task.readyAt = Date.now() + retryDelay(SUBTITLE_LIMITS.retryBaseMs * 2 ** (task.attempts - 1), 30_000);
+      task.readyAt = Date.now() + retryDelay(SUBTITLE_LIMITS.retryBaseMs * 2 ** (task.attempts - 1), 30_000, minimum);
       diagnostic({ event: 'retry-scheduled', attempt: task.attempts, delayMs: task.readyAt - Date.now() });
       return;
     }

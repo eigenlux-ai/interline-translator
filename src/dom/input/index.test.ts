@@ -3,6 +3,7 @@ import { createElement, type ClipboardEvent as ReactClipboardEvent } from 'react
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { m } from '@/paraglide/messages.js';
 import { InputTranslator } from './index';
 
 const { translate } = vi.hoisted(() => ({ translate: vi.fn() }));
@@ -554,6 +555,33 @@ describe('InputTranslator', () => {
     });
   });
 
+  it('translates and restores a draft that is the whole <body> of an editor iframe', async () => {
+    const el = document.body;
+    el.contentEditable = 'true';
+    el.innerHTML = '<p>original</p>';
+    el.focus();
+    const paste = (event: ClipboardEvent) => {
+      el.innerHTML = `<p>${event.clipboardData!.getData('text/plain')}</p>`;
+    };
+    el.addEventListener('paste', paste);
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    vi.useFakeTimers();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(el);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.innerHTML).toBe('<p>你好</p>');
+      document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!.click();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(el.innerHTML).toBe('<p>original</p>');
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+      el.removeEventListener('paste', paste);
+      el.removeAttribute('contenteditable');
+    }
+  });
+
   it('keeps an edit made in a microtask after a plain contenteditable paste', async () => {
     const el = document.body.appendChild(document.createElement('div'));
     el.contentEditable = 'true';
@@ -784,6 +812,70 @@ describe('InputTranslator', () => {
     }
   });
 
+  it.each(['ctrlKey', 'metaKey'])('keeps %s+Z working after a page scroll hides the pill', async (modifier) => {
+    vi.useFakeTimers();
+    const input = document.body.appendChild(document.createElement('input'));
+    input.value = 'original';
+    input.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    const translateAndScroll = async () => {
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(input.value).toBe('你好');
+      document.dispatchEvent(new Event('scroll'));
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+    };
+    try {
+      await translateAndScroll();
+      expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(false);
+      expect(input.value).toBe('original');
+
+      await translateAndScroll();
+      await vi.advanceTimersByTimeAsync(4500);
+      expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(true);
+      expect(input.value).toBe('你好');
+
+      input.value = 'original';
+      await translateAndScroll();
+      pressSpace(input, { key: 'a' });
+      expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(true);
+      expect(input.value).toBe('你好');
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['shown', 'hidden'])('leaves Ctrl+Z to another focused field with the pill %s', async (pill) => {
+    const input = document.body.appendChild(document.createElement('input'));
+    const other = document.body.appendChild(document.createElement('input'));
+    input.value = 'original';
+    input.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await tick();
+      const button = document.querySelector('aie-omt-input-hint')!.shadowRoot!.querySelector('button')!;
+      if (pill === 'hidden') document.dispatchEvent(new Event('scroll'));
+      other.focus();
+      const hostUndo = vi.fn();
+      other.addEventListener('keydown', hostUndo);
+      expect(pressSpace(other, { key: 'z', ctrlKey: true })).toBe(true);
+      expect(hostUndo).toHaveBeenCalledOnce();
+      expect(input.value).toBe('你好');
+      if (pill === 'shown') button.click();
+      else {
+        input.focus();
+        expect(pressSpace(input, { key: 'z', ctrlKey: true })).toBe(false);
+      }
+      expect(input.value).toBe('original');
+    } finally {
+      translator.stop();
+    }
+  });
+
   it.each(['filled by editor', '你好 '])(
     'keeps an editor change to %j before the user activates Undo',
     async (changed) => {
@@ -849,6 +941,32 @@ describe('InputTranslator', () => {
     t.stop();
   });
 
+  it.each(['typing', 'clicking the reveal button'])('skips a password shown as text after %s', async (seen) => {
+    const input = document.body.appendChild(document.createElement('input'));
+    const reveal = document.body.appendChild(document.createElement('button'));
+    input.type = 'password';
+    input.value = 'secret';
+    input.focus();
+    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+    t.start();
+    try {
+      if (seen === 'typing') pressSpace(input, { key: 'a' });
+      else {
+        const press = new PointerEvent('pointerdown', { bubbles: true });
+        Object.defineProperty(press, 'isTrusted', { value: true });
+        reveal.dispatchEvent(press);
+      }
+      input.type = 'text';
+      input.focus();
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await tick();
+      expect(translate).not.toHaveBeenCalled();
+      expect(input.value).toBe('secret');
+    } finally {
+      t.stop();
+    }
+  });
+
   it("Undo restores the editor's OWN markup, not the flattened text it read", async () => {
     const editable = document.createElement('div');
     editable.className = 'ck-content';
@@ -889,6 +1007,45 @@ describe('InputTranslator', () => {
     t.stop();
   });
 });
+
+it.each(['failed', 'restored', 'failed after stop', 'failed during the next translation'])(
+  'reports only an Undo that did not land (%s)',
+  async (scenario) => {
+    const editable = document.body.appendChild(document.createElement('div'));
+    editable.className = 'ck-content';
+    editable.contentEditable = 'true';
+    editable.textContent = 'hello world';
+    editable.focus();
+    injectViaMainWorld.mockImplementationOnce(async (_el, value, opts) => {
+      opts?.onModelCommit?.(value);
+      return 'applied';
+    });
+    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+    t.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(editable);
+      await tick();
+      const restore = Promise.withResolvers<'applied' | 'miss'>();
+      injectViaMainWorld.mockReturnValueOnce(restore.promise);
+      const shadow = () => document.querySelector('aie-omt-input-hint')?.shadowRoot;
+      shadow()!.querySelector('button')!.click();
+      expect(shadow()).toBeFalsy();
+      if (scenario === 'failed after stop') t.stop();
+      if (scenario === 'failed during the next translation') {
+        translate.mockReturnValueOnce(new Promise(() => {}));
+        for (let i = 0; i < 3; i++) pressSpace(editable);
+        await tick();
+      }
+      restore.resolve(scenario === 'restored' ? 'applied' : 'miss');
+      await tick();
+      expect(shadow()?.querySelector('.fail')?.textContent).toBe(
+        scenario === 'failed' ? m.input_restore_failed() : undefined
+      );
+    } finally {
+      t.stop();
+    }
+  }
+);
 
 it.each(['success', 'failure'])(
   'ignores late %s from a cancelled request after restarting the same draft',
@@ -961,21 +1118,32 @@ describe('InputTranslator re-translate cutoff', () => {
   });
 
   it('the wait for the cutoff spends the same deadline the background gets', async () => {
-    const input = field();
-    let release!: (v: number) => void;
-    const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
-    t.start();
-    const before = Date.now();
-    trigger(input);
-    await tick();
-    await new Promise((r) => setTimeout(r, 20)); // the frame answers late
-    release(1234);
-    await tick();
-    const deadline = translate.mock.calls[0][2] as number;
-    // Fixed when the gesture started (budget 50ms in this suite), not when the request left.
-    expect(deadline).toBeLessThanOrEqual(before + 50 + 5);
-    expect(deadline).toBeLessThan(Date.now() + 50 - 10);
-    t.stop();
+    vi.useFakeTimers();
+    // AbortSignal.timeout runs on the real clock, so a slow machine could abort the wait.
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(new DOMException('timed out', 'TimeoutError')), ms);
+      return controller.signal;
+    });
+    try {
+      const input = field();
+      let release!: (v: number) => void;
+      const t = new InputTranslator({ defaultTarget: 'zh-CN', freshSince: () => new Promise((r) => (release = r)) });
+      t.start();
+      const before = Date.now();
+      trigger(input);
+      await vi.advanceTimersByTimeAsync(30); // the frame answers late
+      expect(translate).not.toHaveBeenCalled();
+      release(1234);
+      await vi.advanceTimersByTimeAsync(0);
+      // Fixed when the gesture started (budget 50ms in this suite), not when the request left.
+      expect(Date.now()).toBe(before + 30);
+      expect(translate.mock.calls[0][2]).toBe(before + 50);
+      t.stop();
+    } finally {
+      timeout.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it('omits the field when there is no cutoff', async () => {

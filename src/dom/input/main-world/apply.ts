@@ -112,10 +112,17 @@ export function slateEnd(children: any[]): SlatePoint {
   return { path, offset: typeof node?.text === 'string' ? node.text.length : 0 };
 }
 
-/** Plain text of a Slate document — top-level blocks joined with newlines. */
+/**
+ * Plain text of a Slate document — blocks joined with newlines at every depth.
+ * Slate normalizes an element's children to either blocks only, or text and
+ * inlines starting with a text node, so the first child tells which it holds.
+ */
 export function slateText(children: any[]): string {
-  const nodeText = (n: any): string =>
-    typeof n?.text === 'string' ? n.text : ((n?.children ?? []) as any[]).map(nodeText).join('');
+  const nodeText = (n: any): string => {
+    if (typeof n?.text === 'string') return n.text;
+    const inner = (n?.children ?? []) as any[];
+    return inner.map(nodeText).join(typeof inner[0]?.text === 'string' ? '' : '\n');
+  };
   return children.map(nodeText).join('\n');
 }
 
@@ -227,10 +234,34 @@ export function buildLexicalState(text: string): string {
   });
 }
 
-/** Plain text of a serialized Lexical state — top-level blocks joined with newlines. */
+/** Block types that nest inside other blocks. Serialized nodes do not say whether they are inline. */
+const LEXICAL_BLOCKS = new Set([
+  'paragraph',
+  'heading',
+  'quote',
+  'code',
+  'list',
+  'listitem',
+  'table',
+  'tablerow',
+  'tablecell',
+]);
+
+/**
+ * Plain text of a serialized Lexical state — soft breaks and block boundaries
+ * at every depth become newlines, which `buildLexicalState` writes as
+ * paragraphs. An unknown type is a block only if it contains one.
+ */
 export function lexicalText(stateJson: any): string {
-  const nodeText = (n: any): string =>
-    typeof n?.text === 'string' ? n.text : ((n?.children ?? []) as any[]).map(nodeText).join('');
+  const isBlock = (n: any): boolean => LEXICAL_BLOCKS.has(n?.type) || ((n?.children ?? []) as any[]).some(isBlock);
+  const nodeText = (n: any): string => {
+    if (typeof n?.text === 'string') return n.text;
+    if (n?.type === 'linebreak') return '\n';
+    return ((n?.children ?? []) as any[]).reduce(
+      (text, child, i, all) => text + (i > 0 && (isBlock(all[i - 1]) || isBlock(child)) ? '\n' : '') + nodeText(child),
+      ''
+    );
+  };
   return ((stateJson?.root?.children ?? []) as any[]).map(nodeText).join('\n');
 }
 

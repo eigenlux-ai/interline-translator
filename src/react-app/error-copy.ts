@@ -33,6 +33,10 @@ export function providerValidationError(result: ProviderValidation): string {
   }
 }
 
+/** HTTP 429 and the ways providers word it ("rate_limit_exceeded", "RateLimitError"); not "generate" or "separate". */
+const RATE_LIMITED =
+  /(?<!\d)429(?!\d)|too many requests|(?<![a-z])rate(?:[\s_-]*limit| (?:is |was |has been )?exceeded)/;
+
 /** A plain-language first line for a raw error message. */
 export function humanizeError(raw: string): string {
   const s = raw.toLowerCase();
@@ -52,7 +56,7 @@ export function humanizeError(raw: string): string {
   if (s.includes('failed to fetch') || s.includes('network') || s.includes('econn')) {
     return m.error_network();
   }
-  if (s.includes('429') || s.includes('rate')) {
+  if (RATE_LIMITED.test(s)) {
     return m.error_rate_limited();
   }
   return m.error_unavailable();

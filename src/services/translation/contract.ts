@@ -34,22 +34,17 @@ export interface ProviderValidation {
   sample?: string;
 }
 
+/**
+ * Methods served by the proxy transport, which hides the sender from the
+ * implementation: anything that needs a sender check is a typed message
+ * (core/messaging) instead.
+ */
 export interface TranslationService {
-  /** Translate one string. LLM primary, MT fallback (unless `mode` forces one). */
-  translate(req: TranslateRequest): Promise<TranslateResult>;
   // NOTE: whole-page batch translation is NOT here — it streams progressively
   // over the Port (services/stream/batch-{server,client}), which proxy-service
   // (promise-only) can't express. Both LLM and MT page batches flow through that.
   /** Best-effort source language detection. */
   detectLang(text: string): Promise<LangCode>;
-  /**
-   * Whole-page context: one compact page overview for translation context. Returns ''
-   * when the default engine can't reason (MT) or the call fails — callers
-   * treat '' as "no overview", never as an error.
-   */
-  summarizePage(pageText: string, target: LangCode): Promise<string>;
-  /** Smoke-test a provider's key/model/endpoint with one tiny completion. */
-  validateProvider(provider: ProviderConfig): Promise<ProviderValidation>;
 }
 
 /** Binds the service type to its key so both ends stay in sync. */
@@ -62,11 +57,19 @@ export const TRANSLATION_SERVICE_KEY = 'TranslationService' as ProxyServiceKey<T
 export function getTranslationService() {
   const proxy = createProxyService(TRANSLATION_SERVICE_KEY);
   return {
+    /** Translate one string. LLM primary, MT fallback (unless `mode` forces one). */
     translate(req: TranslateRequest): Promise<TranslateResult> {
       return sendMessage('translate', req);
     },
     detectLang: (text: string) => proxy.detectLang(text),
-    summarizePage: (text: string, target: LangCode) => proxy.summarizePage(text, target),
-    validateProvider: (provider: ProviderConfig) => proxy.validateProvider(provider),
+    /**
+     * Whole-page context: one compact page overview for translation context. Returns ''
+     * when the default engine can't reason (MT), the site is off or the call
+     * fails — callers treat '' as "no overview", never as an error.
+     */
+    summarizePage: (text: string, target: LangCode): Promise<string> => sendMessage('summarizePage', { text, target }),
+    /** Smoke-test a provider's key/model/endpoint with one tiny completion. Settings page only. */
+    validateProvider: (provider: ProviderConfig): Promise<ProviderValidation> =>
+      sendMessage('validateProvider', provider),
   };
 }

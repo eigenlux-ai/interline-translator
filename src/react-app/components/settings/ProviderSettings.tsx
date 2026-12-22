@@ -41,6 +41,7 @@ import { notifications } from '@mantine/notifications';
 import { getModelsService } from '@/core/rpc/provider-models';
 import { randomId } from '@/core/uid';
 import { providerValidationError } from '@/react-app/error-copy';
+import { saveFailed } from '@/react-app/save-failed';
 import {
   effectiveApiKey,
   normalizeHeaders,
@@ -195,16 +196,6 @@ export function providerInUse(config: Config, id: string): ProviderUse | undefin
   const subtitles = config.videoSubtitles.translation.provider;
   if (subtitles.mode === 'fixed' && subtitles.providerId === id) return 'subtitles';
   return undefined;
-}
-
-/** A refused write is reported as such, never as a validation result. */
-function saveFailed(e: unknown) {
-  notifications.show({
-    color: 'danger',
-    autoClose: false,
-    icon: <AlertCircleIcon />,
-    message: m.backup_save_failed({ error: e instanceof Error ? e.message : String(e) }),
-  });
 }
 
 /** Validation error codes the settings surface has copy for; others read as a generic failure. */

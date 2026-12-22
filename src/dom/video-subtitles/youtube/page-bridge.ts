@@ -1,6 +1,6 @@
 /** Page-world YouTube adapter: observes only timedtext, never proxies arbitrary requests. */
 import { LiveSubtitleBuffer } from '@/core/subtitles/live';
-import { retryDelay } from '@/core/subtitles/retry';
+import { retryAfterMs, retryDelay } from '@/core/subtitles/retry';
 import { SubtitleTrackCache, TRACK_CACHE_MAX_ENTRIES } from '@/core/subtitles/track-cache';
 import { PROJECT_PREFIX } from '@/constants';
 import {
@@ -149,7 +149,14 @@ export function installYoutubeBridge(win: Window): () => void {
     channel.cacheKey = '';
     channel.lastRequestAt = -Infinity;
   };
-  let changedCaptions: { player: Player; videoId: string; track: string; interactionVersion: number } | null = null;
+  let changedCaptions: {
+    player: Player;
+    videoId: string;
+    track: string;
+    /** Selection at the latest read of this video; differs from `track` once the user picks another one. */
+    lastTrack: string;
+    interactionVersion: number;
+  } | null = null;
   let captionInteractionVersion = 0;
   let ownCaptionToggle = false;
   let userCaptionVideo = '';
@@ -311,8 +318,9 @@ export function installYoutubeBridge(win: Window): () => void {
     currentVideo = videoId;
     captureLive = null;
     receivedRead = false;
-    changedCaptions = null;
-    userCaptionVideo = '';
+    // Captions stay on across videos of one player: left on, they would pass
+    // for the user's choice on the next video.
+    restoreCaptions();
     releaseCaptionControl();
   };
   const observedUrl = (rawUrl: string): URL | null => {
@@ -487,14 +495,16 @@ export function installYoutubeBridge(win: Window): () => void {
   const install = () => {
     if (disposed || suspended || active) return;
     active = true;
+    // Any other function in a slot belongs to the host. It usually calls our
+    // wrapper, which `active` turns back on; replacing it would drop the host's.
     tryHostChange(() => {
-      win.fetch = wrappedFetch;
+      if (win.fetch === originalFetch) win.fetch = wrappedFetch;
     });
     tryHostChange(() => {
-      xhrPrototype.open = wrappedOpen;
+      if (xhrPrototype.open === originalOpen) xhrPrototype.open = wrappedOpen;
     });
     tryHostChange(() => {
-      xhrPrototype.send = wrappedSend;
+      if (xhrPrototype.send === originalSend) xhrPrototype.send = wrappedSend;
     });
   };
   const release = (dropCache = false) => {
@@ -532,15 +542,14 @@ export function installYoutubeBridge(win: Window): () => void {
     changedCaptions = null;
     userCaptionVideo = '';
     if (!owned) return;
-    const { player, videoId, track, interactionVersion } = owned;
+    const { player, videoId, track, lastTrack, interactionVersion } = owned;
     try {
-      const selected = player.getOption?.('captions', 'track');
-      if (
-        interactionVersion === captionInteractionVersion &&
-        pageVideoId() === videoId &&
-        player.isSubtitlesOn?.() &&
-        trackId(selected ?? {}) === track
-      )
+      // Once the player holds another video, its selection says nothing about this one.
+      const selected =
+        player.getPlayerResponse?.()?.videoDetails?.videoId === videoId
+          ? trackId(player.getOption?.('captions', 'track') ?? {})
+          : lastTrack;
+      if (interactionVersion === captionInteractionVersion && player.isSubtitlesOn?.() && selected === track)
         toggleOwnedCaptions(player);
     } catch {
       /* The player may have been replaced. */
@@ -681,14 +690,19 @@ export function installYoutubeBridge(win: Window): () => void {
         player.toggleSubtitles
       ) {
         toggleOwnedCaptions(player);
+        const track = trackId(player.getOption?.('captions', 'track') ?? {});
         changedCaptions = {
           player,
           videoId,
-          track: trackId(player.getOption?.('captions', 'track') ?? {}),
+          track,
+          lastTrack: track,
           interactionVersion: captionInteractionVersion,
         };
       }
       selected = player.getOption?.('captions', 'track');
+      // An empty selection is a caption module still loading, not a choice.
+      if (changedCaptions && (selected?.vssId || selected?.vss_id || selected?.languageCode))
+        changedCaptions.lastTrack = trackId(selected);
     } catch {
       /* Default track remains usable. */
     }
@@ -858,10 +872,9 @@ export function installYoutubeBridge(win: Window): () => void {
               300_000,
               YOUTUBE_FETCH_RATE_LIMIT_COOLDOWN_MS * 2 ** Math.min(3, endpointRateLimits - 1)
             );
-            const header = res.headers.get('retry-after')?.trim() ?? '';
-            const requested = /^\d+(?:\.\d+)?$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
-            const delay = retryDelay(backoff, 300_000, Number.isFinite(requested) ? Math.max(0, requested) : 0);
-            endpointRetryAt = Date.now() + delay;
+            const delay = retryDelay(backoff, 300_000, retryAfterMs(res.headers.get('retry-after')));
+            // Source and target requests overlap; the longest server minimum wins.
+            endpointRetryAt = Math.max(endpointRetryAt, Date.now() + delay);
             // A temporary endpoint refusal must not permanently exhaust this track.
             budget.attempts = 0;
             budget.retryAt = endpointRetryAt;

@@ -134,13 +134,13 @@ export async function handleBatchStart(
       }
 
       // The per-segment cache is shared with the single path under keys derived
-      // from SINGLE-translation semantics. An active expert template makes the
-      // batch pipeline genuinely diverge from those semantics (a batch takeover
-      // changes batch output without re-keying; a single takeover changes the
-      // keys without changing batch output) — so under expert divergence the
-      // batch path neither reads nor writes the shared cache. The individual
-      // FALLBACK still caches: it runs the real single pipeline.
+      // from SINGLE-translation semantics. Under expert divergence (see
+      // expertDivergesBatchCache) the batch path neither reads nor writes it.
+      // Otherwise no expert template reaches the batch prompt, so the keys leave
+      // them out: an entry must never claim a single template that was not used.
+      // The individual FALLBACK runs the real single pipeline, keys included.
       const shareCache = !expertDivergesBatchCache(config.prompt);
+      const keyConfig = { ...config, prompt: { ...config.prompt, expert: undefined } };
       const notBefore = notBeforeOf(msg.freshSince);
 
       // LLM: per-item cache lookup; hits emitted immediately, misses deduped by
@@ -155,7 +155,7 @@ export async function handleBatchStart(
           const item: UniqueItem = { text, origs: [i], key: '', cacheable: true };
           groups.set(text, item);
           if (!shareCache) return;
-          item.key = (await singleTranslationKey(text, provider, source, target, config, msg.context)).key;
+          item.key = (await singleTranslationKey(text, provider, source, target, keyConfig, msg.context)).key;
           // An empty string in cache is treated as a miss — never serve empty content.
           const hit = await dexieCache.get(item.key, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
           if (hit) {

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { DATA_OMNI, PROJECT_PREFIX } from '@/constants';
 import { syncUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
@@ -71,15 +71,197 @@ it('keeps one status region, announces only the latest visible state and clears 
   expect(host.isConnected).toBe(false);
 });
 
-it('keeps Undo when the textarea scrolls to the new caret but dismisses it when the page scrolls', () => {
-  const field = document.body.appendChild(document.createElement('textarea'));
+it('dismisses the pill only when a scroller around the field moves it, and Undo itself on expiry', () => {
+  vi.useFakeTimers();
+  const pane = document.body.appendChild(document.createElement('div'));
+  const card = pane.appendChild(document.createElement('div'));
+  const field = card.attachShadow({ mode: 'open' }).appendChild(document.createElement('textarea'));
+  const unrelated = document.body.appendChild(document.createElement('div'));
   const hint = new InputHint();
-  const end = vi.fn();
-  hint.undo(field, vi.fn(), end);
-  field.dispatchEvent(new Event('scroll'));
-  expect(end).not.toHaveBeenCalled();
-  document.dispatchEvent(new Event('scroll'));
-  expect(end).toHaveBeenCalledOnce();
+  const pill = () => document.querySelector(`${PROJECT_PREFIX}-input-hint`);
+  for (const scroller of [pane, document]) {
+    const end = vi.fn();
+    hint.undo(field, vi.fn(), end);
+    for (const still of [field, unrelated]) {
+      still.dispatchEvent(new Event('scroll'));
+      expect(pill()).not.toBeNull();
+    }
+    scroller.dispatchEvent(new Event('scroll'));
+    expect(pill()).toBeNull();
+    expect(end).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4500);
+    expect(end).toHaveBeenCalledOnce();
+  }
+});
+
+it('mounts outside an editable <body> and re-attaches a host the page removed', () => {
+  document.body.contentEditable = 'true';
+  document.body.textContent = 'draft';
+  const hint = new InputHint();
+  try {
+    hint.spinner(document.body);
+    expect(document.body.innerHTML).toBe('draft');
+    const host = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!;
+    expect(host.isConnected).toBe(true);
+    host.remove();
+    hint.undo(document.body, vi.fn());
+    expect(document.querySelector(`${PROJECT_PREFIX}-input-hint`)?.shadowRoot?.querySelector('button')).toBeTruthy();
+    expect(document.body.innerHTML).toBe('draft');
+  } finally {
+    hint.hide();
+    document.body.removeAttribute('contenteditable');
+  }
+});
+
+/** happy-dom has neither modal dialogs nor popovers. Tracks the top layer, lowest first. */
+function fakeTopLayer() {
+  const layer: Element[] = [];
+  const leave = (el: Element) => {
+    if (layer.includes(el)) layer.splice(layer.indexOf(el), 1);
+  };
+  const define = (type: typeof HTMLElement, name: string, value: (this: HTMLElement) => void) => {
+    const own = Object.getOwnPropertyDescriptor(type.prototype, name);
+    Object.defineProperty(type.prototype, name, { configurable: true, value });
+    onTestFinished(() => {
+      if (own) Object.defineProperty(type.prototype, name, own);
+      else Reflect.deleteProperty(type.prototype, name);
+    });
+  };
+  define(HTMLElement, 'showPopover', function () {
+    if (layer.includes(this)) throw new Error('already open');
+    layer.push(this);
+  });
+  define(HTMLElement, 'hidePopover', function () {
+    leave(this);
+  });
+  define(HTMLDialogElement, 'showModal', function () {
+    this.setAttribute('open', '');
+    layer.push(this);
+  });
+  // The browser fires `close` in a later task.
+  define(HTMLDialogElement, 'close', function () {
+    this.removeAttribute('open');
+    leave(this);
+  });
+  const matches = Element.prototype.matches;
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, s) {
+    if (s === ':modal' || s === ':popover-open') return this.isConnected && layer.includes(this);
+    return matches.call(this, s);
+  });
+  return { layer, leave };
+}
+
+const openDialog = () => {
+  const dialog = document.body.appendChild(document.createElement('dialog'));
+  dialog.showModal();
+  return dialog;
+};
+
+it('mounts inside the modal dialog around the field, where it is neither covered nor inert', () => {
+  const { layer, leave } = fakeTopLayer();
+  const dialog = openDialog();
+  const field = dialog
+    .appendChild(document.createElement('div'))
+    .attachShadow({ mode: 'closed' })
+    .appendChild(document.createElement('textarea'));
+  vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 200, 40));
+  const backdropClick = vi.fn();
+  dialog.addEventListener('click', backdropClick);
+  const hint = new InputHint();
+  hint.spinner(field);
+  const host = document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`)!;
+  expect(host.parentNode).toBe(dialog);
+
+  // In the top layer, a transformed or scrolling dialog neither offsets nor clips it.
+  expect(host.getAttribute('popover')).toBe('manual');
+  expect(layer).toEqual([dialog, host]);
+  const undo = vi.fn();
+  hint.undo(field, undo);
+  expect(layer).toEqual([dialog, host]);
+  expect([host.style.left, host.style.top]).toEqual(['100px', '148px']);
+  host.remove(); // closes a popover
+  leave(host);
+  hint.undo(field, undo);
+  expect(host.parentNode).toBe(dialog);
+  expect(layer).toEqual([dialog, host]);
+  host.shadowRoot!.querySelector('button')!.click();
+  expect(undo).toHaveBeenCalledOnce();
+  expect(backdropClick).not.toHaveBeenCalled();
+
+  leave(dialog);
+  hint.undo(field, vi.fn());
+  const plain = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!;
+  expect(plain.parentNode).toBe(document.body);
+  expect(plain.hasAttribute('popover')).toBe(false);
+  hint.hide();
+});
+
+describe('InputHint when its dialog closes', () => {
+  function setup() {
+    const top = fakeTopLayer();
+    const dialog = openDialog();
+    const field = dialog.appendChild(document.createElement('textarea'));
+    field.focus();
+    const hint = new InputHint();
+    onTestFinished(() => hint.hide());
+    const host = () => document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`);
+    return { ...top, dialog, field, hint, host };
+  }
+
+  it('drops the pill but lets Undo expire as usual', () => {
+    vi.useFakeTimers();
+    const { dialog, field, hint, host } = setup();
+    const end = vi.fn();
+    hint.undo(field, vi.fn(), end);
+    dialog.append(document.createElement('div'));
+    dialog.lastElementChild!.dispatchEvent(new Event('close', { bubbles: true }));
+    expect(host()).not.toBeNull(); // a component's own event, not the dialog's
+    dialog.close();
+    dialog.dispatchEvent(new Event('close'));
+    expect(host()).toBeNull();
+    expect(end).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4500);
+    expect(end).toHaveBeenCalledOnce();
+  });
+
+  it('stays above the dialog when it reopened before the close event, and with every new state', () => {
+    const { layer, dialog, field, hint, host } = setup();
+    const reopen = () => {
+      dialog.close();
+      dialog.showModal();
+      expect(layer).toEqual([host(), dialog]);
+    };
+    hint.spinner(field);
+    reopen();
+    hint.undo(field, vi.fn());
+    expect(layer).toEqual([dialog, host()]);
+    reopen();
+    dialog.dispatchEvent(new Event('close'));
+    expect(layer).toEqual([dialog, host()]);
+  });
+
+  it('stays below another modal dialog that has the focus', () => {
+    const { layer, dialog, field, hint, host } = setup();
+    hint.spinner(field);
+    const other = openDialog();
+    other.appendChild(document.createElement('button')).focus();
+    hint.fail(field);
+    expect(layer).toEqual([dialog, host(), other]);
+    hint.hide();
+    hint.fail(field);
+    expect(layer.at(-1)).toBe(other);
+  });
+
+  it('stops listening once the pill is gone', () => {
+    const { dialog, field, hint } = setup();
+    const added = vi.spyOn(dialog, 'addEventListener');
+    const removed = vi.spyOn(dialog, 'removeEventListener');
+    hint.spinner(field);
+    hint.undo(field, vi.fn());
+    hint.hide();
+    expect(added).toHaveBeenCalled();
+    expect(removed).toHaveBeenCalledTimes(added.mock.calls.length);
+  });
 });
 
 it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {

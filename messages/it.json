@@ -162,6 +162,7 @@
   "gloss_copied": "Copiato",
   "gloss_copy": "Copia la traduzione",
   "sel_copy": "Copia",
+  "sel_copy_failed": "Copia non riuscita. Seleziona la traduzione e copiala manualmente.",
   "sel_translate_aria": "Traduci la selezione",
   "sel_translation_complete": "Traduzione completata",
   "sel_notes": "Note",
@@ -209,7 +210,7 @@
   "styles_preview_label": "Anteprima del prompt di sistema",
   "styles_save": "Salva",
   "styles_cancel": "Annulla",
-  "expert_toggle": "Modalità esperto",
+  "expert_toggle": "Modelli avanzati",
   "expert_desc": "Personalizza i template completi del prompt, ad esempio aggiungendo esempi di traduzione. I template personalizzati sostituiscono le istruzioni di stile nella modalità di traduzione corrispondente.",
   "expert_single_system_label": "Traduzione singola · template di sistema",
   "expert_single_user_label": "Traduzione singola · template utente (deve contenere {text})",
@@ -271,7 +272,6 @@
   "provider_reasoning_required": "Ragionamento obbligatorio",
   "provider_reasoning_required_desc": "Questo modello richiede il ragionamento. Questo interruttore non può disattivarlo.",
   "provider_temperature_fixed_desc": "Questo modello usa una temperatura di campionamento fissa. I valori personalizzati vengono ignorati.",
-  "expert_insert_variable": "Inserisci variabile:",
   "glossary_presets": "Glossari predefiniti (inglese → cinese semplificato)",
   "glossary_empty": "Nessun glossario ancora",
   "glossary_empty_hint": "Crea un glossario, importa un file CSV/TSV/JSON o scegli un glossario dall’inglese al cinese semplificato qui sotto.",
@@ -411,5 +411,6 @@
   "backup_http_title": "Convalidare tramite HTTP?",
   "backup_http_warning": "Questi server usano connessioni non cifrate. Le chiavi API inviate durante la convalida potrebbero essere intercettate.",
   "backup_drafts_open_providers": "Vai ai motori",
-  "backup_drafts_check_interrupted": "Il controllo non è stato completato. I motori devono ancora essere verificati; riprova."
+  "backup_drafts_check_interrupted": "Il controllo non è stato completato. I motori devono ancora essere verificati; riprova.",
+  "input_restore_failed": "Impossibile ripristinare l'originale — controlla il testo"
 }

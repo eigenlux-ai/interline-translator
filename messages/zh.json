@@ -162,6 +162,7 @@
   "gloss_copied": "已复制",
   "gloss_copy": "复制译文",
   "sel_copy": "复制",
+  "sel_copy_failed": "复制失败，请选中译文手动复制。",
   "sel_translate_aria": "翻译所选文本",
   "sel_translation_complete": "翻译完成",
   "sel_notes": "注释",
@@ -209,7 +210,7 @@
   "styles_preview_label": "系统提示词预览",
   "styles_save": "保存",
   "styles_cancel": "取消",
-  "expert_toggle": "专家模式",
+  "expert_toggle": "专家模板",
   "expert_desc": "自定义完整的提示词模板，例如添加翻译示例。使用自定义模板时，对应翻译模式不再附加风格指令。",
   "expert_single_system_label": "单条翻译 · 系统模板",
   "expert_single_user_label": "单条翻译 · 用户模板（必须包含 {text}）",
@@ -271,7 +272,6 @@
   "provider_reasoning_required": "强制推理",
   "provider_reasoning_required_desc": "此模型必须使用推理功能，无法通过此开关关闭。",
   "provider_temperature_fixed_desc": "此模型使用固定采样温度，自定义温度设置将被忽略。",
-  "expert_insert_variable": "插入变量：",
   "glossary_presets": "预设术语集（英译简中）",
   "glossary_empty": "暂无术语集",
   "glossary_empty_hint": "新建术语集、导入 CSV/TSV/JSON 文件，或选择下方英译简中预设。",
@@ -411,5 +411,6 @@
   "backup_http_title": "通过 HTTP 验证？",
   "backup_http_warning": "以下服务器使用未加密的连接。验证时发送的 API 密钥可能被他人截获。",
   "backup_drafts_open_providers": "前往引擎设置",
-  "backup_drafts_check_interrupted": "检查未完成，引擎仍待验证，请重试。"
+  "backup_drafts_check_interrupted": "检查未完成，引擎仍待验证，请重试。",
+  "input_restore_failed": "未能还原原文，请检查输入框中的内容。"
 }

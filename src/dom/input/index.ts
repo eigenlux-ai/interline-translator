@@ -7,16 +7,24 @@
  *   - IME composition (isComposing / keyCode 229) is never interrupted (CJK);
  *   - auto-repeat (key.repeat) ignored;
  *   - shadow-piercing active element (Gemini/Discord);
- *   - password/non-textual inputs skipped (security);
+ *   - password, verification-code, card and non-textual inputs skipped (security);
  *   - async race re-check: if the user kept typing while we waited, abort;
  *   - site blacklist for editors known to fight synthetic edits.
  */
 
 import type { LangCode, SourceLang } from '@/data/models';
 import { watchDocumentRoot } from '@/dom/document-root';
+import { m } from '@/paraglide/messages.js';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
 import { translateInput } from '@/services/stream/client';
-import { classifyEditable, getDeepActiveElement, readEditableText, type EditableKind } from './active-element';
+import {
+  classifyEditable,
+  getDeepActiveElement,
+  hasFocus,
+  noteFocusedPassword,
+  readEditableText,
+  type EditableKind,
+} from './active-element';
 import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
@@ -104,6 +112,7 @@ export class InputTranslator {
     // instead of Enter) — it ends the undo window too. Clicks on the pill
     // itself are its own trigger, not a dismissal.
     const onPointerDown = (e: PointerEvent) => {
+      noteFocusedPassword();
       if (!e.isTrusted || !this.lastEdit || this.hint.ownsEvent(e)) return;
       this.lastEdit = null;
       this.hint.hide();
@@ -138,6 +147,7 @@ export class InputTranslator {
     // Synthetic keydowns must not drive the trigger: a page could fabricate
     // the whole space sequence and fire a translation with no user gesture.
     if (!e.isTrusted) return;
+    noteFocusedPassword();
     // Cmd/Ctrl+Z restores DOM writes (setNativeValue clears native history).
     // Main-world editors own their shortcut: checking the model requires
     // an asynchronous round trip, possible only for the Undo button. A real edit
@@ -148,6 +158,8 @@ export class InputTranslator {
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
         const { modelAfter, domFallback, el, domAfter, htmlAfter } = this.lastEdit;
         if (!this.hint.ownsEvent(e)) {
+          // Focus is in another field: the shortcut belongs to that one.
+          if (!hasFocus(el)) return;
           if (modelAfter !== undefined || domFallback) {
             this.lastEdit.onHostUndo();
             return;
@@ -174,7 +186,7 @@ export class InputTranslator {
         }
         if (draft instanceof HTMLElement) draft.focus({ preventScroll: true });
         if (e.shiftKey) e.preventDefault();
-      } else if (plainTab && !e.shiftKey && draft.contains(getDeepActiveElement()) && this.hint.focusUndo()) {
+      } else if (plainTab && !e.shiftKey && hasFocus(draft) && this.hint.focusUndo()) {
         e.preventDefault();
         return;
       }
@@ -279,8 +291,7 @@ export class InputTranslator {
       // while we awaited. Writing would yank focus back mid-typing — and the
       // DOM chain's select-all would put their next keystroke over the WHOLE
       // field. A translation nobody is looking at is safe to drop.
-      const active = getDeepActiveElement();
-      if (active !== el && !(active && el.contains(active))) {
+      if (!hasFocus(el)) {
         this.hint.hide();
         return;
       }
@@ -433,6 +444,12 @@ export class InputTranslator {
   private restoreLast(): void {
     const e = this.lastEdit;
     if (!e) return;
+    const session = this.stopFn;
+    const report = (restored: boolean) => {
+      // A stop or a newer gesture owns the hint by now.
+      if (restored || this.stopFn !== session || this.busy || this.lastEdit) return;
+      this.hint.fail(e.el, m.input_restore_failed());
+    };
     void replaceEditableText(e.el, e.kind, e.original, {
       expectedBefore: e.modelAfter,
       expectedDomBefore: e.domAfter,
@@ -440,7 +457,7 @@ export class InputTranslator {
       domFallback: e.domFallback,
       expectedRich: e.richAfter,
       rich: e.rich,
-    });
+    }).then(report, () => report(false));
     this.lastEdit = null;
     this.hint.hide();
   }

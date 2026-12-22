@@ -6,6 +6,7 @@
  */
 
 import { SegmentedControl, Stack, Text } from '@mantine/core';
+import { reportSave } from '@/react-app/save-failed';
 import type { Config, SiteMode, SiteRule } from '@/data/models';
 import { m } from '@/paraglide/messages.js';
 import PatternRuleTable from './PatternRuleTable';
@@ -20,14 +21,15 @@ const modeOptions = (): Array<{ value: SiteMode; label: string }> => [
 
 export interface SiteSettingsProps {
   config: Config;
-  onSave: (next: Config) => void;
+  onSave: (next: Config) => void | Promise<void>;
 }
 
 export default function SiteSettings({ config, onSave }: SiteSettingsProps) {
   const sc = config.siteControl;
 
-  const setDefault = (mode: SiteMode) => onSave({ ...config, siteControl: { ...sc, defaultMode: mode } });
-  const setRules = (rules: SiteRule[]) => onSave({ ...config, siteControl: { ...sc, rules } });
+  const save = (siteControl: Config['siteControl']) => reportSave(onSave({ ...config, siteControl }));
+  const setDefault = (mode: SiteMode) => save({ ...sc, defaultMode: mode });
+  const setRules = (rules: SiteRule[]) => save({ ...sc, rules });
 
   return (
     <SettingsSection title={m.site_section_title()} description={m.site_section_desc()}>

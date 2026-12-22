@@ -162,6 +162,7 @@
   "gloss_copied": "已複製",
   "gloss_copy": "複製譯文",
   "sel_copy": "複製",
+  "sel_copy_failed": "複製失敗，請選取譯文手動複製。",
   "sel_translate_aria": "翻譯所選文字",
   "sel_translation_complete": "翻譯完成",
   "sel_notes": "註解",
@@ -209,7 +210,7 @@
   "styles_preview_label": "系統提示詞預覽",
   "styles_save": "儲存",
   "styles_cancel": "取消",
-  "expert_toggle": "專家模式",
+  "expert_toggle": "專家範本",
   "expert_desc": "自訂完整的提示詞範本，例如加入翻譯範例。使用自訂範本時，對應的翻譯模式不再加入風格指令。",
   "expert_single_system_label": "單筆翻譯 · 系統範本",
   "expert_single_user_label": "單筆翻譯 · 使用者範本（必須包含 {text}）",
@@ -271,7 +272,6 @@
   "provider_reasoning_required": "必要推理",
   "provider_reasoning_required_desc": "此模型必須使用推理功能，無法透過此開關停用。",
   "provider_temperature_fixed_desc": "此模型使用固定取樣溫度，自訂溫度設定將被忽略。",
-  "expert_insert_variable": "插入變數：",
   "glossary_presets": "預設術語集（英譯簡中）",
   "glossary_empty": "尚無術語集",
   "glossary_empty_hint": "新增術語集、匯入 CSV/TSV/JSON 檔案，或選擇下方英譯簡中預設。",
@@ -411,5 +411,6 @@
   "backup_http_title": "透過 HTTP 驗證？",
   "backup_http_warning": "以下伺服器使用未加密的連線。驗證時傳送的 API 金鑰可能遭他人攔截。",
   "backup_drafts_open_providers": "前往引擎設定",
-  "backup_drafts_check_interrupted": "檢查未完成，引擎仍待驗證，請重試。"
+  "backup_drafts_check_interrupted": "檢查未完成，引擎仍待驗證，請重試。",
+  "input_restore_failed": "未能還原原文，請檢查輸入框中的內容。"
 }

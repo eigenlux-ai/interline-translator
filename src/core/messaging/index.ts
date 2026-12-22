@@ -10,16 +10,20 @@
  */
 
 import { defineExtensionMessaging } from '@webext-core/messaging';
+import type { ListModelsInput } from '@/core/rpc/provider-models';
 import type { SubtitleDiagnostic } from '@/core/subtitles/diagnostics';
 import type {
   CacheClearScope,
   CacheConfig,
   CacheStats,
   Config,
+  LangCode,
+  ProviderConfig,
   TranslateRequest,
   TranslateResult,
 } from '@/data/models';
 import type { ProviderUnusableReason } from '@/services/config/video-subtitles';
+import type { ProviderValidation } from '@/services/translation/contract';
 
 /** The top document's page translation, as sub-frames follow it. */
 export interface PageTranslationState {
@@ -31,6 +35,12 @@ export interface PageTranslationState {
 interface ProtocolMap {
   /** Sender-scoped input translation; the background supplies the admission owner. */
   translate(request: TranslateRequest): TranslateResult;
+  /** One compact overview of the sender's page; '' when unavailable or its site is off. */
+  summarizePage(request: { text: string; target: LangCode }): string;
+  /** Trusted extension settings only: one tiny completion against the given engine. */
+  validateProvider(provider: ProviderConfig): ProviderValidation;
+  /** Trusted extension settings only: model ids the given endpoint offers. */
+  listProviderModels(input: ListModelsInput): string[];
   /** Trusted extension settings only; serialized with content-side field patches. */
   editConfig(edit: { next: Config; base: Config }): { ok: boolean };
   /** Trusted extension settings only; diagnostic events never contain transcript text. */

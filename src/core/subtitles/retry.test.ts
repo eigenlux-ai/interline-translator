@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { retryDelay } from './retry';
+import { retryAfterMs, retryDelay } from './retry';
 
 describe('bounded positive retry jitter', () => {
   it('spreads simultaneous retries while preserving the base and cap', () => {
@@ -19,4 +19,13 @@ describe('bounded positive retry jitter', () => {
     expect(retryDelay(800, 30_000, 0, () => -1)).toBe(800);
     expect(retryDelay(800, 30_000, 0, () => 9)).toBe(1000);
   });
+});
+
+it('reads both Retry-After forms and ignores missing, past or malformed values', () => {
+  const now = Date.parse('2026-01-01T00:00:00Z');
+  expect(retryAfterMs('120', now)).toBe(120_000);
+  expect(retryAfterMs(' 1.5 ', now)).toBe(1500);
+  expect(retryAfterMs('Thu, 01 Jan 2026 00:01:00 GMT', now)).toBe(60_000);
+  for (const value of ['Wed, 31 Dec 2025 23:59:00 GMT', 'soon', '', null, undefined])
+    expect(retryAfterMs(value, now)).toBe(0);
 });
