@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
 import { DATA_OMNI } from '@/constants';
-import { selectionSourceText } from './source-text';
+import { selectionSourceText } from './rendered-text';
 
 const page = document.createElement('main');
-// eslint-disable-next-line no-restricted-syntax -- host-page content (what the user selects), not surface UI
 document.body.appendChild(page);
 afterEach(() => page.replaceChildren());
 

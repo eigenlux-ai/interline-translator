@@ -45,6 +45,7 @@ import { usePublicConfig } from '@/react-app/hooks/usePublicConfig';
 import { userClicksOnly } from '@/react-app/user-click';
 import { Z_INDEX } from '@/constants';
 import { RTL_UI_LANGS } from '@/data/models/lang';
+import { selectionSourceText } from '@/dom/rendered-text';
 import { selectionNeighbors } from '@/dom/selection-context';
 import overlays from '@/entrypoints/float-ui.content/Overlays.module.css';
 import { syncUiLocaleFrom } from '@/i18n';
@@ -52,7 +53,6 @@ import { m } from '@/paraglide/messages.js';
 import { isSiteEnabled } from '@/services/config/site-control';
 import { SelectionProviderError } from '@/services/stream';
 import { streamAnnotate, streamTranslate } from '@/services/stream/client';
-import { selectionSourceText } from './source-text';
 import { speak, stopSpeaking } from './speech';
 
 interface SelectionInfo {
