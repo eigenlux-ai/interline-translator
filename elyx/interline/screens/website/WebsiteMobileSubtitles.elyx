@@ -1,0 +1,69 @@
+import "screens/website/WebsiteMobileSubtitlesOriginal.elyx" as libWebsiteMobileSubtitlesOriginal
+import "tokens/website.elyx" as site
+import "blocks/site-mobile.elyx" as libSiteMobile
+import "blocks/site-subtitle-examples.elyx" as examples
+import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
+import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
+import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
+
+export WebsiteMobileSubtitles = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [header, main, footer],
+
+  header = frame : libSiteMobile.header {}
+
+  main = frame {
+    width: 390px,
+    layout: {stack: {direction: .column, align-items: .center}},
+    children: [hero, benefits, experience, engines, trust, faq, install],
+
+    hero = frame : libSiteMobile.hero {}
+
+    benefits = frame : libSiteMobile.benefits {}
+
+    experience = frame : examples.mobile {
+      navigation {
+        experienceTabs {
+          reading {
+            connections[0].target: libWebsiteMobile.WebsiteMobile
+          }
+
+          selection {
+            connections[0].target: libWebsiteMobileSelection.WebsiteMobileSelection
+          }
+
+          writing {
+            connections[0].target: libWebsiteMobileWriting.WebsiteMobileWriting
+          }
+        }
+      }
+
+      panels {
+        figure {
+          screenshot {
+            video {
+              toggle {
+                connections[0].target: libWebsiteMobileSubtitlesOriginal.WebsiteMobileSubtitlesOriginal
+              }
+            }
+          }
+        }
+      }
+    }
+
+    engines = frame : libSiteMobile.engines {}
+
+    trust = frame : libSiteMobile.trust {}
+
+    faq = frame : libSiteMobile.faq {}
+
+    install = frame : libSiteMobile.install {}
+  }
+
+  footer = frame : libSiteMobile.footer {}
+}

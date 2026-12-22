@@ -4,6 +4,7 @@ import "blocks/site-mobile.elyx" as libSiteMobile
 import "resources/assets/zh_CN/screenshot-1-bilingual.png" as artScreenshot1Bilingual
 import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
 import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
+import "screens/website/WebsiteMobileSubtitles.elyx" as libWebsiteMobileSubtitles
 
 export WebsiteMobile = frame {
   left: 0px,
@@ -33,6 +34,10 @@ export WebsiteMobile = frame {
 
       navigation = frame : libSiteMobile.experienceNav {
         experienceTabs {
+          subtitles {
+            connections[0].target: libWebsiteMobileSubtitles.WebsiteMobileSubtitles
+          }
+
           writing {
             connections[0].target: libWebsiteMobileWriting.WebsiteMobileWriting
           }

@@ -1,9 +1,10 @@
 import "tokens/metrics.elyx" as metric
 import "tokens/website.elyx" as site
 import "blocks/site-mobile.elyx" as libSiteMobile
+import "resources/assets/zh_CN/screenshot-2-selection.png" as artScreenshot2Selection
 import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
 import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
-import "resources/assets/zh_CN/screenshot-2-selection.png" as artScreenshot2Selection
+import "screens/website/WebsiteMobileSubtitles.elyx" as libWebsiteMobileSubtitles
 
 export WebsiteMobileSelection = frame {
   left: 0px,
@@ -33,6 +34,10 @@ export WebsiteMobileSelection = frame {
 
       navigation = frame : libSiteMobile.experienceNav {
         experienceTabs {
+          subtitles {
+            connections[0].target: libWebsiteMobileSubtitles.WebsiteMobileSubtitles
+          }
+
           writing {
             connections[0].target: libWebsiteMobileWriting.WebsiteMobileWriting
           }

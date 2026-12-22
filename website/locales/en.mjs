@@ -2,7 +2,7 @@ export default {
   lang: 'en',
   title: 'Interline — Translations between the lines',
   description:
-    'Interline is an open-source extension for Chrome and Firefox. Read translations below each paragraph, translate selected text or translate a draft in place.',
+    'Interline is an open-source extension for Chrome and Firefox. Translate pages, selected text and drafts, or watch YouTube with bilingual subtitles.',
   skip: 'Skip to content',
   nav: {
     label: 'Main navigation',
@@ -43,8 +43,8 @@ export default {
     },
   },
   experienceLabel: '01 / EXAMPLES',
-  experienceTitle: 'Three ways to translate',
-  experienceIntro: 'You can stay on the page instead of copying text into another tab.',
+  experienceTitle: 'Four ways to translate',
+  experienceIntro: 'Translate as you read, write or watch, without switching tabs.',
   tabs: [
     {
       label: 'Full page',
@@ -69,6 +69,18 @@ export default {
       key: 'Space × 3',
       hint: 'Translate the current draft',
       alt: 'Actual Interline input translation with the translated draft and undo control',
+    },
+    {
+      label: 'Subtitles',
+      title: 'Watch YouTube in two languages',
+      text: 'Click Interline’s CC button to see both languages for this video. You can change the language or engine in subtitle settings.',
+      key: 'CC',
+      switchLabel: 'Show translation',
+      hint: 'Requires existing captions. Interline doesn’t transcribe audio.',
+      alt: 'Mist lifting off a mountain lake seen from a study.',
+      caption: 'Subtitle preview · AI-generated scene',
+      source: 'La brume se lève sur le lac.',
+      translation: 'The mist is lifting off the lake.',
     },
   ],
   screenshotNote: 'Extension screenshot · Sample text',

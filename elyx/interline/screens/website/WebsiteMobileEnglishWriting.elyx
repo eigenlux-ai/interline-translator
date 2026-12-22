@@ -1,9 +1,10 @@
 import "tokens/metrics.elyx" as metric
 import "tokens/website.elyx" as site
 import "blocks/site-mobileenglish.elyx" as libSiteMobileenglish
+import "resources/assets/global/screenshot-4-input-translation.png" as artScreenshot4InputTranslationEnglish
 import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
 import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
-import "resources/assets/global/screenshot-4-input-translation.png" as artScreenshot4InputTranslationEnglish
+import "screens/website/WebsiteMobileEnglishSubtitles.elyx" as libWebsiteMobileEnglishSubtitles
 
 export WebsiteMobileEnglishWriting = frame {
   left: 0px,
@@ -33,6 +34,10 @@ export WebsiteMobileEnglishWriting = frame {
 
       navigation = frame : libSiteMobileenglish.experienceNav {
         experienceTabs {
+          subtitles {
+            connections[0].target: libWebsiteMobileEnglishSubtitles.WebsiteMobileEnglishSubtitles
+          }
+
           writing {
             border[0].color: site.brand.accent,
 

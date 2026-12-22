@@ -112,16 +112,22 @@ import "screens/website/WebsiteMobileLanguages.elyx" as libWebsiteMobileLanguage
 import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
 import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
 import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
-import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteMobileSubtitles.elyx" as libWebsiteMobileSubtitles
+import "screens/website/WebsiteMobileSubtitlesOriginal.elyx" as libWebsiteMobileSubtitlesOriginal
 import "screens/website/WebsiteEnglishLanguages.elyx" as libWebsiteEnglishLanguages
-import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
 import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
 import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
-import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteEnglishSubtitles.elyx" as libWebsiteEnglishSubtitles
+import "screens/website/WebsiteEnglishSubtitlesOriginal.elyx" as libWebsiteEnglishSubtitlesOriginal
+import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
 import "screens/website/WebsiteMobileEnglishLanguages.elyx" as libWebsiteMobileEnglishLanguages
-import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
 import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
 import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
+import "screens/website/WebsiteMobileEnglishSubtitles.elyx" as libWebsiteMobileEnglishSubtitles
+import "screens/website/WebsiteMobileEnglishSubtitlesOriginal.elyx" as libWebsiteMobileEnglishSubtitlesOriginal
+import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
 import "screens/website/WebsiteGerman.elyx" as libWebsiteGerman
 import "screens/website/WebsiteMobileGerman.elyx" as libWebsiteMobileGerman
 import "screens/website/WebsiteJapanese.elyx" as libWebsiteJapanese
@@ -137,6 +143,8 @@ import "screens/website/WebsiteMobileArabicLanguages.elyx" as libWebsiteMobileAr
 import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
 import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
 import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
+import "screens/website/WebsiteSubtitles.elyx" as libWebsiteSubtitles
+import "screens/website/WebsiteSubtitlesOriginal.elyx" as libWebsiteSubtitlesOriginal
 import "screens/options/General/TabletSettings.elyx" as libTabletSettings
 import "screens/options/Subtitles/TabletSubtitles.elyx" as libTabletSubtitles
 import "screens/options/Styles/TabletStyles.elyx" as libTabletStyles
@@ -251,19 +259,27 @@ export directory = frame {
     openWebsite,
     openWebsiteSelection,
     openWebsiteWriting,
+    openWebsiteSubtitles,
+    openWebsiteSubtitlesOriginal,
     openWebsiteFAQ,
     openWebsiteEnglish,
     openWebsiteEnglishSelection,
     openWebsiteEnglishWriting,
+    openWebsiteEnglishSubtitles,
+    openWebsiteEnglishSubtitlesOriginal,
     openWebsiteEnglishFAQ,
     section1x2,
     openWebsiteMobile,
     openWebsiteMobileSelection,
     openWebsiteMobileWriting,
+    openWebsiteMobileSubtitles,
+    openWebsiteMobileSubtitlesOriginal,
     openWebsiteMobileFAQ,
     openWebsiteMobileEnglish,
     openWebsiteMobileEnglishSelection,
     openWebsiteMobileEnglishWriting,
+    openWebsiteMobileEnglishSubtitles,
+    openWebsiteMobileEnglishSubtitlesOriginal,
     openWebsiteMobileEnglishFAQ,
     section2x0,
     openGeneral,
@@ -453,7 +469,7 @@ export directory = frame {
     top: 61px,
     right: 64px,
     fill: color.ui.soft,
-    contents: "185 个页面与状态",
+    contents: "193 个页面与状态",
     font-size: 40,
     font-family: metric.family.ui,
     font-style: "Regular"
@@ -1264,7 +1280,7 @@ export directory = frame {
     left: 832px,
     top: 1009px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsite.Website},
     children: label,
 
@@ -1275,15 +1291,16 @@ export directory = frame {
       contents: "Website",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteSelection = frame {
     left: 832px,
-    top: 1058px,
+    top: 1049px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteSelection.WebsiteSelection},
     children: label,
 
@@ -1294,15 +1311,16 @@ export directory = frame {
       contents: "WebsiteSelection",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteWriting = frame {
     left: 832px,
-    top: 1107px,
+    top: 1089px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteWriting.WebsiteWriting},
     children: label,
 
@@ -1313,15 +1331,56 @@ export directory = frame {
       contents: "WebsiteWriting",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteSubtitles = frame {
+    left: 832px,
+    top: 1129px,
+    width: 732px,
+    height: 40px,
+    connections: {target: libWebsiteSubtitles.WebsiteSubtitles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteSubtitles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteSubtitlesOriginal = frame {
+    left: 832px,
+    top: 1169px,
+    width: 732px,
+    height: 40px,
+    connections: {target: libWebsiteSubtitlesOriginal.WebsiteSubtitlesOriginal},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteSubtitlesOriginal",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteFAQ = frame {
     left: 832px,
-    top: 1156px,
+    top: 1209px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteFAQ.WebsiteFAQ},
     children: label,
 
@@ -1332,15 +1391,16 @@ export directory = frame {
       contents: "WebsiteFAQ",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteEnglish = frame {
     left: 832px,
-    top: 1205px,
+    top: 1249px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteEnglish.WebsiteEnglish},
     children: label,
 
@@ -1351,15 +1411,16 @@ export directory = frame {
       contents: "WebsiteEnglish",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteEnglishSelection = frame {
     left: 832px,
-    top: 1254px,
+    top: 1289px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteEnglishSelection.WebsiteEnglishSelection},
     children: label,
 
@@ -1370,15 +1431,16 @@ export directory = frame {
       contents: "WebsiteEnglishSelection",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteEnglishWriting = frame {
     left: 832px,
-    top: 1303px,
+    top: 1329px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteEnglishWriting.WebsiteEnglishWriting},
     children: label,
 
@@ -1389,15 +1451,58 @@ export directory = frame {
       contents: "WebsiteEnglishWriting",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteEnglishSubtitles = frame {
+    left: 832px,
+    top: 1369px,
+    width: 732px,
+    height: 40px,
+    connections: {target: libWebsiteEnglishSubtitles.WebsiteEnglishSubtitles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteEnglishSubtitles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteEnglishSubtitlesOriginal = frame {
+    left: 832px,
+    top: 1409px,
+    width: 732px,
+    height: 40px,
+    connections: {
+      target: libWebsiteEnglishSubtitlesOriginal.WebsiteEnglishSubtitlesOriginal
+    },
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteEnglishSubtitlesOriginal",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteEnglishFAQ = frame {
     left: 832px,
-    top: 1352px,
+    top: 1449px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteEnglishFAQ.WebsiteEnglishFAQ},
     children: label,
 
@@ -1408,13 +1513,14 @@ export directory = frame {
       contents: "WebsiteEnglishFAQ",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   section1x2 = text {
     left: 832px,
-    top: 1453px,
+    top: 1511px,
     fill: color.ui.accentInk,
     contents: "官网 · 窄屏",
     font-size: 40,
@@ -1424,9 +1530,9 @@ export directory = frame {
 
   openWebsiteMobile = frame {
     left: 832px,
-    top: 1519px,
+    top: 1577px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteMobile.WebsiteMobile},
     children: label,
 
@@ -1437,15 +1543,16 @@ export directory = frame {
       contents: "WebsiteMobile",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteMobileSelection = frame {
     left: 832px,
-    top: 1568px,
+    top: 1617px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteMobileSelection.WebsiteMobileSelection},
     children: label,
 
@@ -1456,15 +1563,16 @@ export directory = frame {
       contents: "WebsiteMobileSelection",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteMobileWriting = frame {
     left: 832px,
-    top: 1617px,
+    top: 1657px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteMobileWriting.WebsiteMobileWriting},
     children: label,
 
@@ -1475,15 +1583,58 @@ export directory = frame {
       contents: "WebsiteMobileWriting",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteMobileSubtitles = frame {
+    left: 832px,
+    top: 1697px,
+    width: 732px,
+    height: 40px,
+    connections: {target: libWebsiteMobileSubtitles.WebsiteMobileSubtitles},
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileSubtitles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteMobileSubtitlesOriginal = frame {
+    left: 832px,
+    top: 1737px,
+    width: 732px,
+    height: 40px,
+    connections: {
+      target: libWebsiteMobileSubtitlesOriginal.WebsiteMobileSubtitlesOriginal
+    },
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileSubtitlesOriginal",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteMobileFAQ = frame {
     left: 832px,
-    top: 1666px,
+    top: 1777px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteMobileFAQ.WebsiteMobileFAQ},
     children: label,
 
@@ -1494,15 +1645,16 @@ export directory = frame {
       contents: "WebsiteMobileFAQ",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteMobileEnglish = frame {
     left: 832px,
-    top: 1715px,
+    top: 1817px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteMobileEnglish.WebsiteMobileEnglish},
     children: label,
 
@@ -1513,15 +1665,16 @@ export directory = frame {
       contents: "WebsiteMobileEnglish",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteMobileEnglishSelection = frame {
     left: 832px,
-    top: 1764px,
+    top: 1857px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {
       target: libWebsiteMobileEnglishSelection.WebsiteMobileEnglishSelection
     },
@@ -1534,15 +1687,16 @@ export directory = frame {
       contents: "WebsiteMobileEnglishSelection",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteMobileEnglishWriting = frame {
     left: 832px,
-    top: 1813px,
+    top: 1897px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {
       target: libWebsiteMobileEnglishWriting.WebsiteMobileEnglishWriting
     },
@@ -1555,15 +1709,60 @@ export directory = frame {
       contents: "WebsiteMobileEnglishWriting",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteMobileEnglishSubtitles = frame {
+    left: 832px,
+    top: 1937px,
+    width: 732px,
+    height: 40px,
+    connections: {
+      target: libWebsiteMobileEnglishSubtitles.WebsiteMobileEnglishSubtitles
+    },
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileEnglishSubtitles",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
+    }
+  }
+
+  openWebsiteMobileEnglishSubtitlesOriginal = frame {
+    left: 832px,
+    top: 1977px,
+    width: 732px,
+    height: 40px,
+    connections: {
+      target: libWebsiteMobileEnglishSubtitlesOriginal.WebsiteMobileEnglishSubtitlesOriginal
+    },
+    children: label,
+
+    label = text {
+      left: 0px,
+      top: 0px,
+      fill: color.ui.ink,
+      contents: "WebsiteMobileEnglishSubtitlesOriginal",
+      font-size: 31,
+      font-family: metric.family.ui,
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 
   openWebsiteMobileEnglishFAQ = frame {
     left: 832px,
-    top: 1862px,
+    top: 2017px,
     width: 732px,
-    height: 49px,
+    height: 40px,
     connections: {target: libWebsiteMobileEnglishFAQ.WebsiteMobileEnglishFAQ},
     children: label,
 
@@ -1574,7 +1773,8 @@ export directory = frame {
       contents: "WebsiteMobileEnglishFAQ",
       font-size: 31,
       font-family: metric.family.ui,
-      font-style: "Regular"
+      font-style: "Regular",
+      line-height: metric.leading.heading
     }
   }
 

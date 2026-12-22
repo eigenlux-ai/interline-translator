@@ -1,0 +1,513 @@
+import "tokens/metrics.elyx" as metric
+import "tokens/website.elyx" as site
+import "blocks/site-subtitles.elyx" as subtitleDemo
+import "blocks/site-sections.elyx" as libSiteSections
+import "blocks/site-mobile.elyx" as libSiteMobile
+import "blocks/site-english.elyx" as libSiteEnglish
+import "blocks/site-mobileenglish.elyx" as libSiteMobileenglish
+
+export desktop = frame {
+  left: 0px,
+  top: 0px,
+  width: 1160px,
+  layout: {stack: {direction: .column, item-gap: 40px}},
+  fill: site.brand.page,
+  padding: [96px, 0px, 72px],
+  children: [navigation, panels],
+
+  navigation = frame : libSiteSections.experienceNav {
+    experienceTabs {
+      subtitles {
+        border[0].color: site.brand.accent,
+
+        label {
+          fill[0].color: site.brand.accent,
+          font-style: "Semibold"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.accent
+        }
+
+        border[0].width: 2px
+      }
+
+      reading {
+        border[0].color: site.brand.divider,
+
+        label {
+          fill[0].color: site.brand.muted,
+          font-style: "Medium"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.muted
+        }
+
+        border[0].width: 1
+      }
+    }
+  }
+
+  panels = frame {
+    width: 1160px,
+    min-height: 492px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [figure, experienceCopy],
+
+    figure = frame {
+      width: 722px,
+      layout: {stack: {direction: .column, item-gap: metric.space.lg}},
+      children: [screenshot, figcaption],
+
+      screenshot = frame {
+        width: 722px,
+        layout: {stack: {direction: .column}},
+        fill: site.brand.surface,
+        border: site.brand.crease,
+        shadow: [
+          {
+            drop-shadow: {
+              color: site.brand.shadow,
+              offset: point(0px, 4px),
+              blur-radius: 8px,
+              spread: -4px
+            }
+          },
+          {
+            drop-shadow: {
+              color: opacity(site.brand.ink, 14%),
+              offset: point(0px, 16px),
+              blur-radius: 44px,
+              spread: -12px
+            }
+          }
+        ],
+        corner-radius: metric.radius.panel,
+        overflow: .clip,
+        padding: 1px,
+        children: video,
+
+        video = frame : subtitleDemo.desktop {
+          meta: {alt: "从书房望去，湖面上的薄雾正慢慢散去。"}
+        }
+      }
+
+      figcaption = text {
+        width: 100%,
+        fill: site.brand.muted,
+        contents: "双语字幕效果示意 · 画面由 AI 生成",
+        font-size: metric.size.caption,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: metric.leading.body
+      }
+    }
+
+    experienceCopy = frame : libSiteSections.experienceCopy {
+      shortcut {
+        overrides: [remove(libSiteSections.experienceCopy.shortcut.kbd)],
+        border[0].color: site.brand.divider,
+        border[0].sides: .top,
+        width: 100%,
+
+        action {
+          width: 100%,
+          contents: "只翻译视频已有的字幕，不转写音频。",
+          font-size: metric.size.sm,
+          line-height: metric.leading.body
+        }
+
+        padding-top: metric.space.control
+      }
+
+      description {
+        contents: "点击行间 CC，为本次播放开启双语字幕。\n可在字幕设置里切换语言和翻译引擎。"
+      }
+
+      heading3 {
+        contents: "在 YouTube 上看双语字幕"
+      }
+    }
+  }
+}
+
+export desktopEnglish = frame {
+  left: 0px,
+  top: 1170px,
+  width: 1160px,
+  layout: {stack: {direction: .column, item-gap: 40px}},
+  fill: site.brand.page,
+  padding: [96px, 0px, 72px],
+  children: [navigation, panels],
+
+  navigation = frame : libSiteEnglish.experienceNav {
+    experienceTabs {
+      subtitles {
+        border[0].color: site.brand.accent,
+
+        label {
+          fill[0].color: site.brand.accent,
+          font-style: "Bold"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.accent
+        }
+
+        border[0].width: 2px
+      }
+
+      reading {
+        border[0].color: site.brand.divider,
+
+        label {
+          fill[0].color: site.brand.muted,
+          font-style: "Medium"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.muted
+        }
+
+        border[0].width: 1
+      }
+    }
+  }
+
+  panels = frame {
+    width: 1160px,
+    min-height: 492px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [figure, experienceCopy],
+
+    figure = frame {
+      width: 722px,
+      layout: {stack: {direction: .column, item-gap: metric.space.lg}},
+      children: [screenshot, figcaption],
+
+      screenshot = frame {
+        width: 722px,
+        layout: {stack: {direction: .column}},
+        fill: site.brand.surface,
+        border: site.brand.crease,
+        shadow: [
+          {
+            drop-shadow: {
+              color: site.brand.shadow,
+              offset: point(0px, 4px),
+              blur-radius: 8px,
+              spread: -4px
+            }
+          },
+          {
+            drop-shadow: {
+              color: opacity(site.brand.ink, 14%),
+              offset: point(0px, 16px),
+              blur-radius: 44px,
+              spread: -12px
+            }
+          }
+        ],
+        corner-radius: metric.radius.panel,
+        overflow: .clip,
+        padding: 1px,
+        children: video,
+
+        video = frame : subtitleDemo.desktop {
+          meta: {alt: "Mist lifting off a mountain lake seen from a study."},
+
+          toggle {
+            label {
+              contents: "Show translation",
+              font-family: metric.family.latin
+            }
+          }
+
+          captions {
+            source {
+              contents: "La brume se lève sur le lac."
+            }
+
+            translation {
+              contents: "The mist is lifting off the lake.",
+              font-family: metric.family.latin,
+              font-style: "Bold"
+            }
+          }
+        }
+      }
+
+      figcaption = text {
+        width: 100%,
+        fill: site.brand.muted,
+        contents: "Subtitle preview · AI-generated scene",
+        font-size: metric.size.caption,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: metric.leading.body
+      }
+    }
+
+    experienceCopy = frame : libSiteEnglish.experienceCopy {
+      shortcut {
+        overrides: [remove(libSiteSections.experienceCopy.shortcut.kbd)],
+        border[0].color: site.brand.divider,
+        border[0].sides: .top,
+        width: 100%,
+
+        action {
+          width: 100%,
+          contents: "Requires existing captions. Interline doesn’t transcribe audio.",
+          font-size: metric.size.sm,
+          line-height: metric.leading.body
+        }
+
+        padding-top: metric.space.control
+      }
+
+      heading3 {
+        width: 236px,
+        contents: "Watch YouTube in two languages"
+      }
+
+      description {
+        contents: "Click Interline’s CC button to see both languages for this video. You can change the language or engine in subtitle settings."
+      }
+    }
+  }
+}
+
+export mobile = frame {
+  left: 1510px,
+  top: 0px,
+  width: 358px,
+  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+  fill: site.brand.page,
+  padding: [60px, 0px],
+  children: [navigation, panels],
+
+  navigation = frame : libSiteMobile.experienceNav {
+    experienceTabs {
+      subtitles {
+        border[0].color: site.brand.accent,
+
+        label {
+          fill[0].color: site.brand.accent,
+          font-style: "Semibold"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.accent
+        }
+
+        border[0].width: 2px
+      }
+
+      reading {
+        border[0].color: site.brand.divider,
+
+        label {
+          fill[0].color: site.brand.muted,
+          font-style: "Medium"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.muted
+        }
+
+        border[0].width: 1
+      }
+    }
+  }
+
+  panels = frame {
+    width: 358px,
+    layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+    children: [figure, experienceCopy],
+
+    figure = frame {
+      width: 358px,
+      layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+      children: [screenshot, figcaption],
+
+      screenshot = frame {
+        width: 358px,
+        layout: {stack: {direction: .column}},
+        fill: site.brand.surface,
+        border: site.brand.divider,
+        corner-radius: metric.radius.sm,
+        overflow: .clip,
+        padding: 1px,
+        children: video,
+
+        video = frame : subtitleDemo.mobile {
+          meta: {alt: "从书房望去，湖面上的薄雾正慢慢散去。"}
+        }
+      }
+
+      figcaption = text {
+        width: 100%,
+        fill: site.brand.muted,
+        contents: "双语字幕效果示意 · 画面由 AI 生成",
+        font-size: metric.size.caption,
+        font-family: metric.family.ui,
+        font-style: "Regular",
+        line-height: metric.leading.body,
+        align: .center
+      }
+    }
+
+    experienceCopy = frame : libSiteMobile.experienceCopy {
+      shortcut {
+        overrides: [remove(libSiteMobile.experienceCopy.shortcut.kbd)],
+        border[0].color: site.brand.divider,
+        border[0].sides: .top,
+        width: 100%,
+
+        action {
+          width: 100%,
+          contents: "只翻译视频已有的字幕，不转写音频。",
+          line-height: metric.leading.body
+        }
+
+        padding-top: metric.space.control
+      }
+
+      description {
+        contents: "点击行间 CC，为本次播放开启双语字幕。\n可在字幕设置里切换语言和翻译引擎。"
+      }
+
+      heading3 {
+        contents: "在 YouTube 上看双语字幕"
+      }
+    }
+  }
+}
+
+export mobileEnglish = frame {
+  left: 1510px,
+  top: 1170px,
+  width: 358px,
+  layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+  fill: site.brand.page,
+  padding: [60px, 0px],
+  children: [navigation, panels],
+
+  navigation = frame : libSiteMobileenglish.experienceNav {
+    experienceTabs {
+      subtitles {
+        border[0].color: site.brand.accent,
+
+        label {
+          fill[0].color: site.brand.accent,
+          font-style: "Bold"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.accent
+        }
+
+        border[0].width: 2px
+      }
+
+      reading {
+        border[0].color: site.brand.divider,
+
+        label {
+          fill[0].color: site.brand.muted,
+          font-style: "Medium"
+        }
+
+        tabNumber {
+          fill[0].color: site.brand.muted
+        }
+
+        border[0].width: 1
+      }
+    }
+  }
+
+  panels = frame {
+    width: 358px,
+    layout: {stack: {direction: .column, item-gap: metric.space.xl}},
+    children: [figure, experienceCopy],
+
+    figure = frame {
+      width: 358px,
+      layout: {stack: {direction: .column, item-gap: metric.space.sm}},
+      children: [screenshot, figcaption],
+
+      screenshot = frame {
+        width: 358px,
+        layout: {stack: {direction: .column}},
+        fill: site.brand.surface,
+        border: site.brand.divider,
+        corner-radius: metric.radius.sm,
+        overflow: .clip,
+        padding: 1px,
+        children: video,
+
+        video = frame : subtitleDemo.mobile {
+          meta: {alt: "Mist lifting off a mountain lake seen from a study."},
+
+          toggle {
+            label {
+              contents: "Show translation",
+              font-family: metric.family.latin
+            }
+          }
+
+          captions {
+            source {
+              contents: "La brume se lève sur le lac."
+            }
+
+            translation {
+              contents: "The mist is lifting off the lake.",
+              font-family: metric.family.latin,
+              font-style: "Bold"
+            }
+          }
+        }
+      }
+
+      figcaption = text {
+        width: 100%,
+        fill: site.brand.muted,
+        contents: "Subtitle preview · AI-generated scene",
+        font-size: metric.size.caption,
+        font-family: metric.family.latin,
+        font-style: "Regular",
+        line-height: metric.leading.body,
+        align: .center
+      }
+    }
+
+    experienceCopy = frame : libSiteMobileenglish.experienceCopy {
+      shortcut {
+        overrides: [remove(libSiteMobile.experienceCopy.shortcut.kbd)],
+        border[0].color: site.brand.divider,
+        border[0].sides: .top,
+        width: 100%,
+
+        action {
+          width: 300px,
+          contents: "Requires existing captions. Interline doesn’t transcribe audio.",
+          line-height: metric.leading.body
+        }
+
+        padding-top: metric.space.control
+      }
+
+      heading3 {
+        width: 211px,
+        contents: "Watch YouTube in two languages"
+      }
+
+      description {
+        contents: "Click Interline’s CC button to see both languages for this video. You can change the language or engine in subtitle settings."
+      }
+    }
+  }
+}

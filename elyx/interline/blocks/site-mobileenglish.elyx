@@ -185,29 +185,34 @@ export experienceNav = frame : base.experienceNav {
 
   experienceTabs {
     reading {
-      height: 86px,
-
       label {
         contents: "Full page",
+        font-size: metric.size.caption,
         font-family: metric.family.latin,
         font-style: "Bold"
       }
     }
 
     selection {
-      height: 86px,
-
       label {
         contents: "Selected text",
+        font-size: metric.size.caption,
         font-family: metric.family.latin
       }
     }
 
     writing {
-      height: 86px,
-
       label {
         contents: "Text fields",
+        font-size: metric.size.caption,
+        font-family: metric.family.latin
+      }
+    }
+
+    subtitles {
+      label {
+        contents: "Subtitles",
+        font-size: metric.size.caption,
         font-family: metric.family.latin
       }
     }
@@ -222,7 +227,7 @@ export experienceNav = frame : base.experienceNav {
       }
 
       heading2 {
-        contents: "Three ways to translate",
+        contents: "Four ways to translate",
         font-size: 32,
         font-family: metric.family.brand,
         font-style: "Regular",
@@ -231,7 +236,7 @@ export experienceNav = frame : base.experienceNav {
     }
 
     description {
-      contents: "You can stay on the page instead of copying text into another tab.",
+      contents: "Translate as you read, write or watch, without switching tabs.",
       font-family: metric.family.latin
     }
   }

@@ -253,10 +253,35 @@ for (const [origin, expected] of [
   const targets = destinations(read(origin));
   for (const target of expected) assert(targets.includes(target), origin + ' is missing ' + target);
 }
-for (const prefix of ['Website', 'WebsiteEnglish', 'WebsiteMobile', 'WebsiteMobileEnglish']) {
-  const tabs = [prefix, prefix + 'Selection', prefix + 'Writing'];
-  for (const id of [...tabs, prefix + 'FAQ']) {
-    assert.deepEqual(new Set(routes(id)), new Set(tabs.filter((tab) => tab !== id)), id + ' experience tabs');
+
+// Keep each example and the FAQ within its language and viewport.
+const websiteTabs = { reading: '', selection: 'Selection', writing: 'Writing', subtitles: 'Subtitles' };
+for (const [prefix, block] of [
+  ['Website', 'sections'],
+  ['WebsiteEnglish', 'english'],
+  ['WebsiteMobile', 'mobile'],
+  ['WebsiteMobileEnglish', 'mobileenglish'],
+]) {
+  const shared = read('blocks/site-' + block + '.elyx');
+  assert.deepEqual(destinations(layer(shared, 'faq')), [prefix + 'FAQ'], prefix + ' FAQ');
+  const tabs = Object.values(websiteTabs).map((suffix) => prefix + suffix);
+  const bilingual = prefix + 'Subtitles';
+  const original = bilingual + 'Original';
+  for (const id of [...tabs, original, prefix + 'FAQ']) {
+    const screen = read(screens.get(id));
+    const row = layer(screen, 'experienceTabs');
+    const active = id === original ? bilingual : id;
+    const expected = tabs.filter((tab) => tab !== active);
+    for (const [name, suffix] of Object.entries(websiteTabs)) {
+      const target = prefix + suffix;
+      if (target !== active) assert.deepEqual(destinations(layer(row, name)), [target], id + ' ' + name);
+    }
+    if (active === bilingual) {
+      const other = id === original ? bilingual : original;
+      assert.deepEqual(destinations(layer(screen, 'toggle')), [other], id + ' subtitle switch');
+      expected.push(other);
+    }
+    assert.deepEqual(new Set(routes(id)), new Set(expected), id + ' experience destinations');
   }
 }
 

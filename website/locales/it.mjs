@@ -2,7 +2,7 @@ export default {
   lang: 'it',
   title: 'Interline — Il web in due lingue',
   description:
-    'Estensione open source per Chrome e Firefox. Leggi la traduzione sotto ogni paragrafo e traduci il testo selezionato o le bozze direttamente nel campo.',
+    'Estensione open source per Chrome e Firefox. Traduci pagine, testo selezionato e bozze e guarda i video di YouTube con sottotitoli bilingui.',
   skip: 'Vai al contenuto',
   nav: {
     how: 'Esempi',
@@ -43,8 +43,8 @@ export default {
     },
   },
   experienceLabel: '01 / ESEMPI',
-  experienceTitle: 'Tre modi per tradurre',
-  experienceIntro: 'Resti sulla pagina, senza copiare il testo in un’altra scheda.',
+  experienceTitle: 'Quattro modi per tradurre',
+  experienceIntro: 'Traduci mentre leggi, scrivi o guardi un video, senza cambiare scheda.',
   tabs: [
     {
       label: 'Pagina',
@@ -69,6 +69,18 @@ export default {
       key: 'Spazio × 3',
       hint: 'Traduci la bozza',
       alt: 'Campo di testo in Interline con la bozza tradotta e il comando per annullare',
+    },
+    {
+      label: 'Sottotitoli',
+      title: 'YouTube con sottotitoli bilingui',
+      text: 'Clicca sul pulsante CC di Interline per vedere i sottotitoli di questo video in entrambe le lingue. Puoi cambiare lingua o motore nelle impostazioni dei sottotitoli.',
+      key: 'CC',
+      switchLabel: 'Mostra traduzione',
+      hint: 'Il video deve avere già i sottotitoli. Interline non trascrive l’audio.',
+      alt: 'Dallo studio si vede la nebbia diradarsi sul lago di montagna.',
+      caption: 'Anteprima dei sottotitoli · Scena generata con IA',
+      source: 'The mist is lifting off the lake.',
+      translation: 'La nebbia si dirada sul lago.',
     },
   ],
   screenshotNote: 'Schermata dell’estensione · Testo di esempio',

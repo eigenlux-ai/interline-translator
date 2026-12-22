@@ -2,7 +2,7 @@ export default {
   lang: 'zh-CN',
   title: '行间 Interline — 译文排在行间',
   description:
-    '行间是一款适用于 Chrome 和 Firefox 的开源网页翻译扩展，支持双语对照、划词翻译和输入框翻译。可用内置的 Google Translate，也可接入自己的 AI 服务。',
+    '行间是适用于 Chrome 和 Firefox 的开源翻译扩展，支持网页双语对照、划词翻译、输入框翻译和 YouTube 双语字幕。可用内置的 Google Translate，也可接入自己的 AI 服务。',
   skip: '跳到正文',
   nav: {
     label: '主导航',
@@ -41,8 +41,8 @@ export default {
     mobileIntro: '按 Alt + T，译文就出现在每段原文下方。\n只想翻译一句？选中它，点一下翻译图标。',
   },
   experienceLabel: '01 / 使用示例',
-  experienceTitle: '三种翻译方式',
-  experienceIntro: '不用把文字复制到另一个标签页。',
+  experienceTitle: '四种翻译方式',
+  experienceIntro: '读文章、写回复、看视频，都能在当前页面翻译。',
   tabs: [
     {
       label: '网页翻译',
@@ -67,6 +67,18 @@ export default {
       key: 'Space × 3',
       hint: '翻译当前草稿',
       alt: '行间实际界面：输入框里的中文草稿翻译为英文，并显示撤销入口',
+    },
+    {
+      label: '双语字幕',
+      title: '在 YouTube 上看双语字幕',
+      text: '点击行间 CC，为本次播放开启双语字幕。\n可在字幕设置里切换语言和翻译引擎。',
+      key: 'CC',
+      switchLabel: '显示译文',
+      hint: '只翻译视频已有的字幕，不转写音频。',
+      alt: '从书房望去，湖面上的薄雾正慢慢散去。',
+      caption: '双语字幕效果示意 · 画面由 AI 生成',
+      source: 'The mist is lifting off the lake.',
+      translation: '湖面上的雾正慢慢散去。',
     },
   ],
   screenshotNote: '扩展截图 · 页面内容为示例',

@@ -296,7 +296,8 @@ h3 {
 .experience-tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   margin-block: 32px 40px;
   box-shadow: inset 0 -1px var(--line);
 }
@@ -306,7 +307,7 @@ h3 {
   position: absolute;
   bottom: 0;
   inset-inline-start: 0;
-  width: calc(100% / 3);
+  width: var(--tab-width);
   height: 2px;
   background: var(--accent);
   translate: var(--tab-offset, 0);
@@ -389,9 +390,8 @@ h3 {
 .panels.has-switched .experience-panel {
   z-index: 1;
   background: var(--paper);
-  transition:
-    opacity 160ms var(--ease-out),
-    visibility 160ms;
+  /* The incoming panel must accept keyboard focus on its first frame. */
+  transition: opacity 160ms var(--ease-out);
 }
 
 .panels.has-switched .experience-panel[hidden] {
@@ -429,6 +429,170 @@ h3 {
 
 .shot-mobile {
   display: none;
+}
+
+.subtitle-scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 1120 / 600;
+  background: #161a1f;
+  color: white;
+}
+
+.subtitle-scene img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.subtitle-switch {
+  display: flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 16px 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: white;
+  background: rgb(16 13 11 / 78%);
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 500;
+  user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: opacity 140ms var(--ease-out);
+}
+
+.subtitle-switch:active {
+  opacity: 0.9;
+  transition-duration: 80ms;
+}
+
+.subtitle-switch .icon {
+  font-size: 20px;
+}
+
+.subtitle-switch:has(:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgb(0 0 0 / 50%);
+}
+
+.subtitle-switch input {
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Retain the native checkbox in forced colors. */
+@media (forced-colors: none) {
+  .subtitle-switch input {
+    appearance: none;
+    padding: 3px;
+    border: 0;
+    border-radius: 10px;
+    outline: none;
+    background: #746d66;
+  }
+
+  .subtitle-switch input:checked {
+    background: var(--accent);
+  }
+
+  .subtitle-switch input::before {
+    content: '';
+    display: block;
+    position: relative;
+    inset-inline-start: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  .subtitle-switch input:checked::before {
+    inset-inline-start: 14px;
+  }
+}
+
+/* Keep both lines in flow so a wrapped translation never resizes the scene. */
+.subtitle-lines {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding: 0 5% 32px;
+  text-align: center;
+  text-shadow: 0 1px 3px black;
+  text-wrap: balance;
+  font:
+    400 1.125rem/1.4 system-ui,
+    sans-serif;
+}
+
+.subtitle-lines::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4em 0 0;
+  background: linear-gradient(transparent, rgb(12 9 8 / 60%) 4em, rgb(12 9 8 / 76%));
+  pointer-events: none;
+}
+
+.subtitle-lines p + p {
+  font-size: 1.375rem;
+  font-weight: 600;
+  transition:
+    opacity 180ms var(--ease-out),
+    visibility 180ms;
+}
+
+.subtitle-scene:has(input:not(:checked)) .subtitle-lines p + p {
+  opacity: 0;
+  visibility: hidden;
+  user-select: none;
+  transition:
+    opacity 140ms var(--ease-in),
+    visibility 140ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .subtitle-switch input {
+    transition: background-color 160ms var(--ease-out);
+  }
+  .subtitle-switch input::before {
+    transition: inset-inline-start 180ms var(--ease-out);
+  }
+  .subtitle-lines p:first-child {
+    transition: translate 220ms var(--ease-out);
+  }
+  .subtitle-scene:has(input:not(:checked)) .subtitle-lines p:first-child {
+    translate: 0 0.75em;
+  }
+}
+
+.subtitle-hint {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+.experience .section-heading > p:lang(zh),
+.panel-copy:has(.subtitle-hint) > p:lang(zh) {
+  text-wrap: balance;
 }
 
 .experience figcaption {
@@ -978,15 +1142,24 @@ details[open] .faq-plus::after {
   }
   .experience-tab {
     flex-direction: column;
-    min-height: 86px;
-    gap: 4px;
-    font-size: 0.9375rem;
-  }
-  .experience-tab:lang(zh) {
+    justify-content: flex-start;
     min-height: 68px;
+    padding: 8px 1px;
+    gap: 4px;
+    font-size: clamp(0.8125rem, 0.1875rem + 3.125vw, 0.9375rem);
+  }
+  .experience-tabs:lang(en) {
+    margin-inline: clamp(-10px, 25vw - 90px, 0px);
+  }
+  .experience-tab:lang(en) {
+    font-size: clamp(0.75rem, 3.333vw, 0.9375rem);
+  }
+  .experience-tab:is(:lang(en), :lang(fr)) {
+    letter-spacing: clamp(-0.03em, 1vw - 3.8px, 0px);
   }
   .tab-number {
     font-size: 1.0625rem;
+    letter-spacing: normal;
   }
   .experience figcaption {
     margin-top: 12px;
@@ -1099,6 +1272,20 @@ details[open] .faq-plus::after {
   .shot-mobile {
     display: block;
   }
+  .subtitle-scene {
+    aspect-ratio: 16 / 10;
+  }
+  .subtitle-switch {
+    margin: 10px 10px 0;
+    font-size: 0.75rem;
+  }
+  .subtitle-lines {
+    padding-bottom: 18px;
+    font-size: 0.875rem;
+  }
+  .subtitle-lines p + p {
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 359px) {
@@ -1108,9 +1295,6 @@ details[open] .faq-plus::after {
   .button {
     gap: 4px;
     padding-inline: 3px;
-    font-size: 0.875rem;
-  }
-  .experience-tab {
     font-size: 0.875rem;
   }
   .panel-copy h3 {
@@ -1139,6 +1323,15 @@ details[open] .faq-plus::after {
 }
 
 @media (forced-colors: active) {
+  .subtitle-switch,
+  .subtitle-lines {
+    color: CanvasText;
+    background: Canvas;
+    text-shadow: none;
+  }
+  .subtitle-switch:has(:focus-visible) {
+    outline-color: Highlight;
+  }
   .experience-tab[aria-selected='true'] {
     outline: 2px solid;
     outline-offset: -3px;
@@ -1180,9 +1373,6 @@ details[open] .faq-plus::after {
   font-family: 'Songti TC', var(--serif);
 }
 @media (max-width: 767px) {
-  .experience-tab {
-    padding-inline: 4px;
-  }
   .footer-links > * {
     padding-block: 4px;
   }

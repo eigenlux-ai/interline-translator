@@ -1,0 +1,69 @@
+import "screens/website/WebsiteMobileEnglishSubtitlesOriginal.elyx" as libWebsiteMobileEnglishSubtitlesOriginal
+import "tokens/website.elyx" as site
+import "blocks/site-mobileenglish.elyx" as libSiteMobileenglish
+import "blocks/site-subtitle-examples.elyx" as examples
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
+import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
+
+export WebsiteMobileEnglishSubtitles = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [header, main, footer],
+
+  header = frame : libSiteMobileenglish.header {}
+
+  main = frame {
+    width: 390px,
+    layout: {stack: {direction: .column, align-items: .center}},
+    children: [hero, benefits, experience, engines, trust, faq, install],
+
+    hero = frame : libSiteMobileenglish.hero {}
+
+    benefits = frame : libSiteMobileenglish.benefits {}
+
+    experience = frame : examples.mobileEnglish {
+      navigation {
+        experienceTabs {
+          reading {
+            connections[0].target: libWebsiteMobileEnglish.WebsiteMobileEnglish
+          }
+
+          selection {
+            connections[0].target: libWebsiteMobileEnglishSelection.WebsiteMobileEnglishSelection
+          }
+
+          writing {
+            connections[0].target: libWebsiteMobileEnglishWriting.WebsiteMobileEnglishWriting
+          }
+        }
+      }
+
+      panels {
+        figure {
+          screenshot {
+            video {
+              toggle {
+                connections[0].target: libWebsiteMobileEnglishSubtitlesOriginal.WebsiteMobileEnglishSubtitlesOriginal
+              }
+            }
+          }
+        }
+      }
+    }
+
+    engines = frame : libSiteMobileenglish.engines {}
+
+    trust = frame : libSiteMobileenglish.trust {}
+
+    faq = frame : libSiteMobileenglish.faq {}
+
+    install = frame : libSiteMobileenglish.install {}
+  }
+
+  footer = frame : libSiteMobileenglish.footer {}
+}

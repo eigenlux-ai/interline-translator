@@ -2,7 +2,7 @@ export default {
   lang: 'zh-TW',
   title: '行間 Interline — 譯文排在行間',
   description:
-    '行間是適用於 Chrome 與 Firefox 的開源網頁翻譯擴充功能，支援逐段雙語對照、選取翻譯與輸入框翻譯。可用內建的 Google 翻譯，也能串接自己的 AI 服務。',
+    '行間是適用於 Chrome 與 Firefox 的開源翻譯擴充功能，支援網頁雙語對照、選取翻譯、輸入框翻譯與 YouTube 雙語字幕。可用內建的 Google 翻譯，也能串接自己的 AI 服務。',
   skip: '跳至主要內容',
   nav: {
     how: '使用方式',
@@ -40,8 +40,8 @@ export default {
     },
   },
   experienceLabel: '01 / 使用範例',
-  experienceTitle: '三種翻譯方式',
-  experienceIntro: '留在原本的頁面閱讀，不用把文字複製到另一個分頁。',
+  experienceTitle: '四種翻譯方式',
+  experienceIntro: '讀文章、寫回覆、看影片，都能在原本的頁面上翻譯。',
   tabs: [
     {
       label: '網頁翻譯',
@@ -66,6 +66,18 @@ export default {
       key: '空白鍵 × 3',
       hint: '翻譯目前草稿',
       alt: '行間實際介面：輸入框內已翻譯的草稿與還原原文按鈕',
+    },
+    {
+      label: '雙語字幕',
+      title: '在 YouTube 上看雙語字幕',
+      text: '點選行間 CC，為這次播放開啟雙語字幕。\n可在字幕設定裡切換語言和翻譯引擎。',
+      key: 'CC',
+      switchLabel: '顯示譯文',
+      hint: '只翻譯影片現有的字幕，不會將音訊轉成文字。',
+      alt: '從書房望去，山中湖面上的薄霧正漸漸散去。',
+      caption: '雙語字幕效果示意 · 畫面由 AI 生成',
+      source: 'The mist is lifting off the lake.',
+      translation: '湖面上的霧正慢慢散去。',
     },
   ],
   screenshotNote: '擴充功能截圖 · 頁面內容為範例',

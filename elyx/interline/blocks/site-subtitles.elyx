@@ -1,0 +1,191 @@
+import "tokens/website.elyx" as site
+import "tokens/metrics.elyx" as metric
+import "resources/assets/subtitle-scene.png" as scene
+import "resources/assets/captions.svg" as cc
+
+// Each switch links to a separate static screen. The artwork stays fixed.
+@variants(desktopOriginal, mobile)
+export desktop = frame {
+  left: 0px,
+  top: 0px,
+  width: 720px,
+  height: 386px,
+  fill: [
+    {image: {ref: scene}},
+    {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [
+          stop(57.5%, rgb(4.7059%, 3.5294%, 3.1373%, 0%)),
+          stop(76.2%, rgb(4.7059%, 3.5294%, 3.1373%, 60%)),
+          stop(100%, rgb(4.7059%, 3.5294%, 3.1373%, 76%))
+        ]
+      }
+    }
+  ],
+  children: [toggle, captions],
+
+  toggle = frame {
+    meta: {
+      motion: "Slide the thumb and shift the source line. Fade the translation in over 180 ms and out over 140 ms. With reduced motion, switch the thumb instantly, keep the source line still and retain only the translation’s opacity fade."
+    },
+    top: metric.space.md,
+    right: metric.space.md,
+    height: metric.control.mobileNavItem,
+    layout: {stack: {align-items: .center, item-gap: metric.space.xs}},
+    fill: rgb(6.2745%, 5.098%, 4.3137%, 78%),
+    corner-radius: metric.radius.panel,
+    padding: [0px, metric.space.sm],
+    children: [ccGlyph, label, track],
+
+    ccGlyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: site.brand.surface,
+      contents: cc
+    }
+
+    label = text {
+      fill: site.brand.surface,
+      contents: "显示译文",
+      font-size: metric.size.caption,
+      font-family: metric.family.ui,
+      font-style: "Medium",
+      line-height: metric.leading.label
+    }
+
+    track = frame {
+      width: 34px,
+      height: 20px,
+      fill: site.brand.accent,
+      corner-radius: metric.radius.pill,
+      children: thumb,
+
+      thumb = shape {
+        left: 17px,
+        top: 3px,
+        width: 14px,
+        height: 14px,
+        fill: site.brand.surface,
+        type: .ellipse
+      }
+    }
+  }
+
+  captions = frame {
+    left: 5%,
+    bottom: 32px,
+    width: 90%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: metric.space.tiny
+      }
+    },
+    children: [source, translation],
+
+    source = text {
+      width: 100%,
+      fill: site.brand.surface,
+      shadow: {
+        drop-shadow: {color: .black, offset: point(0px, 1px), blur-radius: 3px}
+      },
+      contents: "The mist is lifting off the lake.",
+      font-size: metric.size.lg,
+      font-family: metric.family.latin,
+      font-style: "Regular",
+      line-height: metric.leading.label,
+      align: .center
+    }
+
+    translation = text {
+      width: 100%,
+      fill: site.brand.surface,
+      shadow: {
+        drop-shadow: {color: .black, offset: point(0px, 1px), blur-radius: 3px}
+      },
+      contents: "湖面上的雾正慢慢散去。",
+      font-size: metric.size.subtitle,
+      font-family: metric.family.ui,
+      font-style: "Semibold",
+      line-height: metric.leading.label,
+      align: .center
+    }
+  }
+}
+
+export desktopOriginal = frame : desktop {
+  left: 0px,
+  top: 500px,
+
+  toggle {
+    track {
+      fill[0].color: rgb(45.4902%, 42.7451%, 40%),
+
+      thumb {
+        left: 3px
+      }
+    }
+  }
+
+  captions {
+    bottom: 53px,
+
+    translation {
+      display: .none
+    }
+  }
+}
+
+@variants(mobileOriginal)
+export mobile = frame : desktop {
+  left: 940px,
+  top: 0px,
+  width: 356px,
+  height: 222px,
+
+  toggle {
+    top: metric.space.small,
+    right: metric.space.small,
+
+    label {
+      font-size: metric.size.xs
+    }
+  }
+
+  captions {
+    bottom: 18px,
+
+    source {
+      font-size: metric.size.sm
+    }
+
+    translation {
+      font-size: metric.size.md
+    }
+  }
+}
+
+export mobileOriginal = frame : mobile {
+  left: 940px,
+  top: 500px,
+
+  toggle {
+    track {
+      fill[0].color: rgb(45.4902%, 42.7451%, 40%),
+
+      thumb {
+        left: 3px
+      }
+    }
+  }
+
+  captions {
+    bottom: 33px,
+
+    translation {
+      display: .none
+    }
+  }
+}

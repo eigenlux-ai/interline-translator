@@ -67,7 +67,16 @@ When adding a screen, include it in the directory and its flow board.
   behavior for implementation. These examples do not run animations or
   simulate swipe gestures and keyboard events.
 - `flows/Website.elyx` shows Chinese and English, desktop and mobile, the
-  three experience tabs and an expanded FAQ.
+  four experience tabs and an expanded FAQ. In the subtitle example,
+  “Show translation” links the bilingual and original-only screens for the
+  same language and width. Both use `blocks/site-subtitle-examples.elyx`
+  and the editable player in `blocks/site-subtitles.elyx`. The illustration
+  keeps `subtitle-scene.png` fixed. The website slides the thumb, shifts the
+  source line and fades the translation. With reduced motion, the thumb
+  switches instantly and the source line stays still. Only the translation
+  fades in (180 ms) and out (140 ms). Elyx shows the two static endpoints.
+  Keep changes local to these website blocks so the extension player
+  remains independent.
 - `flows/WebsiteLanguages.elyx` pairs each closed language picker with its
   open menu at desktop and mobile widths. The picker in
   `blocks/site-language.elyx` shows all 12 native names. Five choices link

@@ -2,7 +2,7 @@ export default {
   lang: 'ja',
   title: 'Interline — 原文の下に訳文を添えるウェブ翻訳拡張機能',
   description:
-    'Chrome・Firefox 対応のオープンソース翻訳拡張機能。段落ごとに原文の下へ訳文を表示し、選択した文や入力欄の下書きもその場で翻訳できます。',
+    'Chrome・Firefox 対応のオープンソース翻訳拡張機能。段落ごとの対訳表示、選択した文や入力欄の翻訳に加え、YouTube では原文と訳文の字幕を同時に表示できます。',
   skip: '本文へ移動',
   nav: {
     how: '使い方',
@@ -40,8 +40,8 @@ export default {
     },
   },
   experienceLabel: '01 / 使用例',
-  experienceTitle: '3つの翻訳方法',
-  experienceIntro: '別のタブに文章をコピーせず、読んでいるページのまま翻訳できます。',
+  experienceTitle: '4つの翻訳方法',
+  experienceIntro: '記事を読むときも、返信を書くときも、動画を見るときも、その場で翻訳できます。',
   tabs: [
     {
       label: 'ページ',
@@ -66,6 +66,18 @@ export default {
       key: 'スペース × 3',
       hint: '下書きを翻訳',
       alt: '入力欄で翻訳された下書きと、元に戻すボタンを表示した Interline の画面',
+    },
+    {
+      label: '字幕',
+      title: 'YouTube の字幕を2言語で表示',
+      text: 'プレーヤーで Interline の CC ボタンをクリックすると、この動画の字幕が2言語で表示されます。言語や翻訳エンジンは字幕設定で変更できます。',
+      key: 'CC',
+      switchLabel: '訳文を表示',
+      hint: '字幕付きの動画に対応しています。音声の文字起こしは行いません。',
+      alt: '書斎の窓から見える山あいの湖。湖面の霧が晴れていく。',
+      caption: '字幕の表示例 · 風景は AI で生成',
+      source: 'The mist is lifting off the lake.',
+      translation: '湖面の霧がゆっくりと晴れていく。',
     },
   ],
   screenshotNote: '拡張機能の画面 · 文章はサンプルです',

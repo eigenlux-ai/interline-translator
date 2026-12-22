@@ -2,7 +2,7 @@ export default {
   lang: 'ko',
   title: 'Interline — 행간에 놓이는 번역',
   description:
-    'Chrome과 Firefox에서 문단마다 원문 아래에 번역을 보여 주는 오픈 소스 확장 프로그램입니다. 선택한 문장이나 입력창에 쓴 글도 그 자리에서 바로 번역할 수 있습니다.',
+    'Chrome과 Firefox에서 문단별 대조 번역, 선택한 문장과 입력창의 초안 번역, YouTube 이중 자막을 지원하는 오픈 소스 확장 프로그램입니다.',
   skip: '본문으로 건너뛰기',
   nav: {
     how: '사용법',
@@ -42,8 +42,8 @@ export default {
     },
   },
   experienceLabel: '01 / 사용 예시',
-  experienceTitle: '세 가지 번역 방법',
-  experienceIntro: '글을 다른 탭으로 옮겨 붙여 넣지 않고, 읽던 페이지에서 그대로 번역할 수 있습니다.',
+  experienceTitle: '네 가지 번역 방법',
+  experienceIntro: '기사를 읽거나 답글을 쓰거나 영상을 볼 때, 다른 탭을 열지 않고 바로 번역하세요.',
   tabs: [
     {
       label: '페이지',
@@ -68,6 +68,18 @@ export default {
       key: '스페이스바 × 3',
       hint: '초안 번역',
       alt: '번역된 초안과 원문 복원 버튼이 표시된 Interline 입력창 화면',
+    },
+    {
+      label: '자막',
+      title: 'YouTube 자막을 두 언어로 보기',
+      text: '플레이어에서 Interline의 CC 버튼을 누르면 이 영상의 자막을 두 언어로 볼 수 있습니다. 언어와 번역 엔진은 자막 설정에서 바꿀 수 있습니다.',
+      key: 'CC',
+      switchLabel: '번역문 표시',
+      hint: '기존 자막만 번역하며 음성을 텍스트로 변환하지 않습니다.',
+      alt: '서재 창밖으로 보이는 산속 호수에 드리운 안개가 걷힌다.',
+      caption: '자막 표시 예시 · AI로 생성한 풍경',
+      source: 'The mist is lifting off the lake.',
+      translation: '호수 위 안개가 서서히 걷힌다.',
     },
   ],
   screenshotNote: '확장 프로그램 화면 · 예시 문구',

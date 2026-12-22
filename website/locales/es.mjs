@@ -2,7 +2,7 @@ export default {
   lang: 'es',
   title: 'Interline — La web en dos idiomas',
   description:
-    'Extensión de código abierto para Chrome y Firefox. Muestra la traducción bajo cada párrafo y traduce texto seleccionado o borradores en el mismo campo.',
+    'Extensión de código abierto para Chrome y Firefox. Traduce páginas, texto seleccionado y borradores, y mira vídeos de YouTube con subtítulos bilingües.',
   skip: 'Ir al contenido',
   nav: {
     how: 'Ejemplos',
@@ -43,8 +43,8 @@ export default {
     },
   },
   experienceLabel: '01 / EJEMPLOS',
-  experienceTitle: 'Tres formas de traducir',
-  experienceIntro: 'Quédate en la página, sin copiar texto a otra pestaña.',
+  experienceTitle: 'Cuatro formas de traducir',
+  experienceIntro: 'Traduce mientras lees, escribes o ves vídeos, sin cambiar de pestaña.',
   tabs: [
     {
       label: 'Página',
@@ -69,6 +69,18 @@ export default {
       key: 'Espacio × 3',
       hint: 'Traducir el borrador',
       alt: 'Campo de texto en Interline con el borrador traducido y la opción de deshacer',
+    },
+    {
+      label: 'Subtítulos',
+      title: 'YouTube con subtítulos en dos idiomas',
+      text: 'Pulsa el botón CC de Interline para ver los subtítulos de este vídeo en ambos idiomas. Puedes cambiar el idioma o el motor en los ajustes de subtítulos.',
+      key: 'CC',
+      switchLabel: 'Mostrar traducción',
+      hint: 'El vídeo debe tener subtítulos. Interline no transcribe el audio.',
+      alt: 'Desde el estudio se ve cómo se disipa la bruma sobre un lago de montaña.',
+      caption: 'Vista previa de los subtítulos · Escena generada con IA',
+      source: 'The mist is lifting off the lake.',
+      translation: 'La bruma se disipa sobre el lago.',
     },
   ],
   screenshotNote: 'Captura de la extensión · Texto de ejemplo',

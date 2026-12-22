@@ -88,6 +88,7 @@ function activateTab(index, focus = false) {
 }
 
 if (tabList && tabs.length === panels.length && tabs.length > 0) {
+  tabList.style.setProperty('--tab-width', `${100 / tabs.length}%`);
   tabList.setAttribute('role', 'tablist');
   tabs.forEach((tab, index) => {
     tab.setAttribute('role', 'tab');

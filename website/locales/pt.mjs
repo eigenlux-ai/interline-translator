@@ -2,7 +2,7 @@ export default {
   lang: 'pt',
   title: 'Interline — A web em dois idiomas',
   description:
-    'Extensão de código aberto para Chrome e Firefox. Leia a tradução abaixo de cada parágrafo e traduza trechos selecionados ou rascunhos sem sair do campo.',
+    'Extensão de código aberto para Chrome e Firefox. Traduza páginas, trechos e rascunhos e assista a vídeos no YouTube com legendas bilíngues.',
   skip: 'Ir para o conteúdo',
   nav: {
     how: 'Exemplos',
@@ -42,8 +42,8 @@ export default {
     },
   },
   experienceLabel: '01 / EXEMPLOS',
-  experienceTitle: 'Três maneiras de traduzir',
-  experienceIntro: 'Fique na mesma página, sem copiar o texto para outra aba.',
+  experienceTitle: 'Quatro maneiras de traduzir',
+  experienceIntro: 'Traduza sem trocar de aba ao ler, escrever ou assistir a um vídeo.',
   tabs: [
     {
       label: 'Página',
@@ -68,6 +68,18 @@ export default {
       key: 'Espaço × 3',
       hint: 'Traduzir o rascunho',
       alt: 'Campo de texto no Interline com o rascunho traduzido e a opção de desfazer',
+    },
+    {
+      label: 'Legendas',
+      title: 'YouTube com legendas em dois idiomas',
+      text: 'Clique no botão CC do Interline para ver as legendas deste vídeo nos dois idiomas. Você pode mudar o idioma ou o motor nas configurações de legendas.',
+      key: 'CC',
+      switchLabel: 'Mostrar tradução',
+      hint: 'O vídeo precisa ter legendas. O Interline não transcreve o áudio.',
+      alt: 'Pela janela do escritório, dá para ver a névoa se dissipando sobre um lago entre montanhas.',
+      caption: 'Prévia das legendas · Cena gerada por IA',
+      source: 'The mist is lifting off the lake.',
+      translation: 'A névoa se dissipa sobre o lago.',
     },
   ],
   screenshotNote: 'Captura da extensão · Texto de exemplo',

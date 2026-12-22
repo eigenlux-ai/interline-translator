@@ -18,6 +18,9 @@ const external = icon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0
 const globe = icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>');
 const check = icon('<path d="M20 6 9 17l-5-5"/>', 2.5);
 const down = icon('<path d="m6 9 6 6 6-6"/>');
+const captions = icon(
+  '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 10a2.5 2.5 0 1 0 0 4m8-4a2.5 2.5 0 1 0 0 4"/>'
+);
 
 // Keep Latin shortcuts, product names and version ranges intact in right-to-left copy.
 function rtlText(text) {
@@ -92,6 +95,7 @@ function page(locale, c) {
     install: installButtons(c, locale, text),
     languagePicker: languagePicker(c, locale, base),
     external,
+    captions,
     check,
     down,
   };

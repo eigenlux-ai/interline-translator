@@ -1,19 +1,27 @@
 import "screens/website/Website.elyx" as libWebsite
-import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
-import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
-import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
-import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
-import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
-import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
-import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
 import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
-import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
-import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
-import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
-import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
 import "screens/website/WebsiteMobileFAQ.elyx" as libWebsiteMobileFAQ
 import "screens/website/WebsiteMobileSelection.elyx" as libWebsiteMobileSelection
 import "screens/website/WebsiteMobileWriting.elyx" as libWebsiteMobileWriting
+import "screens/website/WebsiteMobileSubtitles.elyx" as libWebsiteMobileSubtitles
+import "screens/website/WebsiteMobileSubtitlesOriginal.elyx" as libWebsiteMobileSubtitlesOriginal
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
+import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
+import "screens/website/WebsiteEnglishSubtitles.elyx" as libWebsiteEnglishSubtitles
+import "screens/website/WebsiteEnglishSubtitlesOriginal.elyx" as libWebsiteEnglishSubtitlesOriginal
+import "screens/website/WebsiteEnglishFAQ.elyx" as libWebsiteEnglishFAQ
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteMobileEnglishSelection.elyx" as libWebsiteMobileEnglishSelection
+import "screens/website/WebsiteMobileEnglishWriting.elyx" as libWebsiteMobileEnglishWriting
+import "screens/website/WebsiteMobileEnglishSubtitles.elyx" as libWebsiteMobileEnglishSubtitles
+import "screens/website/WebsiteMobileEnglishSubtitlesOriginal.elyx" as libWebsiteMobileEnglishSubtitlesOriginal
+import "screens/website/WebsiteMobileEnglishFAQ.elyx" as libWebsiteMobileEnglishFAQ
+import "screens/website/WebsiteFAQ.elyx" as libWebsiteFAQ
+import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
+import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
+import "screens/website/WebsiteSubtitles.elyx" as libWebsiteSubtitles
+import "screens/website/WebsiteSubtitlesOriginal.elyx" as libWebsiteSubtitlesOriginal
 
 Website = frame : libWebsite.Website {
   left: 0px,
@@ -30,8 +38,18 @@ WebsiteWriting = frame : libWebsiteWriting.WebsiteWriting {
   top: 0px
 }
 
-WebsiteFAQ = frame : libWebsiteFAQ.WebsiteFAQ {
+WebsiteSubtitles = frame : libWebsiteSubtitles.WebsiteSubtitles {
   left: 4860px,
+  top: 0px
+}
+
+WebsiteSubtitlesOriginal = frame : libWebsiteSubtitlesOriginal.WebsiteSubtitlesOriginal {
+  left: 6480px,
+  top: 0px
+}
+
+WebsiteFAQ = frame : libWebsiteFAQ.WebsiteFAQ {
+  left: 8100px,
   top: 0px
 }
 
@@ -50,8 +68,18 @@ WebsiteEnglishWriting = frame : libWebsiteEnglishWriting.WebsiteEnglishWriting {
   top: 5064px
 }
 
-WebsiteEnglishFAQ = frame : libWebsiteEnglishFAQ.WebsiteEnglishFAQ {
+WebsiteEnglishSubtitles = frame : libWebsiteEnglishSubtitles.WebsiteEnglishSubtitles {
   left: 4860px,
+  top: 5064px
+}
+
+WebsiteEnglishSubtitlesOriginal = frame : libWebsiteEnglishSubtitlesOriginal.WebsiteEnglishSubtitlesOriginal {
+  left: 6480px,
+  top: 5064px
+}
+
+WebsiteEnglishFAQ = frame : libWebsiteEnglishFAQ.WebsiteEnglishFAQ {
+  left: 8100px,
   top: 5064px
 }
 
@@ -70,8 +98,18 @@ WebsiteMobileWriting = frame : libWebsiteMobileWriting.WebsiteMobileWriting {
   top: 10200px
 }
 
-WebsiteMobileFAQ = frame : libWebsiteMobileFAQ.WebsiteMobileFAQ {
+WebsiteMobileSubtitles = frame : libWebsiteMobileSubtitles.WebsiteMobileSubtitles {
   left: 1710px,
+  top: 10200px
+}
+
+WebsiteMobileSubtitlesOriginal = frame : libWebsiteMobileSubtitlesOriginal.WebsiteMobileSubtitlesOriginal {
+  left: 2280px,
+  top: 10200px
+}
+
+WebsiteMobileFAQ = frame : libWebsiteMobileFAQ.WebsiteMobileFAQ {
+  left: 2850px,
   top: 10200px
 }
 
@@ -90,7 +128,17 @@ WebsiteMobileEnglishWriting = frame : libWebsiteMobileEnglishWriting.WebsiteMobi
   top: 15550px
 }
 
-WebsiteMobileEnglishFAQ = frame : libWebsiteMobileEnglishFAQ.WebsiteMobileEnglishFAQ {
+WebsiteMobileEnglishSubtitles = frame : libWebsiteMobileEnglishSubtitles.WebsiteMobileEnglishSubtitles {
   left: 1710px,
+  top: 15550px
+}
+
+WebsiteMobileEnglishSubtitlesOriginal = frame : libWebsiteMobileEnglishSubtitlesOriginal.WebsiteMobileEnglishSubtitlesOriginal {
+  left: 2280px,
+  top: 15550px
+}
+
+WebsiteMobileEnglishFAQ = frame : libWebsiteMobileEnglishFAQ.WebsiteMobileEnglishFAQ {
+  left: 2850px,
   top: 15550px
 }

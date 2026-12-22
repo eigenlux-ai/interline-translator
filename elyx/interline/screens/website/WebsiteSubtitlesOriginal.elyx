@@ -1,0 +1,79 @@
+import "screens/website/WebsiteSubtitles.elyx" as libWebsiteSubtitles
+import "blocks/site-print.elyx" as print
+import "tokens/website.elyx" as site
+import "blocks/site-sections.elyx" as libSiteSections
+import "screens/website/Website.elyx" as libWebsite
+import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
+import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
+import "blocks/site-subtitle-examples.elyx" as examples
+import "blocks/site-subtitles.elyx" as subtitleDemo
+
+export WebsiteSubtitlesOriginal = frame {
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [morning, header, main, footer],
+
+  morning = frame : print.morning {
+    top: 0px,
+    ignore-stack: .true
+  }
+
+  header = frame : libSiteSections.header {}
+
+  main = frame {
+    width: 1440px,
+    layout: {stack: {direction: .column, align-items: .center}},
+    children: [hero, benefits, experience, engines, trust, faq, install],
+
+    hero = frame : libSiteSections.hero {}
+
+    benefits = frame : libSiteSections.benefits {
+      fill[0].opacity: 0
+    }
+
+    experience = frame : examples.desktop {
+      panels {
+        figure {
+          screenshot {
+            @with-variant(subtitleDemo.desktopOriginal)
+            video {
+              toggle {
+                connections[0].target: libWebsiteSubtitles.WebsiteSubtitles
+              }
+            }
+          }
+        }
+      }
+
+      navigation {
+        experienceTabs {
+          writing {
+            connections[0].target: libWebsiteWriting.WebsiteWriting
+          }
+
+          selection {
+            connections[0].target: libWebsiteSelection.WebsiteSelection
+          }
+
+          reading {
+            connections[0].target: libWebsite.Website
+          }
+        }
+      }
+    }
+
+    engines = frame : libSiteSections.engines {}
+
+    trust = frame : libSiteSections.trust {}
+
+    faq = frame : libSiteSections.faq {}
+
+    install = frame : libSiteSections.install {}
+  }
+
+  footer = frame : libSiteSections.footer {}
+}

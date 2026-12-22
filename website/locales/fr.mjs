@@ -2,7 +2,7 @@ export default {
   lang: 'fr',
   title: 'Interline — Lire le web en deux langues',
   description:
-    'Extension libre pour Chrome et Firefox. Interline place la traduction sous chaque paragraphe et traduit le texte sélectionné ou vos brouillons dans le champ.',
+    'Extension libre pour Chrome et Firefox. Traduisez les pages, vos sélections et vos brouillons, et regardez YouTube avec des sous-titres bilingues.',
   skip: 'Aller au contenu',
   nav: {
     how: 'Usages',
@@ -43,8 +43,8 @@ export default {
     },
   },
   experienceLabel: '01 / EXEMPLES',
-  experienceTitle: 'Trois façons de traduire',
-  experienceIntro: 'Restez sur la page au lieu de copier le texte dans un autre onglet.',
+  experienceTitle: 'Quatre façons de traduire',
+  experienceIntro: 'Traduisez sans changer d’onglet, que vous lisiez, écriviez ou regardiez une vidéo.',
   tabs: [
     {
       label: 'Page',
@@ -69,6 +69,18 @@ export default {
       key: 'Espace × 3',
       hint: 'Traduire le brouillon',
       alt: 'Brouillon traduit directement dans le champ de saisie, avec le bouton pour rétablir l’original',
+    },
+    {
+      label: 'Sous-titres',
+      title: 'YouTube en deux langues',
+      text: 'Cliquez sur le bouton CC d’Interline pour voir les sous-titres de cette vidéo en deux langues. Vous pouvez changer de langue ou de moteur dans les réglages des sous-titres.',
+      key: 'CC',
+      switchLabel: 'Afficher la traduction',
+      hint: 'La vidéo doit déjà être sous-titrée. Interline ne transcrit pas l’audio.',
+      alt: 'Depuis le bureau, on voit la brume se lever sur un lac de montagne.',
+      caption: 'Aperçu des sous-titres · Scène générée par IA',
+      source: 'The mist is lifting off the lake.',
+      translation: 'La brume se lève sur le lac.',
     },
   ],
   screenshotNote: 'Capture de l’extension · Texte d’exemple',

@@ -217,7 +217,7 @@ export experienceNav = frame : base.experienceNav {
       }
 
       heading2 {
-        contents: "Three ways to translate",
+        contents: "Four ways to translate",
         font-size: 46,
         font-family: metric.family.brand,
         font-style: "Regular",
@@ -226,7 +226,7 @@ export experienceNav = frame : base.experienceNav {
     }
 
     description {
-      contents: "You can stay on the page instead of copying text into another tab.",
+      contents: "Translate as you read, write or watch, without switching tabs.",
       font-family: metric.family.latin
     }
   }
@@ -250,6 +250,13 @@ export experienceNav = frame : base.experienceNav {
     writing {
       label {
         contents: "Text fields",
+        font-family: metric.family.latin
+      }
+    }
+
+    subtitles {
+      label {
+        contents: "Subtitles",
         font-family: metric.family.latin
       }
     }

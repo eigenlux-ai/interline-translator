@@ -565,7 +565,7 @@ export experienceNav = frame {
       heading2 = text {
         width: 100%,
         fill: site.brand.ink,
-        contents: "三种翻译方式",
+        contents: "四种翻译方式",
         font-size: 34,
         font-family: metric.family.song,
         font-style: "Regular",
@@ -577,7 +577,7 @@ export experienceNav = frame {
     description = text {
       width: 358px,
       fill: site.brand.muted,
-      contents: "不用把文字复制到另一个标签页。",
+      contents: "读文章、写回复、看视频，都能在当前页面翻译。",
       font-size: metric.size.md,
       font-family: metric.family.ui,
       font-style: "Regular",
@@ -588,10 +588,10 @@ export experienceNav = frame {
   experienceTabs = frame {
     width: 358px,
     layout: {stack: {}},
-    children: [reading, selection, writing],
+    children: [reading, selection, writing, subtitles],
 
     reading = frame {
-      width: 119px,
+      width: 89.5px,
       height: 68px,
       layout: {
         stack: {
@@ -625,7 +625,7 @@ export experienceNav = frame {
     }
 
     selection = frame {
-      width: 120px,
+      width: 89.5px,
       height: 68px,
       layout: {
         stack: {
@@ -659,7 +659,7 @@ export experienceNav = frame {
     }
 
     writing = frame {
-      width: 119px,
+      width: 89.5px,
       height: 68px,
       layout: {
         stack: {
@@ -689,6 +689,16 @@ export experienceNav = frame {
         font-style: "Medium",
         line-height: metric.leading.label,
         align: .center
+      }
+    }
+
+    subtitles = frame : writing {
+      tabNumber {
+        contents: "04"
+      }
+
+      label {
+        contents: "双语字幕"
       }
     }
   }

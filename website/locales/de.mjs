@@ -2,7 +2,7 @@ export default {
   lang: 'de',
   title: 'Interline – Webseiten in zwei Sprachen lesen',
   description:
-    'Quelloffene Erweiterung für Chrome und Firefox. Interline zeigt die Übersetzung unter jedem Absatz und übersetzt markierte Stellen sowie Entwürfe im Textfeld.',
+    'Quelloffene Erweiterung für Chrome und Firefox. Übersetzen Sie Webseiten, markierten Text und Entwürfe und sehen Sie YouTube mit Untertiteln in zwei Sprachen.',
   skip: 'Zum Inhalt',
   nav: {
     how: 'Funktionen',
@@ -43,8 +43,8 @@ export default {
     },
   },
   experienceLabel: '01 / BEISPIELE',
-  experienceTitle: 'Drei Wege zur Übersetzung',
-  experienceIntro: 'Der Text bleibt dort, wo Sie ihn lesen oder schreiben.',
+  experienceTitle: 'Vier Wege zur Übersetzung',
+  experienceIntro: 'Übersetzen Sie beim Lesen, Schreiben und Videoschauen direkt auf der Seite.',
   tabs: [
     {
       label: 'Webseite',
@@ -69,6 +69,18 @@ export default {
       key: 'Leertaste × 3',
       hint: 'Entwurf übersetzen',
       alt: 'Ins Englische übersetzter Entwurf im Textfeld mit der Schaltfläche „Original wiederherstellen“.',
+    },
+    {
+      label: 'Untertitel',
+      title: 'YouTube mit zweisprachigen Untertiteln',
+      text: 'Klicken Sie im Player auf „CC“ von Interline, um die Untertitel für dieses Video in beiden Sprachen zu sehen. Sprache und Dienst ändern Sie in den Untertiteleinstellungen.',
+      key: 'CC',
+      switchLabel: 'Übersetzung anzeigen',
+      hint: 'Das Video braucht Untertitel. Interline transkribiert die Tonspur nicht.',
+      alt: 'Blick aus dem Arbeitszimmer auf einen Bergsee, über dem sich der Nebel lichtet.',
+      caption: 'Untertitelvorschau · KI-generierte Szene',
+      source: 'The mist is lifting off the lake.',
+      translation: 'Der Nebel über dem See lichtet sich.',
     },
   ],
   screenshotNote: 'Ansicht der Erweiterung · Beispieltext',

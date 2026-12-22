@@ -79,6 +79,46 @@ function checkCopy(value, template, key) {
   for (const [field, child] of Object.entries(template)) checkCopy(value[field], child, key + '.' + field);
 }
 
+test('all four examples link to localized panels with three screenshots and a native subtitle switch', async () => {
+  const scene = await readFile(new URL('./dist/art/subtitle-scene.webp', import.meta.url));
+  assert.equal(scene.toString('ascii', 8, 12), 'WEBP');
+  for (const { code, path, screenshots } of locales) {
+    const { default: copy } = await import(`./locales/${code}.mjs`);
+    const html = await read(path + 'index.html');
+    const base = path ? '../' : './';
+    const panels = html.split('<div class="experience-panel"').slice(1);
+    assert.equal(copy.tabs.length, 4);
+    assert.equal(html.match(/class="experience-tab"/g).length, copy.tabs.length);
+    assert.equal(panels.length, copy.tabs.length);
+    for (const [index, panel] of panels.entries()) {
+      assert(html.includes(`id="tab-${index}" href="#panel-${index}"`));
+      assert(panel.startsWith(` id="panel-${index}" role="group" aria-labelledby="tab-${index}"`));
+    }
+    assert.equal(screenshots.length, 3);
+    for (const [index, image] of screenshots.entries()) {
+      assert(panels[index].includes(`href="${base}assets/${image}"`));
+      assert(panels[index].includes(`<figcaption>${copy.screenshotNote}</figcaption>`));
+      const file = await stat(new URL('./dist/assets/' + image, import.meta.url));
+      assert(file.isFile() && file.size > 0, image);
+    }
+    const subtitles = copy.tabs.at(-1);
+    const example = panels.at(-1).split('</section>')[0];
+    assert(example.includes(`src="${base}art/subtitle-scene.webp"`));
+    assert(example.includes(`<figcaption>${subtitles.caption}</figcaption>`));
+    assert(example.includes(`<p lang="${code === 'en' ? 'fr' : 'en'}" dir="auto">${subtitles.source}</p>`));
+    assert(example.includes(`<p id="subtitle-translation" dir="auto">${subtitles.translation}</p>`));
+    assert.equal(subtitles.key, 'CC');
+    const label = example.match(/<label class="subtitle-switch">([\s\S]*?)<\/label>/)[1];
+    assert(label.includes(`<span>${subtitles.switchLabel}</span>`));
+    assert.match(label, /<input type="checkbox" role="switch" aria-controls="subtitle-translation"[^>]* checked>/);
+    assert.equal(example.match(/<input\b/g).length, 1);
+    const hint = example.match(/<p class="subtitle-hint">([\s\S]*?)<\/p>/)[1];
+    assert.equal(hint.replace(/<\/?bdi\b[^>]*>/g, ''), subtitles.hint);
+    if (code === 'ar') assert(example.includes('<bdi dir="ltr">CC</bdi>'));
+    assert.doesNotMatch(example, /<kbd|<button|<video|<iframe|role="button"|cc-cue|subtitle-tools/);
+  }
+});
+
 test('all static pages have complete copy, localized links and reciprocal alternates', async () => {
   const map = await read('sitemap.xml');
   const home = (await read('index.html')).match(/<link rel="canonical" href="([^"]+)"/)[1];
@@ -94,15 +134,8 @@ test('all static pages have complete copy, localized links and reciprocal altern
     assert.equal(html.match(/aria-current="page"/g).length, 1);
     assert(html.includes(`<link rel="alternate" hreflang="x-default" href="${home}">`));
     assert(map.includes(`<loc>${home}${path}</loc>`));
-    assert.equal(html.match(/class="experience-panel"/g).length, 3);
     assert.equal(html.match(/<details>/g).length, 5);
     assert(!html.includes('undefined'));
-    assert.equal(locale.screenshots.length, 3);
-    for (const image of locale.screenshots) {
-      assert(html.includes(`href="${path ? '../' : './'}assets/${image}"`));
-      const file = await stat(new URL('./dist/assets/' + image, import.meta.url));
-      assert(file.isFile() && file.size > 0, image);
-    }
     for (const other of locales) {
       assert(html.includes(`<link rel="alternate" hreflang="${other.lang}" href="${home}${other.path}">`));
       assert(html.includes(`href="${path ? '../' : './'}${other.path}?lang=${other.code}"`));

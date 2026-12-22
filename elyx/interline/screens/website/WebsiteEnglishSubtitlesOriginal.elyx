@@ -1,0 +1,79 @@
+import "screens/website/WebsiteEnglishSubtitles.elyx" as libWebsiteEnglishSubtitles
+import "blocks/site-print.elyx" as print
+import "tokens/website.elyx" as site
+import "blocks/site-english.elyx" as libSiteEnglish
+import "blocks/site-subtitle-examples.elyx" as examples
+import "blocks/site-subtitles.elyx" as subtitleDemo
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
+import "screens/website/WebsiteEnglishSelection.elyx" as libWebsiteEnglishSelection
+import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
+
+export WebsiteEnglishSubtitlesOriginal = frame {
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: site.brand.page,
+  overflow: .clip,
+  children: [morning, header, main, footer],
+
+  morning = frame : print.morning {
+    top: 0px,
+    ignore-stack: .true
+  }
+
+  header = frame : libSiteEnglish.header {}
+
+  main = frame {
+    width: 1440px,
+    layout: {stack: {direction: .column, align-items: .center}},
+    children: [hero, benefits, experience, engines, trust, faq, install],
+
+    hero = frame : libSiteEnglish.hero {}
+
+    benefits = frame : libSiteEnglish.benefits {
+      fill[0].opacity: 0
+    }
+
+    experience = frame : examples.desktopEnglish {
+      panels {
+        figure {
+          screenshot {
+            @with-variant(subtitleDemo.desktopOriginal)
+            video {
+              toggle {
+                connections[0].target: libWebsiteEnglishSubtitles.WebsiteEnglishSubtitles
+              }
+            }
+          }
+        }
+      }
+
+      navigation {
+        experienceTabs {
+          writing {
+            connections[0].target: libWebsiteEnglishWriting.WebsiteEnglishWriting
+          }
+
+          selection {
+            connections[0].target: libWebsiteEnglishSelection.WebsiteEnglishSelection
+          }
+
+          reading {
+            connections[0].target: libWebsiteEnglish.WebsiteEnglish
+          }
+        }
+      }
+    }
+
+    engines = frame : libSiteEnglish.engines {}
+
+    trust = frame : libSiteEnglish.trust {}
+
+    faq = frame : libSiteEnglish.faq {}
+
+    install = frame : libSiteEnglish.install {}
+  }
+
+  footer = frame : libSiteEnglish.footer {}
+}

@@ -5,6 +5,7 @@ import "blocks/site-sections.elyx" as libSiteSections
 import "resources/assets/zh_CN/screenshot-1-bilingual.png" as artScreenshot1Bilingual
 import "screens/website/WebsiteSelection.elyx" as libWebsiteSelection
 import "screens/website/WebsiteWriting.elyx" as libWebsiteWriting
+import "screens/website/WebsiteSubtitles.elyx" as libWebsiteSubtitles
 
 export Website = frame {
   left: 0px,
@@ -41,6 +42,10 @@ export Website = frame {
 
       navigation = frame : libSiteSections.experienceNav {
         experienceTabs {
+          subtitles {
+            connections[0].target: libWebsiteSubtitles.WebsiteSubtitles
+          }
+
           writing {
             connections[0].target: libWebsiteWriting.WebsiteWriting
           }

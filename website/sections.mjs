@@ -83,18 +83,40 @@ function screenshot(tab, index, { store, screenshots, base, escape }) {
   </div>`;
 }
 
-function example(tab, index, caption, ui) {
+function subtitleScene(tab, { base, locale, captions, escape }) {
+  const sourceLang = locale === 'en' ? 'fr' : 'en';
+  return `<div class="screenshot subtitle-scene">
+    <img src="${base}art/subtitle-scene.webp" width="1672" height="941" loading="lazy" alt="${escape(tab.alt)}">
+    <label class="subtitle-switch">
+      ${captions}<span>${escape(tab.switchLabel)}</span>
+      <input type="checkbox" role="switch" aria-controls="subtitle-translation" autocomplete="off" checked>
+    </label>
+    <div class="subtitle-lines">
+      <p lang="${sourceLang}" dir="auto">${escape(tab.source)}</p>
+      <p id="subtitle-translation" dir="auto">${escape(tab.translation)}</p>
+    </div>
+  </div>`;
+}
+
+function exampleHint(tab, index, ui) {
   const { escape } = ui;
+  if (tab.source) return `<p class="subtitle-hint">${ui.text(tab.hint)}</p>`;
   const cue =
     index === 1
       ? `<span class="selection-cue">${escape(tab.key)}</span><span aria-hidden="true">${ui.dir === 'rtl' ? '←' : '→'}</span>`
       : `<kbd dir="auto">${escape(tab.key)}</kbd>`;
+  return `<div class="shortcut">${cue}<span>${escape(tab.hint)}</span></div>`;
+}
+
+function example(tab, index, screenshotNote, ui) {
+  const { escape } = ui;
+  const visual = tab.source ? subtitleScene(tab, ui) : screenshot(tab, index, ui);
   return `<div class="experience-panel" id="panel-${index}" role="group" aria-labelledby="tab-${index}">
-    <figure>${screenshot(tab, index, ui)}<figcaption>${escape(caption)}</figcaption></figure>
+    <figure>${visual}<figcaption>${escape(tab.caption ?? screenshotNote)}</figcaption></figure>
     <div class="panel-copy">
       <h3>${escape(tab.title)}</h3>
       <p>${ui.text(tab.text)}</p>
-      <div class="shortcut">${cue}<span>${escape(tab.hint)}</span></div>
+      ${exampleHint(tab, index, ui)}
     </div>
   </div>`;
 }
