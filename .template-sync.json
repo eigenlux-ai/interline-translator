@@ -1,13 +1,14 @@
 {
-  "repository": "https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template",
+  "repository": "https://github.com/AIE-Templates/aie-wxt-mantine-surface-template",
   "ref": "main",
-  "commit": "f80a14879378189836e115b5e98e875ac906e2dd",
+  "commit": "531a07b05f4af5d9a9201ce45563f2c58fec1303",
   "strategy": "Port shared infrastructure; preserve application-specific behavior.",
   "adaptations": [
     "Interline theme, lazy color generation, locale-owned direction, and per-component shadow CSS are retained.",
     "The existing host-scheme detector implements ColorSchemeSource; template demo UI and its optional detector are not copied.",
     "Satellite styles remain lazy and are released when the last satellite is destroyed.",
     "Application permissions, services, entrypoints, tests, and bundle boundaries are retained.",
+    "global.css keeps the literal prefix with check-prefix-sync, and VisualManager keeps its own preference store.",
     "noUncheckedIndexedAccess keeps the previous application policy; other WXT strict defaults remain enabled."
   ]
 }

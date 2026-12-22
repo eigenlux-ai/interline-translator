@@ -6,6 +6,7 @@
 import { Profiler } from 'react';
 import { generateColorsMap } from '@mantine/colors-generator';
 import { Notification, useDirection, useMantineTheme, type MantineTheme } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createColorSchemeSource } from '@/surface/color-scheme';
@@ -386,6 +387,61 @@ it('configures shadow isolation defaults on ModalRoot, DrawerRoot, Affix, and Fl
   expect(theme.components.DrawerRoot?.defaultProps).toMatchObject({ zIndex: Z_INDEX.modal, lockScroll: false });
   expect(theme.components.Affix?.defaultProps).toMatchObject({ zIndex: Z_INDEX.modal });
   expect(theme.components.FloatingWindow?.defaultProps).toMatchObject({ zIndex: Z_INDEX.popover });
+});
+
+it('opens modals.* above the shadow panel', async () => {
+  const env = makeShadowEnv();
+  render(
+    <SurfaceProvider env={env}>
+      <MantineRegistry colorScheme="light" primaryColor="cinnabar">
+        {null}
+      </MantineRegistry>
+    </SurfaceProvider>,
+    { container: env.rootElement }
+  );
+  act(() => void modals.open({ title: 'Example', children: 'content' }));
+  const root = await waitFor(() => {
+    const element = env.rootElement.querySelector<HTMLElement>('.mantine-Modal-root');
+    expect(element).not.toBeNull();
+    return element!;
+  });
+  expect(root.style.getPropertyValue('--mb-z-index')).toBe(String(Z_INDEX.modal));
+  act(() => modals.closeAll());
+});
+
+it('contains a satellite render error and recovers when its content is updated', () => {
+  const caught = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const env = makeShadowEnv();
+  const anchor = document.createElement('p');
+  document.body.append(anchor);
+  const Broken = (): never => {
+    throw new Error('broken satellite');
+  };
+  const view = render(
+    <SurfaceProvider env={env}>
+      <MantineRegistry colorScheme="light" primaryColor="cinnabar">
+        <SatelliteOutlet />
+        <span>panel</span>
+      </MantineRegistry>
+    </SurfaceProvider>,
+    { container: env.rootElement }
+  );
+  let broken!: ReturnType<typeof createSatellite>;
+  act(() => {
+    broken = createSatellite(anchor, <Broken />);
+  });
+  onTestFinished(() => act(() => broken.destroy()));
+  const text = () => broken.hostElement.shadowRoot!.querySelector(`.${SURFACE_ROOT_CLASS}`)!.textContent;
+  expect(view.getByText('panel')).toBeTruthy();
+  expect(text()).toBe('');
+  act(() => broken.update('recovered'));
+  expect(text()).toBe('recovered');
+
+  // Replacing working content with content that throws must not trigger a retry.
+  caught.mockClear();
+  act(() => broken.update(<Broken />));
+  expect(text()).toBe('');
+  expect(caught).toHaveBeenCalledTimes(1);
 });
 
 it('resolves auto on the first commit and switches both roots before paint', async () => {
