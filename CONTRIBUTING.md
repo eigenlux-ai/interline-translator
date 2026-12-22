@@ -18,7 +18,7 @@ Do not include API keys, authorization headers, private page content or exported
 
 ## Set up a development checkout
 
-Use Node.js 22.12+ and pnpm 10.7.1, matching `package.json` and the Node 22 CI environment.
+The project requires Node.js 22.12+ and pnpm 10.7.1 as specified in `package.json`. CI and GitHub Pages use Node.js 24.
 
 ```sh
 git clone https://github.com/eigenlux-ai/interline-translator.git
