@@ -2,7 +2,7 @@
 
 Thanks for helping make reading across languages easier. **PRs welcome** — code is only one way to contribute. Bug reports, feature ideas, translations, documentation and small reproducible examples are useful too.
 
-[Project](https://github.com/eigenlux-ai/interline-translator) · [Issues](https://github.com/eigenlux-ai/interline-translator/issues) · [Pull requests](https://github.com/eigenlux-ai/interline-translator/pulls) · [中文介绍](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
+[Project](https://github.com/eigenlux-ai/interline-translator) · [Issues](https://github.com/eigenlux-ai/interline-translator/issues) · [Pull requests](https://github.com/eigenlux-ai/interline-translator/pulls) · [README and translations](./README.md)
 
 Questions, bug reports and feature requests are welcome in Chinese, English, Japanese or Korean. Coding experience is not required; clear use cases and reproduction steps are equally helpful.
 
@@ -115,7 +115,9 @@ pnpm i18n
 
 Include the generated `src/paraglide/` changes. Avoid hardcoded UI copy in components. Use existing terms consistently across locales; the display language can differ from the translation target language.
 
-Keep the English, Chinese, Japanese and Korean READMEs aligned when changing feature descriptions. Explain capabilities and their limits; avoid guarantees such as “every website,” “perfect translation,” or “all data stays on device” when translation uses a remote provider.
+When a feature changes, update the root READMEs for all [interface languages](./project.inlang/settings.json). English uses `README.md`, Simplified Chinese uses `README.zh-CN.md`, and the others use `README.<locale>.md`. Use the labels from `messages/<locale>.json` and describe any limits, including when a provider receives text.
+
+Keep the language links in sync and use [the website's locale map](./website/content.mjs) to pick the matching screenshots and demo URLs. The website links to [Choose your translation engine](./README.md#choose-your-translation-engine), so preserve that English heading or update the link in `website/sections.mjs` too.
 
 For store materials, see [the asset guide](./assets/store/README.md). `assets/store/chrome/` is the shared baseline; Firefox, Edge and Safari directories contain only browser-specific overrides and review notes. Use the real built extension for screenshots. Keep summary text synchronized with the corresponding manifest locale, and update captures when the visible interface changes.
 

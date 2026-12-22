@@ -1,42 +1,74 @@
-<p align="right">
-  <a href="./README.md">English</a> · <a href="./README.zh-CN.md">简体中文</a> · <strong>日本語</strong> · <a href="./README.ko.md">한국어</a>
+<p align="center" dir="ltr">
+  <a href="./README.zh-CN.md">简体中文</a> ·
+  <a href="./README.zh-TW.md">繁體中文</a> ·
+  <a href="./README.md">English</a> ·
+  <strong>日本語</strong> ·
+  <a href="./README.ko.md">한국어</a> ·
+  <a href="./README.fr.md">Français</a> ·
+  <a href="./README.de.md">Deutsch</a> ·
+  <a href="./README.es.md">Español</a> ·
+  <a href="./README.ru.md">Русский</a> ·
+  <a href="./README.pt.md">Português</a> ·
+  <a href="./README.it.md">Italiano</a> ·
+  <a href="./README.ar.md">العربية</a>
 </p>
 
-# Interline · 行间 — Chrome と Firefox 向けオープンソース対訳・翻訳拡張機能
+# Interline · 行间
 
-**原文のそばで、世界を読む。**
+Interline は Chrome と Firefox 向けのオープンソース拡張機能で、段落ごとに原文の下へ訳文を表示します。語句を調べたり、返信を送る前に下書きを翻訳したり、YouTube を 2 言語の字幕で見たりすることもできます。
 
-Interline は、コードをすべて公開している Chrome と Firefox 向けの対訳・翻訳拡張機能です。記事を段落ごとに対訳で読み、気になる文を選択して意味を確かめ、返信の下書きを入力欄でそのまま翻訳できます。
+**[Chrome に追加](https://chromewebstore.google.com/detail/mcefogikngeheopmdmaapfgpnnlgcoid?hl=ja)** · **[Firefox に追加](https://addons.mozilla.org/ja/firefox/addon/interline-%E8%A1%8C%E9%97%B4/)** · [公式サイト](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja) · [ソースコード](https://github.com/eigenlux-ai/interline-translator)
 
-**[公式サイト](https://eigenlux-ai.github.io/interline-translator/) · [ソースコード](https://github.com/eigenlux-ai/interline-translator) · [機能をリクエスト](https://github.com/eigenlux-ai/interline-translator/issues/new?template=feature_request.yml) · [不具合を報告](https://github.com/eigenlux-ai/interline-translator/issues/new?template=bug_report.yml) · [開発に参加](./CONTRIBUTING.md)**
-
-**[Chrome ウェブストアからインストール](https://chromewebstore.google.com/detail/mcefogikngeheopmdmaapfgpnnlgcoid)** · **[Firefox Add-ons からインストール](https://addons.mozilla.org/ja/firefox/addon/interline-%E8%A1%8C%E9%97%B4/)**
-
-[MIT ライセンス](./LICENSE) · Chrome 116+ · デスクトップ版 Firefox 140+ · キー不要の翻訳エンジン内蔵 · 自分の AI キーにも対応
-
-![英語の記事と日本語の訳文を段落ごとに表示する Interline の実際の画面](./assets/store/chrome/ja/screenshot-1-bilingual.png)
-
-## 読む、理解する、伝える
-
-| やりたいこと | Interline でできること |
-| --- | --- |
-| 外国語のページを読む | フローティングコントロール、右クリックメニュー、**Alt+T** から翻訳。原文と訳文を同じページで確認できます。 |
-| 一文の意味を知る | テキストを選択して翻訳アイコンをクリック。訳文の確認、コピー、読み上げができます。対応 AI エンジンでは語句の解説も利用できます。 |
-| 別の言語で返信する | 下書きを入力し、**スペースを3回**押すとその場で翻訳。書き込み先の言語は読む言語と別に設定できます。 |
-| 読みやすく整える | 対訳・訳文のみ・原文のみを切り替え、10種類の表示スタイルやライト・ダーク表示を選べます。 |
-| 語調や用語をそろえる | AI エンジンで翻訳スタイル、プロンプト、用語集を設定し、サイトごとに適用できます。 |
-
-実際の[選択翻訳カード](./assets/store/chrome/ja/screenshot-2-selection.png)、[読書の表示設定](./assets/store/chrome/ja/screenshot-3-settings.png)、[入力欄の翻訳](./assets/store/chrome/ja/screenshot-4-input-translation.png)、[動画字幕](./assets/store/chrome/ja/screenshot-5-subtitles.png)もご覧ください。最初の4枚は実際の拡張機能です。字幕画像は独自の AI 生成背景と製品の例文を組み合わせた表示イメージで、その旨を明記しています。
+Chrome 116+ · Firefox 140+ (デスクトップ) · [MIT ライセンス](./LICENSE)
 
 ## 使い始める
 
-**[Chrome ウェブストアからインストール](https://chromewebstore.google.com/detail/mcefogikngeheopmdmaapfgpnnlgcoid)** · **[Firefox Add-ons からインストール](https://addons.mozilla.org/ja/firefox/addon/interline-%E8%A1%8C%E9%97%B4/)**
+ブラウザーのツールバーにある Interline アイコンから、読むときの言語と翻訳エンジンを選びます。記事を開き、**Alt+T** を押すか、フローティングボタンや右クリックメニューから翻訳を開始してください。内蔵の Google 翻訳エンジンは API キー不要でオンライン利用できます。
 
-お使いのブラウザーのストアからインストールしたら、記事を開き、フローティングコントロールか **Alt+T** で翻訳を開始できます。ツールバーの Interline アイコンから、読む言語と翻訳エンジンを設定してください。
+![原文と訳文が段落ごとに上下に並ぶ Interline の画面](./assets/store/chrome/ja/screenshot-1-bilingual.png)
 
-### ソースからビルド
+## 4 つの翻訳方法
 
-Git、Node.js 22.12+、pnpm 10.7.1（`package.json` の指定バージョン）を用意してください。
+| デモを試す | 拡張機能での操作 |
+| --- | --- |
+| [ウェブページ](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-0) | ページを再翻訳せずに、対訳・訳文のみ・原文のみの表示を切り替えられます。10 種類の表示形式や書体を選べるほか、ダークモードにも切り替えられます。 |
+| [選択したテキスト](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-1) | 語句を選択して翻訳アイコンをクリックすると、訳文の確認、コピー、読み上げができます。一部の AI エンジンでは、文脈に沿った語句の解説も利用できます。 |
+| [入力欄](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-2) | オフになっている場合は、先に **設定 → 一般 → 入力欄の翻訳** をオンにしてください。下書きを入力して**スペースキーを 3 回**すばやく押すと、訳文に置き換わります。数秒以内なら元に戻せます。 |
+| [YouTube の字幕](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-3) | プレーヤー内の Interline の **CC** ボタンをクリックすると、今回の再生の字幕を翻訳します。隣の設定ボタンから、表示形式、言語、翻訳エンジンを変更できます。 |
+
+書くときの言語は読むときの言語と別に設定できます。ショートカットは連続 2〜5 回のスペースに変更でき、下書きの先頭に `/en` または `en:` を付けるとその下書きだけを英語に翻訳できます。
+
+`chrome://extensions` や `about:addons` などのブラウザー専用ページでは拡張機能が動作しません。一部のサイトやエディターでも翻訳が制限されます。
+
+**スクリーンショット** · [選択翻訳カード](./assets/store/chrome/ja/screenshot-2-selection.png) · [下書きの翻訳](./assets/store/chrome/ja/screenshot-4-input-translation.png) · [読書の表示設定](./assets/store/chrome/ja/screenshot-3-settings.png)
+
+## YouTube の字幕
+
+Interline は通常の動画、Shorts、埋め込みプレーヤー、DVR を含むライブ配信にある既存の字幕を利用します。お使いの言語の手動字幕がすでにある場合は、それを優先することもできます。音声の文字起こしは行いません。字幕の自動翻訳は既定でオフになっており、ページ翻訳とは独立して動作します。
+
+タイムコード付きの字幕動画で翻訳が再生に追いつかない場合は、**一時停止して準備** を選ぶと先の字幕を翻訳します。準備ができたら **再生を続ける** を選択してください。再生が自動で再開することはありません。ライブ字幕では、より速いエンジンをお試しください。
+
+外観やリクエスト上限の調整、診断情報の書き出しは **設定 → 動画字幕** で行えます。字幕の翻訳は **設定 → キャッシュ** から削除できます。
+
+[字幕の切り替えを試す](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-3) · デモでは、サンプル字幕と AI で生成した風景を組み合わせています。
+
+## 翻訳エンジンを選ぶ
+
+Google 翻訳をそのまま使えるほか、**OpenAI、Anthropic、Google Gemini、OpenRouter** や OpenAI・Anthropic API 互換のエンドポイントに接続できます。互換エンドポイントを設定すれば、Ollama などのローカルサービスも利用できます。提供元によっては利用料金や利用枠が設定されている場合があります。
+
+AI エンジンでは語調の設定やプロンプトの編集ができ、用語集を使って訳語を統一できます。サイトルールを使えば、一致するサイトを自動で翻訳したり対象外にしたりできます。画面表示は右から左に書くアラビア語を含む 12 言語に対応しており、読むときの言語とは別に変更できます。
+
+## データの取り扱い
+
+- Interline にアカウント登録、利用分析、テレメトリー、翻訳の中継サーバーはありません。ブラウザーから選択した提供元へ文章を直接送信します。内蔵エンジンの送信先は Google です。リクエストには下書きや字幕、認証に必要な情報が含まれる場合があります。
+- AI へのリクエストには、ページタイトル、前後の文章、一致する用語集の項目が含まれる場合があります。**ページの文脈を参照** を有効にすると、まだスクロールしていない部分を含むページ先頭の最大 8,000 文字も提供元へ送信されます。
+- 設定、API キー、翻訳キャッシュはローカルに保存されます。バックアップには API キー、カスタムヘッダー、エンドポイントのクエリ文字列は既定で含まれません。別途確認して書き出す場合のみ、これらが平文で含まれます。バックアップは非公開で保管してください。
+
+[プライバシーポリシー](./PRIVACY.md)
+
+## ソースからビルド
+
+Git、Node.js 22.12+、pnpm 10.7.1 が必要です。
 
 ```sh
 git clone https://github.com/eigenlux-ai/interline-translator.git
@@ -44,67 +76,27 @@ cd interline-translator
 pnpm install --frozen-lockfile
 ```
 
-- **Chrome** — `pnpm build` を実行します。`chrome://extensions` で**デベロッパーモード**を有効にし、**パッケージ化されていない拡張機能を読み込む**を選んで `.output/chrome-mv3/` を指定します。
-- **Firefox** — `pnpm build:firefox` を実行します。`about:debugging#/runtime/this-firefox` を開き、一時的なアドオンとして `.output/firefox-mv3/manifest.json` を読み込みます。
-
-内蔵の Google Translate エンジンに API キーは不要です。ただしオンラインサービスのため、利用可否はネットワークと提供元の状況に左右されます。
-
-`chrome://extensions` や `about:addons` などブラウザが制限するページでは翻訳を挿入できません。サイトの構成やエディターによって動作は異なり、すべてのページとの互換性を保証するものではありません。掲載画像は Chromium 環境で撮影しています。
-
-## YouTube の字幕
-
-Interline のプレーヤー内の **CC** をクリックすると、現在の再生で字幕翻訳を開始します。隣の設定ボタンで表示、翻訳先の言語、エンジンを変更できます。**設定 → 動画字幕**では外観、リクエスト上限、診断の書き出しも行えます。字幕翻訳キャッシュは**設定 → キャッシュ**で削除できます。自動開始は初期状態でオフで、ページ翻訳とは独立しています。
-
-YouTube が字幕を提供する通常の動画、Shorts、埋め込みプレーヤー、ライブ配信と DVR に対応します。翻訳先の言語の手動字幕を優先することもできます。それ以外は字幕テキストを選択した翻訳サービスへ送信します。音声の文字起こしは行いません。字幕の提供やライブ更新は YouTube に依存します。Safari のシステム全画面出力は、実験的な Safari ビルドでのみ利用できます。
-
-字幕翻訳が再生に継続して追いつかない場合、字幕タイムラインのある動画では**一時停止して準備**を提案します。一時停止中も次の字幕を翻訳し、進捗を表示します。**再生を続ける**はいつでも選べますが、自動では再開しません。ライブ配信では、より速い翻訳エンジンを提案します。事前の準備で余裕を確保できますが、遅いエンジンが継続して再生に追いつくことを保証するものではありません。
-
-## 翻訳エンジンを選ぶ
-
-内蔵の無料エンジンから始められます。自分の API キーで **OpenAI、Anthropic、Google Gemini、OpenRouter** や OpenAI / Anthropic 互換サービスにも接続できます。適切に設定すれば、Ollama などのローカルサービスも利用できます。
-
-Interline のコードは MIT ライセンスで無料公開しています。外部 AI サービスには API 利用料金や独自の利用枠・提供条件がある場合があります。AI エンジンではプロンプトスタイル、用語集の指示、文脈に応じた解説を利用でき、翻訳品質はモデル・文章・設定によって変わります。
-
-入力欄の下書きに `/en` または `en:` を付けると、その回だけ英語に翻訳できます。翻訳後に一時表示される操作ボタンで原文に戻せます。通常の入力欄、テキストエリア、編集可能な領域と複数のリッチテキスト・コードエディターに対応していますが、動作はサイト側の実装によって異なります。
-
-## 自分に合った読み方に
-
-- **表示：** 3つの表示モード、10種類の訳文スタイル、訳文フォントを選べます。翻訳済みページの表示切り替えで再翻訳は行いません。
-- **サイトルール：** 自動翻訳するサイトや翻訳しないサイトを指定できます。ワイルドカードにも対応しています。
-- **表示言語：** アラビア語の RTL 表示を含む12言語に対応。既定では読む言語に合わせますが、個別にも設定できます。
-- **フローティング操作パネル：** ドラッグ後に左右の端へ吸着します。パネルはアニメーションで開閉し、画面内に収まるよう位置を調整します。高さが足りない場合は内部をスクロールでき、動きを減らす設定にも対応します。
-- **この拡張機能について：** 設定でバージョン、プロジェクトへのリンク、データとモデルの提供元、オープンソースライセンスを確認できます。
-- **バックアップ：** 設定の書き出し・読み込みに対応。API キーとすべてのカスタムヘッダーは初期設定では含まれず、含める場合は別途選択と確認が必要です。機密設定を含む場合があるため、バックアップは非公開で保管してください。
-
-## データの取り扱い
-
-Interline のアカウント登録は不要です。行動分析やテレメトリーはなく、翻訳中継サーバーも運営していません。翻訳リクエストはブラウザから選択した提供元へ直接送信します。内蔵エンジンの場合、送信先は Google です。
-
-送信内容は翻訳対象の文章と、AI 機能に必要なページタイトル、周辺の文章、該当する用語集の項目などです。**ページ全体のコンテキスト**を有効にすると、まだスクロールしていない部分を含むページ先頭の最大 8,000 文字も送信します。サイトの自動翻訳ルールにより、ページごとのクリックなしに翻訳を開始する場合があります。
-
-設定と API キーはブラウザに保存し、必要な認証情報を選択したサービスへ送信します。訳文はローカルにキャッシュします。提供元にはそれぞれのデータポリシーがあります。権限、キャッシュの保存期間、バックアップについては[プライバシー説明（英語・中国語）](./PRIVACY.md)をご覧ください。
-
-## すべてのコードを公開。改善への参加を歓迎します。
-
-全ソースコードを [MIT ライセンス](./LICENSE)で公開しています。実装の確認、自分でのビルド、改変、改善の提案が可能です。
-
-- **欲しい機能がある場合：** [Issue を作成](https://github.com/eigenlux-ai/interline-translator/issues/new?template=feature_request.yml)し、利用場面や解決したい問題を教えてください。
-- **不具合を見つけた場合：** 再現手順とブラウザのバージョンを添えて[報告](https://github.com/eigenlux-ai/interline-translator/issues/new?template=bug_report.yml)してください。
-- **開発に参加したい場合：** コード、修正、翻訳、文書、再現用の例を歓迎します。**PRs welcome!** [貢献ガイド（英語）](./CONTRIBUTING.md)と [Pull Requests](https://github.com/eigenlux-ai/interline-translator/pulls)をご覧ください。
-
-公開の報告に API キー、非公開ページの内容、設定バックアップを添付しないでください。
+- **Chrome** — `pnpm build` を実行し、`chrome://extensions` を開いてデベロッパーモードをオンにし、パッケージ化されていない拡張機能として `.output/chrome-mv3/` を読み込んでください。
+- **Firefox** — `pnpm build:firefox` を実行し、`about:debugging#/runtime/this-firefox` を開いて一時的なアドオンとして `.output/firefox-mv3/manifest.json` を読み込んでください。
 
 ## 開発
 
+Interline は [aie-wxt-mantine-surface-template](https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template) を基盤に、WXT、React、Mantine、TypeScript で構築されています。
+
+| WXT | Chrome | Firefox |
+| --- | --- | --- |
+| 開発 (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| ソースからビルド | `pnpm build` | `pnpm build:firefox` |
+| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+
 ```sh
-pnpm dev          # Chrome 開発環境と HMR
-pnpm compile      # TypeScript チェック
-pnpm lint         # ESLint
-pnpm test         # テスト
-pnpm build        # Chrome 本番ビルド
-pnpm zip          # 拡張機能のパッケージ化
+pnpm compile
+pnpm lint
+pnpm test
 ```
 
-構成、テストページ、多言語対応、ビルド検査は[貢献ガイド（英語）](./CONTRIBUTING.md)へ。ストア紹介文、実際のスクリーンショット、再生成手順は[ストア素材ガイド（英語）](./assets/store/README.md)にまとめています。
+[開発への参加](./CONTRIBUTING.md) · [ウェブサイトガイド](./website/README.md) · [ストア素材](./assets/store/README.md)
 
-WXT、React、Mantine、TypeScript を使用し、[aie-wxt-mantine-surface-template](https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template) を基盤としています。
+[不具合を報告](https://github.com/eigenlux-ai/interline-translator/issues/new?template=bug_report.yml) · [機能をリクエスト](https://github.com/eigenlux-ai/interline-translator/issues/new?template=feature_request.yml) · [Pull requests](https://github.com/eigenlux-ai/interline-translator/pulls)
+
+ブラウザーのバージョンと問題の再現手順を添えてください。公開の Issue には API キー、非公開ページの内容、バックアップを載せないでください。
