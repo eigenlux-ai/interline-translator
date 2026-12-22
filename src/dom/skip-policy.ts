@@ -114,12 +114,22 @@ function matchesPolicy(lang: string, text: string, policy: SkipPolicy): boolean 
  * isn't decisive (Latin could be any of dozens of languages). Conservative on
  * mixed text — only calls it Chinese when Han dominates, so a mostly-English line
  * with one Chinese word stays unknown (→ gets translated).
+ *
+ * Kana and hangul must dominate too, but against foreign WORDS, not letters:
+ * a character carries about as much as a word, and Japanese or Korean prose is
+ * full of long Latin product names.
  */
 function scriptLang(text: string): 'ja' | 'ko' | 'zh' | null {
-  if (/[぀-ヿ]/u.test(text)) return 'ja'; // hiragana + katakana
-  if (/[가-힯ᄀ-ᇿ]/u.test(text)) return 'ko'; // hangul syllables + jamo
-  const han = (text.match(/[一-鿿㐀-䶿]/gu) ?? []).length;
-  const latin = (text.match(/[a-z]/giu) ?? []).length;
+  const count = (chars: RegExp) => (text.match(chars) ?? []).length;
+  const kana = count(/[぀-ヿ]/gu); // hiragana + katakana
+  const hangul = count(/[가-힯ᄀ-ᇿ]/gu); // syllables + jamo
+  const han = count(/[一-鿿㐀-䶿]/gu);
+  if (kana || hangul) {
+    const words = count(/(?:(?![぀-ヿ가-힯ᄀ-ᇿ一-鿿㐀-䶿])\p{L})+/gu);
+    if (kana + hangul + han < words) return null;
+    return kana >= hangul ? 'ja' : 'ko';
+  }
+  const latin = count(/[a-z]/giu);
   return han > 0 && han >= latin ? 'zh' : null;
 }
 

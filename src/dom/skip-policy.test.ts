@@ -25,6 +25,25 @@ describe('scriptSaysSkip (layer 1, sync)', () => {
     expect(scriptSaysSkip('이것은 한국어 문장입니다', skipPolicy('ko', []))).toBe(true);
   });
 
+  it.each([
+    ['ja', 'The Hiragana character の is one of the most common in the language'],
+    ['ja', 'Order the ラーメン at the counter before you sit down'],
+    ['ko', 'The Hangul syllable 한 appears on the cover of this book'],
+    ['zh-CN', 'The Hiragana character の is one of the most common in the language'],
+  ])('target %s does not skip mostly-English text: "%s"', (target, text) => {
+    expect(scriptSaysSkip(text, skipPolicy(target, []))).toBe(false);
+  });
+
+  it.each([
+    ['ja', 'Visual Studio CodeでTypeScriptを使う'],
+    ['ja', 'GitHub Actions で CI を回す'],
+    ['ja', '東京都知事選挙の結果'],
+    ['ko', 'React Native로 만든 앱'],
+    ['ko', '한국어 문장 속의 の 한 글자'],
+  ])('target %s still skips text that mixes in Latin names: "%s"', (target, text) => {
+    expect(scriptSaysSkip(text, skipPolicy(target, []))).toBe(true);
+  });
+
   it('skipLanguages: target en + skip [zh] → Chinese text is skipped via script', () => {
     const p = skipPolicy('en', ['zh']);
     expect(scriptSaysSkip('这是中文内容应当被跳过', p)).toBe(true);
