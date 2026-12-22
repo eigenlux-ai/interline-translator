@@ -30,10 +30,28 @@ export function getDeepActiveElement(root: Document | ShadowRoot = document): El
 /** Elements that take typing for themselves, whatever editor surrounds them. */
 const FIELD_SELECTOR = 'input, textarea, select, iframe, [contenteditable]:not([contenteditable="false"])';
 
+/**
+ * Has a readable parent page moved focus off this frame? The frame's own
+ * activeElement never changes then. Parents keep pointing at the frame when
+ * the user merely switches windows or tabs, unlike `document.hasFocus()`.
+ */
+function parentTookFocus(): boolean {
+  try {
+    for (let win: Window = window; win.parent !== win; win = win.parent) {
+      const frame = win.frameElement;
+      if (!frame) return false; // cross-origin parent
+      if ((frame.getRootNode() as Document | ShadowRoot).activeElement !== frame) return true;
+    }
+  } catch {
+    // Unreadable parent: only this frame's own focus is known.
+  }
+  return false;
+}
+
 /** Is `el` still being edited? Focus in another field nested inside it has moved away. */
 export function hasFocus(el: Element): boolean {
   const active = getDeepActiveElement();
-  if (!active || !el.contains(active)) return false;
+  if (!active || !el.contains(active) || parentTookFocus()) return false;
   const field = active === el ? el : active.closest(FIELD_SELECTOR);
   return !field || field === el || !el.contains(field);
 }
