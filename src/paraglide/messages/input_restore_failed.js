@@ -18,19 +18,19 @@ const en_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) 
 };
 
 const ja_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`原文に戻せませんでした。入力内容をご確認ください`)
+	return /** @type {LocalizedString} */ (`原文に戻せませんでした。入力内容をご確認ください。`)
 };
 
 const ko_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`원문을 복원하지 못했습니다. 입력한 내용을 확인해 주세요`)
+	return /** @type {LocalizedString} */ (`원문을 복원하지 못했습니다. 입력한 내용을 확인해 주세요.`)
 };
 
 const fr_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Impossible de rétablir l'original — vérifiez votre texte`)
+	return /** @type {LocalizedString} */ (`Impossible de rétablir l’original. Vérifiez votre texte.`)
 };
 
 const de_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Original konnte nicht wiederhergestellt werden — bitte prüfen Sie Ihren Text`)
+	return /** @type {LocalizedString} */ (`Original konnte nicht wiederhergestellt werden. Bitte prüfen Sie Ihren Text.`)
 };
 
 const es_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
@@ -42,15 +42,15 @@ const ru_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) 
 };
 
 const pt_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Não foi possível restaurar o original — verifique o seu texto`)
+	return /** @type {LocalizedString} */ (`Não foi possível restaurar o original. Verifique seu texto.`)
 };
 
 const it_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Impossibile ripristinare l'originale — controlla il testo`)
+	return /** @type {LocalizedString} */ (`Impossibile ripristinare l’originale. Controlla il testo.`)
 };
 
 const ar_input_restore_failed = /** @type {(inputs: Input_Restore_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`تعذّرت استعادة الأصل — يُرجى مراجعة نصّك`)
+	return /** @type {LocalizedString} */ (`تعذّرت استعادة النص الأصلي. يُرجى مراجعة نصّك.`)
 };
 
 /**

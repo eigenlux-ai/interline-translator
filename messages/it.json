@@ -210,7 +210,7 @@
   "styles_preview_label": "Anteprima del prompt di sistema",
   "styles_save": "Salva",
   "styles_cancel": "Annulla",
-  "expert_toggle": "Modelli avanzati",
+  "expert_toggle": "Template avanzati",
   "expert_desc": "Personalizza i template completi del prompt, ad esempio aggiungendo esempi di traduzione. I template personalizzati sostituiscono le istruzioni di stile nella modalità di traduzione corrispondente.",
   "expert_single_system_label": "Traduzione singola · template di sistema",
   "expert_single_user_label": "Traduzione singola · template utente (deve contenere {text})",
@@ -412,5 +412,5 @@
   "backup_http_warning": "Questi server usano connessioni non cifrate. Le chiavi API inviate durante la convalida potrebbero essere intercettate.",
   "backup_drafts_open_providers": "Vai ai motori",
   "backup_drafts_check_interrupted": "Il controllo non è stato completato. I motori devono ancora essere verificati; riprova.",
-  "input_restore_failed": "Impossibile ripristinare l'originale — controlla il testo"
+  "input_restore_failed": "Impossibile ripristinare l’originale. Controlla il testo."
 }

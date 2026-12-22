@@ -210,7 +210,7 @@
   "styles_preview_label": "Prévia do prompt do sistema",
   "styles_save": "Salvar",
   "styles_cancel": "Cancelar",
-  "expert_toggle": "Modelos avançados",
+  "expert_toggle": "Templates avançados",
   "expert_desc": "Personalize os templates completos do prompt, por exemplo, com exemplos de tradução. Os templates personalizados substituem as instruções de estilo do modo de tradução correspondente.",
   "expert_single_system_label": "Tradução individual · template do sistema",
   "expert_single_user_label": "Tradução individual · template do usuário (deve conter {text})",
@@ -412,5 +412,5 @@
   "backup_http_warning": "Estes servidores usam conexões sem criptografia. As chaves de API enviadas durante a validação podem ser interceptadas.",
   "backup_drafts_open_providers": "Ir para Mecanismos",
   "backup_drafts_check_interrupted": "A verificação não foi concluída. Os mecanismos ainda precisam de validação; tente novamente.",
-  "input_restore_failed": "Não foi possível restaurar o original — verifique o seu texto"
+  "input_restore_failed": "Não foi possível restaurar o original. Verifique seu texto."
 }

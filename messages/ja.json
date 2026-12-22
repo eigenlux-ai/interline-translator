@@ -412,5 +412,5 @@
   "backup_http_warning": "以下のサーバーとの通信は暗号化されません。検証時に送信される API キーが第三者に読み取られるおそれがあります。",
   "backup_drafts_open_providers": "エンジン設定へ",
   "backup_drafts_check_interrupted": "チェックが完了しませんでした。エンジンは未検証のままです。もう一度お試しください。",
-  "input_restore_failed": "原文に戻せませんでした。入力内容をご確認ください"
+  "input_restore_failed": "原文に戻せませんでした。入力内容をご確認ください。"
 }

@@ -412,5 +412,5 @@
   "backup_http_warning": "Ces serveurs utilisent des connexions non chiffrées. Les clés d’API envoyées lors de la validation peuvent être interceptées.",
   "backup_drafts_open_providers": "Aller aux moteurs",
   "backup_drafts_check_interrupted": "La vérification n’a pas abouti. Les moteurs doivent toujours être vérifiés ; réessayez.",
-  "input_restore_failed": "Impossible de rétablir l'original — vérifiez votre texte"
+  "input_restore_failed": "Impossible de rétablir l’original. Vérifiez votre texte."
 }

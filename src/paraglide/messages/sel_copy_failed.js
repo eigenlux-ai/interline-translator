@@ -14,7 +14,7 @@ const zh_tw2_sel_copy_failed = /** @type {(inputs: Sel_Copy_FailedInputs) => Loc
 };
 
 const en_sel_copy_failed = /** @type {(inputs: Sel_Copy_FailedInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Couldn't copy. Select the translation and copy it yourself.`)
+	return /** @type {LocalizedString} */ (`Couldn’t copy. Select the translation and copy it yourself.`)
 };
 
 const ja_sel_copy_failed = /** @type {(inputs: Sel_Copy_FailedInputs) => LocalizedString} */ () => {
@@ -56,7 +56,7 @@ const ar_sel_copy_failed = /** @type {(inputs: Sel_Copy_FailedInputs) => Localiz
 /**
 * | output |
 * | --- |
-* | "Couldn't copy. Select the translation and copy it yourself." |
+* | "Couldn’t copy. Select the translation and copy it yourself." |
 *
 * @param {Sel_Copy_FailedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options

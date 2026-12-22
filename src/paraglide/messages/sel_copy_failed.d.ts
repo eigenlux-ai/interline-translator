@@ -1,7 +1,7 @@
 /**
 * | output |
 * | --- |
-* | "Couldn't copy. Select the translation and copy it yourself." |
+* | "Couldn’t copy. Select the translation and copy it yourself." |
 *
 * @param {Sel_Copy_FailedInputs} inputs
 * @param {{ locale?: "zh" | "zh-TW" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru" | "pt" | "it" | "ar" }} options
