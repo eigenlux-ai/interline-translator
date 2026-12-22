@@ -296,12 +296,19 @@ export const TRANSLATION_CSS = CSS;
 const installedSheets = new WeakMap<Document | ShadowRoot, CSSStyleSheet | HTMLStyleElement>();
 
 /**
- * Install the translation stylesheet once per root (via adoptedStyleSheets).
+ * Install the translation stylesheet once per root (via adoptedStyleSheets),
+ * and put it back if the page has dropped it.
  * Documents AND host-page shadow roots: styles don't pierce shadow boundaries,
  * so every root that receives gloss nodes needs its own copy.
  */
 export function ensurePresetStyles(target: Document | ShadowRoot = document): void {
-  if (installedSheets.has(target)) return;
+  const installed = installedSheets.get(target);
+  if (installed) {
+    // The page may have assigned a list of its own, dropping ours.
+    if (installed instanceof CSSStyleSheet && !target.adoptedStyleSheets.includes(installed))
+      target.adoptedStyleSheets = [...target.adoptedStyleSheets, installed];
+    return;
+  }
   try {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(CSS);

@@ -741,6 +741,9 @@ export class PageTranslator {
 
   private onMutations(muts: MutationRecord[]): void {
     if (!this.active) return; // queued records can still arrive after disconnect — ignore
+    // Assigning adoptedStyleSheets raises no event; a page that does it usually changes its DOM too.
+    ensurePresetStyles(this.root.ownerDocument);
+    this.shadowRoots.forEach((shadow) => ensurePresetStyles(shadow));
     const orphanIds = new Set<string>();
     const evictedIds = new Set<string>();
     let sawRemovals = false;

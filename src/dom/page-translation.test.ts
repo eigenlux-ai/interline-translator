@@ -1623,6 +1623,25 @@ describe('PageTranslator — dynamic entries respect skip-context ancestors (fin
   });
 });
 
+it('puts its stylesheet back after the page replaces the adopted ones', async () => {
+  document.body.innerHTML = '<div></div>';
+  const shadow = document.querySelector('div')!.attachShadow({ mode: 'open' });
+  shadow.innerHTML = '<p>Shadow text</p>';
+  const pt = new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 });
+  pt.start();
+  await waitForDone(1, shadow);
+  const own = new CSSStyleSheet();
+  for (const root of [document, shadow]) {
+    expect(root.adoptedStyleSheets).toHaveLength(1);
+    root.adoptedStyleSheets = [own];
+  }
+  document.body.append(document.createElement('hr'));
+  await waitFor(() => shadow.adoptedStyleSheets.length === 2);
+  for (const root of [document, shadow]) expect(root.adoptedStyleSheets).toHaveLength(2);
+  pt.stop();
+  for (const root of [document, shadow]) expect(root.adoptedStyleSheets).toEqual([own]);
+});
+
 describe('three-state view lifecycle', () => {
   it('start stamps the configured mode, setDisplayMode flips it live without re-translating, stop clears it', async () => {
     document.body.innerHTML = '<p>Hello world</p>';
