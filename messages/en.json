@@ -162,7 +162,7 @@
   "gloss_copied": "Copied",
   "gloss_copy": "Copy translation",
   "sel_copy": "Copy",
-  "sel_copy_failed": "Couldn't copy. Select the translation and copy it yourself.",
+  "sel_copy_failed": "Couldn’t copy. Select the translation and copy it yourself.",
   "sel_translate_aria": "Translate selection",
   "sel_translation_complete": "Translation complete",
   "sel_notes": "Notes",

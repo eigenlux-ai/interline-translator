@@ -265,7 +265,7 @@
   "backup_import_replaces": "يستبدل الاستيراد جميع الإعدادات الحالية.",
   "backup_import_loss_count": "المحرّكات التي ستفقد بيانات الاعتماد المحفوظة: {count}",
   "backup_import_loss_confirm_text": "يفتقد هذا الملف مفاتيح API أو ترويسات مخصّصة أو معلمات استعلام في العنوان محفوظة للمحرّكات أدناه. سيؤدي الاستيراد إلى حذفها نهائيًا. للاحتفاظ بها، استخدم أولًا «تصدير مع بيانات الاعتماد».",
-  "backup_import_loss_confirm": "نعم، احذف واستورد",
+  "backup_import_loss_confirm": "نعم، حذف واستيراد",
   "backup_count_providers": "محرّكات الترجمة: {count}",
   "backup_count_glossaries": "مجموعات المصطلحات: {count}",
   "backup_count_rules": "قواعد المواقع: {count}",
@@ -412,5 +412,5 @@
   "backup_http_warning": "تستخدم هذه الخوادم اتصالات غير مشفّرة. قد يتمكّن الآخرون من قراءة مفاتيح API المُرسلة أثناء التحقّق.",
   "backup_drafts_open_providers": "الانتقال إلى المحرّكات",
   "backup_drafts_check_interrupted": "لم يكتمل الفحص. لا تزال المحرّكات بحاجة إلى التحقق؛ حاول مرة أخرى.",
-  "input_restore_failed": "تعذّرت استعادة الأصل — يُرجى مراجعة نصّك"
+  "input_restore_failed": "تعذّرت استعادة النص الأصلي. يُرجى مراجعة نصّك."
 }

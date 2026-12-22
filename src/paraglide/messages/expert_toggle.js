@@ -42,11 +42,11 @@ const ru_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedSt
 };
 
 const pt_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Modelos avançados`)
+	return /** @type {LocalizedString} */ (`Templates avançados`)
 };
 
 const it_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Modelli avanzati`)
+	return /** @type {LocalizedString} */ (`Template avanzati`)
 };
 
 const ar_expert_toggle = /** @type {(inputs: Expert_ToggleInputs) => LocalizedString} */ () => {

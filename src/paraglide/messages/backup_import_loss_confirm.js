@@ -50,7 +50,7 @@ const it_backup_import_loss_confirm = /** @type {(inputs: Backup_Import_Loss_Con
 };
 
 const ar_backup_import_loss_confirm = /** @type {(inputs: Backup_Import_Loss_ConfirmInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`نعم، احذف واستورد`)
+	return /** @type {LocalizedString} */ (`نعم، حذف واستيراد`)
 };
 
 /**
