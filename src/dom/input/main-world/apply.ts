@@ -10,8 +10,9 @@
  * is through the editor's OWN instance API.
  *
  * Contract: `resolveEditor(el)` returns a handle `{ read, write }` from the
- * FIRST adapter whose instance is reachable from `el` — exactly one adapter
- * writes to prevent double-mutations. `applyToEditor` then:
+ * FIRST adapter whose instance is reachable from the editor root `el` stands
+ * for (`owningEditor`) — exactly one adapter writes to prevent double-mutations,
+ * and no adapter looks past that root into an editor around it. `applyToEditor` then:
  *   1. reads the model → identity translations short-circuit as 'applied'
  *      (a no-op is success, NOT a cue to try more destructive strategies);
  *   2. compares against the caller's `expectedBefore` → 'raced' aborts the
@@ -27,7 +28,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- page-realm editor instances are untyped by nature */
 
-import { stripTriggerSpaces, type RichSnapshot } from '../protocol';
+import { owningEditor, stripTriggerSpaces, type RichSnapshot } from '../protocol';
 
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -137,8 +138,8 @@ function asSlateEditor(n: any): any {
  * `set_selection` op (no `slate` import needed), then `insertText` — which
  * deletes the expanded selection before inserting, i.e. replaces.
  */
-function slateAdapter(el: Element): EditorHandle | null {
-  const editor = fiberFind(el, asSlateEditor);
+function slateAdapter(root: Element): EditorHandle | null {
+  const editor = fiberFind(root, asSlateEditor);
   if (!editor) return null;
   return {
     read: () => slateText(editor.children),
@@ -169,9 +170,7 @@ function asDraftProps(n: any): { editorState: any; onChange: (s: any) => void } 
  * must re-resolve the fiber per call — a captured editorState goes stale the
  * moment onChange commits.
  */
-function draftAdapter(el: Element): EditorHandle | null {
-  const body = el.closest('.public-DraftEditor-content');
-  if (!body) return null;
+function draftAdapter(body: Element): EditorHandle | null {
   const resolve = () => asDraftProps(fiberFind(body, asDraftProps));
   if (!resolve()) return null;
   return {
@@ -235,9 +234,8 @@ export function lexicalText(stateJson: any): string {
   return ((stateJson?.root?.children ?? []) as any[]).map(nodeText).join('\n');
 }
 
-function lexicalAdapter(el: Element): EditorHandle | null {
-  const editor: any =
-    (el as any).__lexicalEditor ?? (el.closest('[data-lexical-editor]') as any)?.__lexicalEditor ?? null;
+function lexicalAdapter(root: Element): EditorHandle | null {
+  const editor: any = (root as any).__lexicalEditor ?? null;
   if (!editor || typeof editor.setEditorState !== 'function' || typeof editor.parseEditorState !== 'function') {
     return null;
   }
@@ -245,7 +243,7 @@ function lexicalAdapter(el: Element): EditorHandle | null {
     read: () =>
       typeof editor.getEditorState === 'function'
         ? lexicalText(editor.getEditorState().toJSON())
-        : (el.textContent ?? ''),
+        : (root.textContent ?? ''),
     write: (text) => editor.setEditorState(editor.parseEditorState(buildLexicalState(text))),
     // Lexical's rich snapshot is its SERIALIZED STATE, not HTML: the instance
     // exposes no HTML serializer (that lives in @lexical/html, unreachable from
@@ -272,9 +270,7 @@ function lexicalAdapter(el: Element): EditorHandle | null {
  * through to the contenteditable chain (verified working — slate-core's
  * beforeinput handler doesn't check isTrusted).
  */
-function wangEditorAdapter(el: Element): EditorHandle | null {
-  const root = el.closest('[data-slate-editor]');
-  if (!root) return null;
+function wangEditorAdapter(root: Element): EditorHandle | null {
   const DomEditor = (window as any).wangEditor?.DomEditor;
   if (typeof DomEditor?.toSlateNode !== 'function') return null;
   let editor: any = null;
@@ -303,11 +299,8 @@ function wangEditorAdapter(el: Element): EditorHandle | null {
   };
 }
 
-function quillAdapter(el: Element): EditorHandle | null {
-  // Anchor to the content body — the link tooltip's <input> also lives inside
-  // `.ql-container` and must never resolve to the document-wide instance.
-  const body = el.closest('.ql-editor');
-  if (!body) return null;
+function quillAdapter(body: Element): EditorHandle | null {
+  // The instance hangs off the container, the content body's parent.
   const container = body.parentElement ?? body;
   const Quill = (window as any).Quill;
   // NOT `&&…??`: when the global is absent that yields literal `false`, which
@@ -364,9 +357,8 @@ export function textToParagraphHtml(text: string): string {
     .join('');
 }
 
-function ckeditor5Adapter(el: Element): EditorHandle | null {
+function ckeditor5Adapter(editable: Element): EditorHandle | null {
   // CKEditor 5 hangs its Editor off the editable root as `.ckeditorInstance`.
-  const editable = el.closest('.ck-editor__editable, .ck-content') ?? el;
   const editor: any = (editable as any).ckeditorInstance ?? null;
   if (!editor || typeof editor.setData !== 'function') return null;
   return {
@@ -403,10 +395,9 @@ function isolateProseMirrorHistory(view: any, tr: any) {
   };
 }
 
-function tiptapAdapter(el: Element): EditorHandle | null {
+function tiptapAdapter(dom: Element): EditorHandle | null {
   // TipTap (unlike vanilla ProseMirror) attaches its Editor to the `.ProseMirror`
   // DOM node as `.editor`, so we get a real instance write here.
-  const dom = el.closest('.ProseMirror, .tiptap') ?? el;
   const editor: any = (dom as any).editor ?? null;
   if (!editor?.commands || typeof editor.commands.setContent !== 'function') return null;
   const setContent = (html: string) => {
@@ -437,7 +428,7 @@ function tiptapAdapter(el: Element): EditorHandle | null {
 
 // ─────────────────────────────────── TinyMCE ────────────────────────────────
 
-function tinymceAdapter(el: Element): EditorHandle | null {
+function tinymceAdapter(body: Element): EditorHandle | null {
   // Inline mode: the instance is on THIS window. Iframe mode: the editable
   // body lives in TinyMCE's about:blank frame while the instance lives in the
   // PARENT window — same-origin by construction, so reach up (we run per-frame
@@ -451,11 +442,10 @@ function tinymceAdapter(el: Element): EditorHandle | null {
     }
   }
   if (!tinymce) return null;
-  const body = el.closest('.mce-content-body') ?? el;
   const editors: any[] = typeof tinymce.get === 'function' ? ([] as any[]).concat(tinymce.get() ?? []) : [];
   // Must anchor to THIS element's editor — no `activeEditor` fallback, or TinyMCE
   // would greedily claim every other editor on the page and write to the wrong one.
-  const ed = editors.find((e) => e?.getBody && (e.getBody() === body || e.getBody()?.contains(el)));
+  const ed = editors.find((e) => e?.getBody?.() === body);
   if (!ed || typeof ed.setContent !== 'function') return null;
   return {
     // format:'text' emits "\n\n" between paragraphs — fold to round-trip with write.
@@ -476,12 +466,10 @@ function tinymceAdapter(el: Element): EditorHandle | null {
 
 // ───────────────────────────── CodeMirror 6 / 5 ─────────────────────────────
 
-function codemirrorAdapter(el: Element): EditorHandle | null {
+function codemirrorAdapter(root: Element): EditorHandle | null {
   // CM6: the content DOM node carries a ContentView expando whose `.view` is the
-  // EditorView (`cmView` or `cmTile` property). Anchor to `.cm-content` only —
-  // the search panel's native input lives in `.cm-editor` but outside the content.
-  const content = el.closest('.cm-content');
-  const view: any = (content as any)?.cmView?.view ?? (content as any)?.cmTile?.view ?? null;
+  // EditorView (`cmView` or `cmTile` property).
+  const view: any = (root as any).cmView?.view ?? (root as any).cmTile?.view ?? null;
   if (view && typeof view.dispatch === 'function' && view.state) {
     return {
       // Model truth — `.cm-content` textContent is only the VIRTUALIZED viewport.
@@ -497,11 +485,10 @@ function codemirrorAdapter(el: Element): EditorHandle | null {
         }),
     };
   }
-  // CM5: the hidden textarea conduit sits inside `.CodeMirror`; the search
-  // dialog's field is an <input> in `.CodeMirror-dialog` — never claim it.
-  if (el.closest('.CodeMirror-dialog')) return null;
-  const cm5: any = (el.closest('.CodeMirror') as any)?.CodeMirror ?? null;
-  if (cm5 && typeof cm5.setValue === 'function') {
+  // CM5: the root is the hidden textarea conduit; the instance hangs off the
+  // `.CodeMirror` around it and confirms that this is its own input.
+  const cm5: any = (root.closest('.CodeMirror') as any)?.CodeMirror ?? null;
+  if (cm5?.getInputField?.() === root && typeof cm5.setValue === 'function') {
     return {
       read: () => (typeof cm5.getValue === 'function' ? String(cm5.getValue()) : ''),
       normalize: (text) => cm5.splitLines?.(text).join(cm5.lineSeparator()) ?? text,
@@ -513,17 +500,15 @@ function codemirrorAdapter(el: Element): EditorHandle | null {
 
 // ─────────────────────────────────── Monaco ─────────────────────────────────
 
-function monacoAdapter(el: Element): EditorHandle | null {
+function monacoAdapter(root: Element): EditorHandle | null {
   // Only Monaco's OWN input conduit routes here (`.monaco-editor textarea.inputarea`
   // in the shared selector) — auxiliary chrome inputs (find widget) never should,
   // as this handle reads/writes the FULL document model.
   const monaco = (window as any).monaco;
   const editors: any[] = monaco?.editor?.getEditors?.() ?? [];
-  const host = el.closest('.monaco-editor') ?? el;
-  const ed = editors.find((e) => {
-    const dom = e?.getDomNode?.();
-    return dom && (dom === host || dom.contains(el) || host.contains?.(dom));
-  });
+  // Exact match: a peek view nests one Monaco inside another.
+  const host = root.closest('.monaco-editor');
+  const ed = host && editors.find((e) => e?.getDomNode?.() === host);
   const model = ed?.getModel?.();
   if (!ed || !model || typeof ed.executeEdits !== 'function') return null;
   return {
@@ -541,8 +526,7 @@ function monacoAdapter(el: Element): EditorHandle | null {
  * best-effort probe. When unreachable we return null — the isolated world's
  * trusted-beforeinput DOM chain handles vanilla ProseMirror well (verified).
  */
-function prosemirrorAdapter(el: Element): EditorHandle | null {
-  const pm = el.closest('.ProseMirror') ?? el;
+function prosemirrorAdapter(pm: Element): EditorHandle | null {
   const desc: any = (pm as any).pmViewDesc;
   const view: any = desc?.view ?? (pm as any).pmView ?? (pm as any).editor?.view ?? null;
   if (!view || typeof view.dispatch !== 'function' || !view.state) return null;
@@ -560,28 +544,32 @@ function prosemirrorAdapter(el: Element): EditorHandle | null {
 
 // ─────────────────────────────────── Registry ───────────────────────────────
 
-type Adapter = { name: string; build: (el: Element) => EditorHandle | null };
+/** `build` runs only on an `owningEditor` root that matches the adapter's own `root` selector. */
+type Adapter = { name: string; root: string; build: (root: Element) => EditorHandle | null };
 
 const ADAPTERS: Adapter[] = [
-  { name: 'slate', build: slateAdapter },
-  { name: 'wangeditor', build: wangEditorAdapter }, // slate-core, no fiber — after slate: both anchor [data-slate-editor], neither claims the other's instance
-  { name: 'draft', build: draftAdapter },
-  { name: 'lexical', build: lexicalAdapter },
-  { name: 'quill', build: quillAdapter },
-  { name: 'ckeditor5', build: ckeditor5Adapter },
-  { name: 'tiptap', build: tiptapAdapter }, // before prosemirror: both match .ProseMirror
-  { name: 'tinymce', build: tinymceAdapter },
-  { name: 'codemirror', build: codemirrorAdapter },
-  { name: 'monaco', build: monacoAdapter },
-  { name: 'prosemirror', build: prosemirrorAdapter },
+  { name: 'slate', root: '[data-slate-editor]', build: slateAdapter },
+  { name: 'wangeditor', root: '[data-slate-editor]', build: wangEditorAdapter }, // slate-core, no fiber — after slate: both anchor [data-slate-editor], neither claims the other's instance
+  { name: 'draft', root: '.public-DraftEditor-content', build: draftAdapter },
+  { name: 'lexical', root: '[data-lexical-editor]', build: lexicalAdapter },
+  { name: 'quill', root: '.ql-editor', build: quillAdapter },
+  { name: 'ckeditor5', root: '.ck-editor__editable, .ck-content', build: ckeditor5Adapter },
+  { name: 'tiptap', root: '.ProseMirror', build: tiptapAdapter }, // before prosemirror: both match .ProseMirror
+  { name: 'tinymce', root: '.mce-content-body', build: tinymceAdapter },
+  { name: 'codemirror', root: '.cm-content, .CodeMirror textarea', build: codemirrorAdapter },
+  { name: 'monaco', root: '.monaco-editor textarea', build: monacoAdapter },
+  { name: 'prosemirror', root: '.ProseMirror', build: prosemirrorAdapter },
 ];
 
 /** The first reachable editor instance for `el` — the ONLY one that may write. */
 export function resolveEditor(el: Element): { name: string; handle: EditorHandle } | null {
+  const root = owningEditor(el);
+  if (!root) return null;
   for (const adapter of ADAPTERS) {
+    if (!root.matches(adapter.root)) continue;
     let handle: EditorHandle | null;
     try {
-      handle = adapter.build(el);
+      handle = adapter.build(root);
     } catch {
       continue; // detection threw (hostile expando) — try the next adapter
     }

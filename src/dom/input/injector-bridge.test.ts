@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { injectViaMainWorld, readViaMainWorld } from './injector-bridge';
+import { injectViaMainWorld, isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { receiveInjectorPortOffer, resetInjectorPortForTests } from './port-handshake';
 import {
   INJECT_ATTR,
@@ -185,5 +185,40 @@ describe('readViaMainWorld', () => {
       rich: { adapter: 'ckeditor5', data: '<p>the source text</p>' },
     });
     expect(JSON.stringify(page.seen)).not.toContain('the source text');
+  });
+});
+
+describe('isMainWorldEditor', () => {
+  const routed = (html: string) => {
+    document.body.innerHTML = html;
+    return isMainWorldEditor(document.querySelector('#field')!);
+  };
+
+  it.each([
+    ['an editor body', '<div class="ProseMirror" contenteditable="true" id="field"></div>'],
+    ['a focusable descendant', '<div class="ProseMirror" contenteditable="true"><a id="field"></a></div>'],
+    ['the Monaco conduit', '<div class="monaco-editor"><textarea class="inputarea" id="field"></textarea></div>'],
+    ['the CodeMirror 5 conduit', '<div class="CodeMirror"><div><textarea id="field"></textarea></div></div>'],
+    [
+      'a CodeMirror 6 body nested in ProseMirror',
+      '<div class="ProseMirror" contenteditable="true"><div contenteditable="false"><div class="cm-content" contenteditable="true" id="field"></div></div></div>',
+    ],
+  ])('routes %s', (_name, html) => {
+    expect(routed(html)).toBe(true);
+  });
+
+  it.each([
+    ['a nested input', '<div class="ql-editor" contenteditable="true"><input id="field"></div>'],
+    ['a nested textarea', '<div class="ck-content" contenteditable="true"><textarea id="field"></textarea></div>'],
+    [
+      'a nested editing host',
+      '<div class="ProseMirror" contenteditable="true"><div contenteditable="false"><p contenteditable="true" id="field"></p></div></div>',
+    ],
+    [
+      'a CodeMirror 5 dialog field',
+      '<div class="CodeMirror"><div class="CodeMirror-dialog"><textarea id="field"></textarea></div></div>',
+    ],
+  ])('leaves %s to the DOM path', (_name, html) => {
+    expect(routed(html)).toBe(false);
   });
 });

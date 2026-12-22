@@ -29,11 +29,12 @@ function startCodeMirror(collaborate = false) {
   const editor = document.createElement('div');
   editor.className = 'CodeMirror';
   const conduit = document.createElement('textarea');
-  editor.append(conduit);
+  editor.appendChild(document.createElement('div')).append(conduit);
   document.body.append(editor);
   conduit.focus();
   const model = {
     value: 'original',
+    getInputField: () => conduit,
     getValue: () => model.value,
     setValue: (value: string) => {
       model.value = value;
@@ -256,13 +257,13 @@ it('preserves a CodeMirror 5 model-only trailing space on Undo', async () => {
   const editor = document.createElement('div');
   editor.className = 'CodeMirror';
   const conduit = document.createElement('textarea');
-  editor.append(conduit);
+  editor.appendChild(document.createElement('div')).append(conduit);
   document.body.append(editor);
   let model = 'original  ';
   const setValue = vi.fn((value: string) => {
     model = value;
   });
-  Object.assign(editor, { CodeMirror: { getValue: () => model, setValue } });
+  Object.assign(editor, { CodeMirror: { getInputField: () => conduit, getValue: () => model, setValue } });
 
   const onModelCommit = vi.fn();
   expect(

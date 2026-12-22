@@ -21,7 +21,7 @@ import {
   INJECT_ATTR,
   INJECT_REQ,
   INJECT_RES,
-  MAIN_WORLD_EDITOR_SELECTOR,
+  owningEditor,
   type InjectOp,
   type InjectResponse,
   type InjectStatus,
@@ -37,9 +37,9 @@ export interface EditorSnapshot {
   rich?: RichSnapshot;
 }
 
-/** Does this element live inside an editor the main-world injector handles? */
+/** Does this element stand for an editor the main-world injector handles? */
 export function isMainWorldEditor(el: Element): boolean {
-  return typeof el.closest === 'function' && el.closest(MAIN_WORLD_EDITOR_SELECTOR) !== null;
+  return typeof el.closest === 'function' && owningEditor(el) !== null;
 }
 
 /**
