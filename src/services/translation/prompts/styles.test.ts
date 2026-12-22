@@ -212,6 +212,13 @@ describe('expert templates — independence and placeholder safety', () => {
     expect(prompt).toBe('T: About {text} interpolation | SECRET'); // title's braces stay literal
   });
 
+  it('a blank system template (hand-edited backup) does not send an empty system prompt', () => {
+    const cfg: PromptConfig = { styles: [], siteRules: [], expert: { single: { system: ' \n' } } };
+    expect(buildTranslatePrompt('Hi', 'auto', 'zh-CN', cfg).system).toBe(
+      buildTranslatePrompt('Hi', 'auto', 'zh-CN', bare).system
+    );
+  });
+
   it('fillTemplate leaves unknown/unprovided keys as literal braces', () => {
     expect(fillTemplate('{target} {salt} {nope}', { target: 'X' })).toBe('X {salt} {nope}');
   });

@@ -153,7 +153,7 @@ export function buildTranslatePrompt(
   // The two expert templates apply independently:
   //   - a SYSTEM template takes over the system prompt (without style slot or reference block);
   //   - a USER template wraps the text (validated to require `{text}`).
-  const system = expert?.system
+  const system = expert?.system?.trim()
     ? fillTemplate(expert.system, values)
     : DEFAULT_SYSTEM.replaceAll('{target}', targetName) + styleBlock(style) + buildReference(source, context);
   const userPrompt = isValidSingleUserTemplate(expert?.user)
