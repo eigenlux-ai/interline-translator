@@ -411,5 +411,6 @@
   "backup_http_title": "Validate over HTTP?",
   "backup_http_warning": "These servers use unencrypted connections. Anyone on the network could read API keys sent during validation.",
   "backup_drafts_open_providers": "Go to Engines",
-  "backup_drafts_check_interrupted": "The check did not finish. The engines still need validation; try again."
+  "backup_drafts_check_interrupted": "The check did not finish. The engines still need validation; try again.",
+  "input_restore_failed": "Couldn’t restore the original. Please check your text."
 }

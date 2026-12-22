@@ -3,6 +3,7 @@ import { createElement, type ClipboardEvent as ReactClipboardEvent } from 'react
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { m } from '@/paraglide/messages.js';
 import { InputTranslator } from './index';
 
 const { translate } = vi.hoisted(() => ({ translate: vi.fn() }));
@@ -977,6 +978,45 @@ describe('InputTranslator', () => {
     t.stop();
   });
 });
+
+it.each(['failed', 'restored', 'failed after stop', 'failed during the next translation'])(
+  'reports only an Undo that did not land (%s)',
+  async (scenario) => {
+    const editable = document.body.appendChild(document.createElement('div'));
+    editable.className = 'ck-content';
+    editable.contentEditable = 'true';
+    editable.textContent = 'hello world';
+    editable.focus();
+    injectViaMainWorld.mockImplementationOnce(async (_el, value, opts) => {
+      opts?.onModelCommit?.(value);
+      return 'applied';
+    });
+    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+    t.start();
+    try {
+      for (let i = 0; i < 3; i++) pressSpace(editable);
+      await tick();
+      const restore = Promise.withResolvers<'applied' | 'miss'>();
+      injectViaMainWorld.mockReturnValueOnce(restore.promise);
+      const shadow = () => document.querySelector('aie-omt-input-hint')?.shadowRoot;
+      shadow()!.querySelector('button')!.click();
+      expect(shadow()).toBeFalsy();
+      if (scenario === 'failed after stop') t.stop();
+      if (scenario === 'failed during the next translation') {
+        translate.mockReturnValueOnce(new Promise(() => {}));
+        for (let i = 0; i < 3; i++) pressSpace(editable);
+        await tick();
+      }
+      restore.resolve(scenario === 'restored' ? 'applied' : 'miss');
+      await tick();
+      expect(shadow()?.querySelector('.fail')?.textContent).toBe(
+        scenario === 'failed' ? m.input_restore_failed() : undefined
+      );
+    } finally {
+      t.stop();
+    }
+  }
+);
 
 it.each(['success', 'failure'])(
   'ignores late %s from a cancelled request after restarting the same draft',

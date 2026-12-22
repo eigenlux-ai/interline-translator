@@ -411,5 +411,6 @@
   "backup_http_title": "通过 HTTP 验证？",
   "backup_http_warning": "以下服务器使用未加密的连接。验证时发送的 API 密钥可能被他人截获。",
   "backup_drafts_open_providers": "前往引擎设置",
-  "backup_drafts_check_interrupted": "检查未完成，引擎仍待验证，请重试。"
+  "backup_drafts_check_interrupted": "检查未完成，引擎仍待验证，请重试。",
+  "input_restore_failed": "未能还原原文，请检查输入框中的内容。"
 }

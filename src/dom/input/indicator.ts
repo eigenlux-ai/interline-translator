@@ -244,16 +244,17 @@ export class InputHint {
   }
 
   /**
-   * A brief "Translation failed" notice, then gone. Input translation fails QUIETLY, not
-   * silently: the user pressed the gesture and deserves to know it didn't land,
-   * but their draft is untouched, so nothing needs doing — no button, no nag.
+   * A brief failure notice, then gone. Input translation fails QUIETLY, not
+   * silently: the user pressed the gesture and deserves to know it didn't land.
+   * By default their draft is untouched, so nothing needs doing — no button, no
+   * nag. A failed Undo passes its own message, since it cannot promise that.
    */
-  fail(anchor: Element): void {
+  fail(anchor: Element, message = m.input_failed()): void {
     const pill = document.createElement('span');
     this.swapPill(pill, anchor);
     pill.classList.add('fail');
     pill.setAttribute('aria-hidden', 'true');
-    pill.textContent = m.input_failed();
+    pill.textContent = message;
     positionUnder(this.host!, anchor);
     this.announce(pill.textContent);
     this.dismissOnScroll(anchor);

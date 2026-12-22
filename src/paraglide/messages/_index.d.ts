@@ -410,4 +410,5 @@ export * from "./backup_http_title.js";
 export * from "./backup_http_warning.js";
 export * from "./backup_drafts_open_providers.js";
 export * from "./backup_drafts_check_interrupted.js";
+export * from "./input_restore_failed.js";
 export type LocalizedString = import("../runtime.js").LocalizedString;

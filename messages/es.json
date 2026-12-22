@@ -411,5 +411,6 @@
   "backup_http_title": "¿Validar por HTTP?",
   "backup_http_warning": "Estos servidores usan conexiones sin cifrar. Las claves de API enviadas durante la validación podrían ser interceptadas.",
   "backup_drafts_open_providers": "Ir a Motores",
-  "backup_drafts_check_interrupted": "La comprobación no terminó. Los motores siguen pendientes de validación; inténtalo de nuevo."
+  "backup_drafts_check_interrupted": "La comprobación no terminó. Los motores siguen pendientes de validación; inténtalo de nuevo.",
+  "input_restore_failed": "No se pudo restaurar el original: revisa tu texto"
 }

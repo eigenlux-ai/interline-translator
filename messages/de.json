@@ -411,5 +411,6 @@
   "backup_http_title": "Über HTTP überprüfen?",
   "backup_http_warning": "Die Verbindungen zu diesen Servern sind unverschlüsselt. Bei der Überprüfung gesendete API-Schlüssel können mitgelesen werden.",
   "backup_drafts_open_providers": "Zu den Engines",
-  "backup_drafts_check_interrupted": "Die Prüfung wurde nicht abgeschlossen. Die Engines müssen noch überprüft werden; versuche es erneut."
+  "backup_drafts_check_interrupted": "Die Prüfung wurde nicht abgeschlossen. Die Engines müssen noch überprüft werden; versuche es erneut.",
+  "input_restore_failed": "Original konnte nicht wiederhergestellt werden — bitte prüfen Sie Ihren Text"
 }

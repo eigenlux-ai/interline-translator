@@ -14,6 +14,7 @@
 
 import type { LangCode, SourceLang } from '@/data/models';
 import { watchDocumentRoot } from '@/dom/document-root';
+import { m } from '@/paraglide/messages.js';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
 import { translateInput } from '@/services/stream/client';
 import {
@@ -441,6 +442,12 @@ export class InputTranslator {
   private restoreLast(): void {
     const e = this.lastEdit;
     if (!e) return;
+    const session = this.stopFn;
+    const report = (restored: boolean) => {
+      // A stop or a newer gesture owns the hint by now.
+      if (restored || this.stopFn !== session || this.busy || this.lastEdit) return;
+      this.hint.fail(e.el, m.input_restore_failed());
+    };
     void replaceEditableText(e.el, e.kind, e.original, {
       expectedBefore: e.modelAfter,
       expectedDomBefore: e.domAfter,
@@ -448,7 +455,7 @@ export class InputTranslator {
       domFallback: e.domFallback,
       expectedRich: e.richAfter,
       rich: e.rich,
-    });
+    }).then(report, () => report(false));
     this.lastEdit = null;
     this.hint.hide();
   }

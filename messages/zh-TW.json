@@ -411,5 +411,6 @@
   "backup_http_title": "透過 HTTP 驗證？",
   "backup_http_warning": "以下伺服器使用未加密的連線。驗證時傳送的 API 金鑰可能遭他人攔截。",
   "backup_drafts_open_providers": "前往引擎設定",
-  "backup_drafts_check_interrupted": "檢查未完成，引擎仍待驗證，請重試。"
+  "backup_drafts_check_interrupted": "檢查未完成，引擎仍待驗證，請重試。",
+  "input_restore_failed": "未能還原原文，請檢查輸入框中的內容。"
 }
