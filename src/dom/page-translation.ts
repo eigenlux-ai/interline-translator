@@ -169,6 +169,8 @@ export class PageTranslator {
   private rafQueued = false;
   /** unitId → final segDone text awaiting one anchored fill pass per frame. */
   private readonly fillQueue = new Map<string, { unit: TranslationUnit; text: string }>();
+  /** Elements already given the late retry — see bumpReinject. */
+  private readonly retriedLate = new WeakSet<Element>();
   /** Final rendered HTML per unit — the zero-network source for SPA re-injection.
    *  Insertion order doubles as LRU order (touch = delete + re-set); bounded by
    *  the entry/char caps via cacheHtml (see MAX_CACHED_HTML_*). */
@@ -591,7 +593,7 @@ export class PageTranslator {
     // The source may have changed since this HTML was rendered (e.g. virtual-list
     // recycling, in-place text update) — verify text equality before refilling.
     if (visibleText(unit.element).replace(/\s+/g, ' ').trim() !== unit.text) return false;
-    if (!this.bumpReinject(unit.element)) return false;
+    if (!this.bumpReinject(unit)) return false;
     if (existing) {
       // OUR removal — without the marker the observer reads it as a host
       // eviction and re-heals what we just re-placed, a self-feeding loop
@@ -610,13 +612,24 @@ export class PageTranslator {
    * reset every cycle, letting a hostile host drive an unbounded re-translate
    * loop). Attempts DECAY: a host that re-renders benignly every few seconds
    * must not exhaust a lifetime budget — only a rapid delete loop (faster than
-   * REINJECT_DECAY_MS per round) accumulates to the cap and concedes.
+   * REINJECT_DECAY_MS per round) accumulates to the cap and concedes. A page
+   * that was only busy starting up gets one more try once the attempts decay;
+   * one per element, so a hostile host still wins.
    */
-  private bumpReinject(el: Element): boolean {
+  private bumpReinject(unit: TranslationUnit): boolean {
+    const el = unit.element;
     const now = Date.now();
     const prev = this.reinjectCount.get(el);
     const attempts = prev && now - prev.ts < REINJECT_DECAY_MS ? prev.n + 1 : 1;
-    if (attempts > MAX_REINJECT) return false;
+    if (attempts > MAX_REINJECT) {
+      if (!this.retriedLate.has(el)) {
+        this.retriedLate.add(el);
+        setTimeout(() => {
+          if (this.unitsById.get(unit.id) === unit) this.reinjectEvicted(new Set([unit.id]));
+        }, REINJECT_DECAY_MS);
+      }
+      return false;
+    }
     this.reinjectCount.set(el, { n: attempts, ts: now });
     return true;
   }
@@ -874,7 +887,7 @@ export class PageTranslator {
         if (visibleText(unit.element).replace(/\s+/g, ' ').trim() !== unit.text) continue;
         if (this.lastHtmlById.has(id)) {
           this.refillFromCache(id, unit);
-        } else if (this.bumpReinject(unit.element)) {
+        } else if (this.bumpReinject(unit)) {
           // No cached HTML to fall back on — evicted while still
           // streaming/pending, or dropped by the re-injection cache's LRU cap:
           // retire the unit and let the normal pipeline redo it (the request

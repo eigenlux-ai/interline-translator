@@ -1729,6 +1729,33 @@ describe('SPA re-injection protection', () => {
     pt.stop();
   });
 
+  it('tries once more after the rounds run out, then leaves the host alone', async () => {
+    vi.useFakeTimers();
+    try {
+      document.body.innerHTML = '<p>Hello world</p>';
+      new PageTranslator(document.body, { source: 'auto', target: 'zh-CN', flushDelayMs: 0 }).start();
+      await vi.advanceTimersByTimeAsync(300);
+      const evictAll = async () => {
+        let rounds = 0;
+        for (; doneGloss(); rounds++) {
+          doneGloss()!.remove();
+          await vi.advanceTimersByTimeAsync(300);
+        }
+        return rounds;
+      };
+      expect(await evictAll()).toBe(4); // three heals, then the one that sticks
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(doneGloss()?.textContent).toBe('[t]Hello world');
+      await evictAll();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(doneGloss()).toBeNull();
+      expect(translateBatch).toHaveBeenCalledOnce();
+    } finally {
+      for (const pt of liveTranslators) pt.stop();
+      vi.useRealTimers();
+    }
+  });
+
   it('the unchanged-drop is OUR removal — never resurrected, never re-translated', async () => {
     translateBatch.mockImplementation(async ({ items }: { items: string[] }) => ({
       items: [...items], // engine returns the input unchanged (already target language)
