@@ -28,7 +28,16 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- page-realm editor instances are untyped by nature */
 
-import { owningEditor, stripTriggerSpaces, type RichSnapshot } from '../protocol';
+import { holdsEmbeddedContent, owningEditor, stripTriggerSpaces, type RichSnapshot } from '../protocol';
+import {
+  aroundNodes,
+  holdsEmbeds,
+  holdsNodes,
+  restoreProseMirror,
+  restoreQuill,
+  surveyProseMirror,
+  surveyQuill,
+} from './embedded';
 
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -49,6 +58,11 @@ export interface EditorHandle {
   /** Predict the model's plain-text representation before host callbacks can edit it. */
   normalize?: (text: string) => string;
   matchesPlain?: (text: string) => boolean;
+  /**
+   * Would translating this document, or writing this reply, lose content that
+   * is not text? Then nothing is sent or written.
+   */
+  refuses?: (reply?: string) => boolean;
   cutHistory?: () => void;
   readRich?: () => string;
   writeRich?: (snapshot: string) => void;
@@ -149,6 +163,7 @@ function slateAdapter(root: Element): EditorHandle | null {
   const editor = fiberFind(root, asSlateEditor);
   if (!editor) return null;
   return {
+    refuses: () => holdsEmbeddedContent(root),
     read: () => slateText(editor.children),
     write: (text) => {
       const anchor = slateStart(editor.children);
@@ -180,7 +195,16 @@ function asDraftProps(n: any): { editorState: any; onChange: (s: any) => void } 
 function draftAdapter(body: Element): EditorHandle | null {
   const resolve = () => asDraftProps(fiberFind(body, asDraftProps));
   if (!resolve()) return null;
+  // Entities that must stay whole, such as mentions, may render as plain spans.
+  const holdsEntity = () => {
+    const content = resolve()?.editorState.getCurrentContent();
+    const isWhole = (key: any) => !!key && content.getEntity(key).getMutability() !== 'MUTABLE';
+    return !!content
+      ?.getBlocksAsArray?.()
+      .some((block: any) => block.getCharacterList().some((c: any) => isWhole(c.getEntity())));
+  };
   return {
+    refuses: () => holdsEmbeddedContent(body) || holdsEntity(),
     // Read from the RENDERED blocks, not the fiber: the `__reactFiber$` expando
     // can point at the stale ALTERNATE after a commit, whose memoizedProps still
     // hold the pre-write editorState — the DOM always reflects the current one.
@@ -270,7 +294,10 @@ function lexicalAdapter(root: Element): EditorHandle | null {
   if (!editor || typeof editor.setEditorState !== 'function' || typeof editor.parseEditorState !== 'function') {
     return null;
   }
+  // Mentions are often text nodes that must stay whole.
+  const holdsToken = () => /"mode":"(?:token|segmented)"/.test(JSON.stringify(editor.getEditorState?.().toJSON()));
   return {
+    refuses: () => holdsEmbeddedContent(root) || holdsToken(),
     read: () =>
       typeof editor.getEditorState === 'function'
         ? lexicalText(editor.getEditorState().toJSON())
@@ -314,6 +341,7 @@ function wangEditorAdapter(root: Element): EditorHandle | null {
   // (guards a future version moving the editor-level ELEMENT_TO_NODE entry).
   if (typeof editor?.getText !== 'function' || typeof editor?.setHtml !== 'function') return null;
   return {
+    refuses: () => holdsEmbeddedContent(root),
     // getText joins top-level blocks with \n — already the plain-text shape we ship.
     read: () => String(editor.getText() ?? ''),
     // setHtml = enable+clear+insert with focus/selection restored; pre-escaped
@@ -340,6 +368,13 @@ function quillAdapter(body: Element): EditorHandle | null {
   const quill: any =
     (typeof Quill?.find === 'function' ? Quill.find(container) : null) ?? (container as any)?.__quill ?? null;
   if (!quill || typeof quill.setText !== 'function') return null;
+  if (holdsEmbeds(quill.getContents?.().ops)) {
+    return aroundNodes(() => surveyQuill(quill), {
+      readRich: () => JSON.stringify(quill.getContents().ops),
+      writeRich: (json) => restoreQuill(quill, json),
+      cutHistory: () => quill.history?.cutoff?.(),
+    });
+  }
   return {
     // Quill terminates every document with one structural newline.
     read: () =>
@@ -393,6 +428,7 @@ function ckeditor5Adapter(editable: Element): EditorHandle | null {
   const editor: any = (editable as any).ckeditorInstance ?? null;
   if (!editor || typeof editor.setData !== 'function') return null;
   return {
+    refuses: () => holdsEmbeddedContent(editable),
     // getData() is HTML; the rendered editable's text is the plain-text truth.
     // innerText, NOT textContent: textContent glues paragraphs ("ab"), which
     // would feed run-together source text to translation. innerText renders a
@@ -426,11 +462,27 @@ function isolateProseMirrorHistory(view: any, tr: any) {
   };
 }
 
+/** Translate around the embedded nodes of a ProseMirror document, or null when it has none. */
+function proseMirrorAroundNodes(view: any): EditorHandle | null {
+  if (!view?.state?.doc || !holdsNodes(view.state.doc)) return null;
+  const dispatch = (tr: any) => {
+    const finish = isolateProseMirrorHistory(view, tr);
+    view.dispatch(tr);
+    finish?.();
+  };
+  return aroundNodes(() => surveyProseMirror(view, dispatch), {
+    readRich: () => JSON.stringify(view.state.doc.toJSON()),
+    writeRich: (json) => restoreProseMirror(view, json, dispatch),
+  });
+}
+
 function tiptapAdapter(dom: Element): EditorHandle | null {
   // TipTap (unlike vanilla ProseMirror) attaches its Editor to the `.ProseMirror`
   // DOM node as `.editor`, so we get a real instance write here.
   const editor: any = (dom as any).editor ?? null;
   if (!editor?.commands || typeof editor.commands.setContent !== 'function') return null;
+  const aroundEmbedded = proseMirrorAroundNodes(editor.view);
+  if (aroundEmbedded) return aroundEmbedded;
   const setContent = (html: string) => {
     const view = editor.view;
     if (!view?.state || !editor.chain) return editor.commands.setContent(html);
@@ -479,6 +531,7 @@ function tinymceAdapter(body: Element): EditorHandle | null {
   const ed = editors.find((e) => e?.getBody?.() === body);
   if (!ed || typeof ed.setContent !== 'function') return null;
   return {
+    refuses: () => holdsEmbeddedContent(body),
     // format:'text' emits "\n\n" between paragraphs — fold to round-trip with write.
     read: () =>
       typeof ed.getContent === 'function'
@@ -561,6 +614,8 @@ function prosemirrorAdapter(pm: Element): EditorHandle | null {
   const desc: any = (pm as any).pmViewDesc;
   const view: any = desc?.view ?? (pm as any).pmView ?? (pm as any).editor?.view ?? null;
   if (!view || typeof view.dispatch !== 'function' || !view.state) return null;
+  const aroundEmbedded = proseMirrorAroundNodes(view);
+  if (aroundEmbedded) return aroundEmbedded;
   return {
     read: () => String(view.state.doc.textBetween(0, view.state.doc.content.size, '\n')),
     write: (text) => {
@@ -615,12 +670,13 @@ export interface EditorRead {
   rich?: RichSnapshot;
 }
 
-/** Read the editor owning `el`, or null when unreachable. */
-export function readEditor(el: Element): EditorRead | null {
+/** Read the editor owning `el`: null when unreachable, 'refused' when translating it would lose content. */
+export function readEditor(el: Element): EditorRead | 'refused' | null {
   const hit = resolveEditor(el);
   if (!hit) return null;
   let text: string;
   try {
+    if (hit.handle.refuses?.()) return 'refused';
     text = hit.handle.read();
   } catch {
     return null;
@@ -639,7 +695,7 @@ export function readEditor(el: Element): EditorRead | null {
 
 // Only an exact commit gets an Undo receipt. An applied write without one
 // still ends the chain, since another strategy would overwrite host edits.
-type ApplyOutcome = { status: 'applied' | 'raced' | 'miss'; text?: string; rich?: RichSnapshot };
+type ApplyOutcome = { status: 'applied' | 'raced' | 'refused' | 'miss'; text?: string; rich?: RichSnapshot };
 
 /**
  * Replace the document of the editor owning `el` with `text`.
@@ -648,6 +704,8 @@ type ApplyOutcome = { status: 'applied' | 'raced' | 'miss'; text?: string; rich?
  *    already did — an identity translation is success, not a cue to escalate);
  *  - 'raced': the model changed before the write or during verification.
  *    Never retry the write through the DOM in either case.
+ *  - 'refused': writing `text` would lose content that is not text. Nothing was
+ *    written, and nothing may be written through the DOM either.
  *  - 'miss': no instance reachable, or the write didn't take. The bridge maps
  *    this to its DOM-chain fallback.
  *
@@ -683,6 +741,11 @@ export async function applyToEditor(
     return { status: 'raced' };
   }
   if (before === text || baseline === text) return { status: 'applied' };
+  try {
+    if (!undo && handle.refuses?.(text)) return { status: 'refused' };
+  } catch {
+    return { status: 'miss' };
+  }
 
   // Only ever back into the adapter that produced it: the payload is opaque, so
   // handing CKEditor's HTML to Lexical's state parser would corrupt the document

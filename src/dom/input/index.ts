@@ -28,7 +28,7 @@ import {
 import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
-import { CODE_EDITOR_SELECTOR, stripTriggerSpaces, type RichSnapshot } from './protocol';
+import { CODE_EDITOR_SELECTOR, holdsEmbeddedContent, stripTriggerSpaces, type RichSnapshot } from './protocol';
 import { matchesDom, needsDomCheck, replaceEditableText, type DomSnapshot } from './replace';
 import { parseInputCommand, SpaceTrigger, type SpaceTriggerOptions } from './triggers';
 
@@ -246,9 +246,19 @@ export class InputTranslator {
       const mainWorld = isMainWorldEditor(el);
       const model = mainWorld ? await readViaMainWorld(el) : null;
       if (signal.aborted || (mainWorld && !matchesDom(el, localRaw, localHtml))) return;
+      if (model === 'refused') {
+        this.hint.fail(el);
+        return;
+      }
       const baseline = stripTriggerSpaces(model?.text ?? localRaw);
       const { target, text } = parseInputCommand(baseline);
       if (!text.trim()) return;
+      // The DOM chain replaces everything the field holds. Keep a draft with
+      // images or other embedded content rather than drop them.
+      if (!model && kind === 'contenteditable' && !el.matches(CODE_EDITOR_SELECTOR) && holdsEmbeddedContent(el)) {
+        this.hint.fail(el);
+        return;
+      }
 
       this.hint.spinner(el);
       // A sub-frame first learns the page's re-translate cutoff from the top
@@ -367,6 +377,7 @@ export class InputTranslator {
           modelCheck = undefined;
           if (this.lastEdit !== edit) return;
           if (
+            current === 'refused' ||
             current?.text !== modelAfter ||
             (richAfter && (current?.rich?.adapter !== richAfter.adapter || current.rich.data !== richAfter.data))
           ) {

@@ -398,6 +398,7 @@ export async function replaceEditableText(
       opts.onModelRace?.();
       return false; // never clobber, never fall back
     }
+    if (outcome === 'refused') return false; // the text would replace embedded content
     // 'miss': a native field matching the main-world list is a hidden conduit
     // (Monaco/CM5) — writing IT would change nothing visible while reporting
     // success. Only the original adapter can verify a rich document.
