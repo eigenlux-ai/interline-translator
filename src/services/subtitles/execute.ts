@@ -116,11 +116,10 @@ export async function executeSubtitleBatch(input: SubtitleExecution): Promise<Ma
         prompt: built.prompt,
         abortSignal: watchdog.signal,
         maxRetries: 0,
+        // Only the user's own output token limit: providers count reasoning towards
+        // it, so a default would cut long thinking off. `maxResponseCharacters`
+        // bounds the text and `totalExecutionMs` the reasoning.
         ...llmCallOptions(provider),
-        maxOutputTokens: Math.min(
-          provider.params?.maxOutputTokens ?? SUBTITLE_LIMITS.defaultOutputTokens,
-          SUBTITLE_LIMITS.maxOutputTokens
-        ),
         onError: (event) => {
           error = event.error;
         },

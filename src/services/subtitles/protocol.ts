@@ -13,8 +13,6 @@ export const SUBTITLE_LIMITS = {
   totalExecutionMs: 180_000,
   idleExecutionMs: 60_000,
   maxResponseCharacters: 32_000,
-  maxOutputTokens: 8192,
-  defaultOutputTokens: 4096,
 } as const;
 export interface SubtitleSubscription {
   subscriptionId: string;
