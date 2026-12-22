@@ -85,21 +85,45 @@ function survey(el: HTMLElement): { lines: DomRun[][]; kept: Element[] } {
   return { lines, kept };
 }
 
+type Type = (text: string) => void;
+
 /**
- * Type `text` over the current selection, through the browser's own editing path.
- * Browsers do not announce `execCommand` with beforeinput, so ask the host here.
+ * Type over the selection, through the browser's own editing path. Firefox
+ * announces an extension's `execCommand` with beforeinput; other browsers send
+ * none, so the host is asked here until a native event shows up. That first
+ * native event is a duplicate, and stops before it reaches the host.
  */
-function type(el: HTMLElement, text: string): void {
-  const inputType = text ? 'insertText' : 'deleteContentBackward';
-  const init = { bubbles: true, cancelable: true, composed: true, inputType, data: text || null };
-  const target = el.ownerDocument.defaultView!.getSelection()!.focusNode!;
-  const allowed = target.dispatchEvent(new InputEvent('beforeinput', init));
-  if (!allowed || !el.ownerDocument.execCommand(text ? 'insertText' : 'delete', false, text))
-    throw new Error('edit rejected');
+function typist(el: HTMLElement): Type {
+  const doc = el.ownerDocument;
+  const win = doc.defaultView!;
+  let native = false;
+  return (text) => {
+    const asked = !native;
+    if (asked) {
+      const inputType = text ? 'insertText' : 'deleteContentBackward';
+      const init = { bubbles: true, cancelable: true, composed: true, inputType, data: text || null };
+      if (!win.getSelection()!.focusNode!.dispatchEvent(new InputEvent('beforeinput', init)))
+        throw new Error('edit rejected');
+    }
+    let announced: Event | undefined;
+    const onBeforeInput = (event: Event) => {
+      if (!event.isTrusted) return;
+      native = true;
+      announced = event;
+      if (asked) event.stopImmediatePropagation();
+    };
+    win.addEventListener('beforeinput', onBeforeInput, true);
+    try {
+      if (!doc.execCommand(text ? 'insertText' : 'delete', false, text) || announced?.defaultPrevented)
+        throw new Error('edit rejected');
+    } finally {
+      win.removeEventListener('beforeinput', onBeforeInput, true);
+    }
+  };
 }
 
 /** Replace the text of `pieces`, which are in document order between two kept elements, with `text`. */
-function place(el: HTMLElement, pieces: Piece[], text: string, after?: Node, before?: Node): void {
+function place(el: HTMLElement, type: Type, pieces: Piece[], text: string, after?: Node, before?: Node): void {
   const selection = el.ownerDocument.defaultView!.getSelection()!;
   const filled = pieces.filter(textOf);
   if (!filled.length) {
@@ -118,7 +142,7 @@ function place(el: HTMLElement, pieces: Piece[], text: string, after?: Node, bef
     else caret.setStartBefore(beside);
     selection.removeAllRanges();
     selection.addRange(caret);
-    type(el, text);
+    type(text);
     return;
   }
 
@@ -129,8 +153,8 @@ function place(el: HTMLElement, pieces: Piece[], text: string, after?: Node, bef
     if (!link || !el.contains(link) || collapse(link.textContent ?? '').trim() !== label) continue;
     const at = text.indexOf(label);
     if (at < 0 || text.indexOf(label, at + 1) >= 0) continue;
-    place(el, pieces.slice(i + 1), text.slice(at + label.length), link, before);
-    place(el, pieces.slice(0, i), text.slice(0, at), after, link);
+    place(el, type, pieces.slice(i + 1), text.slice(at + label.length), link, before);
+    place(el, type, pieces.slice(0, i), text.slice(0, at), after, link);
     return;
   }
 
@@ -162,15 +186,15 @@ function place(el: HTMLElement, pieces: Piece[], text: string, after?: Node, bef
     // Firefox drops a line break or space beside a text node that is emptied, even to retype it.
     const first = String.fromCodePoint(target.node.data.codePointAt(from)!).length;
     select(target.node, from + first, to);
-    type(el, typed);
+    type(typed);
     typed = '';
     select(target.node, from, from + first);
   }
-  type(el, typed);
+  type(typed);
   for (const { node, from: start, to: end } of pieces.toReversed()) {
     if (node === target.node) continue;
     select(node, start, end);
-    type(el, '');
+    type('');
   }
 }
 
@@ -221,11 +245,12 @@ export function aroundDom(el: HTMLElement): AroundDom {
     lines: survey(el).lines,
     fill: (runs) => {
       const typedIn = selection().focusNode;
+      const type = typist(el);
       for (const { pieces, replacement, after, before } of runs.toReversed()) {
         if (!pieces.some(textOf) && !replacement.trim()) continue;
         edits += pieces.length + 2;
         const here = pieces.some(({ node }) => node === typedIn);
-        place(el, pieces, replacement, after, before);
+        place(el, type, pieces, replacement, after, before);
         if (here || !caret) caret = selection().getRangeAt(0).cloneRange();
       }
     },

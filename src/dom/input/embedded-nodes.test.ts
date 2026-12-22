@@ -336,6 +336,34 @@ describe('plain contenteditable', () => {
     expect(kept(el).every((node, i) => node === nodes[i])).toBe(true);
   });
 
+  it.each([0, 1, 3])('asks the host once per edit when the browser asks too, cancelled at %i', async (cancelled) => {
+    // Firefox announces execCommand from an extension, and honours a cancel.
+    const edit = execCommand.getMockImplementation()!;
+    execCommand.mockImplementation((command, ui, value) => {
+      const event = new InputEvent('beforeinput', { bubbles: true, cancelable: true, data: value });
+      Object.defineProperty(event, 'isTrusted', { value: true });
+      if (command !== 'undo' && !document.activeElement!.dispatchEvent(event)) return false;
+      return edit(command, ui, value);
+    });
+    cleanups.push(() => execCommand.mockImplementation(edit));
+    const el = compose();
+    const events: string[] = [];
+    el.addEventListener('beforeinput', (event) => {
+      events.push('beforeinput');
+      if (events.filter((type) => type === 'beforeinput').length === cancelled) event.preventDefault();
+    });
+    el.addEventListener('input', () => events.push('input'));
+    await run(el);
+    if (cancelled) {
+      expect(failure()).toBe(m.input_failed());
+      expect(events.filter((type) => type === 'beforeinput')).toHaveLength(cancelled);
+      expect(el.innerHTML).toBe(MAIL);
+    } else {
+      expect(events.length).toBeGreaterThan(4);
+      expect(events.every((type, i) => type === (i % 2 ? 'input' : 'beforeinput'))).toBe(true);
+    }
+  });
+
   it('claims no Undo when the host edits the draft in response', async () => {
     const el = compose();
     el.addEventListener('input', () => setTimeout(() => (el.firstElementChild!.className = 'dirty')), { once: true });
