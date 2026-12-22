@@ -1,7 +1,7 @@
 /**
  * @module core/rpc/provider-models
  *
- * Background proxy service that lists a provider's available models by calling
+ * Background service that lists a provider's available models by calling
  * its `/models` endpoint with the user's API key. Runs in the service worker so
  * the cross-origin fetch uses the extension's `<all_urls>` host permission (a
  * settings-page fetch would be blocked by CORS). Read-only; never persists keys.
@@ -10,9 +10,10 @@
  * directly from the background entrypoint and never pull engine dependencies.
  */
 
-import { createProxyService, registerService, type ProxyServiceKey } from '@webext-core/proxy-service';
+import { onMessage, sendMessage } from '@/core/messaging';
 import { effectiveApiKey, type LlmProviderKind } from '@/data/models';
 import { resolveProviderBaseURL, splitBaseURL } from '@/services/config/provider-endpoint';
+import { assertExtensionPage } from '@/services/extension-page';
 import { fetchJson } from '@/services/request';
 
 export interface ListModelsInput {
@@ -127,14 +128,16 @@ export const DEFAULT_BASE: Record<Exclude<LlmProviderKind, 'google'>, string> = 
   'anthropic-compatible': 'https://api.anthropic.com/v1',
 };
 
-const MODELS_SERVICE_KEY = 'ModelsService' as ProxyServiceKey<ModelsService>;
-
 /** Call once from the background entrypoint. */
 export function registerModelsService() {
-  return registerService(MODELS_SERVICE_KEY, new ModelsService());
+  const service = new ModelsService();
+  onMessage('listProviderModels', ({ data, sender }) => {
+    assertExtensionPage(sender);
+    return service.list(data);
+  });
 }
 
-/** Call from any surface; methods proxy to the background. */
+/** Call from an extension page; the background refuses any other sender. */
 export function getModelsService() {
-  return createProxyService(MODELS_SERVICE_KEY);
+  return { list: (input: ListModelsInput) => sendMessage('listProviderModels', input) };
 }

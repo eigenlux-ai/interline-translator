@@ -1,20 +1,12 @@
 import { expect, it, vi } from 'vitest';
 import type { ProviderConfig } from '@/data/models';
 import { makeTestConfig } from '@/test-utils/config';
-import type { TranslationService } from './contract';
 import { executeTranslate } from './execute';
-import { registerTranslationService } from './impl';
+import { validateProvider } from './impl';
 
-const { generate, resolveModel, captured } = vi.hoisted(() => ({
+const { generate, resolveModel } = vi.hoisted(() => ({
   generate: vi.fn(),
   resolveModel: vi.fn(async () => ({ modelId: 'stub' })),
-  captured: { service: null as TranslationService | null },
-}));
-vi.mock('@webext-core/proxy-service', () => ({
-  registerService: (_key: string, service: TranslationService) => {
-    captured.service = service;
-    return service;
-  },
 }));
 vi.mock('ai', () => ({ generateText: generate }));
 vi.mock('./provider/llm', () => ({ createLlmModel: resolveModel }));
@@ -32,8 +24,7 @@ it('validation must not approve parameters that real translation rejects', async
     if (input.providerOptions) throw new Error('Unsupported parameter: reasoning_effort');
     return { text: 'ok', finishReason: 'stop' };
   });
-  registerTranslationService();
-  const validation = await captured.service!.validateProvider(provider);
+  const validation = await validateProvider(provider);
   const config = makeTestConfig({
     providers: [provider],
     translate: { defaultProviderId: 'review', source: 'auto', target: 'zh-CN', skipLanguages: [] },
@@ -51,8 +42,7 @@ it.each([
   'returns a locale-independent $errorCode failure without contacting a provider',
   async ({ apiKeys, model, errorCode }) => {
     generate.mockClear();
-    registerTranslationService();
-    const result = await captured.service!.validateProvider({
+    const result = await validateProvider({
       id: 'test',
       kind: 'openai',
       enabled: false,
@@ -67,11 +57,10 @@ it.each([
 
 it('returns a localizable timeout while preserving raw provider failures', async () => {
   const provider: ProviderConfig = { id: 'test', kind: 'openai', enabled: false, apiKeys: ['test'], model: 'model' };
-  registerTranslationService();
   generate.mockRejectedValueOnce(new DOMException('Expired', 'TimeoutError'));
-  expect(await captured.service!.validateProvider(provider)).toMatchObject({ ok: false, errorCode: 'timeout' });
+  expect(await validateProvider(provider)).toMatchObject({ ok: false, errorCode: 'timeout' });
   generate.mockRejectedValueOnce(new Error('Model not available at this endpoint'));
-  expect(await captured.service!.validateProvider(provider)).toEqual({
+  expect(await validateProvider(provider)).toEqual({
     ok: false,
     error: 'Model not available at this endpoint',
   });
@@ -80,8 +69,7 @@ it('returns a localizable timeout while preserving raw provider failures', async
 it('a reply cut short by the output cap fails validation', async () => {
   generate.mockReset();
   generate.mockResolvedValue({ text: '', finishReason: 'length' });
-  registerTranslationService();
-  const result = await captured.service!.validateProvider({
+  const result = await validateProvider({
     id: 'capped',
     kind: 'openai',
     enabled: true,
@@ -96,8 +84,7 @@ it('a reply cut short by the output cap fails validation', async () => {
 it('an empty reply fails validation', async () => {
   generate.mockReset();
   generate.mockResolvedValue({ text: '  <think>…</think> ', finishReason: 'stop' });
-  registerTranslationService();
-  const result = await captured.service!.validateProvider({
+  const result = await validateProvider({
     id: 'silent',
     kind: 'openai',
     enabled: true,
@@ -113,8 +100,7 @@ it('a full translation queue is "busy", not a failed check', async () => {
   const run = vi
     .spyOn(sharedAdmission, 'run')
     .mockRejectedValueOnce(new Error('Translation admission capacity exceeded'));
-  registerTranslationService();
-  const result = await captured.service!.validateProvider({
+  const result = await validateProvider({
     id: 'queued',
     kind: 'openai',
     enabled: true,
@@ -130,8 +116,7 @@ it('a Gemini key kept only in the x-goog-api-key header counts as the key', asyn
   generate.mockReset();
   generate.mockResolvedValue({ text: 'ok', finishReason: 'stop' });
   resolveModel.mockClear();
-  registerTranslationService();
-  const result = await captured.service!.validateProvider({
+  const result = await validateProvider({
     id: 'gem',
     kind: 'google',
     enabled: true,

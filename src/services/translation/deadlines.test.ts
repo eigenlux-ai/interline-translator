@@ -1,9 +1,12 @@
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+import type { Browser } from '#imports';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { removeAllListeners } from '@/core/messaging';
 import type { ProviderConfig } from '@/data/models';
 import { makeTestConfig } from '@/test-utils/config';
 import { sharedAdmission } from './admission';
 import type { TranslationService } from './contract';
-import { registerTranslationService } from './impl';
+import { registerTranslationService, summarizePageForSender, validateProvider } from './impl';
 
 const { generate, mt, readConfig, captured } = vi.hoisted(() => ({
   generate: vi.fn(),
@@ -27,6 +30,12 @@ const provider: ProviderConfig = {
   model: 'fixture',
   apiKeys: [],
   enabled: true,
+};
+const pageSender = {
+  id: fakeBrowser.runtime.id,
+  url: 'https://example.test/',
+  frameId: 0,
+  tab: { id: 1 } as Browser.tabs.Tab,
 };
 const tick = async () => {
   for (let i = 0; i < 12; i++) await Promise.resolve();
@@ -61,7 +70,7 @@ const cases = [
   {
     name: 'provider validation',
     timeout: 15_000,
-    call: (service: TranslationService) => service.validateProvider(provider),
+    call: () => validateProvider(provider),
     upstream: generate,
     check: (out: Outcome) =>
       expect(out.value).toMatchObject({ ok: false, errorCode: 'timeout', error: expect.stringContaining('15') }),
@@ -72,7 +81,7 @@ const cases = [
   {
     name: 'page summary',
     timeout: 30_000,
-    call: (service: TranslationService) => service.summarizePage('A page to summarize.', 'en'),
+    call: () => summarizePageForSender({ text: 'A page to summarize.', target: 'en' }, pageSender),
     upstream: generate,
     check: (out: Outcome) => expect(out.value).toBe(''),
     upstreamSignal: () => generate.mock.calls[0][0].abortSignal as AbortSignal,
@@ -99,6 +108,7 @@ beforeEach(() => {
   generate.mockReset();
   mt.mockReset();
   readConfig.mockResolvedValue(makeTestConfig({ providers: [provider] }));
+  removeAllListeners();
   registerTranslationService();
 });
 afterEach(async () => {
