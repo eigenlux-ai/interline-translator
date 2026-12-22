@@ -23,6 +23,7 @@ import { getHostColorScheme, subscribeHostColorScheme } from '@/dom/host-scheme'
 import { buildPetalCss, createPetalSpinner } from '@/dom/inject/petal-loader';
 import { getUiLocale } from '@/i18n';
 import { m } from '@/paraglide/messages.js';
+import { getDeepActiveElement } from './active-element';
 
 const HINT_TAG = `${PROJECT_PREFIX}-input-hint`;
 const SPINNER_CLASS = `${PROJECT_PREFIX}-input-hint-spinner`;
@@ -34,15 +35,22 @@ function* composedAncestors(node: Node): Generator<Node> {
   for (let n: Node | null = node; n; n = n instanceof ShadowRoot ? n.host : n.parentNode) yield n;
 }
 
+/** The innermost modal dialog around `node`, itself included. */
+function modalAround(node: Node | null): HTMLDialogElement | null {
+  if (node) {
+    for (const el of composedAncestors(node)) if (el instanceof HTMLDialogElement && el.matches(':modal')) return el;
+  }
+  return null;
+}
+
 /**
  * Where the hint mounts: inside the modal dialog around the field, since
  * everything outside that is inert and covered by the top layer. Otherwise the
  * page, but never an editable <body>, where it would become part of the draft.
  */
 function mountPoint(anchor: Element): Element {
-  for (const el of composedAncestors(anchor)) {
-    if (el !== anchor && el instanceof HTMLDialogElement && el.matches(':modal')) return el;
-  }
+  const dialog = modalAround(anchor.parentNode);
+  if (dialog) return dialog;
   const { body, documentElement } = document;
   return body.isContentEditable || document.designMode === 'on' ? documentElement : body;
 }
@@ -68,6 +76,7 @@ export class InputHint {
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private offScroll: (() => void) | null = null;
   private offScheme: (() => void) | null = null;
+  private offClose: (() => void) | null = null;
 
   /**
    * The pill is viewport-fixed and does NOT track its anchor: after a scroll
@@ -173,12 +182,15 @@ export class InputHint {
     }
     // The page may have removed the host since the previous state.
     const mount = mountPoint(anchor);
+    this.offClose?.();
+    this.offClose = null;
     if (this.host.parentNode !== mount) mount.append(this.host);
     if (mount instanceof HTMLDialogElement) {
       // The dialog would clip a fixed child, or offset it when transformed. The
       // top layer avoids both; a manual popover takes no focus and closes nothing.
       this.host.popover = 'manual';
-      if (!this.host.matches(':popover-open')) this.host.showPopover?.();
+      this.raise(mount);
+      this.followClose(mount);
     } else this.host.removeAttribute('popover');
     // Follow the HOST page's painted scheme, synced per showing (the
     // subscription above only fires on CHANGES while the pill is up).
@@ -186,6 +198,28 @@ export class InputHint {
     this.host.lang = getUiLocale();
     this.host.dir = RTL_UI_LANGS[getUiLocale()] ? 'rtl' : 'ltr';
     return this.shadow!;
+  }
+
+  /** Put the hint above its dialog, unless the focus is in another modal dialog on top of that one. */
+  private raise(dialog: HTMLDialogElement): void {
+    const current = modalAround(getDeepActiveElement());
+    if (!this.host || (current && current !== dialog)) return;
+    if (this.host.matches(':popover-open')) this.host.hidePopover();
+    this.host.showPopover?.();
+  }
+
+  /**
+   * Drop the pill with its dialog; as after a scroll, the Undo shortcut stays.
+   * `close` fires in a later task: a dialog open again by then is above the pill.
+   */
+  private followClose(dialog: HTMLDialogElement): void {
+    const onClose = (event: Event) => {
+      if (event.target !== dialog) return;
+      if (dialog.open) this.raise(dialog);
+      else this.removePill();
+    };
+    dialog.addEventListener('close', onClose);
+    this.offClose = () => dialog.removeEventListener('close', onClose);
   }
 
   private clearAnnouncement(): void {
@@ -348,6 +382,8 @@ export class InputHint {
     this.offScroll = null;
     this.offScheme?.();
     this.offScheme = null;
+    this.offClose?.();
+    this.offClose = null;
     // If keyboard focus was on the disappearing button (activation, shortcut, or timeout),
     // return it to the draft. Pointer-only hints never take focus.
     if (this.shadow?.activeElement && this.undoDraft?.isConnected) this.undoDraft.focus({ preventScroll: true });

@@ -113,11 +113,53 @@ it('mounts outside an editable <body> and re-attaches a host the page removed', 
   }
 });
 
-it('mounts inside the modal dialog around the field, where it is neither covered nor inert', () => {
+/** happy-dom has neither modal dialogs nor popovers. Tracks the top layer, lowest first. */
+function fakeTopLayer() {
+  const layer: Element[] = [];
+  const leave = (el: Element) => {
+    if (layer.includes(el)) layer.splice(layer.indexOf(el), 1);
+  };
+  const define = (type: typeof HTMLElement, name: string, value: (this: HTMLElement) => void) => {
+    const own = Object.getOwnPropertyDescriptor(type.prototype, name);
+    Object.defineProperty(type.prototype, name, { configurable: true, value });
+    onTestFinished(() => {
+      if (own) Object.defineProperty(type.prototype, name, own);
+      else Reflect.deleteProperty(type.prototype, name);
+    });
+  };
+  define(HTMLElement, 'showPopover', function () {
+    if (layer.includes(this)) throw new Error('already open');
+    layer.push(this);
+  });
+  define(HTMLElement, 'hidePopover', function () {
+    leave(this);
+  });
+  define(HTMLDialogElement, 'showModal', function () {
+    this.setAttribute('open', '');
+    layer.push(this);
+  });
+  // The browser fires `close` in a later task.
+  define(HTMLDialogElement, 'close', function () {
+    this.removeAttribute('open');
+    leave(this);
+  });
+  const matches = Element.prototype.matches;
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, s) {
+    if (s === ':modal' || s === ':popover-open') return this.isConnected && layer.includes(this);
+    return matches.call(this, s);
+  });
+  return { layer, leave };
+}
+
+const openDialog = () => {
   const dialog = document.body.appendChild(document.createElement('dialog'));
-  let modal = true;
-  const matches = dialog.matches.bind(dialog);
-  vi.spyOn(dialog, 'matches').mockImplementation((s) => (s === ':modal' ? modal : matches(s)));
+  dialog.showModal();
+  return dialog;
+};
+
+it('mounts inside the modal dialog around the field, where it is neither covered nor inert', () => {
+  const { layer, leave } = fakeTopLayer();
+  const dialog = openDialog();
   const field = dialog
     .appendChild(document.createElement('div'))
     .attachShadow({ mode: 'closed' })
@@ -125,15 +167,6 @@ it('mounts inside the modal dialog around the field, where it is neither covered
   vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 200, 40));
   const backdropClick = vi.fn();
   dialog.addEventListener('click', backdropClick);
-  // happy-dom has no popovers.
-  let open = false;
-  const showPopover = vi.fn(() => void (open = true));
-  Object.defineProperty(HTMLElement.prototype, 'showPopover', { configurable: true, value: showPopover });
-  onTestFinished(() => void Reflect.deleteProperty(HTMLElement.prototype, 'showPopover'));
-  const hostMatches = Element.prototype.matches;
-  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, s) {
-    return s === ':popover-open' ? open : hostMatches.call(this, s);
-  });
   const hint = new InputHint();
   hint.spinner(field);
   const host = document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`)!;
@@ -141,26 +174,94 @@ it('mounts inside the modal dialog around the field, where it is neither covered
 
   // In the top layer, a transformed or scrolling dialog neither offsets nor clips it.
   expect(host.getAttribute('popover')).toBe('manual');
-  expect(showPopover).toHaveBeenCalledOnce();
+  expect(layer).toEqual([dialog, host]);
   const undo = vi.fn();
   hint.undo(field, undo);
-  expect(showPopover).toHaveBeenCalledOnce();
+  expect(layer).toEqual([dialog, host]);
   expect([host.style.left, host.style.top]).toEqual(['100px', '148px']);
   host.remove(); // closes a popover
-  open = false;
+  leave(host);
   hint.undo(field, undo);
   expect(host.parentNode).toBe(dialog);
-  expect(showPopover).toHaveBeenCalledTimes(2);
+  expect(layer).toEqual([dialog, host]);
   host.shadowRoot!.querySelector('button')!.click();
   expect(undo).toHaveBeenCalledOnce();
   expect(backdropClick).not.toHaveBeenCalled();
 
-  modal = false;
+  leave(dialog);
   hint.undo(field, vi.fn());
   const plain = document.querySelector(`${PROJECT_PREFIX}-input-hint`)!;
   expect(plain.parentNode).toBe(document.body);
   expect(plain.hasAttribute('popover')).toBe(false);
   hint.hide();
+});
+
+describe('InputHint when its dialog closes', () => {
+  function setup() {
+    const top = fakeTopLayer();
+    const dialog = openDialog();
+    const field = dialog.appendChild(document.createElement('textarea'));
+    field.focus();
+    const hint = new InputHint();
+    onTestFinished(() => hint.hide());
+    const host = () => document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`);
+    return { ...top, dialog, field, hint, host };
+  }
+
+  it('drops the pill but lets Undo expire as usual', () => {
+    vi.useFakeTimers();
+    const { dialog, field, hint, host } = setup();
+    const end = vi.fn();
+    hint.undo(field, vi.fn(), end);
+    dialog.append(document.createElement('div'));
+    dialog.lastElementChild!.dispatchEvent(new Event('close', { bubbles: true }));
+    expect(host()).not.toBeNull(); // a component's own event, not the dialog's
+    dialog.close();
+    dialog.dispatchEvent(new Event('close'));
+    expect(host()).toBeNull();
+    expect(end).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4500);
+    expect(end).toHaveBeenCalledOnce();
+  });
+
+  it('stays above the dialog when it reopened before the close event, and with every new state', () => {
+    const { layer, dialog, field, hint, host } = setup();
+    const reopen = () => {
+      dialog.close();
+      dialog.showModal();
+      expect(layer).toEqual([host(), dialog]);
+    };
+    hint.spinner(field);
+    reopen();
+    hint.undo(field, vi.fn());
+    expect(layer).toEqual([dialog, host()]);
+    reopen();
+    dialog.dispatchEvent(new Event('close'));
+    expect(layer).toEqual([dialog, host()]);
+  });
+
+  it('stays below another modal dialog that has the focus', () => {
+    const { layer, dialog, field, hint, host } = setup();
+    hint.spinner(field);
+    const other = openDialog();
+    other.appendChild(document.createElement('button')).focus();
+    hint.fail(field);
+    expect(layer).toEqual([dialog, host(), other]);
+    hint.hide();
+    hint.fail(field);
+    expect(layer.at(-1)).toBe(other);
+  });
+
+  it('stops listening once the pill is gone', () => {
+    const { dialog, field, hint } = setup();
+    const added = vi.spyOn(dialog, 'addEventListener');
+    const removed = vi.spyOn(dialog, 'removeEventListener');
+    hint.spinner(field);
+    hint.undo(field, vi.fn());
+    hint.hide();
+    expect(added).toHaveBeenCalled();
+    expect(removed).toHaveBeenCalledTimes(added.mock.calls.length);
+  });
 });
 
 it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {
