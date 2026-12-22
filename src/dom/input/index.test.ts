@@ -784,6 +784,41 @@ describe('InputTranslator', () => {
     }
   });
 
+  it.each(['ctrlKey', 'metaKey'])('keeps %s+Z working after a page scroll hides the pill', async (modifier) => {
+    vi.useFakeTimers();
+    const input = document.body.appendChild(document.createElement('input'));
+    input.value = 'original';
+    input.focus();
+    const translator = new InputTranslator({ defaultTarget: 'en' });
+    translator.start();
+    const translateAndScroll = async () => {
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(input.value).toBe('你好');
+      document.dispatchEvent(new Event('scroll'));
+      expect(document.querySelector('aie-omt-input-hint')).toBeNull();
+    };
+    try {
+      await translateAndScroll();
+      expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(false);
+      expect(input.value).toBe('original');
+
+      await translateAndScroll();
+      await vi.advanceTimersByTimeAsync(4500);
+      expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(true);
+      expect(input.value).toBe('你好');
+
+      input.value = 'original';
+      await translateAndScroll();
+      pressSpace(input, { key: 'a' });
+      expect(pressSpace(input, { key: 'z', [modifier]: true })).toBe(true);
+      expect(input.value).toBe('你好');
+    } finally {
+      translator.stop();
+      vi.useRealTimers();
+    }
+  });
+
   it.each(['filled by editor', '你好 '])(
     'keeps an editor change to %j before the user activates Undo',
     async (changed) => {

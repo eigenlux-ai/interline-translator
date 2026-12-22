@@ -29,6 +29,14 @@ const SPINNER_CLASS = `${PROJECT_PREFIX}-input-hint-spinner`;
 const UNDO_MS = 4500; // how long the undo affordance lingers
 const FAIL_MS = 4500;
 
+/** Does `root` contain `node`, counting the shadow trees in between? */
+function composedContains(root: Node, node: Node): boolean {
+  for (let n: Node | undefined = node; n; n = (n.getRootNode() as Partial<ShadowRoot>).host) {
+    if (root.contains(n)) return true;
+  }
+  return false;
+}
+
 /** Place the host element just under an editable's bounding box (viewport-fixed). */
 function positionUnder(host: HTMLElement, anchor: Element): void {
   const r = anchor.getBoundingClientRect();
@@ -54,16 +62,18 @@ export class InputHint {
   /**
    * The pill is viewport-fixed and does NOT track its anchor: after a scroll
    * (a chat box jumping on send, the user reading on) it would float over
-   * unrelated content. Terminal states (undo/fail) dismiss on the first
-   * scroll instead; the spinner keeps its place (a translation is in flight —
-   * losing the indicator would read as a silent failure).
+   * unrelated content. Terminal states (undo/fail) remove the pill on the first
+   * scroll that moves the anchor; the spinner keeps its place (a translation is
+   * in flight — losing the indicator would read as a silent failure). Only the
+   * pill goes: the hide timer keeps running, and the Undo shortcut with it.
    */
-  private dismissOnScroll(): void {
+  private dismissOnScroll(anchor: Element): void {
     this.offScroll?.();
     const onScroll = (event: Event) => {
       // Scrolling to the caret after a long replacement moves the draft's
       // contents, but the field anchoring Undo stays in place.
-      if (event.target !== this.undoDraft) this.hide();
+      const scroller = event.target;
+      if (scroller !== anchor && scroller instanceof Node && composedContains(scroller, anchor)) this.removePill();
     };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     this.offScroll = () => document.removeEventListener('scroll', onScroll, { capture: true });
@@ -222,7 +232,7 @@ export class InputHint {
     pill.textContent = m.input_failed();
     positionUnder(this.host!, anchor);
     this.announce(pill.textContent);
-    this.dismissOnScroll();
+    this.dismissOnScroll(anchor);
     this.hideTimer = setTimeout(() => this.hide(), FAIL_MS);
   }
 
@@ -287,7 +297,7 @@ export class InputHint {
       onUndo();
       this.hide();
     });
-    this.dismissOnScroll();
+    this.dismissOnScroll(anchor);
     this.hideTimer = setTimeout(() => this.hide(), UNDO_MS);
   }
 
@@ -297,11 +307,18 @@ export class InputHint {
   }
 
   hide(): void {
-    this.clearAnnouncement();
     if (this.hideTimer) {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
     }
+    this.removePill();
+    this.onUndoEnd?.();
+    this.onUndoEnd = undefined;
+    this.undoDraft = null;
+  }
+
+  private removePill(): void {
+    this.clearAnnouncement();
     this.offScroll?.();
     this.offScroll = null;
     this.offScheme?.();
@@ -309,9 +326,6 @@ export class InputHint {
     // If keyboard focus was on the disappearing button (activation, shortcut, or timeout),
     // return it to the draft. Pointer-only hints never take focus.
     if (this.shadow?.activeElement && this.undoDraft?.isConnected) this.undoDraft.focus({ preventScroll: true });
-    this.onUndoEnd?.();
-    this.onUndoEnd = undefined;
-    this.undoDraft = null;
     this.host?.remove();
     this.host = null;
     this.shadow = null;

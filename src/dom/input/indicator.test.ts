@@ -71,15 +71,27 @@ it('keeps one status region, announces only the latest visible state and clears 
   expect(host.isConnected).toBe(false);
 });
 
-it('keeps Undo when the textarea scrolls to the new caret but dismisses it when the page scrolls', () => {
-  const field = document.body.appendChild(document.createElement('textarea'));
+it('dismisses the pill only when a scroller around the field moves it, and Undo itself on expiry', () => {
+  vi.useFakeTimers();
+  const pane = document.body.appendChild(document.createElement('div'));
+  const card = pane.appendChild(document.createElement('div'));
+  const field = card.attachShadow({ mode: 'open' }).appendChild(document.createElement('textarea'));
+  const unrelated = document.body.appendChild(document.createElement('div'));
   const hint = new InputHint();
-  const end = vi.fn();
-  hint.undo(field, vi.fn(), end);
-  field.dispatchEvent(new Event('scroll'));
-  expect(end).not.toHaveBeenCalled();
-  document.dispatchEvent(new Event('scroll'));
-  expect(end).toHaveBeenCalledOnce();
+  const pill = () => document.querySelector(`${PROJECT_PREFIX}-input-hint`);
+  for (const scroller of [pane, document]) {
+    const end = vi.fn();
+    hint.undo(field, vi.fn(), end);
+    for (const still of [field, unrelated]) {
+      still.dispatchEvent(new Event('scroll'));
+      expect(pill()).not.toBeNull();
+    }
+    scroller.dispatchEvent(new Event('scroll'));
+    expect(pill()).toBeNull();
+    expect(end).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4500);
+    expect(end).toHaveBeenCalledOnce();
+  }
 });
 
 it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {
