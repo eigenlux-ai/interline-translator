@@ -266,6 +266,113 @@ describe('Quill', () => {
   });
 });
 
+describe('plain contenteditable', () => {
+  /** Browser editing commands: they edit the selection and send input, but no beforeinput. Undo is left to us. */
+  const execCommand = vi.fn((command: string, _ui?: boolean, value = '') => {
+    if (command === 'undo') return false;
+    const range = getSelection()!.getRangeAt(0);
+    const { startContainer: node, startOffset: at, endOffset } = range;
+    if (node instanceof Text) node.replaceData(at, endOffset - at, value);
+    else range.insertNode(document.createTextNode(value));
+    document.activeElement!.dispatchEvent(new InputEvent('input', { bubbles: true, data: value }));
+    return true;
+  });
+  beforeEach(() => {
+    execCommand.mockClear();
+    // happy-dom leaves the display of inline elements and table cells empty.
+    const styleOf = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = styleOf(el);
+      if (!style.display)
+        Object.defineProperty(style, 'display', { value: el.matches('td') ? 'table-cell' : 'inline' });
+      return style;
+    });
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand });
+    return () => Reflect.deleteProperty(document, 'execCommand');
+  });
+
+  const MAIL =
+    '<div>hi <img src="a.png"> there</div><div><br></div>' +
+    '<div>see <span contenteditable="false">report.pdf</span></div>' +
+    '<table><tbody><tr><td><a href="https://example.com"><img src="logo.png"></a></td>' +
+    '<td>Mail <a href="mailto:a@b.c">A@B.C</a> or <b>call</b><br>Sales</td></tr></tbody></table>' +
+    '<blockquote><div>old message</div></blockquote>';
+  const compose = (html = MAIL) => {
+    const el = mount();
+    el.contentEditable = 'true';
+    el.innerHTML = html;
+    return el;
+  };
+  const kept = (el: Element) => [...el.querySelectorAll('img, span, table, td, a, blockquote')];
+
+  it.each(['button', 'shortcut'])('translates a mail around its embedded content and restores it (%s)', async (way) => {
+    const el = compose();
+    const nodes = kept(el);
+    const events: string[] = [];
+    for (const type of ['beforeinput', 'input']) el.addEventListener(type, () => events.push(type));
+    await run(el);
+    expect(sentText()).toEqual(['hi {{0}} there\nsee {{1}}\nMail A@B.C or call\nSales\nold message']);
+    expect(el.textContent!.replace(/\s+/g, ' ')).toBe('HI THERESEE report.pdfMAIL A@B.C OR CALLSALESOLD MESSAGE');
+    expect(el.querySelectorAll('br')).toHaveLength(2);
+    expect(kept(el).every((node, i) => node === nodes[i])).toBe(true);
+    expect(events.filter((type) => type === 'beforeinput')).toHaveLength(events.length / 2);
+    if (way === 'button') hint()!.querySelector('button')!.click();
+    else press(el, 'z', { code: 'KeyZ', ctrlKey: true });
+    await vi.waitFor(() => expect(el.innerHTML).toBe(MAIL));
+    expect(kept(el).every((node, i) => node === nodes[i])).toBe(true);
+  });
+
+  it.each([1, 3])('restores the draft when the host cancels edit %i', async (edit) => {
+    const el = compose();
+    let asked = 0;
+    el.addEventListener('beforeinput', (event) => {
+      if (++asked === edit) event.preventDefault();
+    });
+    const nodes = kept(el);
+    await run(el);
+    expect(failure()).toBeTruthy();
+    expect(asked).toBe(edit);
+    expect(el.innerHTML).toBe(MAIL);
+    expect(kept(el).every((node, i) => node === nodes[i])).toBe(true);
+  });
+
+  it('claims no Undo when the host edits the draft in response', async () => {
+    const el = compose();
+    el.addEventListener('input', () => setTimeout(() => (el.firstElementChild!.className = 'dirty')), { once: true });
+    el.focus();
+    for (let i = 0; i < 3; i++) press(el, ' ');
+    await vi.waitFor(() => expect(el.querySelector('.dirty')).toBeTruthy());
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(hint()?.querySelector('.undo, .fail') ?? null).toBeNull();
+    expect(el.textContent).toContain('OLD MESSAGE');
+  });
+
+  it('writes nothing when the reply swaps two images', async () => {
+    const html = '<p>a <img src="1"> b <img src="2"></p>';
+    const el = compose(html);
+    translate.mockResolvedValueOnce('B {{1}} A {{0}}');
+    await run(el);
+    expect(failure()).toBeTruthy();
+    expect(el.innerHTML).toBe(html);
+    expect(execCommand).not.toHaveBeenCalled();
+  });
+
+  it('takes an unchanged reply as success', async () => {
+    const el = compose();
+    translate.mockImplementationOnce(async ({ text }) => text);
+    await run(el);
+    expect(failure()).toBeUndefined();
+    expect(el.innerHTML).toBe(MAIL);
+  });
+
+  it('writes text on the side of an image that had none', async () => {
+    const el = compose('<p><b><img src="1"></b> done</p>');
+    translate.mockResolvedValueOnce('fertig {{0}}');
+    await run(el);
+    expect(el.innerHTML).toBe('<p>fertig <b><img src="1"></b></p>');
+  });
+});
+
 describe('editors that cannot keep embedded content', () => {
   const editable = (className: string, html: string) => {
     const el = mount();
@@ -276,8 +383,7 @@ describe('editors that cannot keep embedded content', () => {
   };
 
   it.each([
-    ['plain contenteditable', '', '<p>hi <img src="a.png"></p>'],
-    ['plain contenteditable', '', '<p>hi <span contenteditable="false">@ann</span></p>'],
+    ['plain contenteditable with only code', '', '<pre>let a = 1;</pre>'],
     ['ProseMirror without a reachable view', 'ProseMirror', '<p>hi</p><hr>'],
   ])('refuses %s without a request', async (_name, className, html) => {
     const el = editable(className, html);

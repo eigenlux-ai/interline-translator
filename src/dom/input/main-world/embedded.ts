@@ -25,14 +25,10 @@ interface Run {
   format?: any;
 }
 
-interface Edit extends Run {
-  replacement: string;
-}
-
-export interface Survey {
-  lines: Run[][];
+export interface Survey<R extends { text: string } = Run> {
+  lines: R[][];
   /** Replace these runs, given in document order, as one undoable edit. */
-  fill: (edits: Edit[]) => void;
+  fill: (edits: (R & { replacement: string })[]) => void;
 }
 
 const PLACEHOLDER = /\{\{(\d+)\}\}/;
@@ -44,7 +40,7 @@ function encode(lines: string[][]): string {
 }
 
 /** The reply's text for every run, or null unless each placeholder is exactly where it was. */
-function align(lines: Run[][], reply: string): string[][] | null {
+function align(lines: { text: string }[][], reply: string): string[][] | null {
   const replies = reply.split(/\r\n?|\n/).filter((line) => line.trim());
   if (replies.length !== lines.length) return null;
   let n = 0;
@@ -61,8 +57,8 @@ function align(lines: Run[][], reply: string): string[][] | null {
 }
 
 /** A handle that translates around embedded nodes. `readRich`/`writeRich` must be exact. */
-export function aroundNodes(
-  take: () => Survey,
+export function aroundNodes<R extends { text: string }>(
+  take: () => Survey<R>,
   rest: Required<Pick<EditorHandle, 'readRich' | 'writeRich'>> & Pick<EditorHandle, 'cutHistory'>
 ): EditorHandle {
   const survey = () => {

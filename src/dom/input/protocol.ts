@@ -145,11 +145,14 @@ export function owningEditor(el: Element): Element | null {
   return root && field && field !== root && root.contains(field) ? null : root;
 }
 
+/** Elements whose content is not text of the document around them. */
+export const KEPT_SELECTOR =
+  'img, picture, video, audio, canvas, svg, iframe, object, embed, hr, pre, input, textarea, select, button, [contenteditable="false"]';
+
 /** Rendered content that a plain-text replacement would destroy. */
 const EMBEDDED_SELECTOR = [
-  'img, picture, video, audio, canvas, svg, iframe, object, embed',
-  'hr, table, pre, input, textarea, select, button',
-  '[contenteditable="false"]',
+  KEPT_SELECTOR,
+  'table',
   '[data-slate-void="true"]',
   '[data-lexical-decorator="true"]',
   '[data-lexical-editor] > code', // Lexical code block
