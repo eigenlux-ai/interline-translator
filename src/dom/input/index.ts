@@ -7,7 +7,7 @@
  *   - IME composition (isComposing / keyCode 229) is never interrupted (CJK);
  *   - auto-repeat (key.repeat) ignored;
  *   - shadow-piercing active element (Gemini/Discord);
- *   - password/non-textual inputs skipped (security);
+ *   - password, verification-code, card and non-textual inputs skipped (security);
  *   - async race re-check: if the user kept typing while we waited, abort;
  *   - site blacklist for editors known to fight synthetic edits.
  */
@@ -20,6 +20,7 @@ import {
   classifyEditable,
   getDeepActiveElement,
   hasFocus,
+  noteFocusedPassword,
   readEditableText,
   type EditableKind,
 } from './active-element';
@@ -110,6 +111,7 @@ export class InputTranslator {
     // instead of Enter) — it ends the undo window too. Clicks on the pill
     // itself are its own trigger, not a dismissal.
     const onPointerDown = (e: PointerEvent) => {
+      noteFocusedPassword();
       if (!e.isTrusted || !this.lastEdit || this.hint.ownsEvent(e)) return;
       this.lastEdit = null;
       this.hint.hide();
@@ -144,6 +146,7 @@ export class InputTranslator {
     // Synthetic keydowns must not drive the trigger: a page could fabricate
     // the whole space sequence and fire a translation with no user gesture.
     if (!e.isTrusted) return;
+    noteFocusedPassword();
     // Cmd/Ctrl+Z restores DOM writes (setNativeValue clears native history).
     // Main-world editors own their shortcut: checking the model requires
     // an asynchronous round trip, possible only for the Undo button. A real edit

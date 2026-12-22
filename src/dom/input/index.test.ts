@@ -911,6 +911,32 @@ describe('InputTranslator', () => {
     t.stop();
   });
 
+  it.each(['typing', 'clicking the reveal button'])('skips a password shown as text after %s', async (seen) => {
+    const input = document.body.appendChild(document.createElement('input'));
+    const reveal = document.body.appendChild(document.createElement('button'));
+    input.type = 'password';
+    input.value = 'secret';
+    input.focus();
+    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+    t.start();
+    try {
+      if (seen === 'typing') pressSpace(input, { key: 'a' });
+      else {
+        const press = new PointerEvent('pointerdown', { bubbles: true });
+        Object.defineProperty(press, 'isTrusted', { value: true });
+        reveal.dispatchEvent(press);
+      }
+      input.type = 'text';
+      input.focus();
+      for (let i = 0; i < 3; i++) pressSpace(input);
+      await tick();
+      expect(translate).not.toHaveBeenCalled();
+      expect(input.value).toBe('secret');
+    } finally {
+      t.stop();
+    }
+  });
+
   it("Undo restores the editor's OWN markup, not the flattened text it read", async () => {
     const editable = document.createElement('div');
     editable.className = 'ck-content';

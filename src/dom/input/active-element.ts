@@ -59,15 +59,31 @@ export function hasFocus(el: Element): boolean {
 /** Text-bearing <input> types we translate (skip password/email/number/etc.). */
 const TEXTUAL_INPUT_TYPES = new Set(['text', 'search', 'url', '']);
 
+/** Autofill hints for passwords, verification codes and payment cards. */
+const SECRET_AUTOCOMPLETE = /(?:^|\s)(?:current-password|new-password|one-time-code|cc-\S+)(?=\s|$)/i;
+
+/** Fields seen as type=password. A "show password" button turns them into plain text fields. */
+const passwords = new WeakSet<Element>();
+
+/** Remember the focused field if it is a password, before the page can reveal it. */
+export function noteFocusedPassword(): void {
+  const el = getDeepActiveElement();
+  if (el instanceof HTMLInputElement && el.type === 'password') passwords.add(el);
+}
+
+function isSecret(el: Element): boolean {
+  return passwords.has(el) || SECRET_AUTOCOMPLETE.test(el.getAttribute('autocomplete') ?? '');
+}
+
 /** Classify an editable element, or null if it isn't a translatable field. */
 export function classifyEditable(el: Element | null): EditableKind | null {
   if (!el) return null;
 
   if (el instanceof HTMLTextAreaElement) {
-    return el.readOnly || el.disabled ? null : 'textarea';
+    return el.readOnly || el.disabled || isSecret(el) ? null : 'textarea';
   }
   if (el instanceof HTMLInputElement) {
-    if (el.readOnly || el.disabled) return null;
+    if (el.readOnly || el.disabled || isSecret(el)) return null;
     // NEVER touch a password field (security) or non-textual inputs.
     return TEXTUAL_INPUT_TYPES.has(el.type) ? 'input' : null;
   }

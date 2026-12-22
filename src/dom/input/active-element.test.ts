@@ -1,10 +1,35 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { hasFocus } from './active-element';
+import { classifyEditable, hasFocus } from './active-element';
 
 afterEach(() => {
   document.body.replaceChildren();
   vi.restoreAllMocks();
+});
+
+describe('classifyEditable — secrets', () => {
+  const field = (tag: string, autocomplete: string) => {
+    const el = document.body.appendChild(document.createElement(tag));
+    el.setAttribute('autocomplete', autocomplete);
+    return classifyEditable(el);
+  };
+
+  it.each([
+    'current-password',
+    'new-password',
+    'one-time-code',
+    'cc-number',
+    'section-pay billing CC-CSC',
+    'username\tcurrent-password',
+  ])('refuses autocomplete=%j', (autocomplete) => {
+    expect(field('input', autocomplete)).toBeNull();
+    expect(field('textarea', autocomplete)).toBeNull();
+  });
+
+  it.each(['', 'on', 'off', 'name', 'street-address', 'webauthn'])('accepts autocomplete=%j', (autocomplete) => {
+    expect(field('input', autocomplete)).toBe('input');
+    expect(field('textarea', autocomplete)).toBe('textarea');
+  });
 });
 
 describe('hasFocus in an iframe', () => {
