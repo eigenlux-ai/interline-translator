@@ -4,13 +4,16 @@ import {
   applyToEditor,
   buildLexicalState,
   lexicalText,
-  readEditor,
+  readEditor as readOrRefuse,
   resolveEditor,
   slateEnd,
   slateStart,
   slateText,
   textToParagraphHtml,
+  type EditorRead,
 } from './apply';
+
+const readEditor = (el: Element) => readOrRefuse(el) as EditorRead | null;
 
 beforeEach(() => {
   document.body.innerHTML = '';

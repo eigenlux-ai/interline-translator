@@ -152,6 +152,7 @@ export function startResponder(): (() => void) | undefined {
     if (req.op === 'read') {
       const model = readEditor(el);
       if (!model) reply('miss');
+      else if (model === 'refused') reply('refused');
       else reply('ok', model.text, model.rich);
       return;
     }

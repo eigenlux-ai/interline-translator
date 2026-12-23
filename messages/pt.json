@@ -169,6 +169,7 @@
   "sel_notes_loading": "Anotando…",
   "sel_notes_failed": "Não foi possível gerar as notas",
   "input_failed": "Não foi possível traduzir — o seu texto está intacto",
+  "input_not_kept": "Há imagens ou outros elementos que não podem ser mantidos — o seu texto está intacto",
   "input_undo": "Restaurar o original",
   "error_no_key": "Este motor precisa de uma chave de API. Adicione-a nas configurações.",
   "error_timeout": "O motor demorou muito para responder. Tente novamente mais tarde.",

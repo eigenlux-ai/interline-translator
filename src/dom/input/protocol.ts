@@ -45,7 +45,7 @@ export const INJECT_ATTR = DATA_OMNI.injectId;
 export type InjectOp = 'read' | 'apply';
 
 /** Outcome of an `apply` (also reused as the generic reply status). */
-export type InjectStatus = 'applied' | 'raced' | 'miss' | 'ok';
+export type InjectStatus = 'applied' | 'raced' | 'refused' | 'miss' | 'ok';
 
 /**
  * An adapter's OWN serialization of its document, taken before we overwrite it
@@ -143,6 +143,36 @@ export function owningEditor(el: Element): Element | null {
   const root = el.closest(MAIN_WORLD_EDITOR_SELECTOR);
   const field = el.closest('input, textarea, [contenteditable]');
   return root && field && field !== root && root.contains(field) ? null : root;
+}
+
+/** Elements whose content is not text of the document around them. */
+export const KEPT_SELECTOR =
+  'img, picture, video, audio, canvas, svg, iframe, object, embed, hr, pre, input, textarea, select, button, [contenteditable="false"]';
+
+/** Rendered content that a plain-text replacement would destroy. */
+const EMBEDDED_SELECTOR = [
+  KEPT_SELECTOR,
+  'table',
+  '[data-slate-void="true"]',
+  '[data-lexical-decorator="true"]',
+  '[data-lexical-editor] > code', // Lexical code block
+  '.ql-code-block-container',
+  'li[role="checkbox"], li[data-list$="checked"]',
+].join(',');
+
+/** What editors draw for themselves: cursor helpers and list markers. */
+const EDITOR_CHROME_SELECTOR = '.ProseMirror-widget, .ProseMirror-separator, .ql-ui';
+
+/**
+ * Does this editable hold anything besides text? For editors whose documents
+ * can only be replaced whole.
+ */
+export function holdsEmbeddedContent(root: Element): boolean {
+  return Array.from(root.querySelectorAll(EMBEDDED_SELECTOR)).some((el) => {
+    if (el.closest(EDITOR_CHROME_SELECTOR)) return false;
+    // Slate marks its content nodes; other non-editable text there is a marker or a handle.
+    return !(el.matches('span, div') && root.matches('[data-slate-editor]')) || el.matches('[data-slate-void="true"]');
+  });
 }
 
 /**
