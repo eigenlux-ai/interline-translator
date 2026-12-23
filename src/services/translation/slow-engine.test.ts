@@ -68,6 +68,7 @@ afterEach(() => {
   expect(sharedAdmission.activeCount).toBe(0);
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('validateProvider', () => {
@@ -117,6 +118,19 @@ describe('validateProvider', () => {
     expect(run.value).toEqual(timeout);
   });
 
+  it.each([
+    [true, 60],
+    [false, 15],
+  ])('in Firefox, where an answer shows with its first byte: reasoning %s waits %s s', async (reasoning, limit) => {
+    vi.stubEnv('FIREFOX', 'true');
+    engine();
+    const run = await begin(() => validateProvider({ ...provider, params: { reasoning } }));
+    await vi.advanceTimersByTimeAsync((limit - 1) * SECOND);
+    expect(run.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    expect(run.value).toEqual(timeout);
+  });
+
   it('fails an engine that ignores streaming, as translations with it would', async () => {
     const body = JSON.stringify({ choices: [{ index: 0, message: { content: 'ok' }, finish_reason: 'stop' }] });
     engine(0, 0, body, 'application/json');
@@ -140,6 +154,18 @@ describe('summarizePageForSender', () => {
     const run = await begin(summarize);
     await vi.advanceTimersByTimeAsync(116 * SECOND);
     expect(run.value).toBe('overview');
+  });
+
+  it('in Firefox, gives a reasoning engine the whole 120 s to show its answer', async () => {
+    vi.stubEnv('FIREFOX', 'true');
+    const config = await readConfig();
+    readConfig.mockResolvedValue({ ...config, providers: [{ ...provider, params: { reasoning: true } }] });
+    engine();
+    const run = await begin(summarize);
+    await vi.advanceTimersByTimeAsync(119 * SECOND);
+    expect(run.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    expect(run.value).toBe('');
   });
 
   it.each([

@@ -14,7 +14,14 @@
 
 import { streamText, type LanguageModel } from 'ai';
 import type { Config, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
-import { makeWatchdog, shortStopError, textDeltas, watchdogError, type Watchdog } from '@/services/stream/limiter';
+import {
+  firstSilenceMs,
+  makeWatchdog,
+  shortStopError,
+  textDeltas,
+  watchdogError,
+  type Watchdog,
+} from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { readBatchReply } from './batch/protocol';
 import { computeCacheKey, pageSegmentKey, singleTranslationKey } from './cache/cache-key';
@@ -143,7 +150,12 @@ export async function executeTranslate(
         const apiKey = requireApiKey(provider);
         const resolveModel = deps.resolveModel ?? createLlmModel;
         const generate = deps.generate ?? completeText;
-        const watchdog = makeWatchdog(signal ?? new AbortController().signal);
+        const watchdog = makeWatchdog(
+          signal ?? new AbortController().signal,
+          undefined,
+          undefined,
+          firstSilenceMs(provider)
+        );
         let gen: Awaited<ReturnType<typeof generate>>;
         try {
           const model = await resolveModel(provider, apiKey, watchdog.answered);

@@ -1,7 +1,9 @@
 /** Shared admission adapter and stream watchdog. Background-only. */
 
 import type { TextStreamPart, ToolSet } from 'ai';
+import type { ProviderConfig } from '@/data/models';
 import { sharedAdmission, type AdmissionMeta } from '@/services/translation/admission';
+import { inferModelCapabilities } from '@/services/translation/model-capabilities';
 
 /**
  * Watchdog ceilings for one upstream stream. A wedged endpoint (accepts the
@@ -25,6 +27,22 @@ import { sharedAdmission, type AdmissionMeta } from '@/services/translation/admi
 const STREAM_IDLE_MS = 60_000;
 const STREAM_THINKING_MS = 300_000;
 const STREAM_TOTAL_MS = 900_000;
+
+/**
+ * The silence to allow before an engine's first sign of life, or undefined for
+ * the usual limit. Firefox settles `fetch` (and XHR) only with the first body
+ * byte, whatever the response headers, so an engine that answered and thinks
+ * looks like one that never answered. There, an engine set to reason gets the
+ * thinking window from the start; a dead endpoint then takes as long to fail,
+ * and an engine that thinks without the setting is still cut off early.
+ */
+export function firstSilenceMs(provider: ProviderConfig): number | undefined {
+  if (!import.meta.env.FIREFOX) return undefined;
+  const reasons =
+    provider.params?.reasoning === true ||
+    inferModelCapabilities(provider.kind, provider.model).reasoning === 'mandatory';
+  return reasons ? STREAM_THINKING_MS : undefined;
+}
 
 export interface Watchdog {
   /** Combined signal (caller's abort ∪ timeout) — pass to streamText/generateText. */

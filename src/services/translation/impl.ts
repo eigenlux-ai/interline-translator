@@ -30,7 +30,7 @@ import { isInputTranslationAllowed, isSiteEnabled } from '@/services/config/site
 import { getConfig } from '@/services/config/storage';
 import { assertExtensionPage, isExtensionPage } from '@/services/extension-page';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
-import { makeWatchdog, shortStopError } from '@/services/stream/limiter';
+import { firstSilenceMs, makeWatchdog, shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { stableProviderFingerprint, stableStringify } from './cache/cache-key';
 import { dexieCache } from './cache/db';
@@ -193,7 +193,7 @@ export async function summarizePageForSender(
     // block or fail the translation flow it serves. A late one still helps the
     // texts that have not been sent yet.
     const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'overview', signal }, () => {
-      watchdog.beat(); // the usual silence limits apply from the request on
+      watchdog.beat(firstSilenceMs(provider)); // the usual silence limits apply from the request on
       return completeText({ model, system, prompt, maxRetries: 0, ...llmCallOptions(provider) }, watchdog);
     });
     return stripThink(gen.text).trim().slice(0, 800);
@@ -236,6 +236,8 @@ export async function validateProvider(provider: ProviderConfig): Promise<Provid
     const gen = await sharedAdmission
       .run({ providerId: provider.id, kind: 'interactive', signal }, () => {
         started = true;
+        const firstSilence = firstSilenceMs(provider);
+        if (firstSilence) watchdog.beat(firstSilence); // within the total
         return completeText(
           { model, prompt: 'Reply with the single word: ok', maxRetries: 0, ...llmCallOptions(provider) },
           watchdog
