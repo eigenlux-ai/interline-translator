@@ -6,4 +6,4 @@ Use the [Chrome baseline](../chrome/README.md) for shared copy and source artwor
 - Extension bundle ID: `com.eigenlux.Interline.Extension`.
 - Current Chrome images are 1280 × 800 extension promotional compositions. Prepare Safari's native app presentation and store screenshots separately.
 
-Organize future overrides under `global/`, `zh_CN/`, `ja/` and `ko/`, keeping baseline filenames.
+Organize future overrides under the baseline's locale directories, keeping its filenames.

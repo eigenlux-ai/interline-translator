@@ -25,22 +25,22 @@ Chrome 116+ · Firefox 140+ (computador) · [Licença MIT](./LICENSE)
 
 Escolha seu idioma de leitura e o motor de tradução pelo ícone do Interline na barra de ferramentas do navegador. Abra um artigo e pressione **Alt+T**, ou use o botão flutuante ou o menu do botão direito. O motor integrado do Google Tradutor funciona online sem chave de API.
 
-![Interface real do Interline com a tradução abaixo de cada parágrafo do texto original](./website/screenshots/pt/screenshot-1-bilingual.webp)
+![Interface real do Interline com a tradução abaixo de cada parágrafo do texto original](./assets/store/chrome/pt/screenshot-1-read.jpg)
 
 ## Quatro maneiras de traduzir
 
-| Testar a demonstração | Na extensão |
-| --- | --- |
-| [Páginas web](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-0) | Alterne entre os modos bilíngue, apenas tradução e apenas original sem traduzir a página de novo. Escolha entre 10 estilos, mude a fonte ou ative o modo escuro. |
-| [Texto selecionado](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-1) | Selecione uma frase e clique no ícone de tradução para ler, copiar ou ouvir o resultado. Alguns motores de IA também explicam palavras em contexto. |
-| [Campos de texto](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-2) | Verifique se a opção **Configurações → Geral → Tradução em campos de texto** está ativada. Digite um rascunho e pressione **Espaço três vezes** rapidamente para substituí-lo pela tradução. Você tem alguns segundos para desfazer. |
-| [Legendas do YouTube](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-3) | Clique no botão **CC** do Interline no player para traduzir as legendas desta reprodução. O botão de configurações ao lado permite mudar a exibição, o idioma e o motor. |
+| Testar a demonstração                                                                         | Na extensão                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Páginas web](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-0)         | Alterne entre os modos bilíngue, apenas tradução e apenas original sem traduzir a página de novo. Escolha entre 10 estilos, mude a fonte ou ative o modo escuro.                                                                     |
+| [Texto selecionado](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-1)   | Selecione uma frase e clique no ícone de tradução para ler, copiar ou ouvir o resultado. Alguns motores de IA também explicam palavras em contexto.                                                                                  |
+| [Campos de texto](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-2)     | Verifique se a opção **Configurações → Geral → Tradução em campos de texto** está ativada. Digite um rascunho e pressione **Espaço três vezes** rapidamente para substituí-lo pela tradução. Você tem alguns segundos para desfazer. |
+| [Legendas do YouTube](https://eigenlux-ai.github.io/interline-translator/pt/?lang=pt#panel-3) | Clique no botão **CC** do Interline no player para traduzir as legendas desta reprodução. O botão de configurações ao lado permite mudar a exibição, o idioma e o motor.                                                             |
 
 O idioma de escrita pode ser diferente do idioma de leitura. Altere o atalho para 2–5 espaços seguidos ou comece o rascunho com `/en` ou `en:` para traduzir só aquele texto para o inglês.
 
 Páginas do navegador como `chrome://extensions` e `about:addons` bloqueiam extensões. Alguns sites e editores também restringem a tradução.
 
-**Capturas de tela** · [Cartão de seleção](./website/screenshots/pt/screenshot-2-selection.webp) · [Tradução de rascunho](./website/screenshots/pt/screenshot-4-input-translation.webp)
+**Capturas de tela** · [Cartão de seleção](./assets/store/chrome/pt/screenshot-2-select.jpg) · [Tradução de rascunho](./assets/store/chrome/pt/screenshot-3-reply.jpg)
 
 ## Legendas do YouTube
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 O Interline usa WXT, React, Mantine e TypeScript, com base em [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template).
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| Desenvolvimento (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT                               | Chrome       | Firefox              |
+| --------------------------------- | ------------ | -------------------- |
+| Desenvolvimento (HMR)             | `pnpm dev`   | `pnpm dev:firefox`   |
 | Compilar a partir do código-fonte | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP                               | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

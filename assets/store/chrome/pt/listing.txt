@@ -1,0 +1,30 @@
+Leia páginas em outros idiomas com o original e a tradução juntos. O Interline traduz páginas da web, texto selecionado, legendas do YouTube e seus próprios rascunhos. É gratuito, de código aberto e não exige conta.
+
+LEIA A WEB EM DOIS IDIOMAS
+Cada tradução aparece logo abaixo do parágrafo. Alterne entre a visualização bilíngue, só a tradução e só o original, e escolha entre 10 estilos. Comece pelo botão flutuante, pelo menu de contexto ou com Alt+T.
+
+ENTENDA O TEXTO SELECIONADO
+Selecione um texto e clique no ícone para ler, copiar ou ouvir a tradução. Com um mecanismo de IA compatível, abra as Notas para entender os termos e o contexto.
+
+YOUTUBE COM LEGENDAS BILÍNGUES
+Clique no botão CC que o Interline adiciona ao player. Funciona com vídeos, Shorts, players incorporados e transmissões ao vivo que tenham legendas. O áudio não é transcrito.
+
+ESCREVA EM OUTRO IDIOMA
+Escreva no seu idioma e pressione Espaço três vezes. O rascunho é traduzido ali mesmo, e você pode restaurar o original. Comece com /en ou en: para escolher o idioma de um único rascunho.
+
+MECANISMO GRATUITO OU SUA PRÓPRIA IA
+O Google Tradutor funciona sem chave de API. Você também pode conectar OpenAI, Anthropic, Google Gemini, OpenRouter ou um serviço compatível com sua chave. Esses serviços podem cobrar e definem os próprios limites.
+
+DO SEU JEITO
+Ajuste estilos de tradução, prompts e glossários. Escolha quais sites sempre ou nunca são traduzidos. Temas claro e escuro, 12 idiomas de interface.
+
+PRIVACIDADE
+Sem conta, sem rastreamento e sem servidor intermediário. As configurações e as chaves de API ficam no seu navegador. O texto a traduzir vai direto para o mecanismo escolhido, conforme a política de privacidade dele. Solicitações de IA podem incluir o título da página, o texto próximo e os termos correspondentes do glossário. Se você ativar o contexto da página inteira, os primeiros 8.000 caracteres dela também são enviados. Regras de sites podem iniciar a tradução automaticamente. As configurações exportadas não incluem chaves de API, a menos que você escolha incluí-las.
+Política de privacidade: https://github.com/eigenlux-ai/interline-translator/blob/main/PRIVACY.md
+
+CÓDIGO ABERTO (LICENÇA MIT)
+Código-fonte: https://github.com/eigenlux-ai/interline-translator
+Perguntas e ideias: https://github.com/eigenlux-ai/interline-translator/issues
+Contribuições (PRs welcome): https://github.com/eigenlux-ai/interline-translator/pulls
+
+Páginas do navegador, como as configurações e as lojas de extensões, não podem ser traduzidas. Alguns sites e editores podem não ter suporte completo.

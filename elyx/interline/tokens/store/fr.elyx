@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/fr/article.webp" as articleShot
+import "resources/assets/store/fr/selection.webp" as selectionShot
+import "resources/assets/store/fr/reply.webp" as replyShot
+import "resources/assets/store/fr/video.webp" as videoShot
+import "resources/assets/store/fr/engines.webp" as enginesShot
+
+@context(lang="fr")
+file {}
+
+export frWords = tokens : base.words {
+  bannerTitle: "Lisez chaque page\nen deux langues",
+  readTitle: "Lisez chaque page en deux langues",
+  readDetail: "La traduction s’affiche juste sous chaque paragraphe.",
+  selectTitle: "Sélectionnez une phrase, comprenez-la",
+  selectDetail: "Lisez, copiez ou écoutez sans quitter la page.",
+  replyTitle: "Écrivez en français, répondez dans leur langue",
+  replyDetail: "Appuyez trois fois sur Espace : le brouillon est traduit sur place.",
+  videoTitle: "YouTube avec les deux sous-titres",
+  videoDetail: "Activez les sous-titres bilingues depuis le lecteur.",
+  engineTitle: "Gratuit, ou avec votre propre IA",
+  engineDetail: "Google Traduction intégré. Ajoutez OpenAI, Claude ou Gemini avec votre clé.",
+  typed: "Vous avez écrit",
+  draft: "C’est magnifique ! Quel bois avez-vous utilisé pour le ponton ?",
+  tagline: "Traduction web bilingue"
+}
+
+export frFaces = tokens : base.faces {
+  title: "Georgia",
+  titleStyle: "Regular",
+  body: "Helvetica Neue",
+  bodyStyle: "Regular"
+}
+
+export frShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

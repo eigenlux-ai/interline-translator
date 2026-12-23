@@ -1,0 +1,99 @@
+import "tokens/store/en.elyx" as en
+import "tokens/store/zhTW.elyx" as zhTW
+import "tokens/store/ja.elyx" as ja
+import "tokens/store/ko.elyx" as ko
+import "tokens/store/fr.elyx" as fr
+import "tokens/store/de.elyx" as de
+import "tokens/store/es.elyx" as es
+import "tokens/store/ru.elyx" as ru
+import "tokens/store/pt.elyx" as pt
+import "tokens/store/it.elyx" as it
+import "tokens/store/ar.elyx" as ar
+import "resources/assets/store/zh_CN/article.webp" as articleShot
+import "resources/assets/store/zh_CN/selection.webp" as selectionShot
+import "resources/assets/store/zh_CN/reply.webp" as replyShot
+import "resources/assets/store/zh_CN/video.webp" as videoShot
+import "resources/assets/store/zh_CN/engines.webp" as enginesShot
+
+@variants(
+  en.enWords,
+  zhTW.zhTWWords,
+  ja.jaWords,
+  ko.koWords,
+  fr.frWords,
+  de.deWords,
+  es.esWords,
+  ru.ruWords,
+  pt.ptWords,
+  it.itWords,
+  ar.arWords
+)
+export words = tokens {
+  bannerTitle: "看外文网页，\n原文译文都在",
+  readTitle: "看外文网页，原文译文都在",
+  readDetail: "译文就排在每段原文下方。",
+  selectTitle: "划一句，马上看懂",
+  selectDetail: "不离开页面，就能查看、复制或朗读译文。",
+  replyTitle: "用中文写，用外语回复",
+  replyDetail: "连按三次空格，草稿原地变成译文。",
+  videoTitle: "看 YouTube，双语字幕同屏",
+  videoDetail: "在播放器里一键打开。",
+  engineTitle: "免费就能用，也能接自己的 AI",
+  engineDetail: "内置谷歌翻译；填上密钥，可用 OpenAI、Claude、Gemini 等。",
+  typed: "你输入的",
+  draft: "太好看了！平台用的是什么木头？",
+  tagline: "双语网页翻译"
+}
+
+@variants(en.enSites)
+export sites = tokens {
+  article: "shoreline.example",
+  guide: "bread-notes.example",
+  social: "commons.example"
+}
+
+@variants(
+  en.enFaces,
+  zhTW.zhTWFaces,
+  ja.jaFaces,
+  ko.koFaces,
+  fr.frFaces,
+  de.deFaces,
+  es.esFaces,
+  ru.ruFaces,
+  pt.ptFaces,
+  it.itFaces,
+  ar.arFaces
+)
+export faces = tokens {
+  title: "Songti SC",
+  titleStyle: "Bold",
+  body: "PingFang SC",
+  bodyStyle: "Regular"
+}
+
+@variants(
+  en.enShots,
+  zhTW.zhTWShots,
+  ja.jaShots,
+  ko.koShots,
+  fr.frShots,
+  de.deShots,
+  es.esShots,
+  ru.ruShots,
+  pt.ptShots,
+  it.itShots,
+  ar.arShots
+)
+export shots = tokens {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}
+
+@variants(ar.arSides)
+export sides = tokens {
+  push: 0
+}

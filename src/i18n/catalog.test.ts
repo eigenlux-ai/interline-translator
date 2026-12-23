@@ -53,6 +53,7 @@ describe('localization catalog integrity', () => {
       expect(Object.keys(catalog).sort(), path).toEqual(keys);
       for (const { message } of Object.values(catalog)) expect(message.trim(), path).not.toBe('');
       expect(catalog.extDescription.message.length, path).toBeLessThanOrEqual(132);
+      expect(catalog.extName.message.length, path).toBeLessThanOrEqual(45);
     }
   });
 });

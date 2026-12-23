@@ -1,35 +1,30 @@
-Interline is a fully open-source extension for bilingual reading and translation. Keep the original and its translation on the same page, whether you are reading an article, exploring documentation or joining a discussion.
+Read foreign-language pages with the original and its translation together. Interline translates web pages, selected text, YouTube subtitles and your own drafts. It is free, open source and needs no account.
 
-YOUTUBE SUBTITLES
-Click Interline’s CC button to translate available YouTube captions on watch pages, Shorts, embedded players and live/DVR streams. Choose bilingual display, a subtitle language and an engine separately from page translation. Automatic activation is off by default. Existing human target-language captions can be preferred; no audio transcription is provided. If translation falls behind playback, ordinary videos offer a pause to prepare upcoming translations; resume when you choose. Live streams suggest a faster engine. Translation speed depends on the selected engine.
+READ WEB PAGES IN TWO LANGUAGES
+Each translation appears right below its paragraph. Switch between bilingual, translation-only and original-only views, and choose from 10 display styles. Start with the floating button, the right-click menu or Alt+T.
 
-READ TWO LANGUAGES TOGETHER
-See translations alongside the original, paragraph by paragraph. Switch between bilingual, translation-only and original-only views. Choose from 10 display styles, including highlights, quotation bars and cards. Start with the floating control, the context menu or Alt+T.
+UNDERSTAND SELECTED TEXT
+Select text and click the icon to read, copy or listen to the translation. With a supported AI engine, open Notes for help with terms and context.
 
-TRANSLATE SELECTED TEXT
-Select text and click the translation icon to read, copy or listen to the result without leaving the page. With a supported AI engine, expand vocabulary notes for help with terms and context.
+WATCH YOUTUBE WITH BILINGUAL SUBTITLES
+Click the CC button Interline adds to the player. It works with videos, Shorts, embedded players and live streams that have captions. It does not transcribe audio.
 
 WRITE IN ANOTHER LANGUAGE
-Draft your reply, then press Space three times to translate it in place. Set a separate writing language, or use /en or en: to choose a language for one translation.
+Type in your language, then press Space three times. Your draft is translated in place, and you can restore the original. Start with /en or en: to choose a language for one draft. If your browser is in English, turn on input translation in Settings first.
 
-START FREE. BRING YOUR OWN AI.
-A built-in free translation engine works without an API key. You can also connect your own API key for OpenAI, Anthropic, Google Gemini, OpenRouter, or an OpenAI-compatible or Anthropic-compatible service. Third-party AI services may charge fees; pricing, quotas and availability are set by each provider.
+FREE ENGINE OR YOUR OWN AI
+Google Translate works without an API key. You can also connect OpenAI, Anthropic, Google Gemini, OpenRouter or a compatible service with your own key. These providers may charge you and set their own limits.
 
 MAKE IT YOURS
-Customize translation styles, prompts and glossaries. Choose which sites translate automatically and which stay in their original language. Light and dark appearance, with 12 interface languages.
+Adjust translation styles, prompts and glossaries. Choose which sites are always or never translated. Light and dark themes, 12 interface languages.
 
-FULLY OPEN SOURCE — MIT LICENSE
-All source code is public. Inspect how it works, build it yourself or adapt it to your needs.
-GitHub: https://github.com/eigenlux-ai/interline-translator
-Have a feature request or found a bug? Open an issue:
-https://github.com/eigenlux-ai/interline-translator/issues
-Code, fixes, translations and documentation contributions are welcome. PRs welcome!
-https://github.com/eigenlux-ai/interline-translator/pulls
+PRIVACY
+No account, no tracking and no relay server. Settings and API keys stay in your browser. Text to translate goes directly to the engine you choose, under its own privacy policy. AI requests may include the page title, nearby text and matching glossary entries. If you turn on whole-page context, the first 8,000 characters of the page are sent too. Site rules can start translation automatically. Exported settings leave out API keys unless you choose to include them.
+Privacy policy: https://github.com/eigenlux-ai/interline-translator/blob/main/PRIVACY.md
 
-HOW YOUR DATA IS HANDLED
-Interline requires no account, includes no behavioral tracking or telemetry, and runs no translation relay server. Settings and API keys stay in local browser storage. Text for translation goes directly to your selected provider and is subject to that provider's data policy. Enabling whole-page context also sends the first 8,000 characters of page text to generate context.
+OPEN SOURCE (MIT LICENSE)
+Source code: https://github.com/eigenlux-ai/interline-translator
+Questions and ideas: https://github.com/eigenlux-ai/interline-translator/issues
+Contributions (PRs welcome): https://github.com/eigenlux-ai/interline-translator/pulls
 
-Browser-restricted pages such as Chrome's internal pages cannot be translated in place. Compatibility may vary across sites and editors. Please report problems through Issues.
-
-AI requests may include relevant page titles, neighboring text and matching glossary entries. Automatic site rules can start translation without another click. Configuration exports exclude API keys by default; including keys requires separate confirmation. Keep backups private.
-Privacy details: https://github.com/eigenlux-ai/interline-translator/blob/main/PRIVACY.md
+Browser pages such as settings and extension stores cannot be translated. Some sites and editors may not be fully supported.

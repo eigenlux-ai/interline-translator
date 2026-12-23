@@ -2,10 +2,10 @@
 // Keep website builds self-contained. CI checks the product's locale declarations separately.
 export const locales = [
   { code: 'zh', name: '简体中文', lang: 'zh-CN', assets: 'zh_CN' },
-  { code: 'zh-TW', name: '繁體中文' },
+  { code: 'zh-TW', name: '繁體中文', assets: 'zh_TW' },
   { code: 'en', name: 'English', firefox: 'en-US', assets: 'global' },
-  { code: 'ja', name: '日本語', assets: 'ja' },
-  { code: 'ko', name: '한국어', assets: 'ko' },
+  { code: 'ja', name: '日本語' },
+  { code: 'ko', name: '한국어' },
   { code: 'fr', name: 'Français' },
   { code: 'de', name: 'Deutsch' },
   { code: 'es', name: 'Español', firefox: 'es-ES' },
@@ -13,16 +13,13 @@ export const locales = [
   { code: 'pt', name: 'Português', firefox: 'pt-BR' },
   { code: 'it', name: 'Italiano' },
   { code: 'ar', name: 'العربية', dir: 'rtl' },
-].map(({ code, name, lang = code, firefox = lang, dir = 'ltr', assets }) => ({
+].map(({ code, name, lang = code, firefox = lang, dir = 'ltr', assets = code }) => ({
   code,
   name,
   lang,
   dir,
   firefox,
-  store: assets,
-  shareImage: `${assets ?? 'global'}/promo-marquee.png`,
-  screenshots: ['screenshot-1-bilingual', 'screenshot-2-selection', 'screenshot-4-input-translation'].map((name) =>
-    assets ? `${assets}/${name}.png` : `${code}/${name}.webp`
-  ),
+  shareImage: `${assets}/promo-marquee.jpg`,
+  screenshots: ['article', 'selection', 'reply'].map((name) => `${assets}/${name}.webp`),
   path: `${lang}/`,
 }));

@@ -1,0 +1,30 @@
+看外文網頁時，原文和譯文放在一起讀。行間可以翻譯網頁、選取的文字、YouTube 字幕，還有你自己寫的草稿。免費、開源，不需要註冊帳號。
+
+雙語對照看網頁
+譯文就排在每段原文下方。可以切換雙語、僅譯文和僅原文，有 10 種譯文樣式可選。點懸浮按鈕、使用右鍵選單，或按 Alt+T 開始。
+
+選取文字翻譯
+選取文字，點一下圖示，就能查看、複製或朗讀譯文。使用支援的 AI 引擎時，還可以開啟「註釋」，了解術語和語境。
+
+YouTube 雙語字幕
+點播放器裡行間加入的 CC 按鈕即可。支援有字幕的一般影片、Shorts、嵌入式播放器和直播，不提供語音轉寫。
+
+輸入框翻譯
+先用母語寫，再連按三次空白鍵，草稿就會原地變成譯文，也可以還原原文。以 /en 或 en: 開頭，可以為這一則單獨指定語言。
+
+免費引擎，或接自己的 AI
+Google 翻譯不需要 API 金鑰，裝好就能用。也可以填入自己的 API 金鑰，使用 OpenAI、Anthropic、Google Gemini、OpenRouter 或相容服務。這些服務可能收費，額度由服務商決定。
+
+依自己的習慣調整
+可以設定翻譯風格、提示詞和術語表，指定總是翻譯或永不翻譯的網站。支援淺色和深色外觀，介面有 12 種語言。
+
+隱私
+不需要帳號，沒有追蹤，也沒有中轉伺服器。設定和 API 金鑰只保存在你的瀏覽器裡。待翻譯的文字直接傳給你選的引擎，並適用該服務的隱私權政策。AI 請求可能包含網頁標題、附近文字和相符的術語。如果開啟全文上下文，還會傳送網頁的前 8,000 個字元。網站規則可以自動開始翻譯。匯出的設定預設不含 API 金鑰，除非你選擇包含。
+隱私權政策: https://github.com/eigenlux-ai/interline-translator/blob/main/PRIVACY.md
+
+開源（MIT 授權）
+原始碼: https://github.com/eigenlux-ai/interline-translator
+問題和建議: https://github.com/eigenlux-ai/interline-translator/issues
+參與貢獻（PRs welcome）: https://github.com/eigenlux-ai/interline-translator/pulls
+
+瀏覽器設定頁、擴充功能商店等頁面無法翻譯，部分網站和編輯器可能支援不完整。

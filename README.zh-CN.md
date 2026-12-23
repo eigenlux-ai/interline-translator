@@ -25,7 +25,7 @@ Chrome 116+ · Firefox 140+ (桌面版) · [MIT License](./LICENSE)
 
 点击浏览器工具栏里的行间图标，选好目标语言和翻译引擎。打开一篇外文文章，按 **Alt+T** 即可翻译，也可以用悬浮按钮或右键菜单。内置的 Google 翻译需要联网，无需 API 密钥。
 
-![行间实际界面：英文文章与中文译文逐段相邻显示](./assets/store/chrome/zh_CN/screenshot-1-bilingual.png)
+![行间实际界面：英文文章与中文译文逐段相邻显示](./assets/store/chrome/zh_CN/screenshot-1-read.jpg)
 
 ## 四种翻译方式
 
@@ -40,7 +40,7 @@ Chrome 116+ · Firefox 140+ (桌面版) · [MIT License](./LICENSE)
 
 `chrome://extensions` 和 `about:addons` 等浏览器内部页面会限制扩展运行。部分网站和编辑器也会限制翻译。
 
-**截图** · [划词卡片](./assets/store/chrome/zh_CN/screenshot-2-selection.png) · [输入框翻译](./assets/store/chrome/zh_CN/screenshot-4-input-translation.png) · [阅读设置](./assets/store/chrome/zh_CN/screenshot-3-settings.png)
+**截图** · [划词卡片](./assets/store/chrome/zh_CN/screenshot-2-select.jpg) · [输入框翻译](./assets/store/chrome/zh_CN/screenshot-3-reply.jpg) · [翻译引擎](./assets/store/chrome/zh_CN/screenshot-5-engines.jpg)
 
 ## YouTube 字幕
 

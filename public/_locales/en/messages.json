@@ -1,6 +1,9 @@
 {
+  "extName": {
+    "message": "Interline · 行间 – Bilingual Web Translator"
+  },
   "extDescription": {
-    "message": "Open-source bilingual reading: translate pages, selected text, and what you write. Free engine included; connect your own AI.",
+    "message": "Translate web pages with the original kept above. Also selected text, drafts and YouTube subtitles. Free engine or your own AI.",
     "description": "Extension description shown in the store and chrome://extensions. Manifest-only: UI strings live in src/i18n (they must switch at runtime; browser.i18n cannot)."
   },
   "menuTranslatePage": {

@@ -7,8 +7,10 @@ export async function connect(url) {
   });
   let nextId = 0;
   const pending = new Map();
+  const listeners = new Map();
   ws.onmessage = ({ data }) => {
     const message = JSON.parse(data);
+    for (const listener of listeners.get(message.method) ?? []) listener(message.params);
     const request = pending.get(message.id);
     if (!request) return;
     pending.delete(message.id);
@@ -27,6 +29,12 @@ export async function connect(url) {
         pending.set(id, { resolve, reject, timer });
         ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
       });
+    },
+    /** Returns a function that stops listening. */
+    onEvent(method, listener) {
+      const set = listeners.get(method) ?? new Set();
+      listeners.set(method, set.add(listener));
+      return () => set.delete(listener);
     },
     close() {
       ws.close();

@@ -1,6 +1,9 @@
 {
+  "extName": {
+    "message": "Interline · 行间 – 이중 언어 웹 번역"
+  },
   "extDescription": {
-    "message": "원문과 번역을 함께 읽는 오픈 소스 확장 프로그램. 페이지, 선택한 글, 입력창을 번역하세요. 키 없는 무료 엔진과 직접 연결하는 AI 서비스를 지원합니다."
+    "message": "원문 아래에 번역을 보여 주는 오픈 소스 웹 번역. 선택한 글, 입력창 초안, YouTube 자막도 번역합니다. 무료 엔진 내장, 내 AI 연결 가능."
   },
   "menuTranslatePage": {
     "message": "이 페이지 번역"

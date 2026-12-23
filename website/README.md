@@ -26,11 +26,10 @@ The pages use `zh-CN/`, `zh-TW/`, `en/`, `ja/`, `ko/`, `fr/`, `de/`, `es/`, `ru/
 
 ## Content and screenshots
 
-- `content.mjs` lists routes, picker order, store locales and screenshot paths. Each `locales/<code>.mjs` exports the page copy, including mobile variants and image descriptions. Use `locales/en.mjs` as the schema.
+- `content.mjs` lists routes, picker order, asset folders and screenshot paths. Each `locales/<code>.mjs` exports the page copy, including mobile variants and image descriptions. Use `locales/en.mjs` as the schema.
 - `build.mjs` assembles the pages, install links, alternate language links, share images, structured data and sitemap. `hero.mjs` and `hero.css` define the header and opening section. `sections.mjs` and `style.css` cover the examples, remaining sections and shared styles. `site.js` enhances the picker and example tabs.
-- The four screenshot sets in `../assets/store/chrome/{zh_CN,global,ja,ko}/` come from the store asset workflow. Each image is 1280 × 800 pixels.
-- The other eight sets in `screenshots/<code>/` are lossless WebP captures of Interline 1.3.1 in an isolated Chrome profile. A local adapter supplied sample translations on a fictional page with no personal data. These examples illustrate the interface and do not measure live translation quality. Keep the 1120 × 600 frame when refreshing them.
-- `sections.mjs` defines desktop and mobile SVG crops for the first three examples. Check each capture at both widths after replacing screenshots.
+- The screenshots come from `../elyx/interline/resources/assets/store/`, one set per language. They show the real extension on fictional pages, with translations supplied by a local adapter, and do not measure live translation quality. `pnpm store:capture` refreshes them at 760 × 380 CSS pixels and twice that resolution.
+- `sections.mjs` defines the mobile SVG crops for the first three examples. Check each capture at both widths after replacing screenshots.
 - The fourth example (`#panel-3`) demonstrates bilingual subtitles with local artwork and selectable text. A native checkbox labeled by `tabs[3].switchLabel` toggles the translation using CSS, including when JavaScript is disabled. Both lines are shown by default. The choice survives tab changes on the page and is never written to storage. There is no video embed.
 - Each locale's `tabs[3]` provides the original, translation, image description, caption requirement and AI-generated scene disclosure. Check the switch with Space and touch, including with long translations, reduced motion and right-to-left text.
 - `art/subtitle-scene.webp` is a full-frame copy of `../assets/store/chrome/source/subtitle-scene.png` encoded once with `cwebp -q 88 -m 6`. The build copies the artwork from `art/` and needs neither an image encoder nor Elyx.

@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/zh_TW/article.webp" as articleShot
+import "resources/assets/store/zh_TW/selection.webp" as selectionShot
+import "resources/assets/store/zh_TW/reply.webp" as replyShot
+import "resources/assets/store/zh_TW/video.webp" as videoShot
+import "resources/assets/store/zh_TW/engines.webp" as enginesShot
+
+@context(lang="zh-TW")
+file {}
+
+export zhTWWords = tokens : base.words {
+  bannerTitle: "看外文網頁，\n原文譯文都在",
+  readTitle: "看外文網頁，原文譯文都在",
+  readDetail: "譯文就排在每段原文下方。",
+  selectTitle: "選一句，馬上看懂",
+  selectDetail: "不離開頁面，就能查看、複製或朗讀譯文。",
+  replyTitle: "用中文寫，用外語回覆",
+  replyDetail: "連按三次空白鍵，草稿原地變成譯文。",
+  videoTitle: "看 YouTube，雙語字幕同時顯示",
+  videoDetail: "在播放器裡一鍵開啟。",
+  engineTitle: "免費就能用，也能接自己的 AI",
+  engineDetail: "內建 Google 翻譯；填入金鑰，可用 OpenAI、Claude、Gemini 等。",
+  typed: "你輸入的",
+  draft: "太漂亮了！平台用的是什麼木頭？",
+  tagline: "雙語網頁翻譯"
+}
+
+export zhTWFaces = tokens : base.faces {
+  title: "Songti TC",
+  titleStyle: "Bold",
+  body: "PingFang TC",
+  bodyStyle: "Regular"
+}
+
+export zhTWShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

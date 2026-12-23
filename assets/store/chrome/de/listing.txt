@@ -1,0 +1,30 @@
+Lesen Sie fremdsprachige Seiten mit Original und Übersetzung zusammen. Interline übersetzt Webseiten, markierten Text, YouTube-Untertitel und Ihre eigenen Entwürfe. Kostenlos, Open Source und ohne Konto.
+
+WEBSEITEN IN ZWEI SPRACHEN LESEN
+Jede Übersetzung steht direkt unter ihrem Absatz. Wechseln Sie zwischen zweisprachiger Ansicht, nur Übersetzung und nur Original, und wählen Sie aus 10 Darstellungen. Starten Sie mit der schwebenden Schaltfläche, dem Kontextmenü oder Alt+T.
+
+MARKIERTEN TEXT VERSTEHEN
+Markieren Sie Text und klicken Sie auf das Symbol, um die Übersetzung zu lesen, zu kopieren oder anzuhören. Mit einer unterstützten KI-Engine erklären die Anmerkungen Begriffe und Zusammenhang.
+
+YOUTUBE MIT ZWEISPRACHIGEN UNTERTITELN
+Klicken Sie auf die CC-Schaltfläche, die Interline im Player ergänzt. Sie funktioniert mit Videos, Shorts, eingebetteten Playern und Livestreams, die Untertitel haben. Ton wird nicht transkribiert.
+
+IN EINER ANDEREN SPRACHE SCHREIBEN
+Schreiben Sie in Ihrer Sprache und drücken Sie dreimal die Leertaste. Der Entwurf wird direkt übersetzt, und das Original lässt sich wiederherstellen. Mit /en oder en: am Anfang wählen Sie die Sprache für einen einzelnen Entwurf.
+
+KOSTENLOSE ENGINE ODER EIGENE KI
+Google Übersetzer funktioniert ohne API-Schlüssel. Mit eigenem Schlüssel können Sie auch OpenAI, Anthropic, Google Gemini, OpenRouter oder einen kompatiblen Dienst verbinden. Diese Dienste können kostenpflichtig sein und legen eigene Limits fest.
+
+NACH IHREM GESCHMACK
+Passen Sie Übersetzungsstile, Prompts und Glossare an. Legen Sie fest, welche Websites immer oder nie übersetzt werden. Helles und dunkles Design, 12 Oberflächensprachen.
+
+DATENSCHUTZ
+Kein Konto, kein Tracking, kein Zwischenserver. Einstellungen und API-Schlüssel bleiben in Ihrem Browser. Zu übersetzender Text geht direkt an die gewählte Engine; es gilt deren Datenschutzerklärung. KI-Anfragen können den Seitentitel, benachbarten Text und passende Glossareinträge enthalten. Wenn Sie den Kontext der ganzen Seite einschalten, werden auch die ersten 8.000 Zeichen der Seite gesendet. Website-Regeln können die Übersetzung automatisch starten. Exportierte Einstellungen enthalten API-Schlüssel nur, wenn Sie das auswählen.
+Datenschutzerklärung: https://github.com/eigenlux-ai/interline-translator/blob/main/PRIVACY.md
+
+OPEN SOURCE (MIT-LIZENZ)
+Quellcode: https://github.com/eigenlux-ai/interline-translator
+Fragen und Ideen: https://github.com/eigenlux-ai/interline-translator/issues
+Mitwirken (PRs welcome): https://github.com/eigenlux-ai/interline-translator/pulls
+
+Browserseiten wie Einstellungen und Erweiterungs-Stores können nicht übersetzt werden. Einige Websites und Editoren werden möglicherweise nicht vollständig unterstützt.

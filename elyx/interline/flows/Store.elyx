@@ -1,0 +1,500 @@
+import "resources/assets/icon.png" as appIcon
+import "resources/assets/interline-daybreak.png" as dawn
+import "resources/assets/interline-dusk.png" as dusk
+import "tokens/store/zh.elyx" as copy
+
+storeImage = frame {
+  left: 0px,
+  top: -1000px,
+  width: 1280px,
+  height: 800px,
+  fill: [rgb(98.4314%, 97.2549%, 95.2941%), {image: {ref: dawn}}],
+  overflow: .clip,
+  children: [titleRow, detailRow, window],
+
+  titleRow = frame {
+    left: 72px,
+    top: 40px,
+    width: 1136px,
+    height: .auto,
+    layout: {stack: {}},
+    children: [push, title],
+
+    push = frame {
+      width: 100%,
+      height: 1px,
+      max-width: copy.sides.push
+    }
+
+    title = text {
+      fill: rgb(16.8627%, 12.9412%, 9.8039%),
+      contents: copy.words.readTitle,
+      font-size: 54,
+      font-family: copy.faces.title,
+      font-style: copy.faces.titleStyle,
+      line-height: 1.25
+    }
+  }
+
+  detailRow = frame {
+    left: 73px,
+    top: 118px,
+    width: 1134px,
+    height: .auto,
+    layout: {stack: {}},
+    children: [push, detail],
+
+    push = frame {
+      width: 100%,
+      height: 1px,
+      max-width: copy.sides.push
+    }
+
+    detail = text {
+      fill: rgb(35.6863%, 29.8039%, 24.7059%),
+      contents: copy.words.readDetail,
+      font-size: 25,
+      font-family: copy.faces.body,
+      font-style: copy.faces.bodyStyle,
+      line-height: 1.4
+    }
+  }
+
+  window = frame {
+    left: 72px,
+    top: 186px,
+    width: 1136px,
+    height: 640px,
+    fill: .white,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(17%, 10%, 5%, 14%),
+          offset: point(0px, 2px),
+          blur-radius: 6px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(17%, 10%, 5%, 20%),
+          offset: point(0px, 18px),
+          blur-radius: 50px
+        }
+      }
+    ],
+    corner-radius: 14px,
+    overflow: .clip,
+    children: [bar, shot],
+
+    bar = frame {
+      left: 0px,
+      top: 0px,
+      width: 1136px,
+      height: 46px,
+      fill: rgb(92.549%, 90.5882%, 87.8431%),
+      children: [close, minimize, zoom, address],
+
+      close = frame {
+        left: 18px,
+        top: 17px,
+        width: 12px,
+        height: 12px,
+        fill: rgb(78.8235%, 74.1176%, 69.0196%),
+        corner-radius: 6px
+      }
+
+      minimize = frame {
+        left: 38px,
+        top: 17px,
+        width: 12px,
+        height: 12px,
+        fill: rgb(78.8235%, 74.1176%, 69.0196%),
+        corner-radius: 6px
+      }
+
+      zoom = frame {
+        left: 58px,
+        top: 17px,
+        width: 12px,
+        height: 12px,
+        fill: rgb(78.8235%, 74.1176%, 69.0196%),
+        corner-radius: 6px
+      }
+
+      address = frame {
+        left: 318px,
+        top: 8px,
+        width: 500px,
+        height: 30px,
+        fill: rgb(98.4314%, 97.6471%, 96.4706%),
+        corner-radius: 8px,
+        children: url,
+
+        url = text {
+          left: 0px,
+          top: 6px,
+          width: 500px,
+          fill: rgb(41.9608%, 36.8627%, 32.1569%),
+          contents: "shoreline.example",
+          font-size: 14,
+          font-family: "Helvetica Neue",
+          align: .center
+        }
+      }
+    }
+
+    shot = frame {
+      left: 0px,
+      top: 46px,
+      width: 1136px,
+      height: 568px,
+      fill: {image: {ref: copy.shots.article}}
+    }
+  }
+}
+
+export StoreRead = frame : storeImage {
+  left: 0px,
+  top: 0px,
+
+  window {
+    bar {
+      address {
+        url {
+          contents: copy.sites.article
+        }
+      }
+    }
+  }
+}
+
+export StoreSelection = frame : storeImage {
+  left: 1600px,
+  top: 0px,
+
+  window {
+    shot {
+      fill[0].image.ref: copy.shots.selection
+    }
+
+    bar {
+      address {
+        url {
+          contents: copy.sites.guide
+        }
+      }
+    }
+  }
+
+  detailRow {
+    detail {
+      contents: copy.words.selectDetail
+    }
+  }
+
+  titleRow {
+    title {
+      contents: copy.words.selectTitle
+    }
+  }
+}
+
+export StoreReply = frame : storeImage {
+  left: 3200px,
+  top: 0px,
+  overrides: [insert(yourDraft, after = storeImage.window)],
+
+  window {
+    shot {
+      fill[0].image.ref: copy.shots.reply
+    }
+
+    bar {
+      address {
+        url {
+          contents: copy.sites.social
+        }
+      }
+    }
+  }
+
+  detailRow {
+    detail {
+      contents: copy.words.replyDetail
+    }
+  }
+
+  titleRow {
+    title {
+      contents: copy.words.replyTitle
+    }
+  }
+
+  yourDraft = frame {
+    top: 426px,
+    right: 104px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, item-gap: 6px}},
+    fill: rgb(100%, 99.2157%, 97.6471%),
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(17%, 10%, 5%, 16%),
+          offset: point(0px, 2px),
+          blur-radius: 6px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(17%, 10%, 5%, 30%),
+          offset: point(0px, 12px),
+          blur-radius: 36px
+        }
+      }
+    ],
+    corner-radius: 14px,
+    padding: [16px, 24px, 18px],
+    children: [labelRow, wordsRow],
+
+    labelRow = frame {
+      width: 480px,
+      height: .auto,
+      layout: {stack: {}},
+      children: [push, label],
+
+      push = frame {
+        width: 100%,
+        height: 1px,
+        max-width: copy.sides.push
+      }
+
+      label = text {
+        fill: rgb(65.098%, 23.9216%, 16.4706%),
+        contents: copy.words.typed,
+        font-size: 17,
+        font-family: copy.faces.body,
+        font-style: copy.faces.bodyStyle
+      }
+    }
+
+    wordsRow = frame {
+      width: 480px,
+      height: .auto,
+      layout: {stack: {}},
+      children: [push, words],
+
+      push = frame {
+        width: 100%,
+        height: 1px,
+        max-width: copy.sides.push
+      }
+
+      words = text {
+        max-width: 480px,
+        fill: rgb(10.5882%, 11.3725%, 12.549%),
+        contents: copy.words.draft,
+        font-size: 27,
+        font-family: copy.faces.body,
+        font-style: copy.faces.bodyStyle,
+        line-height: 1.35
+      }
+    }
+  }
+}
+
+export StoreVideo = frame : storeImage {
+  left: 4800px,
+  top: 0px,
+  fill[0].color: rgb(14.1176%, 10.1961%, 7.8431%),
+  fill[1].image.ref: dusk,
+
+  window {
+    shot {
+      fill[0].image.ref: copy.shots.video
+    }
+
+    bar {
+      address {
+        url {
+          contents: "youtube.com"
+        }
+      }
+    }
+  }
+
+  detailRow {
+    detail {
+      fill[0].color: rgb(82.3529%, 77.2549%, 71.3726%),
+      contents: copy.words.videoDetail
+    }
+  }
+
+  titleRow {
+    title {
+      fill[0].color: rgb(96.4706%, 93.7255%, 90.1961%),
+      contents: copy.words.videoTitle
+    }
+  }
+}
+
+export StoreEngines = frame : storeImage {
+  left: 6400px,
+  top: 0px,
+
+  window {
+    shot {
+      fill[0].image.ref: copy.shots.engines
+    }
+
+    bar {
+      address {
+        url {
+          contents: "Interline"
+        }
+      }
+    }
+  }
+
+  detailRow {
+    detail {
+      contents: copy.words.engineDetail
+    }
+  }
+
+  titleRow {
+    title {
+      contents: copy.words.engineTitle
+    }
+  }
+}
+
+export StoreTile = frame {
+  left: 0px,
+  top: 1000px,
+  width: 440px,
+  height: 280px,
+  fill: [rgb(98.4314%, 97.2549%, 95.2941%), {image: {ref: dawn}}],
+  overflow: .clip,
+  children: [seal, name, tagline],
+
+  seal = asset {
+    left: 186px,
+    top: 20px,
+    width: 68px,
+    height: 68px,
+    contents: appIcon
+  }
+
+  name = text {
+    left: 0px,
+    top: 90px,
+    width: 440px,
+    fill: rgb(16.8627%, 12.9412%, 9.8039%),
+    contents: "Interline",
+    font-size: 44,
+    font-family: "Georgia",
+    line-height: 1.2,
+    align: .center
+  }
+
+  tagline = text {
+    left: 20px,
+    top: 143px,
+    width: 400px,
+    fill: rgb(29.0196%, 23.5294%, 18.8235%),
+    contents: copy.words.tagline,
+    font-size: 22,
+    font-family: copy.faces.body,
+    font-style: copy.faces.bodyStyle,
+    line-height: 1.35,
+    align: .center
+  }
+}
+
+export StoreBanner = frame {
+  left: 800px,
+  top: 1000px,
+  width: 1400px,
+  height: 560px,
+  fill: [rgb(98.4314%, 97.2549%, 95.2941%), {image: {ref: dawn}}],
+  overflow: .clip,
+  children: [seal, name, titleRow, window],
+
+  seal = asset {
+    left: 72px,
+    top: 76px,
+    width: 56px,
+    height: 56px,
+    contents: appIcon
+  }
+
+  name = text {
+    left: 144px,
+    top: 82px,
+    fill: rgb(16.8627%, 12.9412%, 9.8039%),
+    contents: "Interline",
+    font-size: 34,
+    font-family: "Georgia",
+    line-height: 1.3
+  }
+
+  titleRow = frame {
+    left: 72px,
+    top: 164px,
+    width: 512px,
+    height: .auto,
+    layout: {stack: {}},
+    children: [push, title],
+
+    push = frame {
+      width: 100%,
+      height: 1px,
+      max-width: copy.sides.push
+    }
+
+    title = text {
+      fill: rgb(16.8627%, 12.9412%, 9.8039%),
+      contents: copy.words.bannerTitle,
+      font-size: 54,
+      font-family: copy.faces.title,
+      font-style: copy.faces.titleStyle,
+      line-height: 1.25
+    }
+  }
+
+  window = frame {
+    left: 616px,
+    top: 64px,
+    width: 860px,
+    height: 560px,
+    fill: .white,
+    shadow: [
+      {
+        drop-shadow: {
+          color: rgb(17%, 10%, 5%, 14%),
+          offset: point(0px, 2px),
+          blur-radius: 6px
+        }
+      },
+      {
+        drop-shadow: {
+          color: rgb(17%, 10%, 5%, 20%),
+          offset: point(0px, 18px),
+          blur-radius: 50px
+        }
+      }
+    ],
+    corner-radius: 14px,
+    overflow: .clip,
+    children: shot,
+
+    shot = frame {
+      left: 0px,
+      top: 0px,
+      width: 1000px,
+      height: 500px,
+      fill: {image: {ref: copy.shots.article}}
+    }
+  }
+}

@@ -25,22 +25,22 @@ Chrome 116+ · Firefox 140+ (電腦版) · [MIT 授權條款](./LICENSE)
 
 點選瀏覽器工具列上的行間圖示，選好目標語言和翻譯引擎。開啟一篇外文文章，按 **Alt+T** 即可翻譯，也可以使用浮動按鈕或右鍵選單。內建的 Google 翻譯需要連線，不需 API 金鑰。
 
-![行間實際介面：原文段落下方逐段顯示譯文](./website/screenshots/zh-TW/screenshot-1-bilingual.webp)
+![行間實際介面：原文段落下方逐段顯示譯文](./assets/store/chrome/zh_TW/screenshot-1-read.jpg)
 
 ## 四種翻譯方式
 
-| 查看範例 | 操作方式 |
-| --- | --- |
-| [網頁翻譯](https://eigenlux-ai.github.io/interline-translator/zh-TW/?lang=zh-TW#panel-0) | 在雙語對照、僅譯文與僅原文模式之間切換，不需重新翻譯頁面。提供 10 種譯文樣式，也可更換字型或切換為深色模式。 |
-| [選取翻譯](https://eigenlux-ai.github.io/interline-translator/zh-TW/?lang=zh-TW#panel-1) | 選取片語後點選翻譯圖示，即可檢視、複製或朗讀譯文。部分 AI 引擎還能依上下文解釋詞彙。 |
-| [輸入框翻譯](https://eigenlux-ai.github.io/interline-translator/zh-TW/?lang=zh-TW#panel-2) | 確認已開啟**設定 → 一般 → 輸入框翻譯**。寫好草稿後，快速**連按三次空白鍵**，譯文就會取代原文。幾秒內可以復原。 |
+| 查看範例                                                                                         | 操作方式                                                                                                       |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| [網頁翻譯](https://eigenlux-ai.github.io/interline-translator/zh-TW/?lang=zh-TW#panel-0)         | 在雙語對照、僅譯文與僅原文模式之間切換，不需重新翻譯頁面。提供 10 種譯文樣式，也可更換字型或切換為深色模式。   |
+| [選取翻譯](https://eigenlux-ai.github.io/interline-translator/zh-TW/?lang=zh-TW#panel-1)         | 選取片語後點選翻譯圖示，即可檢視、複製或朗讀譯文。部分 AI 引擎還能依上下文解釋詞彙。                           |
+| [輸入框翻譯](https://eigenlux-ai.github.io/interline-translator/zh-TW/?lang=zh-TW#panel-2)       | 確認已開啟**設定 → 一般 → 輸入框翻譯**。寫好草稿後，快速**連按三次空白鍵**，譯文就會取代原文。幾秒內可以復原。 |
 | [YouTube 雙語字幕](https://eigenlux-ai.github.io/interline-translator/zh-TW/?lang=zh-TW#panel-3) | 點選播放器中行間的 **CC** 按鈕，即可為本次播放開啟字幕翻譯。旁邊的設定按鈕可調整顯示方式、目標語言與翻譯引擎。 |
 
 寫作和閱讀可以分別設定目標語言。你可以把快速鍵改成連按 2–5 次空白鍵。若只想將這則回覆譯成英文，在開頭加上 `/en` 或 `en:` 即可。
 
 `chrome://extensions` 與 `about:addons` 等瀏覽器內部頁面會封鎖擴充功能。部分網站與編輯器也會限制翻譯。
 
-**截圖** · [選取翻譯卡片](./website/screenshots/zh-TW/screenshot-2-selection.webp) · [輸入框翻譯](./website/screenshots/zh-TW/screenshot-4-input-translation.webp)
+**截圖** · [選取翻譯卡片](./assets/store/chrome/zh_TW/screenshot-2-select.jpg) · [輸入框翻譯](./assets/store/chrome/zh_TW/screenshot-3-reply.jpg)
 
 ## YouTube 字幕
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 行間使用 WXT、React、Mantine 與 TypeScript 開發，以 [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template) 為基礎建置。
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| 開發 (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT          | Chrome       | Firefox              |
+| ------------ | ------------ | -------------------- |
+| 開發 (HMR)   | `pnpm dev`   | `pnpm dev:firefox`   |
 | 從原始碼建置 | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP          | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

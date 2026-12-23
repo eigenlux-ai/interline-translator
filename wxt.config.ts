@@ -110,12 +110,14 @@ export default defineConfig({
           ],
         }
       : {}),
-    // The name is a BRAND MARK (identical in every locale), so it stays a
-    // literal. Everything the BROWSER paints — this description, the command
-    // label, the context-menu row (services/menus) — goes through
+    // The full name says what the extension does in the reader's language; the
+    // short name is the bare brand for tight spots. Everything the BROWSER
+    // paints — name, description, command label, context-menu row
+    // (services/menus) — goes through
     // public/_locales, the only channel browser.i18n can reach; UI strings live
     // in src/i18n, where they follow translate.target at runtime.
-    name: 'Interline · 行间',
+    name: '__MSG_extName__',
+    short_name: 'Interline',
     description: '__MSG_extDescription__',
     default_locale: 'en',
     action: {

@@ -25,22 +25,22 @@ Chrome 116+ · Firefox 140+ (デスクトップ) · [MIT ライセンス](./LICE
 
 ブラウザーのツールバーにある Interline アイコンから、読むときの言語と翻訳エンジンを選びます。記事を開き、**Alt+T** を押すか、フローティングボタンや右クリックメニューから翻訳を開始してください。内蔵の Google 翻訳エンジンは API キー不要でオンライン利用できます。
 
-![原文と訳文が段落ごとに上下に並ぶ Interline の画面](./assets/store/chrome/ja/screenshot-1-bilingual.png)
+![原文と訳文が段落ごとに上下に並ぶ Interline の画面](./assets/store/chrome/ja/screenshot-1-read.jpg)
 
 ## 4 つの翻訳方法
 
-| デモを試す | 拡張機能での操作 |
-| --- | --- |
-| [ウェブページ](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-0) | ページを再翻訳せずに、対訳・訳文のみ・原文のみの表示を切り替えられます。10 種類の表示形式や書体を選べるほか、ダークモードにも切り替えられます。 |
-| [選択したテキスト](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-1) | 語句を選択して翻訳アイコンをクリックすると、訳文の確認、コピー、読み上げができます。一部の AI エンジンでは、文脈に沿った語句の解説も利用できます。 |
-| [入力欄](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-2) | オフになっている場合は、先に **設定 → 一般 → 入力欄の翻訳** をオンにしてください。下書きを入力して**スペースキーを 3 回**すばやく押すと、訳文に置き換わります。数秒以内なら元に戻せます。 |
-| [YouTube の字幕](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-3) | プレーヤー内の Interline の **CC** ボタンをクリックすると、今回の再生の字幕を翻訳します。隣の設定ボタンから、表示形式、言語、翻訳エンジンを変更できます。 |
+| デモを試す                                                                                 | 拡張機能での操作                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [ウェブページ](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-0)     | ページを再翻訳せずに、対訳・訳文のみ・原文のみの表示を切り替えられます。10 種類の表示形式や書体を選べるほか、ダークモードにも切り替えられます。                                           |
+| [選択したテキスト](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-1) | 語句を選択して翻訳アイコンをクリックすると、訳文の確認、コピー、読み上げができます。一部の AI エンジンでは、文脈に沿った語句の解説も利用できます。                                        |
+| [入力欄](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-2)           | オフになっている場合は、先に **設定 → 一般 → 入力欄の翻訳** をオンにしてください。下書きを入力して**スペースキーを 3 回**すばやく押すと、訳文に置き換わります。数秒以内なら元に戻せます。 |
+| [YouTube の字幕](https://eigenlux-ai.github.io/interline-translator/ja/?lang=ja#panel-3)   | プレーヤー内の Interline の **CC** ボタンをクリックすると、今回の再生の字幕を翻訳します。隣の設定ボタンから、表示形式、言語、翻訳エンジンを変更できます。                                 |
 
 書くときの言語は読むときの言語と別に設定できます。ショートカットは連続 2〜5 回のスペースに変更でき、下書きの先頭に `/en` または `en:` を付けるとその下書きだけを英語に翻訳できます。
 
 `chrome://extensions` や `about:addons` などのブラウザー専用ページでは拡張機能が動作しません。一部のサイトやエディターでも翻訳が制限されます。
 
-**スクリーンショット** · [選択翻訳カード](./assets/store/chrome/ja/screenshot-2-selection.png) · [下書きの翻訳](./assets/store/chrome/ja/screenshot-4-input-translation.png) · [読書の表示設定](./assets/store/chrome/ja/screenshot-3-settings.png)
+**スクリーンショット** · [選択翻訳カード](./assets/store/chrome/ja/screenshot-2-select.jpg) · [下書きの翻訳](./assets/store/chrome/ja/screenshot-3-reply.jpg) · [翻訳エンジン](./assets/store/chrome/ja/screenshot-5-engines.jpg)
 
 ## YouTube の字幕
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 Interline は [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template) を基盤に、WXT、React、Mantine、TypeScript で構築されています。
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| 開発 (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT              | Chrome       | Firefox              |
+| ---------------- | ------------ | -------------------- |
+| 開発 (HMR)       | `pnpm dev`   | `pnpm dev:firefox`   |
 | ソースからビルド | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP              | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

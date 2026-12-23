@@ -79,6 +79,8 @@ const instances = (s) => names(s, /= frame : \w+\.(\w+)/g);
 const catalogue = read('blocks/directory.elyx');
 const adapters = new Set();
 const components = new Set();
+// Boards outside the product screens that the directory links to.
+const linkedBoards = new Set(['DesignSystem.elyx', 'flows/Store.elyx']);
 const covered = new Set();
 const incoming = new Set();
 let connections = 0;
@@ -114,8 +116,8 @@ for (const [file, text] of sources) {
   for (const [, alias, id] of text.matchAll(/\btarget:\s+(?:([\w-]+)\.)?([\w-]+)/g)) {
     const target = alias ? imports.get(alias) : file;
     connections++;
-    if (target === 'DesignSystem.elyx' && id === 'Controls') {
-      assert(sources.get(target).includes('export Controls = frame'));
+    if (linkedBoards.has(target)) {
+      assert(sources.get(target).includes('export ' + id + ' = frame'), file + ' has no board ' + id);
       continue;
     }
     assert(screens.has(id) && screens.get(id) === target, file + ' has an invalid destination ' + id);

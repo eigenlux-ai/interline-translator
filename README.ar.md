@@ -27,22 +27,22 @@
 
 اختر لغة القراءة ومحرّك الترجمة من أيقونة Interline في شريط أدوات المتصفّح. افتح مقالًا واضغط على **Alt+T**، أو استخدم الزر العائم أو قائمة النقر بالزر الأيمن. يعمل محرّك ترجمة Google المدمج عبر الإنترنت دون الحاجة إلى مفتاح API.
 
-![واجهة Interline تعرض فقرات بالإنجليزية وترجمتها العربية أسفل كل فقرة](./website/screenshots/ar/screenshot-1-bilingual.webp)
+![واجهة Interline تعرض فقرات بالإنجليزية وترجمتها العربية أسفل كل فقرة](./assets/store/chrome/ar/screenshot-1-read.jpg)
 
 ## أربع طرق للترجمة
 
-| جرّب العرض التوضيحي | في الإضافة |
-| --- | --- |
-| [صفحات الويب](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-0) | بدّل بين العرض ثنائي اللغة وعرض الترجمة فقط وعرض الأصل فقط دون إعادة ترجمة الصفحة. اختر من بين 10 أنماط، وغيّر الخط، أو انتقل إلى الوضع الداكن. |
-| [النص المحدّد](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-1) | حدّد عبارة وانقر على أيقونة الترجمة لقراءتها أو نسخها أو الاستماع إليها. وتستطيع بعض محرّكات الذكاء الاصطناعي شرح الكلمات في سياقها. |
-| [حقول الإدخال](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-2) | تأكّد أولًا من تفعيل **الإعدادات ← عام ← ترجمة حقول الإدخال** إذا كان متوقفًا. اكتب مسوّدة واضغط على **مفتاح المسافة ثلاث مرات** متتالية بسرعة لاستبدالها بالترجمة، ويمكنك التراجع خلال بضع ثوانٍ. |
-| [ترجمات YouTube](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-3) | انقر على زر **CC** الخاص بـ Interline في المشغّل لترجمة النصوص المصاحبة لهذا التشغيل. ويتيح لك زر الإعدادات المجاور تغيير طريقة العرض واللغة والمحرّك. |
+| جرّب العرض التوضيحي                                                                      | في الإضافة                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [صفحات الويب](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-0)    | بدّل بين العرض ثنائي اللغة وعرض الترجمة فقط وعرض الأصل فقط دون إعادة ترجمة الصفحة. اختر من بين 10 أنماط، وغيّر الخط، أو انتقل إلى الوضع الداكن.                                                    |
+| [النص المحدّد](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-1)   | حدّد عبارة وانقر على أيقونة الترجمة لقراءتها أو نسخها أو الاستماع إليها. وتستطيع بعض محرّكات الذكاء الاصطناعي شرح الكلمات في سياقها.                                                               |
+| [حقول الإدخال](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-2)   | تأكّد أولًا من تفعيل **الإعدادات ← عام ← ترجمة حقول الإدخال** إذا كان متوقفًا. اكتب مسوّدة واضغط على **مفتاح المسافة ثلاث مرات** متتالية بسرعة لاستبدالها بالترجمة، ويمكنك التراجع خلال بضع ثوانٍ. |
+| [ترجمات YouTube](https://eigenlux-ai.github.io/interline-translator/ar/?lang=ar#panel-3) | انقر على زر **CC** الخاص بـ Interline في المشغّل لترجمة النصوص المصاحبة لهذا التشغيل. ويتيح لك زر الإعدادات المجاور تغيير طريقة العرض واللغة والمحرّك.                                             |
 
 يمكن أن تختلف لغة الكتابة عن لغة القراءة. يمكنك ضبط الاختصار على 2–5 ضغطات متتالية على مفتاح المسافة، أو بدء المسوّدة بـ <span dir="ltr">`/en`</span> أو <span dir="ltr">`en:`</span> لترجمة تلك المسوّدة وحدها إلى الإنجليزية.
 
 تمنع صفحات المتصفّح مثل <span dir="ltr">`chrome://extensions`</span> و<span dir="ltr">`about:addons`</span> عمل الإضافات، كما تقيّد بعض المواقع ومحرّرات النصوص الترجمة.
 
-**لقطات الشاشة** · [بطاقة التحديد](./website/screenshots/ar/screenshot-2-selection.webp) · [ترجمة المسوّدة](./website/screenshots/ar/screenshot-4-input-translation.webp)
+**لقطات الشاشة** · [بطاقة التحديد](./assets/store/chrome/ar/screenshot-2-select.jpg) · [ترجمة المسوّدة](./assets/store/chrome/ar/screenshot-3-reply.jpg)
 
 ## ترجمات YouTube
 
@@ -89,11 +89,11 @@ pnpm install --frozen-lockfile
 
 يستخدم Interline كلًا من WXT وReact وMantine وTypeScript، ويستند إلى [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template).
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| التطوير (HMR) | <span dir="ltr">`pnpm dev`</span> | <span dir="ltr">`pnpm dev:firefox`</span> |
+| WXT                        | Chrome                              | Firefox                                     |
+| -------------------------- | ----------------------------------- | ------------------------------------------- |
+| التطوير (HMR)              | <span dir="ltr">`pnpm dev`</span>   | <span dir="ltr">`pnpm dev:firefox`</span>   |
 | البناء من الشيفرة المصدرية | <span dir="ltr">`pnpm build`</span> | <span dir="ltr">`pnpm build:firefox`</span> |
-| ZIP | <span dir="ltr">`pnpm zip`</span> | <span dir="ltr">`pnpm zip:firefox`</span> |
+| ZIP                        | <span dir="ltr">`pnpm zip`</span>   | <span dir="ltr">`pnpm zip:firefox`</span>   |
 
 <div dir="ltr">
 

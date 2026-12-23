@@ -1,0 +1,47 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/global/article.webp" as articleShot
+import "resources/assets/store/global/selection.webp" as selectionShot
+import "resources/assets/store/global/reply.webp" as replyShot
+import "resources/assets/store/global/video.webp" as videoShot
+import "resources/assets/store/global/engines.webp" as enginesShot
+
+@context(lang="en")
+file {}
+
+export enWords = tokens : base.words {
+  bannerTitle: "Read any page\nin two languages",
+  readTitle: "Read any page in two languages",
+  readDetail: "The translation sits right below each paragraph.",
+  selectTitle: "Select a sentence, see what it means",
+  selectDetail: "Read it, copy it or listen to it without leaving the page.",
+  replyTitle: "Write in your language, reply in theirs",
+  replyDetail: "Press Space three times and your draft is translated in place.",
+  videoTitle: "Watch YouTube with both subtitles",
+  videoDetail: "Turn on bilingual captions from the player.",
+  engineTitle: "Start free, or bring your own AI",
+  engineDetail: "Google Translate is built in. Add OpenAI, Claude, Gemini and more with your key.",
+  typed: "You typed",
+  draft: "It looks wonderful! What wood did you use for the deck?",
+  tagline: "Bilingual web translator"
+}
+
+export enSites = tokens : base.sites {
+  article: "rives.example",
+  guide: "atelier-pain.example",
+  social: "parvis.example"
+}
+
+export enFaces = tokens : base.faces {
+  title: "Georgia",
+  titleStyle: "Regular",
+  body: "Helvetica Neue",
+  bodyStyle: "Regular"
+}
+
+export enShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

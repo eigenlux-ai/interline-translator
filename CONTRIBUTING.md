@@ -123,8 +123,9 @@ For store materials, see [the asset guide](./assets/store/README.md). `assets/st
 
 ```sh
 pnpm build
-pnpm store:assets   # Isolated Chrome for Testing; live key-free translation
-pnpm store:check    # Image dimensions, copy consistency and capture records
+pnpm store:capture  # Real extension on sample pages; needs CHROME_FOR_TESTING and ffmpeg
+pnpm store:render   # Store images from the Elyx layouts; needs the Elyx CLI and ffmpeg
+pnpm store:check    # Files, dimensions and descriptions
 ```
 
 ## Verify the change

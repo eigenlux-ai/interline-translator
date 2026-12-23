@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/ru/article.webp" as articleShot
+import "resources/assets/store/ru/selection.webp" as selectionShot
+import "resources/assets/store/ru/reply.webp" as replyShot
+import "resources/assets/store/ru/video.webp" as videoShot
+import "resources/assets/store/ru/engines.webp" as enginesShot
+
+@context(lang="ru")
+file {}
+
+export ruWords = tokens : base.words {
+  bannerTitle: "Читайте страницы\nна двух языках",
+  readTitle: "Читайте страницы на двух языках",
+  readDetail: "Перевод появляется сразу под каждым абзацем.",
+  selectTitle: "Выделите фразу и поймите её",
+  selectDetail: "Читайте, копируйте или слушайте, не покидая страницу.",
+  replyTitle: "Пишите по-русски, отвечайте на их языке",
+  replyDetail: "Нажмите пробел три раза, и черновик переведётся на месте.",
+  videoTitle: "YouTube с двумя субтитрами",
+  videoDetail: "Включите двуязычные субтитры прямо в плеере.",
+  engineTitle: "Начните бесплатно или с вашим ИИ",
+  engineDetail: "Google Переводчик встроен. OpenAI, Claude, Gemini и другие — с вашим ключом.",
+  typed: "Вы написали",
+  draft: "Выглядит чудесно! Какое дерево вы взяли для настила?",
+  tagline: "Двуязычный перевод сайтов"
+}
+
+export ruFaces = tokens : base.faces {
+  title: "Georgia",
+  titleStyle: "Regular",
+  body: "Helvetica Neue",
+  bodyStyle: "Regular"
+}
+
+export ruShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

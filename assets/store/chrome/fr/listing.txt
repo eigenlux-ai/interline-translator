@@ -1,0 +1,30 @@
+Lisez les pages en langue étrangère avec le texte original et sa traduction côte à côte. Interline traduit les pages web, le texte sélectionné, les sous-titres YouTube et vos propres brouillons. L’extension est gratuite, open source et sans compte.
+
+LIRE LE WEB EN DEUX LANGUES
+Chaque traduction s’affiche juste sous son paragraphe. Passez de l’affichage bilingue à la traduction seule ou à l’original seul, et choisissez parmi 10 styles. Commencez avec le bouton flottant, le menu contextuel ou Alt+T.
+
+COMPRENDRE LE TEXTE SÉLECTIONNÉ
+Sélectionnez du texte et cliquez sur l’icône pour lire, copier ou écouter la traduction. Avec un moteur d’IA compatible, ouvrez les Notes pour mieux comprendre les termes et le contexte.
+
+YOUTUBE AVEC SOUS-TITRES BILINGUES
+Cliquez sur le bouton CC qu’Interline ajoute au lecteur. Il fonctionne avec les vidéos, Shorts, lecteurs intégrés et directs qui ont des sous-titres. L’audio n’est pas transcrit.
+
+ÉCRIRE DANS UNE AUTRE LANGUE
+Écrivez dans votre langue, puis appuyez trois fois sur Espace. Le brouillon est traduit sur place et vous pouvez rétablir l’original. Commencez par /en ou en: pour choisir la langue d’un seul brouillon.
+
+MOTEUR GRATUIT OU VOTRE PROPRE IA
+Google Traduction fonctionne sans clé API. Vous pouvez aussi connecter OpenAI, Anthropic, Google Gemini, OpenRouter ou un service compatible avec votre clé. Ces services peuvent être payants et fixent leurs propres limites.
+
+À VOTRE FAÇON
+Réglez les styles de traduction, les prompts et les glossaires. Choisissez les sites à toujours traduire ou à ne jamais traduire. Thèmes clair et sombre, 12 langues d’interface.
+
+CONFIDENTIALITÉ
+Pas de compte, pas de suivi, pas de serveur relais. Les réglages et les clés API restent dans votre navigateur. Le texte à traduire est envoyé directement au moteur choisi, selon sa politique de confidentialité. Les requêtes d’IA peuvent inclure le titre de la page, le texte voisin et les termes correspondants du glossaire. Si vous activez le contexte de la page entière, ses 8 000 premiers caractères sont aussi envoyés. Les règles de site peuvent lancer la traduction automatiquement. Les réglages exportés ne contiennent pas les clés API, sauf si vous choisissez de les inclure.
+Politique de confidentialité: https://github.com/eigenlux-ai/interline-translator/blob/main/PRIVACY.md
+
+OPEN SOURCE (LICENCE MIT)
+Code source: https://github.com/eigenlux-ai/interline-translator
+Questions et idées: https://github.com/eigenlux-ai/interline-translator/issues
+Contributions (PRs welcome): https://github.com/eigenlux-ai/interline-translator/pulls
+
+Les pages du navigateur, comme les réglages et les boutiques d’extensions, ne peuvent pas être traduites. Certains sites et éditeurs peuvent n’être que partiellement pris en charge.
