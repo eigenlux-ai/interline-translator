@@ -1,6 +1,6 @@
 export default {
   lang: 'en',
-  title: 'Interline — Translations between the lines',
+  title: 'Interline — Bilingual web page translator for Chrome and Firefox',
   description:
     'Interline is an open-source extension for Chrome and Firefox. Translate pages, selected text and drafts, or watch YouTube with bilingual subtitles.',
   skip: 'Skip to content',
@@ -112,6 +112,10 @@ export default {
   faqTitle: 'Common\nquestions',
   faqs: [
     [
+      'How is Interline different from built-in browser translation?',
+      'Full-page translation in Chrome and Firefox replaces the original text. Interline is an open-source browser extension that keeps the original and adds the translation below each paragraph. It also translates selected text, drafts and YouTube captions, and you choose the translation engine.',
+    ],
+    [
       'Is Interline free?',
       'Interline is free and open source under the MIT license. The built-in Google Translate engine needs no API key. Third-party AI providers may charge for API usage.',
     ],
@@ -129,7 +133,7 @@ export default {
     ],
     [
       'Can I change how translations look?',
-      'Yes. Choose from three reading views, 10 translation styles, and light or dark appearance. You can also set automatic translation rules per site and export or import settings. Exported settings JSON includes API keys, so keep it private.',
+      'Yes. Choose from three reading views, 10 translation styles, and light or dark appearance. You can also set automatic translation rules per site and export or import settings. Exported settings leave out API keys by default. Including them needs a separate confirmation; keep that file private.',
     ],
   ],
   closing: 'Try it on an article',

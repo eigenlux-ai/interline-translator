@@ -20,8 +20,9 @@ export const locales = [
   dir,
   firefox,
   store: assets,
+  shareImage: `${assets ?? 'global'}/promo-marquee.png`,
   screenshots: ['screenshot-1-bilingual', 'screenshot-2-selection', 'screenshot-4-input-translation'].map((name) =>
     assets ? `${assets}/${name}.png` : `${code}/${name}.webp`
   ),
-  path: code === 'zh' ? '' : `${code}/`,
+  path: `${lang}/`,
 }));

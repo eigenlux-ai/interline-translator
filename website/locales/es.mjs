@@ -1,6 +1,6 @@
 export default {
   lang: 'es',
-  title: 'Interline — La web en dos idiomas',
+  title: 'Interline — Traductor web bilingüe para Chrome y Firefox',
   description:
     'Extensión de código abierto para Chrome y Firefox. Traduce páginas, texto seleccionado y borradores, y mira vídeos de YouTube con subtítulos bilingües.',
   skip: 'Ir al contenido',
@@ -118,6 +118,10 @@ export default {
   faqTitle: 'Preguntas\nfrecuentes',
   faqs: [
     [
+      '¿En qué se diferencia de la traducción integrada del navegador?',
+      'La traducción de páginas integrada en Chrome y Firefox sustituye el texto original. Interline es una extensión de navegador de código abierto que conserva el original y añade la traducción debajo de cada párrafo. También traduce texto seleccionado, borradores y subtítulos de YouTube, y tú eliges el motor de traducción.',
+    ],
+    [
       '¿Interline es gratis?',
       'Sí. Interline es gratuito y de código abierto bajo licencia MIT. El Traductor de Google integrado no necesita clave de API. Los proveedores externos de IA pueden cobrar por el uso de su API.',
     ],
@@ -135,7 +139,7 @@ export default {
     ],
     [
       '¿Puedo cambiar el aspecto de las traducciones?',
-      'Sí. Puedes elegir entre tres vistas de lectura, 10 estilos de traducción y un tema claro u oscuro. También puedes configurar reglas de traducción automática por sitio e importar o exportar tus ajustes. El archivo JSON exportado incluye tus claves de API, así que guárdalo en un lugar privado.',
+      'Sí. Puedes elegir entre tres vistas de lectura, 10 estilos de traducción y un tema claro u oscuro. También puedes configurar reglas de traducción automática por sitio e importar o exportar tus ajustes. Los ajustes exportados no incluyen tus claves de API de forma predeterminada. Incluirlas requiere una confirmación aparte; guarda ese archivo en un lugar privado.',
     ],
   ],
   closing: 'Prueba con un artículo',

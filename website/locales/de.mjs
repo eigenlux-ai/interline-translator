@@ -1,6 +1,6 @@
 export default {
   lang: 'de',
-  title: 'Interline – Webseiten in zwei Sprachen lesen',
+  title: 'Interline – Zweisprachige Webseiten-Übersetzung für Chrome und Firefox',
   description:
     'Quelloffene Erweiterung für Chrome und Firefox. Übersetzen Sie Webseiten, markierten Text und Entwürfe und sehen Sie YouTube mit Untertiteln in zwei Sprachen.',
   skip: 'Zum Inhalt',
@@ -118,6 +118,10 @@ export default {
   faqTitle: 'Häufige\nFragen',
   faqs: [
     [
+      'Was ist anders als bei der integrierten Übersetzung im Browser?',
+      'Die integrierte Seitenübersetzung in Chrome und Firefox ersetzt den Originaltext. Interline ist eine quelloffene Browser-Erweiterung, die das Original behält und die Übersetzung unter jeden Absatz setzt. Sie übersetzt auch markierten Text, Entwürfe und YouTube-Untertitel, und Sie wählen die Übersetzungs-Engine selbst.',
+    ],
+    [
       'Ist Interline kostenlos?',
       'Ja. Interline ist kostenlos und quelloffen unter der MIT-Lizenz. Für den integrierten Google Übersetzer brauchen Sie keinen API-Schlüssel. KI-Anbieter können die API-Nutzung in Rechnung stellen.',
     ],
@@ -135,7 +139,7 @@ export default {
     ],
     [
       'Lässt sich die Darstellung anpassen?',
-      'Ja. Zur Wahl stehen drei Leseansichten, zehn Übersetzungsstile sowie ein helles oder dunkles Design. Außerdem können Sie die automatische Übersetzung pro Website regeln und Einstellungen exportieren oder importieren. Die exportierte JSON-Datei enthält Ihre API-Schlüssel – bewahren Sie sie sicher auf.',
+      'Ja. Zur Wahl stehen drei Leseansichten, zehn Übersetzungsstile sowie ein helles oder dunkles Design. Außerdem können Sie die automatische Übersetzung pro Website regeln und Einstellungen exportieren oder importieren. Exportierte Einstellungen enthalten standardmäßig keine API-Schlüssel. Sie einzuschließen erfordert eine eigene Bestätigung; bewahren Sie diese Datei sicher auf.',
     ],
   ],
   closing: 'Testen Sie es an einem Artikel',

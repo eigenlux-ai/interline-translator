@@ -16,10 +16,10 @@ The build and preview commands are also available as `pnpm site:build` and `pnpm
 
 ## Language routes
 
-Simplified Chinese is at the root. The other pages use `zh-TW/`, `en/`, `ja/`, `ko/`, `fr/`, `de/`, `es/`, `ru/`, `pt/`, `it/` and `ar/`.
+The pages use `zh-CN/`, `zh-TW/`, `en/`, `ja/`, `ko/`, `fr/`, `de/`, `es/`, `ru/`, `pt/`, `it/` and `ar/`.
 
 - A supported `?lang=` parameter selects that language and saves it in localStorage under the site's base path. Existing `?lang=zh` and `?lang=en` links still work. A blocked storage API prevents persistence only.
-- Dedicated paths such as `fr/` open directly. On the root page, `language.js` checks the saved choice, then browser preferences in order, falling back to English. Automatic detection leaves saved preferences unchanged.
+- Dedicated paths such as `fr/` open directly. The root is an entry point, not a page of its own: it carries the English page with `en/` as its canonical URL, so without JavaScript it still reads. There, `language.js` checks the saved choice, then browser preferences in order, falling back to English. Automatic detection leaves saved preferences unchanged.
 - Region tags match by language. Chinese uses the script when present, with `Hant` selecting Traditional Chinese. Without a script, `TW`, `HK` and `MO` select Traditional Chinese. Other Chinese tags select Simplified Chinese.
 - Redirects and language switches preserve other query parameters and the fragment. The language picker supports Tab, arrow keys, Home, End and Escape. Arrow keys follow the visual direction in Arabic.
 - Without JavaScript the language picker still uses native links, all examples are visible and the FAQ opens with native disclosure controls. Automatic language selection requires JavaScript.
@@ -27,7 +27,7 @@ Simplified Chinese is at the root. The other pages use `zh-TW/`, `en/`, `ja/`, `
 ## Content and screenshots
 
 - `content.mjs` lists routes, picker order, store locales and screenshot paths. Each `locales/<code>.mjs` exports the page copy, including mobile variants and image descriptions. Use `locales/en.mjs` as the schema.
-- `build.mjs` assembles the pages, install links, alternate language links and sitemap. `hero.mjs` and `hero.css` define the header and opening section. `sections.mjs` and `style.css` cover the examples, remaining sections and shared styles. `site.js` enhances the picker and example tabs.
+- `build.mjs` assembles the pages, install links, alternate language links, share images, structured data and sitemap. `hero.mjs` and `hero.css` define the header and opening section. `sections.mjs` and `style.css` cover the examples, remaining sections and shared styles. `site.js` enhances the picker and example tabs.
 - The four screenshot sets in `../assets/store/chrome/{zh_CN,global,ja,ko}/` come from the store asset workflow. Each image is 1280 × 800 pixels.
 - The other eight sets in `screenshots/<code>/` are lossless WebP captures of Interline 1.3.1 in an isolated Chrome profile. A local adapter supplied sample translations on a fictional page with no personal data. These examples illustrate the interface and do not measure live translation quality. Keep the 1120 × 600 frame when refreshing them.
 - `sections.mjs` defines desktop and mobile SVG crops for the first three examples. Check each capture at both widths after replacing screenshots.
