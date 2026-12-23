@@ -55,14 +55,54 @@ function mountPoint(anchor: Element): Element {
   return body.isContentEditable || document.designMode === 'on' ? documentElement : body;
 }
 
-/** Place the host element just under an editable's bounding box (viewport-fixed). */
-function positionUnder(host: HTMLElement, anchor: Element): void {
+const CONTROL =
+  'button, a[href], input, select, textarea, summary, label, [contenteditable]:not([contenteditable="false" i]), ' +
+  '[role=button], [role=link], [role=menuitem], [role=tab], [role=checkbox], [role=switch], [role=combobox], ' +
+  '[role=textbox], [role=radio], [role=option], [role=slider], [role=searchbox], [role=spinbutton], ' +
+  '[role=menuitemcheckbox], [role=menuitemradio]';
+
+/** Prefer below, then above, then the visible bottom end of the field. */
+function positionHint(host: HTMLElement, anchor: Element): void {
   const r = anchor.getBoundingClientRect();
   const width = host.offsetWidth;
+  const height = host.offsetHeight;
   const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-  const inlineStart = host.dir === 'rtl' ? r.right - width : r.left;
-  host.style.left = `${Math.round(Math.max(0, Math.min(inlineStart, viewportWidth - width)))}px`;
-  host.style.top = `${Math.round(Math.min(r.bottom + 8, window.innerHeight - 40))}px`;
+  const rtl = host.dir === 'rtl';
+  const clamp = (value: number, max: number) => Math.round(Math.max(0, Math.min(value, max)));
+  const maxTop = window.innerHeight - Math.max(40, height);
+  let left = clamp(rtl ? r.right - width : r.left, viewportWidth - width);
+  let top = clamp(r.bottom + 8, maxTop);
+
+  function coversControl(): boolean {
+    for (const x of [left + 1, left + width / 2, left + width - 1]) {
+      for (const y of [top + 1, top + height / 2, top + height - 1]) {
+        let hit = document.elementFromPoint(x, y);
+        while (hit?.shadowRoot) {
+          const inner = hit.shadowRoot.elementFromPoint?.(x, y);
+          if (!inner || inner === hit) break;
+          hit = inner;
+        }
+        if (!hit) continue;
+        const path = [...composedAncestors(hit)];
+        if (path.includes(anchor) || path.includes(host)) continue;
+        // A control around the field, such as a combobox or label, is not one we would hide.
+        if (path.some((node) => node instanceof Element && node.matches(CONTROL) && !node.contains(anchor)))
+          return true;
+      }
+    }
+    return false;
+  }
+
+  if (coversControl()) {
+    top = clamp(r.top - height - 8, maxTop);
+    if (coversControl()) {
+      const end = rtl ? Math.max(0, r.left) + 6 : Math.min(r.right, viewportWidth) - width - 6;
+      left = clamp(end, viewportWidth - width);
+      top = clamp(r.bottom - height - 6, window.innerHeight - height - 6);
+    }
+  }
+  host.style.left = `${left}px`;
+  host.style.top = `${top}px`;
 }
 
 export class InputHint {
@@ -258,7 +298,7 @@ export class InputHint {
     return shadow;
   }
 
-  /** Show the "Translating…" spinner pill under `anchor`. */
+  /** Show the "Translating…" spinner pill next to `anchor`. */
   spinner(anchor: Element): void {
     const pill = document.createElement('span');
     const shadow = this.swapPill(pill, anchor);
@@ -273,7 +313,7 @@ export class InputHint {
     const label = document.createElement('span');
     label.textContent = m.common_translating();
     pill.append(spin, label);
-    positionUnder(this.host!, anchor);
+    positionHint(this.host!, anchor);
     this.announce(label.textContent);
   }
 
@@ -289,7 +329,7 @@ export class InputHint {
     pill.classList.add('fail');
     pill.setAttribute('aria-hidden', 'true');
     pill.textContent = message;
-    positionUnder(this.host!, anchor);
+    positionHint(this.host!, anchor);
     this.announce(pill.textContent);
     this.dismissOnScroll(anchor);
     this.hideTimer = setTimeout(() => this.hide(), FAIL_MS);
@@ -305,7 +345,6 @@ export class InputHint {
     this.onUndoEnd = onEnd;
     this.undoDraft = anchor instanceof HTMLElement ? anchor : null;
     pill.type = 'button';
-    pill.classList.add('undo');
     const arrow = document.createElement('span');
     arrow.setAttribute('aria-hidden', 'true');
     arrow.textContent = '↩';
@@ -317,7 +356,9 @@ export class InputHint {
       kbd.textContent = /mac/i.test(navigator.platform) ? '⌘Z' : 'Ctrl+Z';
       pill.append(kbd);
     }
-    positionUnder(this.host!, anchor);
+    positionHint(this.host!, anchor);
+    // Enable pointer events only after hit testing the page underneath.
+    pill.classList.add('undo');
     // Keep pointer focus in the draft. Native click also covers keyboard and AT activation.
     pill.addEventListener('pointerdown', (event) => event.preventDefault());
     const isolateActivation = (event: KeyboardEvent) => {
