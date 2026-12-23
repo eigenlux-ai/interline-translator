@@ -125,7 +125,7 @@ export default {
     ],
     [
       'Where does my page text go?',
-      'Translation requests go directly from your browser to your chosen provider, including Google for the built-in engine. AI features may include the page title, nearby text, and glossary entries as context. Enabling whole-page context also sends the first 8,000 characters of page text. Providers have their own data policies; see the privacy policy for details.',
+      'Translation requests go directly from your browser to your chosen provider, including Google for the built-in engine. AI features may include the page title, nearby text, and glossary entries as context. Enabling “Use page context” also sends the first 8,000 characters of page text. Providers have their own data policies; see the privacy policy for details.',
     ],
     [
       'Can I change how translations look?',
