@@ -17,6 +17,8 @@ Use `chrome/` as the shared baseline. Other browser directories contain only ove
 
 Firefox, Edge and Safari currently have no image or listing-copy overrides. Their directories document browser-specific details; Firefox also contains review notes.
 
-`pnpm store:check` validates the Chrome baseline. `pnpm store:render` writes to `assets/store/chrome/`, and the project READMEs show those screenshots. The override rules above guide upload preparation; nothing merges the browser directories automatically.
+[github/social-preview.jpg](./github/social-preview.jpg) is the image GitHub shows when the repository is shared. `pnpm store:render` draws it too; upload it by hand under Settings > General > Social preview.
+
+`pnpm store:check` validates the Chrome baseline and the social preview. `pnpm store:render` writes to `assets/store/chrome/`, and the project READMEs show those screenshots. The override rules above guide upload preparation; nothing merges the browser directories automatically.
 
 Extension submission ZIPs are managed separately from store images. Build archives remain in the Git-ignored `.output/` directory.
