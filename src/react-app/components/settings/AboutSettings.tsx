@@ -49,7 +49,7 @@ export default function AboutSettings() {
               version: '',
               license: 'MIT',
               notices: templateLicense,
-              repository: 'https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template',
+              repository: 'https://github.com/AIE-Templates/aie-wxt-mantine-surface-template',
             },
             ...notices,
           ].map((entry) => (

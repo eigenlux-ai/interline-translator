@@ -81,7 +81,7 @@ pnpm install --frozen-lockfile
 
 ## 开发
 
-行间采用 WXT、React、Mantine 和 TypeScript 开发，基于 [aie-wxt-mantine-surface-template](https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template) 构建。
+行间采用 WXT、React、Mantine 和 TypeScript 开发，基于 [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template) 构建。
 
 | WXT | Chrome | Firefox |
 | --- | --- | --- |

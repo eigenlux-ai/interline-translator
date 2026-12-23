@@ -81,7 +81,7 @@ pnpm install --frozen-lockfile
 
 ## Sviluppo
 
-Interline usa WXT, React, Mantine e TypeScript, basato su [aie-wxt-mantine-surface-template](https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template).
+Interline usa WXT, React, Mantine e TypeScript, basato su [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template).
 
 | WXT | Chrome | Firefox |
 | --- | --- | --- |

@@ -81,7 +81,7 @@ pnpm install --frozen-lockfile
 
 ## 開発
 
-Interline は [aie-wxt-mantine-surface-template](https://github.com/AIEPhoenix/aie-wxt-mantine-surface-template) を基盤に、WXT、React、Mantine、TypeScript で構築されています。
+Interline は [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template) を基盤に、WXT、React、Mantine、TypeScript で構築されています。
 
 | WXT | Chrome | Firefox |
 | --- | --- | --- |
