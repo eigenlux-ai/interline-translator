@@ -181,7 +181,7 @@ describe('pending paste selection safety', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  function start(start = 14, end = start) {
+  function start(start = 14, end = start, html = '') {
     const el = document.createElement('div');
     el.contentEditable = 'true';
     el.textContent = 'original draft';
@@ -193,6 +193,7 @@ describe('pending paste selection safety', () => {
     range.setEnd(el.firstChild!, end);
     selection.removeAllRanges();
     selection.addRange(range);
+    if (html) el.innerHTML = html;
     const controller = new AbortController();
     const writing = replaceEditableText(el, 'contenteditable', 'translated draft', { signal: controller.signal });
     return { el, selection, controller, writing };
@@ -322,6 +323,22 @@ describe('pending paste selection safety', () => {
     expect(await writing).toBe(false);
     expect(selection.anchorOffset).toBe(3);
     expect(el.textContent).toBe('original draft');
+  });
+
+  it.each([
+    ['a break that only fills the last line', '<p>original</p><p>draft<br></p>'],
+    ['an empty last paragraph', '<p>original draft</p><p><br></p>'],
+  ])('accepts a selection that an editor ends before %s', async (_name, html) => {
+    const { el, selection, writing } = start(0, 0, html);
+    const end = el.lastElementChild!.firstChild!;
+    if (end instanceof Text) selection.setBaseAndExtent(el.firstElementChild!, 0, end, end.length);
+    else selection.setBaseAndExtent(el.firstElementChild!, 0, el.lastElementChild!, 0);
+    el.addEventListener('paste', (event) => {
+      el.textContent = (event as ClipboardEvent).clipboardData!.getData('text/plain');
+    });
+    await vi.runAllTimersAsync();
+    expect(await writing).toBe(true);
+    expect(el.textContent).toBe('translated draft');
   });
 
   it('accepts an editor-normalized whole-document selection before pasting', async () => {

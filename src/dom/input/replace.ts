@@ -97,6 +97,10 @@ function dispatchPaste(el: HTMLElement, value: string, own: (event: Event) => vo
   const dt = new DataTransfer();
   dt.setData('text/plain', value);
   const event = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true, composed: true });
+  // Firefox ignores the option. The event gets a DataTransfer of its own, which
+  // shows the page only what was set with the page's rights.
+  const { wrappedJSObject } = event as ClipboardEvent & { wrappedJSObject?: ClipboardEvent };
+  wrappedJSObject?.clipboardData?.setData('text/plain', value);
   own(event);
   el.dispatchEvent(event);
 }
@@ -116,25 +120,26 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, veri
   // and last text nodes. Lift boundary points without crossing any content so
   // equivalent selections still belong to us; a moved caret/partial selection
   // must continue to abort the write.
-  const boundary = (node: Node, offset: number): [Node, number] => {
+  const lift = (node: Node, offset: number, atEnd: boolean): [Node, number] => {
     while (node !== el && el.contains(node) && node.parentNode) {
-      const length = node.nodeType === Node.TEXT_NODE ? (node.textContent?.length ?? 0) : node.childNodes.length;
-      if (offset !== 0 && offset !== length) break;
-      const parent = node.parentNode;
-      const index = Array.prototype.indexOf.call(parent.childNodes, node) as number;
-      offset = index + (offset === 0 ? 0 : 1);
-      node = parent;
+      // A last <br> only gives the line its height.
+      const { lastChild } = node;
+      const filler = lastChild?.nodeName === 'BR' ? 1 : 0;
+      const length = node.nodeType === Node.TEXT_NODE ? (node as Text).length : node.childNodes.length - filler;
+      if (atEnd ? offset < length : offset > 0) break;
+      offset = Array.prototype.indexOf.call(node.parentNode.childNodes, node) + (atEnd ? 1 : 0);
+      node = node.parentNode;
     }
     return [node, offset];
   };
+  const edges = (range: Range) => [
+    ...lift(range.startContainer, range.startOffset, false),
+    ...lift(range.endContainer, range.endOffset, true),
+  ];
   const ownsSelection = () => {
     if (!owned || !selection?.rangeCount) return false;
-    const current = selection.getRangeAt(0);
-    const [start, startOffset] = boundary(current.startContainer, current.startOffset);
-    const [end, endOffset] = boundary(current.endContainer, current.endOffset);
-    const [ownedStart, ownedStartOffset] = boundary(owned.startContainer, owned.startOffset);
-    const [ownedEnd, ownedEndOffset] = boundary(owned.endContainer, owned.endOffset);
-    return start === ownedStart && startOffset === ownedStartOffset && end === ownedEnd && endOffset === ownedEndOffset;
+    const current = edges(selection.getRangeAt(0));
+    return edges(owned).every((edge, i) => edge === current[i]);
   };
   const restore = () => {
     if (!ownsSelection() || !selection) return;

@@ -2,19 +2,21 @@
  * @module dom/input/main-world/embedded
  *
  * Translate a document AROUND the nodes that are not its text: images,
- * mentions, embeds, dividers, code blocks, custom node views. Adapters replace
- * a purely textual document whole; one that holds such nodes is surveyed as
- * lines of text runs instead. A line is sent with `{{n}}` standing for each
+ * mentions, embeds, dividers, code blocks, custom node views. The document is
+ * surveyed as lines of text runs. A line is sent with `{{n}}` standing for each
  * node between its runs, the placeholder every prompt tells the model to keep.
  *
  * The reply must return the same lines with the same placeholders in the same
  * order, or nothing is written. Then only the changed runs are replaced, in one
  * edit, so every other node stays in the document and keeps its view.
+ *
+ * A document of nothing but text is surveyed in the same way (`lineByLine`),
+ * but takes a reply with any number of lines.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- page-realm editor instances are untyped by nature */
 
-import { alignReply, PLACEHOLDER } from '@/core/placeholders';
+import { alignReply, filledLines, PLACEHOLDER } from '@/core/placeholders';
 import type { EditorHandle } from './apply';
 
 /** Text between two kept nodes, at `from`..`to` in the editor's own coordinates. */
@@ -47,7 +49,7 @@ const align = (lines: { text: string }[][], reply: string) =>
 /** A handle that translates around embedded nodes. `readRich`/`writeRich` must be exact. */
 export function aroundNodes<R extends { text: string }>(
   take: () => Survey<R>,
-  rest: Required<Pick<EditorHandle, 'readRich' | 'writeRich'>> & Pick<EditorHandle, 'cutHistory'>
+  rest: Required<Pick<EditorHandle, 'readRich' | 'writeRich'>> & Pick<EditorHandle, 'asWritten' | 'cutHistory'>
 ): EditorHandle {
   const survey = () => {
     const { lines, fill } = take();
@@ -77,6 +79,44 @@ export function aroundNodes<R extends { text: string }>(
           .flatMap((runs, i) => runs.map((run, j) => ({ ...run, replacement: aligned[i][j] })))
           .filter((edit) => edit.replacement !== edit.text)
       );
+    },
+  };
+}
+
+/**
+ * A handle for a document of nothing but text. Each line of the reply replaces
+ * a line that has text, which keeps its block and formatting. A reply with
+ * another number of lines goes to `writeWhole`, as one plain paragraph per line.
+ */
+export function lineByLine(
+  take: () => Survey,
+  writeWhole: (lines: string[]) => void,
+  rest: Pick<EditorHandle, 'readRich' | 'writeRich' | 'asWritten' | 'cutHistory'>
+): EditorHandle {
+  const plan = (reply: string) => {
+    const { lines, fill } = take();
+    const runs = lines.map(([run]) => ({ ...run, replacement: run.text }));
+    const filled = runs.filter((run) => run.text.trim());
+    const replies = filledLines(reply);
+    if (replies.length !== filled.length) return null;
+    for (const [i, run] of filled.entries()) run.replacement = replies[i];
+    return { runs, fill };
+  };
+  const whole = (reply: string) => reply.replace(/\r\n?/g, '\n').replace(/\n$/, '');
+  return {
+    ...rest,
+    read: () =>
+      take()
+        .lines.map(([run]) => run.text)
+        .join('\n'),
+    normalize: (reply) =>
+      plan(reply)
+        ?.runs.map((run) => run.replacement)
+        .join('\n') ?? whole(reply),
+    write: (reply) => {
+      const planned = plan(reply);
+      if (planned) planned.fill(planned.runs.filter((run) => run.replacement !== run.text));
+      else writeWhole(whole(reply).split('\n'));
     },
   };
 }
@@ -142,6 +182,14 @@ export function surveyProseMirror(view: any, dispatch: (tr: any) => void): Surve
       dispatch(tr);
     },
   };
+}
+
+/** Replace the document with one plain paragraph per line. */
+export function writeProseMirror(view: any, lines: string[], dispatch: (tr: any) => void): void {
+  const { tr, doc, schema } = view.state;
+  const { defaultType } = doc.type.contentMatch;
+  const blocks = lines.map((line) => defaultType.create(null, line ? schema.text(line) : null));
+  dispatch(tr.replaceWith(0, doc.content.size, blocks));
 }
 
 /** Put back a document saved as JSON, touching only the text blocks that differ. */

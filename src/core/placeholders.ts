@@ -8,7 +8,7 @@
 
 export const PLACEHOLDER = /\{\{(\d+)\}\}/;
 
-const filledLines = (text: string) => text.split(/\r\n?|\n/).filter((line) => line.trim());
+export const filledLines = (text: string) => text.split(/\r\n?|\n/).filter((line) => line.trim());
 
 /**
  * The reply's text runs per line, or null unless each placeholder is exactly

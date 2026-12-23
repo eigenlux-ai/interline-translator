@@ -542,36 +542,6 @@ describe('rich undo snapshots — Undo must not flatten the document', () => {
     expect(state.root.children[0].children[0].format).toBe(1); // the bold mark is back
   });
 
-  it('an adapter without a rich round-trip (vanilla ProseMirror) still undoes via the plain path', async () => {
-    const pm = document.createElement('div');
-    pm.className = 'ProseMirror';
-    document.body.appendChild(pm);
-    let doc = 'hello world';
-    const view = {
-      state: {
-        get doc() {
-          return { textBetween: () => doc, content: { size: doc.length } };
-        },
-        get tr() {
-          return { insertText: (text: string) => ({ text }) };
-        },
-      },
-      dispatch: vi.fn((tr: { text: string }) => {
-        doc = tr.text;
-      }),
-    };
-    (pm as unknown as { pmViewDesc: unknown }).pmViewDesc = { view };
-
-    const snap = readEditor(pm);
-    expect(snap?.text).toBe('hello world');
-    expect(snap?.rich).toBeUndefined(); // no reachable serializer — degrade to plain, never to broken
-
-    await expect(applyToEditor(pm, '你好世界', snap?.text)).resolves.toMatchObject({ status: 'applied' });
-    expect(doc).toBe('你好世界');
-    await expect(applyToEditor(pm, 'hello world', undefined, snap?.rich)).resolves.toMatchObject({ status: 'applied' });
-    expect(doc).toBe('hello world');
-  });
-
   it('refuses a snapshot from another adapter — a remount can swap the reachable instance', async () => {
     const editable = mountRichCk('<p>hello <strong>world</strong></p>');
     await expect(applyToEditor(editable, '你好世界', 'hello world')).resolves.toMatchObject({ status: 'applied' });
@@ -639,7 +609,9 @@ describe('resolveEditor — a field nested in an editor never resolves to the ou
         cmTile: { view: { dispatch() {}, state: { doc: 'outer' } } },
       }),
     prosemirror: () =>
-      Object.assign(add(document.body, 'div', { class: 'ProseMirror' }), { pmView: { dispatch() {}, state: {} } }),
+      Object.assign(add(document.body, 'div', { class: 'ProseMirror' }), {
+        pmView: { dispatch() {}, state: { doc: { descendants() {} } } },
+      }),
   };
 
   afterEach(() => vi.unstubAllGlobals());

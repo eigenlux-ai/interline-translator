@@ -386,7 +386,8 @@ export class InputTranslator {
         const edit = {
           el,
           kind,
-          original: baseline,
+          // A line that ends with a space also needs a <br> in Firefox, which reads as a line break.
+          original: domFallback ? baseline.replace(/[ \u00a0]+\n$/, '') : baseline,
           modelAfter,
           richAfter,
           domFallback,

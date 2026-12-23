@@ -33,10 +33,12 @@ import {
   aroundNodes,
   holdsEmbeds,
   holdsNodes,
+  lineByLine,
   restoreProseMirror,
   restoreQuill,
   surveyProseMirror,
   surveyQuill,
+  writeProseMirror,
 } from './embedded';
 
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -57,7 +59,8 @@ export interface EditorHandle {
   write: (text: string) => void;
   /** Predict the model's plain-text representation before host callbacks can edit it. */
   normalize?: (text: string) => string;
-  matchesPlain?: (text: string) => boolean;
+  /** Does the document hold what `write` planned, without edits that the host added while it was applied? */
+  asWritten?: (text: string) => boolean;
   /**
    * Would translating this document, or writing this reply, lose content that
    * is not text? Then nothing is sent or written.
@@ -384,7 +387,7 @@ function quillAdapter(body: Element): EditorHandle | null {
     write: (text) => quill.setText(text, 'user'), // replaces the whole document
     normalize: (text) => text.replace(/\r\n?/g, '\n').replace(/\n$/, ''),
     // getText omits embeds and attributes added by synchronous text-change listeners.
-    matchesPlain: (text) => {
+    asWritten: (text) => {
       const ops = quill.getContents?.().ops;
       return ops?.length === 1 && ops[0].insert === text + '\n' && !ops[0].attributes;
     },
@@ -464,18 +467,26 @@ function isolateProseMirrorHistory(view: any, tr: any) {
   };
 }
 
-/** Translate around the embedded nodes of a ProseMirror document, or null when it has none. */
-function proseMirrorAroundNodes(view: any): EditorHandle | null {
-  if (!view?.state?.doc || !holdsNodes(view.state.doc)) return null;
+/** Translate a ProseMirror document through its view, around embedded nodes if it has any. */
+function proseMirrorHandle(view: any): EditorHandle {
+  let pending: any;
   const dispatch = (tr: any) => {
+    const { state } = view;
     const finish = isolateProseMirrorHistory(view, tr);
     view.dispatch(tr);
+    // Some hosts apply transactions later.
+    pending = view.state === state ? tr.doc : undefined;
     finish?.();
   };
-  return aroundNodes(() => surveyProseMirror(view, dispatch), {
+  const survey = () => surveyProseMirror(view, dispatch);
+  const rich = {
     readRich: () => JSON.stringify(view.state.doc.toJSON()),
-    writeRich: (json) => restoreProseMirror(view, json, dispatch),
-  });
+    writeRich: (json: string) => restoreProseMirror(view, json, dispatch),
+    asWritten: () => !pending || view.state.doc.eq(pending),
+  };
+  return holdsNodes(view.state.doc)
+    ? aroundNodes(survey, rich)
+    : lineByLine(survey, (lines) => writeProseMirror(view, lines, dispatch), rich);
 }
 
 function tiptapAdapter(dom: Element): EditorHandle | null {
@@ -483,8 +494,7 @@ function tiptapAdapter(dom: Element): EditorHandle | null {
   // DOM node as `.editor`, so we get a real instance write here.
   const editor: any = (dom as any).editor ?? null;
   if (!editor?.commands || typeof editor.commands.setContent !== 'function') return null;
-  const aroundEmbedded = proseMirrorAroundNodes(editor.view);
-  if (aroundEmbedded) return aroundEmbedded;
+  if (editor.view?.state?.doc && holdsNodes(editor.view.state.doc)) return proseMirrorHandle(editor.view);
   const setContent = (html: string) => {
     const view = editor.view;
     if (!view?.state || !editor.chain) return editor.commands.setContent(html);
@@ -608,26 +618,13 @@ function monacoAdapter(root: Element): EditorHandle | null {
 // ───────────────────────────────── ProseMirror ──────────────────────────────
 
 /**
- * ProseMirror does not expose its EditorView on the DOM by design, so this is a
- * best-effort probe. When unreachable we return null — the isolated world's
- * trusted-beforeinput DOM chain handles vanilla ProseMirror well (verified).
+ * ProseMirror does not put its EditorView on the DOM: `pmViewDesc` describes the
+ * rendered document but does not refer to the view. Only a host that exposes it
+ * is served here; for others the isolated world pastes into the editor.
  */
 function prosemirrorAdapter(pm: Element): EditorHandle | null {
-  const desc: any = (pm as any).pmViewDesc;
-  const view: any = desc?.view ?? (pm as any).pmView ?? (pm as any).editor?.view ?? null;
-  if (!view || typeof view.dispatch !== 'function' || !view.state) return null;
-  const aroundEmbedded = proseMirrorAroundNodes(view);
-  if (aroundEmbedded) return aroundEmbedded;
-  return {
-    read: () => String(view.state.doc.textBetween(0, view.state.doc.content.size, '\n')),
-    write: (text) => {
-      const { state } = view;
-      const tr = state.tr.insertText(text, 0, state.doc.content.size);
-      const finish = isolateProseMirrorHistory(view, tr);
-      view.dispatch(tr);
-      finish?.();
-    },
-  };
+  const view: any = (pm as any).pmView ?? (pm as any).editor?.view ?? null;
+  return typeof view?.dispatch === 'function' && view.state?.doc ? proseMirrorHandle(view) : null;
 }
 
 // ─────────────────────────────────── Registry ───────────────────────────────
@@ -775,10 +772,11 @@ export async function applyToEditor(
     if (now !== immediate && !deferredCommit) return { status: 'raced' };
     if (now === before) return { status: now === expected ? 'applied' : 'miss' };
     if (now !== expected) return { status: 'applied' };
-    if (!undo && handle.matchesPlain && !handle.matchesPlain(expected)) return { status: 'applied' };
+    if (!undo && handle.asWritten && !handle.asWritten(expected)) return { status: 'applied' };
     if (committedRich !== undefined) {
-      if (deferredCommit || handle.readRich?.() !== committedRich) return { status: 'raced' };
-      return { status: 'applied', text: now, rich: { adapter: hit.name, data: committedRich } };
+      const data = handle.readRich!();
+      if (deferredCommit ? !handle.asWritten : data !== committedRich) return { status: 'raced' };
+      return { status: 'applied', text: now, rich: { adapter: hit.name, data } };
     }
     return { status: 'applied', text: now };
   } catch {
