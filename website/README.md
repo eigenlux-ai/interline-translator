@@ -40,4 +40,6 @@ The default public URL is `https://eigenlux-ai.github.io/interline-translator/`.
 
 In **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**. Run **Actions → Deploy website to GitHub Pages** on `main` for the first deployment. The workflow builds relevant pull requests and deploys relevant pushes to `main`. Only the generated, Git-ignored `website/dist/` directory is published. Check the deployment URL in the workflow or in Pages settings.
 
+The build also writes a Google Search Console verification file. Keep it: Google checks it again from time to time.
+
 A separate CI step runs `node --experimental-strip-types website/check-locales.mjs` on a full checkout with Node.js 22.6 or newer. It compares the website's languages, order, base locale and text directions with `project.inlang/settings.json` and `src/data/models/lang.ts`. Update the registry, locale files and screenshots together when the extension adds a language.
