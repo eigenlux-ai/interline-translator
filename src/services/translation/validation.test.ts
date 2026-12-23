@@ -8,7 +8,10 @@ const { generate, resolveModel } = vi.hoisted(() => ({
   generate: vi.fn(),
   resolveModel: vi.fn(async () => ({ modelId: 'stub' })),
 }));
-vi.mock('ai', () => ({ generateText: generate }));
+vi.mock('./execute', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./execute')>()),
+  completeText: generate,
+}));
 vi.mock('./provider/llm', () => ({ createLlmModel: resolveModel }));
 
 it('validation must not approve parameters that real translation rejects', async () => {
@@ -55,10 +58,8 @@ it.each([
   }
 );
 
-it('returns a localizable timeout while preserving raw provider failures', async () => {
+it('preserves raw provider failures', async () => {
   const provider: ProviderConfig = { id: 'test', kind: 'openai', enabled: false, apiKeys: ['test'], model: 'model' };
-  generate.mockRejectedValueOnce(new DOMException('Expired', 'TimeoutError'));
-  expect(await validateProvider(provider)).toMatchObject({ ok: false, errorCode: 'timeout' });
   generate.mockRejectedValueOnce(new Error('Model not available at this endpoint'));
   expect(await validateProvider(provider)).toEqual({
     ok: false,

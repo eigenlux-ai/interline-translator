@@ -16,7 +16,6 @@
 
 import { registerService } from '@webext-core/proxy-service';
 import type { Browser } from '#imports';
-import { generateText } from 'ai';
 import { onMessage, sendMessage } from '@/core/messaging';
 import {
   effectiveApiKey,
@@ -205,34 +204,42 @@ export async function summarizePageForSender(
   }
 }
 
+/** Silence allowed until the endpoint answers, and the whole check once it has. */
+const VALIDATION_ANSWER_MS = 15_000;
+const VALIDATION_TOTAL_MS = 60_000;
+
 export async function validateProvider(provider: ProviderConfig): Promise<ProviderValidation> {
   if (provider.kind === 'google-mt') return { ok: true }; // keyless free MT — always usable
   const apiKey = effectiveApiKey(provider);
   if (!apiKey && providerRunNeedsKey(provider.kind))
     return { ok: false, errorCode: 'missing-api-key', error: 'An API key is required.' };
   if (!provider.model.trim()) return { ok: false, errorCode: 'missing-model', error: 'A model is required.' };
+  // Someone is watching a spinner: a stalled endpoint fails soon, while a model
+  // that answered may think for a while. Waiting for a free slot counts too.
+  const watchdog = makeWatchdog(
+    new AbortController().signal,
+    VALIDATION_TOTAL_MS,
+    VALIDATION_TOTAL_MS,
+    VALIDATION_ANSWER_MS
+  );
+  const { signal } = watchdog;
   try {
-    const model = await createLlmModel(provider, apiKey ?? '', () => {});
-    // One tiny completion proves the key + model + endpoint all resolve.
-    // Hard timeout: a stalled endpoint left the settings' Validate button
-    // spinning forever (nothing upstream ever aborted this call).
+    const model = await createLlmModel(provider, apiKey ?? '', watchdog.answered);
+    // One tiny completion proves the key + model + endpoint all resolve. It is
+    // streamed because translations are: an endpoint that cannot stream fails both.
     // Engine settings ride along on purpose: the OpenAI reasoning line rejects
     // a temperature other than 1, so a knob the model refuses must fail HERE,
     // at the button the user just pressed — not later, on every translation.
-    const signal = AbortSignal.timeout(15_000);
     // Whether the check got past the shared queue. A wait that expires, or a
     // full queue, means nothing reached the engine: "busy", never a verdict.
     let started = false;
     const gen = await sharedAdmission
       .run({ providerId: provider.id, kind: 'interactive', signal }, () => {
         started = true;
-        return generateText({
-          model,
-          prompt: 'Reply with the single word: ok',
-          abortSignal: signal,
-          maxRetries: 0,
-          ...llmCallOptions(provider),
-        });
+        return completeText(
+          { model, prompt: 'Reply with the single word: ok', maxRetries: 0, ...llmCallOptions(provider) },
+          watchdog
+        );
       })
       .catch((e: unknown) => {
         if (!started) throw new ValidationNotRun();
@@ -254,10 +261,12 @@ export async function validateProvider(provider: ProviderConfig): Promise<Provid
     if (e instanceof ValidationNotRun) {
       return { ok: false, errorCode: 'busy', error: 'Translation is busy; the check did not run.' };
     }
-    if (e instanceof DOMException && e.name === 'TimeoutError') {
-      return { ok: false, errorCode: 'timeout', error: 'Validation timed out after 15 seconds.' };
+    if (watchdog.timedOut()) {
+      return { ok: false, errorCode: 'timeout', error: 'The engine took too long to respond.' };
     }
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  } finally {
+    watchdog.done();
   }
 }
 

@@ -1,11 +1,11 @@
-/** The page overview against a slow engine, over the real provider SDK. */
+/** The Validate button and the page overview against a slow engine, over the real provider SDK. */
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import type { Browser } from '#imports';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProviderConfig } from '@/data/models';
 import { makeTestConfig } from '@/test-utils/config';
 import { sharedAdmission } from './admission';
-import { summarizePageForSender } from './impl';
+import { summarizePageForSender, validateProvider } from './impl';
 
 const readConfig = vi.hoisted(() => vi.fn());
 vi.mock('@/services/config/storage', () => ({ getConfig: readConfig }));
@@ -68,6 +68,62 @@ afterEach(() => {
   expect(sharedAdmission.activeCount).toBe(0);
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe('validateProvider', () => {
+  const timeout = { ok: false, errorCode: 'timeout', error: 'The engine took too long to respond.' };
+
+  it('passes a model that answers and then thinks for most of a minute', async () => {
+    engine(14 * SECOND, 40 * SECOND);
+    const run = await begin(() => validateProvider(provider));
+    await vi.advanceTimersByTimeAsync(55 * SECOND);
+    expect(run.value).toEqual({ ok: true, sample: 'ok' });
+  });
+
+  it('gives an endpoint that never answers 15 s', async () => {
+    engine();
+    const run = await begin(() => validateProvider(provider));
+    await vi.advanceTimersByTimeAsync(14 * SECOND);
+    expect(run.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    expect(run.value).toEqual(timeout);
+  });
+
+  it.each([
+    ['thinks silently', undefined],
+    ['reasons aloud', chunk({ reasoning_content: 'hmm' })],
+  ])('gives an engine that answered 60 s in total, even one that %s', async (_name, bytes) => {
+    engine(10 * SECOND, bytes ? 45 * SECOND : undefined, bytes);
+    if (bytes) {
+      // Keep the stream open after the reasoning part.
+      const open = globalThis.fetch;
+      vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+        const reader = (await open(...args)).body!.getReader();
+        const signal = args[1]!.signal!;
+        return new Response(
+          new ReadableStream({
+            async start(controller) {
+              signal.addEventListener('abort', () => controller.error(signal.reason));
+              controller.enqueue((await reader.read()).value);
+            },
+          })
+        );
+      });
+    }
+    const run = await begin(() => validateProvider(provider));
+    await vi.advanceTimersByTimeAsync(59 * SECOND);
+    expect(run.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    expect(run.value).toEqual(timeout);
+  });
+
+  it('fails an engine that ignores streaming, as translations with it would', async () => {
+    const body = JSON.stringify({ choices: [{ index: 0, message: { content: 'ok' }, finish_reason: 'stop' }] });
+    engine(0, 0, body, 'application/json');
+    const run = await begin(() => validateProvider(provider));
+    await vi.advanceTimersByTimeAsync(SECOND);
+    expect(run.value).toMatchObject({ ok: false });
+  });
 });
 
 describe('summarizePageForSender', () => {

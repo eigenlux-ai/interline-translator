@@ -18,7 +18,6 @@ import { executeTranslate } from './translation/execute';
 import { registerTranslationService, translateInputForSender } from './translation/impl';
 
 const generate = vi.hoisted(() => vi.fn());
-vi.mock('ai', () => ({ generateText: generate }));
 vi.mock('./request', () => ({ fetchJson: vi.fn() }));
 vi.mock('./translation/provider/llm', () => ({ createLlmModel: async () => ({}) }));
 vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn(), completeText: generate }));
