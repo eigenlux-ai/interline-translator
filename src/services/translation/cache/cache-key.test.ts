@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Config, PromptExpertConfig, ProviderConfig } from '@/data/models';
 import { buildTranslatePrompt } from '../prompts';
-import { computeCacheKey, singleTranslationKey, stableProviderFingerprint, type CacheKeyInput } from './cache-key';
+import {
+  computeCacheKey,
+  pageSegmentKey,
+  singleTranslationKey,
+  stableProviderFingerprint,
+  type CacheKeyInput,
+} from './cache-key';
 
 const provider: ProviderConfig = {
   id: 'p1',
@@ -135,6 +141,28 @@ describe('singleTranslationKey (the cross-path shared derivation)', () => {
     const unrelated1 = await singleTranslationKey('Hello there', provider, 'auto', 'zh-CN', cfg);
     const unrelated2 = await singleTranslationKey('Hello there', provider, 'auto', 'zh-CN', withGloss);
     expect(unrelated2.key).toBe(unrelated1.key); // glossary growth doesn't bust unrelated cache
+  });
+
+  it.each([
+    ['single', { single: { system: 'S {target} {title}' } }, singleTranslationKey],
+    ['batch', { batch: { system: 'Keep [[{salt}#N]] {title}' } }, pageSegmentKey],
+  ])('a %s system template is followed by the matching glossary and nothing else', async (_name, expert, keyOf) => {
+    const prompt = { styles: [], siteRules: [], activeStyleId: 'builtin:academic', expert };
+    const glossary = [{ id: 'g', name: 'G', enabled: true, entries: [{ source: 'Pod', target: '容器组' }] }];
+    const context = { title: 'T', summary: 'OVERVIEW', neighbors: ['NEXT'] };
+    const built = async (text: string, sets: typeof glossary) => {
+      const { key, built } = await keyOf(text, provider, 'en', 'zh-CN', { prompt, glossary: sets }, context);
+      return { key, system: built.system.replaceAll(/\[\[[0-9a-f]{6}/g, '[[SALT') };
+    };
+    const without = await built('Restart the pod', []);
+    const matched = await built('Restart the pod', glossary);
+    expect(matched.system).toBe(
+      `${without.system}\n\nReference (context only — do NOT translate, echo, or mention any of this):\n` +
+        'Glossary (use these exact translations):\n- Pod → 容器组'
+    );
+    expect(matched.key).not.toBe(without.key);
+    expect(without.system).not.toMatch(/OVERVIEW|NEXT|Style directives|Reference/);
+    expect(await built('Hello', glossary)).toEqual(await built('Hello', []));
   });
 
   it('the page overview (Whole-page context) enters the key through the system prompt', async () => {

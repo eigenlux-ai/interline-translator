@@ -161,10 +161,10 @@ export async function singleTranslationKey(
  *
  *   - by default a segment is keyed as if translated alone, and shares its entry
  *     with selections that use no single template;
- *   - a usable batch template takes the whole system prompt over (no style,
- *     glossary or overview), so the key is that filled template. The salt changes
- *     per request and stays a literal placeholder. The prompt is a batch of one,
- *     read back with `readBatchReply`.
+ *   - a usable batch template takes the system prompt over (no style or
+ *     overview), so the key is that filled template plus the glossary entries
+ *     matching this segment. The salt changes per request and stays a literal
+ *     placeholder. The prompt is a batch of one, read back with `readBatchReply`.
  */
 export async function pageSegmentKey(
   text: string,
@@ -178,7 +178,8 @@ export async function pageSegmentKey(
     const plain = { ...config, prompt: withoutExpert(config.prompt) };
     return singleTranslationKey(text, provider, source, target, plain, context);
   }
-  const stable = buildBatchPrompt([text], source, target, config.prompt, context, '{salt}');
+  const ctx = withGlossary(context, resolveGlossary(config.glossary, context?.domain, text));
+  const stable = buildBatchPrompt([text], source, target, config.prompt, ctx, '{salt}');
   const key = await computeCacheKey({
     preparedText: text,
     provider,
@@ -187,5 +188,5 @@ export async function pageSegmentKey(
     systemPrompt: stable.system,
     userPrompt: stable.prompt,
   });
-  return { key, built: buildBatchPrompt([text], source, target, config.prompt, context) };
+  return { key, built: buildBatchPrompt([text], source, target, config.prompt, ctx) };
 }

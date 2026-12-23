@@ -33,7 +33,7 @@ import { executeTranslate } from '@/services/translation/execute';
 import { notBeforeOf } from '@/services/translation/fresh';
 import { resolveGlossary, withGlossary } from '@/services/translation/glossary';
 import { llmCallOptions, requireApiKey, resolveCallEnv } from '@/services/translation/preflight';
-import { isValidBatchSystemTemplate, resolvePromptStyle } from '@/services/translation/prompts';
+import { resolvePromptStyle } from '@/services/translation/prompts';
 import { createLlmModel } from '@/services/translation/provider/llm';
 import { createThinkStripper } from '@/services/translation/reasoning';
 import { runStreamHandler } from './handler';
@@ -170,11 +170,10 @@ export async function handleBatchStart(
       // the UNION of every unique text's matches (resolveGlossary over the
       // joined texts, deduped in rule order), and when that union is truncated
       // at the cap, a segment whose own term got squeezed out was translated
-      // WITHOUT an instruction its key claims — mark it uncacheable below. (A
-      // batch template carries no glossary, in the prompt or in the key.)
+      // WITHOUT an instruction its key claims — mark it uncacheable below.
       const style = resolvePromptStyle(config.prompt, msg.context?.domain);
       const glossary = resolveGlossary(config.glossary, msg.context?.domain, uniq.map((u) => u.text).join('\n'));
-      if (config.glossary.length > 0 && !isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) {
+      if (config.glossary.length > 0) {
         const unionTerms = new Set(glossary.map((e) => e.source.toLowerCase()));
         for (const u of uniq) {
           const own = resolveGlossary(config.glossary, msg.context?.domain, u.text);

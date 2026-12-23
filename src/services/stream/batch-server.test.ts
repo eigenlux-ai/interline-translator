@@ -92,12 +92,12 @@ function startMsg(items: string[]): BatchStreamStart {
 function scriptStream(
   script: (
     salt: string,
-    opts: { onError?: (e: { error: unknown }) => void; prompt: string; abortSignal: AbortSignal }
+    opts: { onError?: (e: { error: unknown }) => void; system: string; prompt: string; abortSignal: AbortSignal }
   ) => string[],
   finishReason: string = 'stop'
 ) {
   streamTextMock.mockImplementation(
-    (opts: { prompt: string; onError?: (e: { error: unknown }) => void; abortSignal: AbortSignal }) => {
+    (opts: { system: string; prompt: string; onError?: (e: { error: unknown }) => void; abortSignal: AbortSignal }) => {
       const salt = /\[\[([0-9a-f]{6})#/.exec(opts.prompt)?.[1] ?? 'nosalt';
       const deltas = script(salt, opts);
       return {
@@ -318,13 +318,38 @@ describe('handleBatchStart — cache/prompt consistency', () => {
     expect(cacheStore.size).toBe(3);
   });
 
-  it('a batch template key ignores what the template drops: overview and glossary', async () => {
+  it('a batch template carries the matching glossary entries, in the prompt and in the key', async () => {
     const config = withExpert({ batch: { system: BATCH_TEMPLATE } });
-    config.glossary = [{ id: 'g', name: 'G', enabled: true, entries: [{ source: 'hello', target: '哈喽' }] }];
+    const glossary = (target: string) => [
+      { id: 'g', name: 'G', enabled: true, entries: [{ source: 'hello', target }] },
+    ];
     getConfigMock.mockResolvedValue(config);
+    const systems: string[] = [];
+    scriptStream((salt, opts) => {
+      systems.push(opts.system);
+      return [`[[${salt}#1]]译文`];
+    });
+    for (const sets of [[], glossary('哈喽'), glossary('哈喽'), glossary('你好')]) {
+      config.glossary = sets;
+      await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
+    }
+    expect(systems).toHaveLength(3); // the repeated visit is a cache hit
+    expect(systems[0]).not.toContain('Reference');
+    expect(systems[1]).toContain('Glossary (use these exact translations):\n- hello → 哈喽');
+    expect(systems[2]).toContain('- hello → 你好');
+
+    // An entry that does not match changes nothing.
+    await handleBatchStart(makePort().port, startMsg(['other']), new Map());
+    config.glossary = [];
+    await handleBatchStart(makePort().port, startMsg(['other']), new Map());
+    expect(systems).toHaveLength(4);
+    expect(systems[3]).not.toContain('Reference');
+  });
+
+  it('a batch template key ignores the overview the template drops', async () => {
+    getConfigMock.mockResolvedValue(withExpert({ batch: { system: BATCH_TEMPLATE } }));
     scriptStream((salt) => [`[[${salt}#1]]译文`]);
     await handleBatchStart(makePort().port, startMsg(['hello']), new Map());
-    config.glossary = [];
     await handleBatchStart(makePort().port, { ...startMsg(['hello']), context: { summary: 'Overview' } }, new Map());
     expect(streamTextMock).toHaveBeenCalledTimes(1);
   });
@@ -372,8 +397,11 @@ describe('handleBatchStart — cache/prompt consistency', () => {
     ]);
   });
 
-  it('a segment whose glossary term was squeezed out of the capped union is NOT cached', async () => {
-    const cfg = makeConfig();
+  it.each([
+    ['the default prompt', undefined],
+    ['a batch template', { batch: { system: BATCH_TEMPLATE } }],
+  ])('a segment whose glossary term was squeezed out of the capped union is NOT cached: %s', async (_name, expert) => {
+    const cfg = expert ? withExpert(expert) : makeConfig();
     // 13 terms in one set; itemA matches term0..term11 (fills the 12 cap), itemB matches only term12.
     cfg.glossary = [
       {

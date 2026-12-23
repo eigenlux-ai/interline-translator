@@ -29,6 +29,7 @@
 import type { LangCode, PromptConfig, PromptStyle, SourceLang, TranslateContext } from '@/data/models';
 import {
   buildReference,
+  buildTemplateReference,
   fillTemplate,
   isValidBatchSystemTemplate,
   languageName,
@@ -110,11 +111,12 @@ export function buildBatchPrompt(
   // Context goes in the system prompt; the user message is ONLY markers + text so
   // no scaffolding can leak into a translation (see prompts/buildReference).
   if (!usable) system += styleBlock(style, 'marker and output-format rules') + buildReference(source, context);
-  // Expert template: everything else is the user's to own, but the ~n token
-  // rule rides along unconditionally — items are encoded regardless, and a
-  // model never told what the token means translates or drops it (the lenient
-  // decode sweep then merges paragraphs → paragraph interleaving silently degrades).
-  if (usable) system += '\n' + fillTemplate(NL_TOKEN_RULE, { salt });
+  // Expert template: everything else is the user's to own, but the matching
+  // glossary entries are appended, and the ~n token rule rides along
+  // unconditionally — items are encoded regardless, and a model never told what
+  // the token means translates or drops it (the lenient decode sweep then merges
+  // paragraphs → paragraph interleaving silently degrades).
+  if (usable) system += '\n' + fillTemplate(NL_TOKEN_RULE, { salt }) + buildTemplateReference(context);
 
   // Item-internal newlines are ENCODED as a salted token: a model that sees a
   // blank line inside a long batch item will sometimes treat it as the end of
