@@ -115,7 +115,6 @@ function page(locale, c, atRoot = false) {
     locale: locale.code,
     dir: locale.dir,
     repo,
-    store: locale.store,
     screenshots: locale.screenshots,
     brand,
     install: installButtons(c, locale, text),
@@ -173,11 +172,11 @@ for (const file of ['style.css', 'hero.css', 'site.js', 'language.js']) {
 }
 await cp(new URL('art/', import.meta.url), new URL('art/', output), { recursive: true });
 await cp(new URL('public/icon/128.png', root), new URL('assets/icon.png', output));
+const captures = new URL('elyx/interline/resources/assets/store/', root);
 for (const locale of locales) {
   const { default: copy } = await import(`./locales/${locale.code}.mjs`);
-  const images = locale.store ? new URL('assets/store/chrome/', root) : new URL('screenshots/', import.meta.url);
   for (const file of locale.screenshots) {
-    await cp(new URL(file, images), new URL(`assets/${file}`, output));
+    await cp(new URL(file, captures), new URL(`assets/${file}`, output));
   }
   await cp(new URL(`assets/store/chrome/${locale.shareImage}`, root), new URL(`assets/${locale.shareImage}`, output));
   const folder = new URL(locale.path, output);

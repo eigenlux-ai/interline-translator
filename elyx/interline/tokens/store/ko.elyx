@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/ko/article.webp" as articleShot
+import "resources/assets/store/ko/selection.webp" as selectionShot
+import "resources/assets/store/ko/reply.webp" as replyShot
+import "resources/assets/store/ko/video.webp" as videoShot
+import "resources/assets/store/ko/engines.webp" as enginesShot
+
+@context(lang="ko")
+file {}
+
+export koWords = tokens : base.words {
+  bannerTitle: "외국어 페이지를\n원문과 번역으로",
+  readTitle: "외국어 페이지를 원문과 번역으로",
+  readDetail: "각 문단 바로 아래에 번역이 표시됩니다.",
+  selectTitle: "문장을 선택하면 바로 이해",
+  selectDetail: "페이지를 벗어나지 않고 보고, 복사하고, 들으세요.",
+  replyTitle: "한국어로 쓰고 상대의 언어로 답하기",
+  replyDetail: "스페이스를 세 번 누르면 초안이 그 자리에서 번역됩니다.",
+  videoTitle: "YouTube를 두 언어 자막으로",
+  videoDetail: "플레이어에서 한 번에 켜세요.",
+  engineTitle: "무료로 시작하고, 내 AI도 연결",
+  engineDetail: "Google 번역 내장. 키를 넣으면 OpenAI, Claude, Gemini 등도 사용합니다.",
+  typed: "입력한 글",
+  draft: "정말 멋져요! 데크에는 어떤 나무를 쓰셨나요?",
+  tagline: "이중 언어 웹 번역"
+}
+
+export koFaces = tokens : base.faces {
+  title: "Apple SD Gothic Neo",
+  titleStyle: "Bold",
+  body: "Apple SD Gothic Neo",
+  bodyStyle: "Regular"
+}
+
+export koShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

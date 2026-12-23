@@ -25,22 +25,22 @@ Chrome 116+ · Firefox 140+ (desktop) · [MIT License](./LICENSE)
 
 Click the Interline icon in your browser toolbar to choose a target language and translation engine. Open an article and press **Alt+T**. You can also use the floating button or the right-click menu. The built-in Google Translate engine works online without an API key.
 
-![Actual Interline interface with French paragraphs and their English translations](./assets/store/chrome/global/screenshot-1-bilingual.png)
+![Actual Interline interface with French paragraphs and their English translations](./assets/store/chrome/global/screenshot-1-read.jpg)
 
 ## Four ways to translate
 
-| See an example | How to use it |
-| --- | --- |
-| [Web pages](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-0) | Switch between bilingual, translation-only, and original-only views without translating the page again. Choose from 10 styles, change the font, or switch to dark mode. |
-| [Selected text](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-1) | Select a phrase and click the translation icon to read, copy, or listen to the translation. Some AI engines also explain words in context. |
-| [Text fields](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-2) | Make sure **Settings → General → Input-box translation** is on. Type a draft, then quickly press **Space three times** to replace it with the translation. You have a few seconds to undo. |
-| [YouTube subtitles](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-3) | Click Interline’s **CC** button in the player to translate captions for the current playback. Use the adjacent settings button to change the display, language, or engine. |
+| See an example                                                                              | How to use it                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Web pages](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-0)         | Switch between bilingual, translation-only, and original-only views without translating the page again. Choose from 10 styles, change the font, or switch to dark mode.                    |
+| [Selected text](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-1)     | Select a phrase and click the translation icon to read, copy, or listen to the translation. Some AI engines also explain words in context.                                                 |
+| [Text fields](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-2)       | Make sure **Settings → General → Input-box translation** is on. Type a draft, then quickly press **Space three times** to replace it with the translation. You have a few seconds to undo. |
+| [YouTube subtitles](https://eigenlux-ai.github.io/interline-translator/en/?lang=en#panel-3) | Click Interline’s **CC** button in the player to translate captions for the current playback. Use the adjacent settings button to change the display, language, or engine.                 |
 
 Your writing language can differ from your reading language. You can change the trigger to 2–5 consecutive spaces, or prefix a draft with `/en` or `en:` to translate just that draft into English.
 
 Browser pages such as `chrome://extensions` and `about:addons` block extensions. Some websites and editors also restrict translation.
 
-**Screenshots** · [Selection card](./assets/store/chrome/global/screenshot-2-selection.png) · [Draft translation](./assets/store/chrome/global/screenshot-4-input-translation.png) · [Reading settings](./assets/store/chrome/global/screenshot-3-settings.png)
+**Screenshots** · [Selection card](./assets/store/chrome/global/screenshot-2-select.jpg) · [Draft translation](./assets/store/chrome/global/screenshot-3-reply.jpg) · [Translation engines](./assets/store/chrome/global/screenshot-5-engines.jpg)
 
 ## YouTube subtitles
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 Interline uses WXT, React, Mantine, and TypeScript. The project started from [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template).
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| Development (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT               | Chrome       | Firefox              |
+| ----------------- | ------------ | -------------------- |
+| Development (HMR) | `pnpm dev`   | `pnpm dev:firefox`   |
 | Build from source | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP               | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

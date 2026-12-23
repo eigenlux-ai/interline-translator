@@ -87,6 +87,12 @@ When adding a screen, include it in the directory and its flow board.
   line lengths, Japanese type and Arabic right-to-left layout. Preserve
   the left-to-right source excerpt and directional isolates in Arabic
   copy when changing mixed-script text.
+- `flows/Store.elyx` holds the browser store images: five screenshots, the
+  small tile and the banner. Copy, typefaces and captures for each language
+  live in `tokens/store/`; Simplified Chinese is the default and the `lang`
+  context selects the others. The captures in `resources/assets/store/` show
+  the real extension and also illustrate the website. Refresh them with
+  `pnpm store:capture` from the repository root, then run `pnpm store:render`.
 - Keep all six ramps in `tokens/palette.elyx` and `code/palette.js` in sync.
   Change the appearance context to `dark` to inspect the dark palette.
   The host article and website have independent colors.

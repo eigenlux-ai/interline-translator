@@ -25,22 +25,22 @@ Chrome 116+ · Firefox 140+ (데스크톱) · [MIT 라이선스](./LICENSE)
 
 브라우저 도구 모음의 Interline 아이콘에서 읽기 언어와 번역 엔진을 선택하세요. 글을 연 뒤 **Alt+T**를 누르거나 플로팅 버튼, 마우스 오른쪽 버튼 메뉴를 사용하면 됩니다. 내장된 Google 번역 엔진은 API 키 없이 온라인으로 작동합니다.
 
-![문단마다 원문 아래에 번역이 표시된 Interline 실제 화면](./assets/store/chrome/ko/screenshot-1-bilingual.png)
+![문단마다 원문 아래에 번역이 표시된 Interline 실제 화면](./assets/store/chrome/ko/screenshot-1-read.jpg)
 
 ## 네 가지 번역 방법
 
-| 데모 체험하기 | 확장 프로그램에서 |
-| --- | --- |
-| [웹페이지](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-0) | 페이지를 다시 번역하지 않고도 원문과 번역, 번역만, 원문만 보기를 전환할 수 있습니다. 10가지 스타일 중에서 고르고 글꼴을 바꾸거나 다크 모드로 전환해 보세요. |
-| [선택한 텍스트](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-1) | 구절을 선택하고 번역 아이콘을 클릭하면 번역문을 읽거나 복사하거나 음성으로 들을 수 있습니다. 일부 AI 엔진은 문맥에 맞춰 단어를 설명해 줍니다. |
-| [입력창](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-2) | 꺼져 있다면 먼저 **설정 → 일반 → 입력창 번역** 설정을 켜세요. 초안을 입력하고 **스페이스바를 세 번** 빠르게 누르면 번역문으로 바뀝니다. 몇 초 안에 실행을 취소할 수 있습니다. |
-| [YouTube 자막](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-3) | 플레이어에서 Interline의 **CC** 버튼을 클릭하면 현재 재생 중인 영상의 자막을 번역합니다. 옆의 설정 버튼에서 표시 방식, 언어, 엔진을 바꿀 수 있습니다. |
+| 데모 체험하기                                                                           | 확장 프로그램에서                                                                                                                                                             |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [웹페이지](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-0)      | 페이지를 다시 번역하지 않고도 원문과 번역, 번역만, 원문만 보기를 전환할 수 있습니다. 10가지 스타일 중에서 고르고 글꼴을 바꾸거나 다크 모드로 전환해 보세요.                   |
+| [선택한 텍스트](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-1) | 구절을 선택하고 번역 아이콘을 클릭하면 번역문을 읽거나 복사하거나 음성으로 들을 수 있습니다. 일부 AI 엔진은 문맥에 맞춰 단어를 설명해 줍니다.                                 |
+| [입력창](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-2)        | 꺼져 있다면 먼저 **설정 → 일반 → 입력창 번역** 설정을 켜세요. 초안을 입력하고 **스페이스바를 세 번** 빠르게 누르면 번역문으로 바뀝니다. 몇 초 안에 실행을 취소할 수 있습니다. |
+| [YouTube 자막](https://eigenlux-ai.github.io/interline-translator/ko/?lang=ko#panel-3)  | 플레이어에서 Interline의 **CC** 버튼을 클릭하면 현재 재생 중인 영상의 자막을 번역합니다. 옆의 설정 버튼에서 표시 방식, 언어, 엔진을 바꿀 수 있습니다.                         |
 
 쓰기 언어는 읽기 언어와 다르게 설정할 수 있습니다. 단축키는 연속 2–5회 스페이스 입력으로 바꿀 수 있으며, 초안을 `/en` 또는 `en:`으로 시작하면 해당 초안만 영어로 번역됩니다.
 
 `chrome://extensions`, `about:addons` 같은 브라우저 전용 페이지에서는 확장 프로그램이 차단됩니다. 일부 사이트와 편집기에서도 번역이 제한됩니다.
 
-**스크린샷** · [선택 번역 카드](./assets/store/chrome/ko/screenshot-2-selection.png) · [초안 번역](./assets/store/chrome/ko/screenshot-4-input-translation.png) · [읽기 설정](./assets/store/chrome/ko/screenshot-3-settings.png)
+**스크린샷** · [선택 번역 카드](./assets/store/chrome/ko/screenshot-2-select.jpg) · [초안 번역](./assets/store/chrome/ko/screenshot-3-reply.jpg) · [번역 엔진](./assets/store/chrome/ko/screenshot-5-engines.jpg)
 
 ## YouTube 자막
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 Interline은 [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template) 기반으로 WXT, React, Mantine, TypeScript를 사용해 만들어졌습니다.
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| 개발 (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT           | Chrome       | Firefox              |
+| ------------- | ------------ | -------------------- |
+| 개발 (HMR)    | `pnpm dev`   | `pnpm dev:firefox`   |
 | 소스에서 빌드 | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP           | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

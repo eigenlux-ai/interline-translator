@@ -199,6 +199,7 @@ import "screens/mobile/RequestsMobile.elyx" as libRequestsMobile
 import "screens/mobile/drawers/RequestsMobileDrawer.elyx" as libRequestsMobileDrawer
 import "screens/mobile/drawers/SubtitlesMobileDrawer.elyx" as libSubtitlesMobileDrawer
 import "DesignSystem.elyx" as design
+import "flows/Store.elyx" as store
 
 export directory = frame {
   left: 0px,
@@ -438,7 +439,8 @@ export directory = frame {
     openWebsiteArabicLanguages,
     openWebsiteMobileArabic,
     openWebsiteMobileArabicLanguages,
-    designSystem
+    designSystem,
+    storeImages
   ],
 
   brand = frame {
@@ -4404,6 +4406,34 @@ export directory = frame {
     label = text {
       fill: color.ui.accentInk,
       contents: "DesignSystem.elyx",
+      font-size: 40,
+      font-family: metric.family.ui,
+      font-style: "Medium"
+    }
+
+    shortcut = asset {
+      width: 36px,
+      height: 36px,
+      fill: color.ui.accentInk,
+      contents: externalLink
+    }
+  }
+
+  storeImages = frame {
+    left: 1180px,
+    top: 48px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: metric.space.md}},
+    fill: color.ui.accentLight,
+    corner-radius: metric.radius.lg,
+    padding: [metric.space.sm, metric.space.xl],
+    connections: {target: store.StoreRead},
+    children: [label, shortcut],
+
+    label = text {
+      fill: color.ui.accentInk,
+      contents: "Store.elyx",
       font-size: 40,
       font-family: metric.family.ui,
       font-style: "Medium"

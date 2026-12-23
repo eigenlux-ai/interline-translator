@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/pt/article.webp" as articleShot
+import "resources/assets/store/pt/selection.webp" as selectionShot
+import "resources/assets/store/pt/reply.webp" as replyShot
+import "resources/assets/store/pt/video.webp" as videoShot
+import "resources/assets/store/pt/engines.webp" as enginesShot
+
+@context(lang="pt")
+file {}
+
+export ptWords = tokens : base.words {
+  bannerTitle: "Leia qualquer página\nem dois idiomas",
+  readTitle: "Leia qualquer página em dois idiomas",
+  readDetail: "A tradução aparece logo abaixo de cada parágrafo.",
+  selectTitle: "Selecione uma frase e entenda",
+  selectDetail: "Leia, copie ou ouça sem sair da página.",
+  replyTitle: "Escreva em português, responda traduzido",
+  replyDetail: "Pressione Espaço três vezes e o rascunho é traduzido ali mesmo.",
+  videoTitle: "YouTube com as duas legendas",
+  videoDetail: "Ative as legendas bilíngues no próprio player.",
+  engineTitle: "Comece grátis ou use sua própria IA",
+  engineDetail: "Google Tradutor incluído. Adicione OpenAI, Claude, Gemini e outros com sua chave.",
+  typed: "Você escreveu",
+  draft: "Ficou lindo! Que madeira você usou no deque?",
+  tagline: "Tradutor web bilíngue"
+}
+
+export ptFaces = tokens : base.faces {
+  title: "Georgia",
+  titleStyle: "Regular",
+  body: "Helvetica Neue",
+  bodyStyle: "Regular"
+}
+
+export ptShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

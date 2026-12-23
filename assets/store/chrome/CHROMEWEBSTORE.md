@@ -10,14 +10,13 @@ Interline asks for confirmation before validating imported engines that use remo
 
 ## Listing and assets
 
-- Name: **Interline · 行间**, matching the manifest.
+- Name: localized as `extName` in `public/_locales/`, for example **Interline · 行间 – Bilingual Web Translator**. The short name is **Interline**.
 - Default listing locale: English (`manifest.default_locale: en`). On first use, the translation target is initialized from the browser UI language and the interface follows that target. Input translation targets English and starts disabled for English browsers. Saved preferences are preserved.
 - Single purpose: bilingual reading and translation of web content, including available YouTube captions and user-triggered input translation.
 - Suggested category: Productivity. Existing dashboard distribution, language and publisher settings are retained; they are not managed by this release script.
-- Short and detailed descriptions: [English](./global/listing.txt), [Chinese](./zh_CN/listing.txt), [Japanese](./ja/listing.txt), [Korean](./ko/listing.txt). Each directory's `summary.txt` matches its manifest description.
+- Short and detailed descriptions: `summary.txt` and `listing.txt` in each of the 12 locale directories, for example [English](./global/listing.txt). Each `summary.txt` matches its manifest description.
 - Store icon: [128×128 PNG](../../../public/icon/128.png).
-- Screenshots and promotional images: [asset guide](./README.md). The four language sets contain five 1280×800 screenshots/illustrations, a 440×280 tile and a 1400×560 marquee each.
-- Existing images retain their 1.1.0 capture provenance; they do not demonstrate the new buffering prompt. The subtitle illustration is explicitly labeled as an illustration.
+- Screenshots and promotional images: [asset guide](./README.md). Each language has five 1280×800 screenshots, a 440×280 tile and a 1400×560 marquee.
 
 ## Permissions justification
 
@@ -48,7 +47,7 @@ Dashboard disclosures must reflect website content and authentication informatio
 
 | Version | Date       | Changes                                                                       | Status              |
 | ------- | ---------- | ----------------------------------------------------------------------------- | ------------------- |
-| 1.3.1   | 2026-12-17 | Remote HTTP confirmation for imported engines and comment translation fixes    | Prepared for upload |
+| 1.3.1   | 2026-12-17 | Remote HTTP confirmation for imported engines and comment translation fixes   | Prepared for upload |
 | 1.3.0   | 2026-12-12 | Frame translation, re-translate, cache settings, editor Undo, UI refinements  | Published           |
 | 1.2.1   | 2026-11-26 | Stable translated navigation tabs, theme updates and keyboard focus fixes     | Prepared for upload |
 | 1.2.0   | 2026-11-16 | Browser-language defaults, safer backups, messaging and editor recovery fixes | Prepared for upload |
@@ -58,4 +57,4 @@ Dashboard disclosures must reflect website content and authentication informatio
 
 Subtitle translation requires available YouTube captions; automatic activation is off by default. For ordinary videos, lag prompts offer an explicit pause to prepare upcoming translations, followed by a manual resume action. Live streams offer engine advice instead. Throughput depends on the selected engine. The Chrome ZIP does not include the experimental Safari application.
 
-Run `pnpm store:check` to validate existing asset dimensions, hashes and description consistency. Run the build audits against the Chrome output and inspect the ZIP's manifest version, referenced files and contents before uploading. Store assets and this document are not part of the extension ZIP.
+Run `pnpm store:check` to validate asset dimensions and description consistency. Run the build audits against the Chrome output and inspect the ZIP's manifest version, referenced files and contents before uploading. Store assets and this document are not part of the extension ZIP.

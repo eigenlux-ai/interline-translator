@@ -25,22 +25,22 @@ Chrome 116+ · Firefox 140+ (Desktop) · [MIT-Lizenz](./LICENSE)
 
 Wählen Sie über das Interline-Symbol in der Browser-Symbolleiste Ihre Lesesprache und Übersetzungs-Engine. Öffnen Sie einen Artikel und drücken Sie **Alt+T** oder nutzen Sie die schwebende Schaltfläche oder das Kontextmenü. Die integrierte Engine für Google Übersetzer funktioniert online ohne API-Schlüssel.
 
-![Interline-Ansicht mit englischen Absätzen und der deutschen Übersetzung direkt darunter.](./website/screenshots/de/screenshot-1-bilingual.webp)
+![Interline-Ansicht mit englischen Absätzen und der deutschen Übersetzung direkt darunter.](./assets/store/chrome/de/screenshot-1-read.jpg)
 
 ## Vier Wege zur Übersetzung
 
-| Demo ausprobieren | In der Erweiterung |
-| --- | --- |
-| [Webseiten](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-0) | Wechseln Sie zwischen zweisprachiger Ansicht, nur Übersetzung und nur Original, ohne die Seite erneut zu übersetzen. Wählen Sie aus 10 Darstellungsstilen, ändern Sie die Schriftart oder schalten Sie den Dunkelmodus ein. |
-| [Markierter Text](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-1) | Markieren Sie eine Textstelle und klicken Sie auf das Übersetzungssymbol, um die Übersetzung zu lesen, zu kopieren oder vorlesen zu lassen. Manche KI-Engines erklären Wörter auch im Kontext. |
-| [Textfelder](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-2) | Prüfen Sie, ob **Einstellungen → Allgemein → Übersetzung im Eingabefeld** aktiviert ist. Schreiben Sie einen Entwurf und drücken Sie schnell **dreimal die Leertaste**, um ihn durch die Übersetzung zu ersetzen. Einige Sekunden lang können Sie die Änderung rückgängig machen. |
-| [YouTube-Untertitel](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-3) | Klicken Sie im Player auf die **CC**-Schaltfläche von Interline, um die Untertitel für diese Wiedergabe zu übersetzen. Über die Schaltfläche daneben ändern Sie Anzeige, Sprache und Engine. |
+| Demo ausprobieren                                                                            | In der Erweiterung                                                                                                                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Webseiten](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-0)          | Wechseln Sie zwischen zweisprachiger Ansicht, nur Übersetzung und nur Original, ohne die Seite erneut zu übersetzen. Wählen Sie aus 10 Darstellungsstilen, ändern Sie die Schriftart oder schalten Sie den Dunkelmodus ein.                                                       |
+| [Markierter Text](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-1)    | Markieren Sie eine Textstelle und klicken Sie auf das Übersetzungssymbol, um die Übersetzung zu lesen, zu kopieren oder vorlesen zu lassen. Manche KI-Engines erklären Wörter auch im Kontext.                                                                                    |
+| [Textfelder](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-2)         | Prüfen Sie, ob **Einstellungen → Allgemein → Übersetzung im Eingabefeld** aktiviert ist. Schreiben Sie einen Entwurf und drücken Sie schnell **dreimal die Leertaste**, um ihn durch die Übersetzung zu ersetzen. Einige Sekunden lang können Sie die Änderung rückgängig machen. |
+| [YouTube-Untertitel](https://eigenlux-ai.github.io/interline-translator/de/?lang=de#panel-3) | Klicken Sie im Player auf die **CC**-Schaltfläche von Interline, um die Untertitel für diese Wiedergabe zu übersetzen. Über die Schaltfläche daneben ändern Sie Anzeige, Sprache und Engine.                                                                                      |
 
 Die Schreibsprache kann von der Lesesprache abweichen. Sie können das Tastenkürzel auf 2–5 aufeinanderfolgende Leertastendrücke umstellen oder einen Entwurf mit `/en` oder `en:` beginnen, um nur diesen Entwurf ins Englische zu übersetzen.
 
 Browser-Seiten wie `chrome://extensions` und `about:addons` blockieren Erweiterungen. Manche Websites und Texteditoren schränken die Übersetzung ebenfalls ein.
 
-**Screenshots** · [Auswahlkarte](./website/screenshots/de/screenshot-2-selection.webp) · [Entwurfsübersetzung](./website/screenshots/de/screenshot-4-input-translation.webp)
+**Screenshots** · [Auswahlkarte](./assets/store/chrome/de/screenshot-2-select.jpg) · [Entwurfsübersetzung](./assets/store/chrome/de/screenshot-3-reply.jpg)
 
 ## YouTube-Untertitel
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 Interline nutzt WXT, React, Mantine und TypeScript auf Basis von [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template).
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| Entwicklung (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT                     | Chrome       | Firefox              |
+| ----------------------- | ------------ | -------------------- |
+| Entwicklung (HMR)       | `pnpm dev`   | `pnpm dev:firefox`   |
 | Aus dem Quellcode bauen | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP                     | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

@@ -1,0 +1,45 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/ar/article.webp" as articleShot
+import "resources/assets/store/ar/selection.webp" as selectionShot
+import "resources/assets/store/ar/reply.webp" as replyShot
+import "resources/assets/store/ar/video.webp" as videoShot
+import "resources/assets/store/ar/engines.webp" as enginesShot
+
+@context(lang="ar")
+file {}
+
+export arWords = tokens : base.words {
+  bannerTitle: "⁧اقرأ أي صفحة بلغتين⁩",
+  readTitle: "⁧اقرأ أي صفحة بلغتين⁩",
+  readDetail: "⁧تظهر الترجمة أسفل كل فقرة مباشرة.⁩",
+  selectTitle: "⁧حدّد جملة وافهمها فورًا⁩",
+  selectDetail: "⁧اقرأها أو انسخها أو استمع إليها دون مغادرة الصفحة.⁩",
+  replyTitle: "⁧اكتب بالعربية وردّ بلغتهم⁩",
+  replyDetail: "⁧اضغط مفتاح المسافة ثلاث مرات لتُترجم المسودة في مكانها.⁩",
+  videoTitle: "⁧شاهد YouTube بترجمتين معًا⁩",
+  videoDetail: "⁧فعّل الترجمة الثنائية من المشغّل.⁩",
+  engineTitle: "⁧ابدأ مجانًا أو استخدم ذكاءك الاصطناعي⁩",
+  engineDetail: "⁧ترجمة Google مدمجة. أضف OpenAI وClaude وGemini وغيرها بمفتاحك.⁩",
+  typed: "⁧ما كتبته⁩",
+  draft: "⁧يبدو رائعًا! أي خشب استخدمت؟⁩",
+  tagline: "⁧مترجم ويب ثنائي اللغة⁩"
+}
+
+export arFaces = tokens : base.faces {
+  title: "Geeza Pro",
+  titleStyle: "Bold",
+  body: "Geeza Pro",
+  bodyStyle: "Regular"
+}
+
+export arShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}
+
+export arSides = tokens : base.sides {
+  push: 1136
+}

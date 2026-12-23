@@ -25,22 +25,22 @@ Chrome 116+ · Firefox 140+ (desktop) · [Licenza MIT](./LICENSE)
 
 Scegli la lingua di lettura e il motore di traduzione dall’icona di Interline nella barra degli strumenti del browser. Apri un articolo e premi **Alt+T**, oppure usa il pulsante fluttuante o il menu del tasto destro. Il motore integrato di Google Traduttore funziona online senza chiave API.
 
-![Interfaccia reale di Interline con la traduzione sotto ogni paragrafo del testo originale](./website/screenshots/it/screenshot-1-bilingual.webp)
+![Interfaccia reale di Interline con la traduzione sotto ogni paragrafo del testo originale](./assets/store/chrome/it/screenshot-1-read.jpg)
 
 ## Quattro modi per tradurre
 
-| Prova la demo | Nell’estensione |
-| --- | --- |
-| [Pagine web](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-0) | Passa tra le viste bilingue, solo traduzione e solo originale senza tradurre di nuovo la pagina. Scegli tra 10 stili, cambia carattere o attiva la modalità scura. |
-| [Testo selezionato](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-1) | Seleziona una frase e clicca sull’icona di traduzione per leggere, copiare o ascoltare il risultato. Alcuni motori di IA possono spiegare le parole nel contesto. |
-| [Campi di testo](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-2) | Verifica che l’opzione **Impostazioni → Generale → Traduzione nei campi di testo** sia attiva. Scrivi una bozza e premi **Spazio tre volte** in rapida sequenza per sostituirla con la traduzione. Hai qualche secondo per annullare. |
-| [Sottotitoli YouTube](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-3) | Clicca sul pulsante **CC** di Interline nel player per tradurre i sottotitoli di questa riproduzione. Il pulsante delle impostazioni accanto consente di cambiare visualizzazione, lingua e motore. |
+| Prova la demo                                                                                 | Nell’estensione                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Pagine web](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-0)          | Passa tra le viste bilingue, solo traduzione e solo originale senza tradurre di nuovo la pagina. Scegli tra 10 stili, cambia carattere o attiva la modalità scura.                                                                    |
+| [Testo selezionato](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-1)   | Seleziona una frase e clicca sull’icona di traduzione per leggere, copiare o ascoltare il risultato. Alcuni motori di IA possono spiegare le parole nel contesto.                                                                     |
+| [Campi di testo](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-2)      | Verifica che l’opzione **Impostazioni → Generale → Traduzione nei campi di testo** sia attiva. Scrivi una bozza e premi **Spazio tre volte** in rapida sequenza per sostituirla con la traduzione. Hai qualche secondo per annullare. |
+| [Sottotitoli YouTube](https://eigenlux-ai.github.io/interline-translator/it/?lang=it#panel-3) | Clicca sul pulsante **CC** di Interline nel player per tradurre i sottotitoli di questa riproduzione. Il pulsante delle impostazioni accanto consente di cambiare visualizzazione, lingua e motore.                                   |
 
 Puoi scegliere lingue diverse per la scrittura e la lettura. Regola la scorciatoia da 2 a 5 pressioni consecutive della barra spaziatrice. Per tradurre in inglese una sola bozza, inizia il testo con `/en` o `en:`.
 
 Le pagine del browser come `chrome://extensions` e `about:addons` bloccano le estensioni. Anche alcuni siti ed editor limitano la traduzione.
 
-**Schermate** · [Scheda di selezione](./website/screenshots/it/screenshot-2-selection.webp) · [Traduzione bozze](./website/screenshots/it/screenshot-4-input-translation.webp)
+**Schermate** · [Scheda di selezione](./assets/store/chrome/it/screenshot-2-select.jpg) · [Traduzione bozze](./assets/store/chrome/it/screenshot-3-reply.jpg)
 
 ## Sottotitoli YouTube
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 Interline usa WXT, React, Mantine e TypeScript, basato su [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template).
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| Sviluppo (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT                         | Chrome       | Firefox              |
+| --------------------------- | ------------ | -------------------- |
+| Sviluppo (HMR)              | `pnpm dev`   | `pnpm dev:firefox`   |
 | Compila dal codice sorgente | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP                         | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

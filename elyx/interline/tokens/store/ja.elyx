@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/ja/article.webp" as articleShot
+import "resources/assets/store/ja/selection.webp" as selectionShot
+import "resources/assets/store/ja/reply.webp" as replyShot
+import "resources/assets/store/ja/video.webp" as videoShot
+import "resources/assets/store/ja/engines.webp" as enginesShot
+
+@context(lang="ja")
+file {}
+
+export jaWords = tokens : base.words {
+  bannerTitle: "外国語のページを、\n原文と訳文で",
+  readTitle: "外国語のページを、原文と訳文で",
+  readDetail: "段落のすぐ下に訳文が並びます。",
+  selectTitle: "文を選べば、すぐわかる",
+  selectDetail: "ページを離れずに、確認・コピー・読み上げ。",
+  replyTitle: "日本語で書いて、相手の言語で返信",
+  replyDetail: "スペースキーを3回押すと、下書きがその場で訳文に。",
+  videoTitle: "YouTube を2言語の字幕で",
+  videoDetail: "プレーヤーからワンクリックで表示。",
+  engineTitle: "無料で使える。自分の AI もつなげる",
+  engineDetail: "Google 翻訳を内蔵。キーを登録すれば OpenAI、Claude、Gemini なども。",
+  typed: "入力した文",
+  draft: "すてきですね！デッキにはどんな木材を使いましたか？",
+  tagline: "対訳ウェブ翻訳"
+}
+
+export jaFaces = tokens : base.faces {
+  title: "Hiragino Mincho ProN",
+  titleStyle: "W6",
+  body: "Hiragino Kaku Gothic ProN",
+  bodyStyle: "W3"
+}
+
+export jaShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/de/article.webp" as articleShot
+import "resources/assets/store/de/selection.webp" as selectionShot
+import "resources/assets/store/de/reply.webp" as replyShot
+import "resources/assets/store/de/video.webp" as videoShot
+import "resources/assets/store/de/engines.webp" as enginesShot
+
+@context(lang="de")
+file {}
+
+export deWords = tokens : base.words {
+  bannerTitle: "Jede Seite in zwei\nSprachen lesen",
+  readTitle: "Jede Seite in zwei Sprachen lesen",
+  readDetail: "Die Übersetzung steht direkt unter jedem Absatz.",
+  selectTitle: "Satz markieren, sofort verstehen",
+  selectDetail: "Lesen, kopieren oder anhören, ohne die Seite zu verlassen.",
+  replyTitle: "Deutsch schreiben, übersetzt antworten",
+  replyDetail: "Dreimal Leertaste drücken, und der Entwurf wird direkt übersetzt.",
+  videoTitle: "YouTube mit beiden Untertiteln",
+  videoDetail: "Zweisprachige Untertitel direkt im Player einschalten.",
+  engineTitle: "Kostenlos starten oder eigene KI nutzen",
+  engineDetail: "Google Übersetzer ist dabei. OpenAI, Claude, Gemini u. a. mit eigenem Schlüssel.",
+  typed: "Ihr Text",
+  draft: "Das sieht wunderbar aus! Welches Holz habt ihr für den Steg genommen?",
+  tagline: "Zweisprachige Übersetzung"
+}
+
+export deFaces = tokens : base.faces {
+  title: "Georgia",
+  titleStyle: "Regular",
+  body: "Helvetica Neue",
+  bodyStyle: "Regular"
+}
+
+export deShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}

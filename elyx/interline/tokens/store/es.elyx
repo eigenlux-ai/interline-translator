@@ -1,0 +1,41 @@
+import "tokens/store/zh.elyx" as base
+import "resources/assets/store/es/article.webp" as articleShot
+import "resources/assets/store/es/selection.webp" as selectionShot
+import "resources/assets/store/es/reply.webp" as replyShot
+import "resources/assets/store/es/video.webp" as videoShot
+import "resources/assets/store/es/engines.webp" as enginesShot
+
+@context(lang="es")
+file {}
+
+export esWords = tokens : base.words {
+  bannerTitle: "Lee cualquier página\nen dos idiomas",
+  readTitle: "Lee cualquier página en dos idiomas",
+  readDetail: "La traducción aparece justo debajo de cada párrafo.",
+  selectTitle: "Selecciona una frase y entiéndela",
+  selectDetail: "Léela, cópiala o escúchala sin salir de la página.",
+  replyTitle: "Escribe en español, responde en su idioma",
+  replyDetail: "Pulsa Espacio tres veces y el borrador se traduce ahí mismo.",
+  videoTitle: "YouTube con los dos subtítulos",
+  videoDetail: "Activa los subtítulos bilingües desde el reproductor.",
+  engineTitle: "Empieza gratis o usa tu propia IA",
+  engineDetail: "Google Traductor incluido. Añade OpenAI, Claude, Gemini y más con tu clave.",
+  typed: "Tú escribes",
+  draft: "¡Ha quedado precioso! ¿Qué madera usaste para el muelle?",
+  tagline: "Traductor web bilingüe"
+}
+
+export esFaces = tokens : base.faces {
+  title: "Georgia",
+  titleStyle: "Regular",
+  body: "Helvetica Neue",
+  bodyStyle: "Regular"
+}
+
+export esShots = tokens : base.shots {
+  article: articleShot,
+  selection: selectionShot,
+  reply: replyShot,
+  video: videoShot,
+  engines: enginesShot
+}
