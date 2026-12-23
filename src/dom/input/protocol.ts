@@ -96,6 +96,8 @@ export interface InjectResponse {
   text?: string;
   /** The editor's own rich serialization at read or verified commit. */
   rich?: RichSnapshot;
+  /** read: a translation has to come back with the lines and placeholders of `text`. */
+  exactLayout?: boolean;
 }
 
 /** Code editor models cover the full document, including text outside the viewport. */

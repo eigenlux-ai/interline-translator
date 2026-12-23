@@ -35,6 +35,8 @@ export type InjectOutcome = 'applied' | 'raced' | 'refused' | 'miss';
 export interface EditorSnapshot {
   text: string;
   rich?: RichSnapshot;
+  /** A translation has to come back with the lines and placeholders of `text`. */
+  exactLayout?: boolean;
 }
 
 /** Does this element stand for an editor the main-world injector handles? */
@@ -123,7 +125,7 @@ export async function readViaMainWorld(el: Element, timeoutMs = 600): Promise<Ed
   if (res?.status === 'refused') return 'refused';
   if (res?.status !== 'ok' || typeof res.text !== 'string') return null;
   const rich = asRichSnapshot(res.rich);
-  return { text: res.text, ...(rich ? { rich } : {}) };
+  return { text: res.text, ...(rich ? { rich } : {}), ...(res.exactLayout === true ? { exactLayout: true } : {}) };
 }
 
 /** A timeout cannot confirm that the DOM still has no backing model. */

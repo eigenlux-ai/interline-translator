@@ -32,6 +32,10 @@ describe('jobKey', () => {
     expect(jobKey(config, { ...base, freshSince: 100 })).not.toBe(jobKey(config, { ...base, freshSince: 200 }));
   });
 
+  it('differs by the exact LAYOUT, which decides the cached replies that count', () => {
+    expect(jobKey(config, { ...base, exactLayout: true })).not.toBe(jobKey(config, { ...base }));
+  });
+
   it('uses the RESOLVED provider — distinct unresolvable ids dedup to the same engine', () => {
     // 'ghost' does not exist → falls back to the default; must equal the explicit default key.
     expect(jobKey(config, { ...base, providerId: 'ghost' })).toBe(jobKey(config, { ...base, providerId: 'oai' }));

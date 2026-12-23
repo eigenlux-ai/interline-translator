@@ -63,6 +63,8 @@ export interface EditorHandle {
    * is not text? Then nothing is sent or written.
    */
   refuses?: (reply?: string) => boolean;
+  /** A translation has to come back with the lines and placeholders of `read()`. */
+  exactLayout?: boolean;
   cutHistory?: () => void;
   readRich?: () => string;
   writeRich?: (snapshot: string) => void;
@@ -667,6 +669,7 @@ export function resolveEditor(el: Element): { name: string; handle: EditorHandle
 /** What one read of an editor yields: its model text, plus the undo snapshot when it has one. */
 export interface EditorRead {
   text: string;
+  exactLayout?: boolean;
   rich?: RichSnapshot;
 }
 
@@ -681,16 +684,17 @@ export function readEditor(el: Element): EditorRead | 'refused' | null {
   } catch {
     return null;
   }
+  const exactLayout = hit.handle.exactLayout ? { exactLayout: true } : {};
   // The rich snapshot is strictly best-effort: without it undo restores the plain
   // text, which is all this ever did — so a serializer that throws must not cost
   // us the read that the translation itself depends on.
   try {
     const data = hit.handle.readRich?.();
-    if (typeof data === 'string') return { text, rich: { adapter: hit.name, data } };
+    if (typeof data === 'string') return { text, ...exactLayout, rich: { adapter: hit.name, data } };
   } catch {
     /* the editor's serializer threw → plain text is still a valid baseline */
   }
-  return { text };
+  return { text, ...exactLayout };
 }
 
 // Only an exact commit gets an Undo receipt. An applied write without one

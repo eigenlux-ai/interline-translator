@@ -13,6 +13,7 @@
  */
 
 import { streamText, type LanguageModel } from 'ai';
+import { fitsLayout } from '@/core/placeholders';
 import type { Config, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
 import { makeWatchdog, shortStopError, textDeltas, watchdogError, type Watchdog } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
@@ -115,6 +116,9 @@ export async function executeTranslate(
     ({ key: cacheKey, built } = await prepare(text, provider, source, target, config, req.context));
   }
 
+  // Page and selection texts share these entries, and may reorder placeholders.
+  const usable = (reply: string) => req.exactLayout !== true || fitsLayout(text, reply);
+
   if (deps.cache && cacheKey) {
     // Cache read is best-effort: storage issues degrade to cache-miss rather than failure.
     // An empty hit is also treated as a miss — empty strings are never served as valid translations.
@@ -125,7 +129,7 @@ export async function executeTranslate(
         : deps.cache.get(cacheKey, read).then((text) => (text === undefined ? undefined : { text }))
     ).catch(() => undefined);
     signal?.throwIfAborted();
-    if (hit?.text) return { ...hit, providerId: provider.id, fromCache: true };
+    if (hit?.text && usable(hit.text)) return { ...hit, providerId: provider.id, fromCache: true };
   }
 
   // Translate.
@@ -180,7 +184,7 @@ export async function executeTranslate(
 
   // Store (best-effort; a cache write must never fail the translation).
   signal?.throwIfAborted();
-  if (deps.cache && cacheKey && result.text) {
+  if (deps.cache && cacheKey && result.text && usable(result.text)) {
     await deps.cache.set(cacheKey, result.text, result.detectedSource).catch(() => {});
   }
   return result;

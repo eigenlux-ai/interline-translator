@@ -76,6 +76,8 @@ export function jobKey(config: Config, req: TranslateRequest): string {
     // A re-translate must not join an ordinary request's in-flight job (it
     // would get the cached answer it asked to skip), nor one with another cutoff.
     req.freshSince ?? null,
+    // Decides which cached replies count.
+    req.exactLayout === true,
   ]);
 }
 

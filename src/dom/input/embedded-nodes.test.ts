@@ -212,6 +212,25 @@ describe('TipTap', () => {
   });
 });
 
+describe('requests', () => {
+  const plain = () => {
+    const el = mount();
+    el.contentEditable = 'true';
+    el.innerHTML = '<p>hi</p><hr><p>there</p>';
+    return el;
+  };
+  const image = { type: 'image', attrs: { id: 'one' } };
+  it.each([
+    ['TipTap with an image', () => tiptap(p(text('one')), image, p(text('two'))).view.dom, true],
+    ['contenteditable with a divider', plain, true],
+    ['TipTap with text only', () => tiptap(p(text('{{0}} one')), p(text('two'))).view.dom, undefined],
+  ])('asks for an exact layout when embedded nodes have to stay in place: %s', async (_name, create, exact) => {
+    await run(create());
+    expect(translate).toHaveBeenCalledOnce();
+    expect((translate.mock.calls[0][0] as { exactLayout?: boolean }).exactLayout).toBe(exact);
+  });
+});
+
 describe('Quill', () => {
   function quill(ops: object[]) {
     vi.stubGlobal('Quill', Quill);

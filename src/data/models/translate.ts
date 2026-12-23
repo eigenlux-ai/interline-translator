@@ -48,6 +48,12 @@ export interface TranslateRequest {
    * services/translation/fresh).
    */
   freshSince?: number;
+  /**
+   * The draft holds embedded content: only a reply with the lines and `{{n}}`
+   * placeholders of `text`, in the same order, can be written back. Any other
+   * reply is neither cached nor served from the cache.
+   */
+  exactLayout?: boolean;
 }
 
 export interface TranslateResult {
