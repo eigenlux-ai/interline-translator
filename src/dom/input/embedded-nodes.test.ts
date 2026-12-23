@@ -291,8 +291,10 @@ describe('plain contenteditable', () => {
     if (command === 'undo') return false;
     const range = getSelection()!.getRangeAt(0);
     const { startContainer: node, startOffset: at, endOffset } = range;
+    let typed = node;
     if (node instanceof Text) node.replaceData(at, endOffset - at, value);
-    else range.insertNode(document.createTextNode(value));
+    else range.insertNode((typed = document.createTextNode(value)));
+    getSelection()!.collapse(typed, typed === node ? at + value.length : value.length);
     document.activeElement!.dispatchEvent(new InputEvent('input', { bubbles: true, data: value }));
     return true;
   });
@@ -392,6 +394,52 @@ describe('plain contenteditable', () => {
     await new Promise((resolve) => setTimeout(resolve, 60));
     expect(hint()?.querySelector('.undo, .fail') ?? null).toBeNull();
     expect(el.textContent).toContain('OLD MESSAGE');
+  });
+
+  // `|` marks the caret, before and after the translation.
+  it.each([
+    ['the end', '<div>one two|</div><img src="1">', 'ONE TWO', '<div>ONE TWO|</div><img src="1">'],
+    ['the middle', '<div>one| two</div><img src="1">', 'ONE TWO', '<div>ONE TWO|</div><img src="1">'],
+    [
+      'another line',
+      '<div>one</div><div>two|</div><img src="1"><div>end</div>',
+      'ONE\nTWO\nEND',
+      '<div>ONE</div><div>TWO|</div><img src="1"><div>END</div>',
+    ],
+    ['before an image', '<p>one |<img src="1"> two</p>', 'ONE {{0}} TWO', '<p>ONE |<img src="1"> TWO</p>'],
+    [
+      'before a kept link',
+      '<p>o|ne <a href="https://a.b">A.B</a><img src="1"></p>',
+      'ONE A.B{{0}}',
+      '<p>ONE <a href="https://a.b">A.B|</a><img src="1"></p>',
+    ],
+    ['a removed piece', '<p>one <b>two|</b></p><img src="1">', 'ONE TWO', '<p>ONE TWO|<b></b></p><img src="1">'],
+    ['a run left empty', '<p><img src="1"> one|</p>', 'ONE {{0}}', '<p>ONE <img src="1">|</p>'],
+    ['a blank line', '<div>one</div><div> |</div><img src="1">', 'ONE', '<div>ONE</div><div> |</div><img src="1">'],
+  ])('leaves the caret where typing goes on: %s', async (_name, html, reply, after) => {
+    const el = compose(html);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (!walker.currentNode.nodeValue?.includes('|')) walker.nextNode();
+    const node = walker.currentNode as Text;
+    const at = node.data.indexOf('|');
+    node.deleteData(at, 1);
+    el.focus();
+    getSelection()!.collapse(node, at);
+    translate.mockResolvedValueOnce(reply);
+    await run(el);
+    getSelection()!.getRangeAt(0).cloneRange().insertNode(document.createTextNode('|'));
+    expect(el.innerHTML).toBe(after);
+  });
+
+  it('puts the caret back with Undo', async () => {
+    const el = compose('<div>one two</div><img src="1">');
+    const node = el.firstChild!.firstChild!;
+    el.focus();
+    getSelection()!.collapse(node, 3);
+    await run(el);
+    hint()!.querySelector('button')!.click();
+    await vi.waitFor(() => expect(el.textContent).toBe('one two'));
+    expect([getSelection()!.focusNode, getSelection()!.focusOffset]).toEqual([node, 3]);
   });
 
   it('writes nothing when the reply swaps two images', async () => {

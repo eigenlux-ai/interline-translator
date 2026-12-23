@@ -226,6 +226,39 @@ function remember(el: HTMLElement): () => void {
   };
 }
 
+/** The translated run holding the caret, among the lines of `el` that have text. */
+function caretRun(el: HTMLElement, lines: DomRun[][], focus: Node, offset: number): [number, number] | null {
+  let node = focus;
+  let at = offset;
+  // Browsers may report a caret behind a text node as a position in its parent.
+  while (node.nodeType === Node.ELEMENT_NODE && el.contains(node) && node.hasChildNodes()) {
+    const child: Node = node.childNodes[Math.max(at - 1, 0)];
+    at = at > 0 ? (child.nodeValue ?? child.childNodes).length : 0;
+    node = child;
+  }
+  for (const [i, line] of lines.entries()) {
+    const j = line.findIndex(({ pieces }) => pieces.some((p) => p.node === node && at >= p.from && at <= p.to));
+    if (j >= 0) return line[j].text.trim() ? [i, j] : null;
+  }
+  return null;
+}
+
+/** Place the caret where typing continues `run`. */
+function caretAfter(el: HTMLElement, { pieces, after, before }: DomRun): void {
+  const caret = el.ownerDocument.createRange();
+  const last = pieces.filter(textOf).pop();
+  if (last) {
+    const text = last.node.data.slice(last.from, last.to);
+    // Spaces before an element are part of the text; at the end of a line they are not shown.
+    caret.setStart(last.node, last.from + (before ? text : text.trimEnd()).length);
+  } else if (after) caret.setStartAfter(after);
+  else if (before) caret.setStartBefore(before);
+  else return;
+  const selection = el.ownerDocument.defaultView!.getSelection()!;
+  selection.removeAllRanges();
+  selection.addRange(caret);
+}
+
 export interface AroundDom {
   /** The text to translate, with a placeholder for each kept inline element. */
   read: () => string;
@@ -239,19 +272,16 @@ export interface AroundDom {
 
 export function aroundDom(el: HTMLElement): AroundDom {
   let edits = 0;
-  let caret: Range | null = null;
   const selection = () => el.ownerDocument.defaultView!.getSelection()!;
+  const filled = () => survey(el).lines.filter((runs) => runs.some((run) => run.text.trim()));
   const take = (): Survey<DomRun> => ({
     lines: survey(el).lines,
     fill: (runs) => {
-      const typedIn = selection().focusNode;
       const type = typist(el);
       for (const { pieces, replacement, after, before } of runs.toReversed()) {
         if (!pieces.some(textOf) && !replacement.trim()) continue;
         edits += pieces.length + 2;
-        const here = pieces.some(({ node }) => node === typedIn);
         place(el, type, pieces, replacement, after, before);
-        if (here || !caret) caret = selection().getRangeAt(0).cloneRange();
       }
     },
   });
@@ -272,8 +302,18 @@ export function aroundDom(el: HTMLElement): AroundDom {
         if (node.scrollTop !== top) node.scrollTop = top;
       }
     };
+    const original = filled();
+    const typedIn = focusNode && caretRun(el, original, focusNode, focusOffset);
     edits = 0;
-    caret = null;
+
+    const caretBack = () => {
+      if (!anchorNode?.isConnected || !focusNode?.isConnected) return;
+      try {
+        selection().setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+      } catch {
+        /* the host normalised its text nodes: keep the caret where it is */
+      }
+    };
 
     const undo = () => {
       el.focus({ preventScroll: true });
@@ -283,13 +323,7 @@ export function aroundDom(el: HTMLElement): AroundDom {
         putBack();
         el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'historyUndo' }));
       }
-      if (anchorNode?.isConnected && focusNode?.isConnected) {
-        try {
-          selection().setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
-        } catch {
-          /* the host normalised its text nodes: keep the caret where it is */
-        }
-      }
+      caretBack();
       holdStill();
       return el.innerHTML === html;
     };
@@ -304,10 +338,9 @@ export function aroundDom(el: HTMLElement): AroundDom {
       /* the host rejected an edit */
     }
     if (landed) {
-      if (caret) {
-        selection().removeAllRanges();
-        selection().addRange(caret);
-      }
+      const run = typedIn && filled()[typedIn[0]][typedIn[1]];
+      if (run && run.text !== original[typedIn[0]][typedIn[1]].text) caretAfter(el, run);
+      else caretBack(); // on a blank line or in text that came back unchanged
       holdStill();
     } else if (el.innerHTML !== html) undo();
     const settled = el.innerHTML;
