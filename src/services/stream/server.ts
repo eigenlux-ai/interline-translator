@@ -35,7 +35,7 @@ import { createThinkStripper } from '@/services/translation/reasoning';
 import { handleBatchStart } from './batch-server';
 import { runStreamHandler } from './handler';
 import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME, type StreamServerMessage } from './index';
-import { makeWatchdog, shortStopError, textDeltas, watchdogError } from './limiter';
+import { firstSilenceMs, makeWatchdog, shortStopError, textDeltas, watchdogError } from './limiter';
 
 /** The runtime Port type, extracted from the onConnect listener signature. */
 type RuntimePort = Parameters<Parameters<typeof browser.runtime.onConnect.addListener>[0]>[0];
@@ -70,7 +70,7 @@ async function pumpModelStream(
     post({ type: 'chunk', requestId, delta });
   };
   let finishReason: Promise<string | undefined>;
-  const watchdog = makeWatchdog(signal);
+  const watchdog = makeWatchdog(signal, undefined, undefined, firstSilenceMs(provider));
   try {
     const result = streamText({
       model: await createLlmModel(provider, apiKey, watchdog.answered),

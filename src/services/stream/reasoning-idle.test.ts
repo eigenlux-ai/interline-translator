@@ -196,6 +196,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe.each(paths)('$name: idle ceiling on a reasoning stream', ({ start, totalMs }) => {
@@ -380,6 +381,36 @@ describe.each(paths.flatMap((path) => kinds.map((kind) => ({ ...path, kind }))))
     });
   }
 );
+
+/** Firefox: `fetch` is silent until the first body byte, as `endpoint` is without headers. */
+describe.each(paths)('$name in Firefox', ({ start, totalMs }) => {
+  it.each([
+    ['reasoning on', { params: { reasoning: true } }, 300],
+    ['a model that always reasons', { model: 'deepseek-r1' }, 300],
+    ['a model that always reasons, turned down', { model: 'deepseek-r1', params: { reasoning: false } }, 300],
+    ['reasoning off', { params: { reasoning: false } }, 60],
+    ['reasoning not chosen', {}, 60],
+  ])('waits for the first byte by the engine: %s', async (_name, engine, seconds) => {
+    vi.stubEnv('FIREFOX', 'true');
+    endpoint('openai-compatible', undefined, () => []);
+    const base = mocks.config();
+    mocks.config.mockReturnValue({ ...base, providers: [{ ...base.providers[0], ...engine }] });
+    const run = await begin(start);
+    await vi.advanceTimersByTimeAsync(Math.min(seconds * SECOND, totalMs) - SECOND);
+    expect(run.settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(2 * SECOND);
+    expect(run.error).toMatch(/stopped responding/);
+  });
+});
+
+it('other browsers do not wait longer for an engine with reasoning on', async () => {
+  endpoint('openai-compatible', undefined, () => []);
+  const base = mocks.config();
+  mocks.config.mockReturnValue({ ...base, providers: [{ ...base.providers[0], params: { reasoning: true } }] });
+  const run = await begin(paths[0].start);
+  await vi.advanceTimersByTimeAsync(61 * SECOND);
+  expect(run.error).toMatch(/stopped responding/);
+});
 
 it('one engine answering does not extend another request', async () => {
   const [selection] = paths;

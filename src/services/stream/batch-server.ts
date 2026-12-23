@@ -37,7 +37,7 @@ import { resolvePromptStyle } from '@/services/translation/prompts';
 import { createLlmModel } from '@/services/translation/provider/llm';
 import { createThinkStripper } from '@/services/translation/reasoning';
 import { runStreamHandler } from './handler';
-import { makeWatchdog, shortStopError, textDeltas, watchdogError, withStreamSlot } from './limiter';
+import { firstSilenceMs, makeWatchdog, shortStopError, textDeltas, watchdogError, withStreamSlot } from './limiter';
 
 type RuntimePort = Parameters<Parameters<typeof browser.runtime.onConnect.addListener>[0]>[0];
 
@@ -232,7 +232,7 @@ export async function handleBatchStart(
           // real one).
           const strip = createThinkStripper();
           let finishReason: Promise<string | undefined>;
-          const watchdog = makeWatchdog(ac.signal);
+          const watchdog = makeWatchdog(ac.signal, undefined, undefined, firstSilenceMs(provider));
           try {
             const result = streamText({
               model: await createLlmModel(provider, apiKey, watchdog.answered),

@@ -1,7 +1,7 @@
 /** Background-only subtitle executor. Each actual upstream call acquires exactly one shared slot. */
 import { streamText } from 'ai';
 import type { Config, LangCode, ProviderConfig, SourceLang } from '@/data/models';
-import { makeWatchdog, shortStopError, textDeltas, watchdogError } from '@/services/stream/limiter';
+import { firstSilenceMs, makeWatchdog, shortStopError, textDeltas, watchdogError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from '@/services/translation/admission';
 import { buildBatchPrompt, createBatchParser, decodeNewlineTokens } from '@/services/translation/batch/protocol';
 import { resolveGlossary } from '@/services/translation/glossary';
@@ -105,7 +105,8 @@ export async function executeSubtitleBatch(input: SubtitleExecution): Promise<Ma
     const watchdog = makeWatchdog(
       AbortSignal.any([signal, localAbort.signal]),
       SUBTITLE_LIMITS.idleExecutionMs,
-      SUBTITLE_LIMITS.totalExecutionMs
+      SUBTITLE_LIMITS.totalExecutionMs,
+      firstSilenceMs(provider)
     );
     let error: unknown;
     try {
