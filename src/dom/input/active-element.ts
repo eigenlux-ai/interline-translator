@@ -65,8 +65,17 @@ const SECRET_AUTOCOMPLETE = /(?:^|\s)(?:current-password|new-password|one-time-c
 /** Fields seen as type=password. A "show password" button turns them into plain text fields. */
 const passwords = new WeakSet<Element>();
 
-/** Remember the focused field if it is a password, before the page can reveal it. */
-export function noteFocusedPassword(): void {
+/** A reveal button can show an autofilled password that never had focus. */
+export function notePasswords(event: Event): void {
+  // Use the live input list and only query shadow roots on the event path.
+  for (const input of document.getElementsByTagName('input')) {
+    if (input.type === 'password') passwords.add(input);
+  }
+  for (const root of event.composedPath()) {
+    if (!(root instanceof ShadowRoot)) continue;
+    for (const input of root.querySelectorAll('input[type="password" i]')) passwords.add(input);
+  }
+  // A focused field can also be inside a closed root, absent from the path.
   const el = getDeepActiveElement();
   if (el instanceof HTMLInputElement && el.type === 'password') passwords.add(el);
 }

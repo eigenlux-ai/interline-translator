@@ -200,15 +200,35 @@ describe('TipTap', () => {
     expect(line[2]).toEqual({ type: 'text', text: 'BOLD PLAIN' });
   });
 
-  it('writes documents without embedded nodes as before', async () => {
-    const editor = tiptap(
+  describe('with text only', () => {
+    const content = [
       { type: 'heading', attrs: { level: 1 }, content: [text('one {{0}}')] },
-      p(text('two', bold), { type: 'hardBreak' }, text('three'))
-    );
-    translate.mockResolvedValueOnce('A\nB');
-    await run(editor.view.dom);
-    expect(sentText()).toEqual(['one {{0}}\ntwo\nthree']);
-    expect(editor.getHTML()).toBe('<p>A</p><p>B</p>');
+      p(text('two', bold), { type: 'hardBreak' }, text('three')),
+    ];
+
+    it.each([
+      ['the same lines', 'A\nB\nC', '<h1>A</h1><p><strong>B</strong><br>C</p>'],
+      ['fewer lines', 'A\nB', '<p>A</p><p>B</p>'],
+      ['more lines', 'A\nB\n\nC\nD', '<p>A</p><p>B</p><p></p><p>C</p><p>D</p>'],
+    ])('takes a reply with %s, and restores the draft with Undo', async (_name, reply, after) => {
+      const editor = tiptap(...content);
+      const saved = editor.getJSON();
+      translate.mockResolvedValueOnce(reply);
+      await run(editor.view.dom);
+      expect(sentText()).toEqual(['one {{0}}\ntwo\nthree']);
+      expect(editor.getHTML()).toBe(after);
+      hint()!.querySelector('button')!.click();
+      await vi.waitFor(() => expect(editor.getJSON()).toEqual(saved));
+    });
+
+    it('offers Undo when the typed spaces come back in the first paragraph', async () => {
+      const editor = tiptap(p(text('one  ')), p(text('two')));
+      const saved = editor.getJSON();
+      await run(editor.view.dom);
+      expect(editor.getText({ blockSeparator: '\n' })).toBe('ONE  \nTWO');
+      hint()!.querySelector('button')!.click();
+      await vi.waitFor(() => expect(editor.getJSON()).toEqual(saved));
+    });
   });
 });
 
@@ -273,6 +293,41 @@ describe('Quill', () => {
     }
     await vi.waitFor(() => expect(q.getContents().ops).toEqual(saved));
     expect(kept()).toBe(true);
+  });
+
+  const TEXT = [
+    { insert: 'title' },
+    { insert: '\n', attributes: { header: 2 } },
+    { insert: 'bold', attributes: { bold: true } },
+    { insert: ' text\n\nend\n' },
+  ];
+
+  it.each([
+    [2, 5],
+    [8, 15],
+    [19, 21],
+  ])('leaves the caret behind the translated line (from %i)', async (from, to) => {
+    const q = quill(TEXT);
+    q.setSelection(from, 0, 'silent');
+    translate.mockResolvedValueOnce('TITLE\nBOLD TEXT\n\nEND!');
+    await run(q.root);
+    expect(q.getText()).toBe('TITLE\nBOLD TEXT\n\nEND!\n');
+    expect(q.getSelection()).toEqual({ index: to, length: 0 });
+    expect(q.getFormat(0, 5)).toEqual({ header: 2 });
+  });
+
+  it.each([
+    ['fewer lines', 'TITLE\nTEXT END'],
+    ['as many lines, counting blank ones', 'TITLE\nBOLD\nTEXT\nEND'],
+  ])('takes a reply with %s, and restores the formats with Undo', async (_name, reply) => {
+    const q = quill(TEXT);
+    const saved = q.getContents().ops;
+    translate.mockResolvedValueOnce(reply);
+    await run(q.root);
+    expect(q.getText()).toBe(`${reply}\n`);
+    expect(q.getSelection()).toEqual({ index: reply.length, length: 0 });
+    hint()!.querySelector('button')!.click();
+    await vi.waitFor(() => expect(q.getContents().ops).toEqual(saved));
   });
 
   it('writes nothing when the reply duplicates a placeholder', async () => {

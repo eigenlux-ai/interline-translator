@@ -15,8 +15,8 @@ export interface VisualContextValues {
   /** Visible scheme after applying the surface strategy and system preference. */
   activeColorScheme: 'light' | 'dark';
   primaryColor: VisualPrimaryColor;
-  setColorScheme: (colorScheme: VisualColorScheme) => void;
+  setColorScheme: (colorScheme: VisualColorScheme) => Promise<void>;
   /** Toggle the saved preference, resolving 'auto' from the system scheme. */
-  toggleColorScheme: () => void;
-  setPrimaryColor: (primaryColor: VisualPrimaryColor) => void;
+  toggleColorScheme: () => Promise<void>;
+  setPrimaryColor: (primaryColor: VisualPrimaryColor) => Promise<void>;
 }

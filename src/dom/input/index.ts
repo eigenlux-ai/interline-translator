@@ -21,7 +21,7 @@ import {
   classifyEditable,
   getDeepActiveElement,
   hasFocus,
-  noteFocusedPassword,
+  notePasswords,
   readEditableText,
   type EditableKind,
 } from './active-element';
@@ -115,8 +115,9 @@ export class InputTranslator {
     // instead of Enter) — it ends the undo window too. Clicks on the pill
     // itself are its own trigger, not a dismissal.
     const onPointerDown = (e: PointerEvent) => {
-      noteFocusedPassword();
-      if (!e.isTrusted || !this.lastEdit || this.hint.ownsEvent(e)) return;
+      if (!e.isTrusted) return;
+      notePasswords(e);
+      if (!this.lastEdit || this.hint.ownsEvent(e)) return;
       this.lastEdit = null;
       this.hint.hide();
     };
@@ -150,7 +151,7 @@ export class InputTranslator {
     // Synthetic keydowns must not drive the trigger: a page could fabricate
     // the whole space sequence and fire a translation with no user gesture.
     if (!e.isTrusted) return;
-    noteFocusedPassword();
+    notePasswords(e);
     // Cmd/Ctrl+Z restores DOM writes (setNativeValue clears native history).
     // Main-world editors own their shortcut: checking the model requires
     // an asynchronous round trip, possible only for the Undo button. A real edit
@@ -386,7 +387,8 @@ export class InputTranslator {
         const edit = {
           el,
           kind,
-          original: baseline,
+          // A line that ends with a space also needs a <br> in Firefox, which reads as a line break.
+          original: domFallback ? baseline.replace(/[ \u00a0]+\n$/, '') : baseline,
           modelAfter,
           richAfter,
           domFallback,

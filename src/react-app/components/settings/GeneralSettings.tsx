@@ -335,7 +335,7 @@ export default function GeneralSettings({ config, onPatch }: GeneralSettingsProp
                     { value: 'auto', label: m.settings_appearance_auto() },
                   ]}
                   value={colorScheme}
-                  onChange={(v) => setColorScheme(v as VisualColorScheme)}
+                  onChange={(v) => reportSave(setColorScheme(v as VisualColorScheme))}
                 />
               </Stack>
             </Stack>

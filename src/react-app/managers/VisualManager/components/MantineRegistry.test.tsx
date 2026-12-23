@@ -7,7 +7,7 @@ import { Profiler } from 'react';
 import { generateColorsMap } from '@mantine/colors-generator';
 import { Notification, useDirection, useMantineTheme, type MantineTheme } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createColorSchemeSource } from '@/surface/color-scheme';
 import { SurfaceProvider } from '@/surface/context';
@@ -673,6 +673,43 @@ it.each(['force-dark', 'external source'] as const)(
     }
   }
 );
+
+it('reports refused writes to the caller and restores the stored preferences', async () => {
+  const env: SurfaceEnv = { ...makeShadowEnv(), colorSchemeStrategy: 'extension' };
+  const { result } = renderHook(useVisual, {
+    container: env.rootElement,
+    wrapper: ({ children }) => (
+      <SurfaceProvider env={env}>
+        <VisualManagerRegistry persistentState={{ colorScheme: 'light', primaryColor: 'blue' }}>
+          {children}
+        </VisualManagerRegistry>
+      </SurfaceProvider>
+    ),
+  });
+  await act(async () => {});
+  const error = new Error('storage full');
+  vi.spyOn(visualColorSchemeStorage, 'setValue').mockRejectedValueOnce(error);
+  vi.spyOn(visualPrimaryColorStorage, 'setValue').mockRejectedValueOnce(error);
+  vi.spyOn(visualColorSchemeStorage, 'getValue').mockResolvedValueOnce('light');
+  vi.spyOn(visualPrimaryColorStorage, 'getValue').mockResolvedValueOnce('teal');
+  await act(async () => {
+    await expect(result.current.setColorScheme('dark')).rejects.toBe(error);
+    await expect(result.current.setPrimaryColor('red')).rejects.toBe(error);
+  });
+  expect(result.current.colorScheme).toBe('light');
+  expect(result.current.primaryColor).toBe('teal');
+
+  // A slow rollback must not overwrite the next choice.
+  const read = Promise.withResolvers<'light'>();
+  vi.mocked(visualColorSchemeStorage.getValue).mockReturnValueOnce(read.promise);
+  vi.mocked(visualColorSchemeStorage.setValue).mockRejectedValueOnce(error);
+  await act(async () => {
+    await expect(result.current.toggleColorScheme()).rejects.toBe(error);
+    await result.current.setColorScheme('auto');
+    read.resolve('light');
+  });
+  expect(result.current.colorScheme).toBe('auto');
+});
 
 it('keeps the latest local preference during and after delayed storage notifications', async () => {
   function control<T>(

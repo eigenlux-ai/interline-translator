@@ -33,10 +33,12 @@ import {
   aroundNodes,
   holdsEmbeds,
   holdsNodes,
+  lineByLine,
   restoreProseMirror,
   restoreQuill,
   surveyProseMirror,
   surveyQuill,
+  writeProseMirror,
 } from './embedded';
 
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -46,7 +48,7 @@ const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
  *
  * `readRich`/`writeRich` are the editor's OWN document round-trip, present only
  * on adapters whose instance exposes both halves (CKEditor's getData/setData,
- * TipTap's getHTML/setContent, Lexical's editor state…). They exist for ONE
+ * ProseMirror's JSON, Lexical's editor state…). They exist for ONE
  * caller — the undo baseline — so a translated document can be put back with its
  * bold/links/lists intact; translations themselves are always written as plain
  * text through `write`. An adapter that cannot round-trip its markup simply
@@ -57,7 +59,8 @@ export interface EditorHandle {
   write: (text: string) => void;
   /** Predict the model's plain-text representation before host callbacks can edit it. */
   normalize?: (text: string) => string;
-  matchesPlain?: (text: string) => boolean;
+  /** Does the document hold what `write` planned, without edits that the host added while it was applied? */
+  asWritten?: (text: string) => boolean;
   /**
    * Would translating this document, or writing this reply, lose content that
    * is not text? Then nothing is sent or written.
@@ -369,37 +372,27 @@ function quillAdapter(body: Element): EditorHandle | null {
   // (global-less) Quill builds rely on.
   const quill: any =
     (typeof Quill?.find === 'function' ? Quill.find(container) : null) ?? (container as any)?.__quill ?? null;
-  if (!quill || typeof quill.setText !== 'function') return null;
-  if (holdsEmbeds(quill.getContents?.().ops)) {
-    return aroundNodes(() => surveyQuill(quill), {
-      readRich: () => JSON.stringify(quill.getContents().ops),
-      writeRich: (json) => restoreQuill(quill, json),
-      cutHistory: () => quill.history?.cutoff?.(),
-    });
-  }
-  return {
-    // Quill terminates every document with one structural newline.
-    read: () =>
-      typeof quill.getText === 'function' ? String(quill.getText()).replace(/\n$/, '') : (body.textContent ?? ''),
-    write: (text) => quill.setText(text, 'user'), // replaces the whole document
-    normalize: (text) => text.replace(/\r\n?/g, '\n').replace(/\n$/, ''),
-    // getText omits embeds and attributes added by synchronous text-change listeners.
-    matchesPlain: (text) => {
-      const ops = quill.getContents?.().ops;
-      return ops?.length === 1 && ops[0].insert === text + '\n' && !ops[0].attributes;
-    },
-    cutHistory: () => quill.history?.cutoff?.(),
-    // dangerouslyPasteHTML(html) replaces the whole document through the
-    // clipboard matchers, so Quill re-parses its own markup into deltas — the
-    // one HTML entry point that keeps its model in sync. `getSemanticHTML` is
-    // Quill 2 only; on 1.x the `.ql-editor` innerHTML IS the document markup
-    // (the matchers normalise its cursor/`<br>` artefacts on the way back in).
-    ...richIf(
-      typeof quill.clipboard?.dangerouslyPasteHTML === 'function',
-      () => (typeof quill.getSemanticHTML === 'function' ? String(quill.getSemanticHTML()) : body.innerHTML),
-      (html) => quill.clipboard.dangerouslyPasteHTML(html, 'user')
-    ),
+  if (typeof quill?.updateContents !== 'function') return null;
+  let planned: any;
+  const update = (delta: { ops: object[] }) => {
+    planned = quill.getContents().compose(delta);
+    quill.updateContents(delta, 'user');
   };
+  const survey = () => surveyQuill(quill, update);
+  const rest = {
+    readRich: () => JSON.stringify(quill.getContents().ops),
+    writeRich: (json: string) => restoreQuill(quill, json),
+    // Listeners of text-change may add formats or embeds at once.
+    asWritten: () => !planned || !planned.diff(quill.getContents()).length(),
+    cutHistory: () => quill.history?.cutoff?.(),
+  };
+  if (holdsEmbeds(quill.getContents().ops)) return aroundNodes(survey, rest);
+  const writeWhole = (lines: string[]) => {
+    const text = lines.join('\n');
+    update({ ops: [{ insert: `${text}\n` }, { delete: quill.getLength() }] });
+    quill.setSelection(text.length, 0, 'user');
+  };
+  return lineByLine(survey, writeWhole, rest);
 }
 
 // ───────────────────────────────── CKEditor 5 ───────────────────────────────
@@ -446,68 +439,6 @@ function ckeditor5Adapter(editable: Element): EditorHandle | null {
       () => String(editor.getData() ?? ''),
       (html) => editor.setData(html)
     ),
-  };
-}
-
-// ─────────────────────────────────── TipTap ─────────────────────────────────
-
-/** Mark the replacement itself and, only for a synchronous commit, the next boundary. */
-function isolateProseMirrorHistory(view: any, tr: any) {
-  const { state } = view;
-  if (!state.history$ && !view.closeHistory) return;
-  // Bundled prosemirror-history hosts often expose only the view.
-  const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
-  closeHistory(tr);
-  return () => {
-    // A second transaction built on stale state can roll back an async dispatch.
-    if (view.state !== state && view.state.doc === tr.doc) view.dispatch(closeHistory(view.state.tr));
-  };
-}
-
-/** Translate around the embedded nodes of a ProseMirror document, or null when it has none. */
-function proseMirrorAroundNodes(view: any): EditorHandle | null {
-  if (!view?.state?.doc || !holdsNodes(view.state.doc)) return null;
-  const dispatch = (tr: any) => {
-    const finish = isolateProseMirrorHistory(view, tr);
-    view.dispatch(tr);
-    finish?.();
-  };
-  return aroundNodes(() => surveyProseMirror(view, dispatch), {
-    readRich: () => JSON.stringify(view.state.doc.toJSON()),
-    writeRich: (json) => restoreProseMirror(view, json, dispatch),
-  });
-}
-
-function tiptapAdapter(dom: Element): EditorHandle | null {
-  // TipTap (unlike vanilla ProseMirror) attaches its Editor to the `.ProseMirror`
-  // DOM node as `.editor`, so we get a real instance write here.
-  const editor: any = (dom as any).editor ?? null;
-  if (!editor?.commands || typeof editor.commands.setContent !== 'function') return null;
-  const aroundEmbedded = proseMirrorAroundNodes(editor.view);
-  if (aroundEmbedded) return aroundEmbedded;
-  const setContent = (html: string) => {
-    const view = editor.view;
-    if (!view?.state || !editor.chain) return editor.commands.setContent(html);
-    let finish: (() => void) | undefined;
-    editor
-      .chain()
-      .setContent(html)
-      .command(({ tr }: any) => {
-        finish = isolateProseMirrorHistory(view, tr);
-        return true;
-      })
-      .run();
-    finish?.();
-  };
-  return {
-    // Default blockSeparator is "\n\n" — ask for "\n" to round-trip with write.
-    read: () =>
-      typeof editor.getText === 'function' ? String(editor.getText({ blockSeparator: '\n' })) : blockText(dom),
-    // setContent parses string input as HTML — escape like CKEditor.
-    write: (text) => setContent(textToParagraphHtml(text)),
-    // getHTML feeds the very setter the plain write uses, so the restore path
-    // is the one TipTap itself documents for replacing a document.
-    ...richIf(typeof editor.getHTML === 'function', () => String(editor.getHTML() ?? ''), setContent),
   };
 }
 
@@ -607,27 +538,50 @@ function monacoAdapter(root: Element): EditorHandle | null {
 
 // ───────────────────────────────── ProseMirror ──────────────────────────────
 
+/** Mark the replacement itself and, only for a synchronous commit, the next boundary. */
+function isolateProseMirrorHistory(view: any, tr: any) {
+  const { state } = view;
+  if (!state.history$ && !view.closeHistory) return;
+  // Bundled prosemirror-history hosts often expose only the view.
+  const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
+  closeHistory(tr);
+  return () => {
+    // A second transaction built on stale state can roll back an async dispatch.
+    if (view.state !== state && view.state.doc === tr.doc) view.dispatch(closeHistory(view.state.tr));
+  };
+}
+
+/** Translate a ProseMirror document through its view, around embedded nodes if it has any. */
+function proseMirrorHandle(view: any): EditorHandle {
+  let pending: any;
+  const dispatch = (tr: any) => {
+    const { state } = view;
+    const finish = isolateProseMirrorHistory(view, tr);
+    view.dispatch(tr);
+    // Some hosts apply transactions later.
+    pending = view.state === state ? tr.doc : undefined;
+    finish?.();
+  };
+  const survey = () => surveyProseMirror(view, dispatch);
+  const rich = {
+    readRich: () => JSON.stringify(view.state.doc.toJSON()),
+    writeRich: (json: string) => restoreProseMirror(view, json, dispatch),
+    asWritten: () => !pending || view.state.doc.eq(pending),
+  };
+  return holdsNodes(view.state.doc)
+    ? aroundNodes(survey, rich)
+    : lineByLine(survey, (lines) => writeProseMirror(view, lines, dispatch), rich);
+}
+
 /**
- * ProseMirror does not expose its EditorView on the DOM by design, so this is a
- * best-effort probe. When unreachable we return null — the isolated world's
- * trusted-beforeinput DOM chain handles vanilla ProseMirror well (verified).
+ * ProseMirror does not put its EditorView on the DOM: `pmViewDesc` describes the
+ * rendered document but does not refer to the view. TipTap exposes its Editor
+ * there, and a host may expose the view; for others the isolated world pastes
+ * into the editor.
  */
 function prosemirrorAdapter(pm: Element): EditorHandle | null {
-  const desc: any = (pm as any).pmViewDesc;
-  const view: any = desc?.view ?? (pm as any).pmView ?? (pm as any).editor?.view ?? null;
-  if (!view || typeof view.dispatch !== 'function' || !view.state) return null;
-  const aroundEmbedded = proseMirrorAroundNodes(view);
-  if (aroundEmbedded) return aroundEmbedded;
-  return {
-    read: () => String(view.state.doc.textBetween(0, view.state.doc.content.size, '\n')),
-    write: (text) => {
-      const { state } = view;
-      const tr = state.tr.insertText(text, 0, state.doc.content.size);
-      const finish = isolateProseMirrorHistory(view, tr);
-      view.dispatch(tr);
-      finish?.();
-    },
-  };
+  const view: any = (pm as any).pmView ?? (pm as any).editor?.view ?? null;
+  return typeof view?.dispatch === 'function' && view.state?.doc ? proseMirrorHandle(view) : null;
 }
 
 // ─────────────────────────────────── Registry ───────────────────────────────
@@ -642,7 +596,6 @@ const ADAPTERS: Adapter[] = [
   { name: 'lexical', root: '[data-lexical-editor]', build: lexicalAdapter },
   { name: 'quill', root: '.ql-editor', build: quillAdapter },
   { name: 'ckeditor5', root: '.ck-editor__editable, .ck-content', build: ckeditor5Adapter },
-  { name: 'tiptap', root: '.ProseMirror', build: tiptapAdapter }, // before prosemirror: both match .ProseMirror
   { name: 'tinymce', root: '.mce-content-body', build: tinymceAdapter },
   { name: 'codemirror', root: '.cm-content, .CodeMirror textarea', build: codemirrorAdapter },
   { name: 'monaco', root: '.monaco-editor textarea', build: monacoAdapter },
@@ -775,10 +728,11 @@ export async function applyToEditor(
     if (now !== immediate && !deferredCommit) return { status: 'raced' };
     if (now === before) return { status: now === expected ? 'applied' : 'miss' };
     if (now !== expected) return { status: 'applied' };
-    if (!undo && handle.matchesPlain && !handle.matchesPlain(expected)) return { status: 'applied' };
+    if (!undo && handle.asWritten && !handle.asWritten(expected)) return { status: 'applied' };
     if (committedRich !== undefined) {
-      if (deferredCommit || handle.readRich?.() !== committedRich) return { status: 'raced' };
-      return { status: 'applied', text: now, rich: { adapter: hit.name, data: committedRich } };
+      const data = handle.readRich!();
+      if (deferredCommit ? !handle.asWritten : data !== committedRich) return { status: 'raced' };
+      return { status: 'applied', text: now, rich: { adapter: hit.name, data } };
     }
     return { status: 'applied', text: now };
   } catch {
