@@ -18,10 +18,9 @@ import { executeTranslate } from './translation/execute';
 import { registerTranslationService, translateInputForSender } from './translation/impl';
 
 const generate = vi.hoisted(() => vi.fn());
-vi.mock('ai', () => ({ generateText: generate }));
 vi.mock('./request', () => ({ fetchJson: vi.fn() }));
 vi.mock('./translation/provider/llm', () => ({ createLlmModel: async () => ({}) }));
-vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn() }));
+vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn(), completeText: generate }));
 vi.mock('./translation/cache/db', () => ({
   dexieCache: {},
   cacheStats: vi.fn(),
@@ -410,6 +409,16 @@ describe('page overview', () => {
     sender = page('https://example.test/');
     await expect(summarize('x'.repeat(9000))).resolves.toBe('Overview');
     expect(generate.mock.calls[0][0].prompt).toHaveLength(8000);
+  });
+
+  it('is not paid for when a batch template leaves it out of every page prompt', async () => {
+    const base = await getConfig();
+    const config = structuredClone(base);
+    config.prompt.expert = { batch: { system: 'Keep [[{salt}#N]]' } };
+    await setConfig(config, base);
+    sender = page('https://example.test/');
+    await expect(summarize('Text')).resolves.toBe('');
+    expect(generate).not.toHaveBeenCalled();
   });
 
   it.each([

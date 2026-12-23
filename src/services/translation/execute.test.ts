@@ -1,13 +1,16 @@
-import type { generateText, LanguageModel } from 'ai';
+import type { LanguageModel } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
-import type { Config, ProviderConfig } from '@/data/models';
+import type { Config, PromptExpertConfig, ProviderConfig } from '@/data/models';
 import { makeTestConfig } from '@/test-utils/config';
-import { executeTranslate, resolveProvider } from './execute';
+import { pageSegmentKey } from './cache/cache-key';
+import { executeTranslate, resolveProvider, type ExecuteDeps } from './execute';
 import { ProviderUnusableError } from './preflight';
 
-/** A generateText stub that returns fixed text and records its call args. */
+type Generate = NonNullable<ExecuteDeps['generate']>;
+
+/** A completion stub that returns fixed text and records its call args. */
 function stubGenerate(text: string) {
-  return vi.fn(async () => ({ text })) as unknown as typeof generateText;
+  return vi.fn(async () => ({ text })) as unknown as Generate;
 }
 const SENTINEL_MODEL = { __mock: true } as unknown as LanguageModel;
 
@@ -111,7 +114,7 @@ describe('executeTranslate — LLM path', () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
-  it('resolves the model with the provider + key, then trims generateText output', async () => {
+  it('resolves the model with the provider + key, then trims the output', async () => {
     const resolveModel = vi.fn(async () => SENTINEL_MODEL);
     const generate = stubGenerate('  你好世界  ');
     const config = makeConfig([llmProvider], 'oai');
@@ -120,8 +123,8 @@ describe('executeTranslate — LLM path', () => {
       generate,
     });
     expect(out).toEqual({ text: '你好世界', providerId: 'oai' });
-    expect(resolveModel).toHaveBeenCalledWith(llmProvider, 'sk-test');
-    // generateText received the resolved model + a system/prompt pair.
+    expect(resolveModel).toHaveBeenCalledWith(llmProvider, 'sk-test', expect.any(Function));
+    // The call received the resolved model + a system/prompt pair.
     const callArg = (generate as unknown as { mock: { calls: [Record<string, unknown>][] } }).mock.calls[0][0];
     expect(callArg.model).toBe(SENTINEL_MODEL);
     expect(typeof callArg.system).toBe('string');
@@ -219,7 +222,7 @@ describe('executeTranslate — cache hygiene & cancellation plumbing', () => {
     const generate = vi.fn(async () => ({
       text: '这句话只翻到一',
       finishReason: 'length',
-    })) as unknown as typeof generateText;
+    })) as unknown as Generate;
     await expect(
       executeTranslate({ text: 'hi', source: 'auto', target: 'zh-CN' }, config, {
         resolveModel: () => SENTINEL_MODEL,
@@ -230,31 +233,18 @@ describe('executeTranslate — cache hygiene & cancellation plumbing', () => {
     expect(store.size).toBe(0);
   });
 
-  it('passes an abort signal to generateText (timeout always; caller signal folded in)', async () => {
-    const generate = vi.fn(async (opts: { abortSignal?: AbortSignal }) => {
-      expect(opts.abortSignal).toBeInstanceOf(AbortSignal);
-      return { text: 'ok' };
-    }) as unknown as typeof generateText;
-    await executeTranslate({ text: 'hi', source: 'auto', target: 'zh-CN' }, config, {
-      resolveModel: () => SENTINEL_MODEL,
-      generate,
-    });
-    expect(generate).toHaveBeenCalledTimes(1);
-
+  it('does not start a completion for a cancelled request', async () => {
     const ac = new AbortController();
     ac.abort();
-    const generate2 = vi.fn(async (opts: { abortSignal?: AbortSignal }) => {
-      expect(opts.abortSignal?.aborted).toBe(true); // caller's cancel is visible downstream
-      return { text: 'ok' };
-    }) as unknown as typeof generateText;
+    const generate = stubGenerate('ok');
     await expect(
       executeTranslate({ text: 'hi', source: 'auto', target: 'zh-CN' }, config, {
         resolveModel: () => SENTINEL_MODEL,
-        generate: generate2,
+        generate,
         signal: ac.signal,
       })
     ).rejects.toMatchObject({ name: 'AbortError' });
-    expect(generate2).not.toHaveBeenCalled();
+    expect(generate).not.toHaveBeenCalled();
   });
 });
 
@@ -296,4 +286,49 @@ it('reads the cache with the request cutoff as notBefore', async () => {
     { mtFetch: vi.fn(), cache: plain }
   );
   expect(plain.get).toHaveBeenCalledWith(expect.any(String), { notBefore: cutoff });
+});
+
+describe('page segment retry', () => {
+  const run = async (expert: PromptExpertConfig, reply: (prompt: string) => string) => {
+    const config = makeConfig([llmProvider], 'oai');
+    config.prompt = { styles: [], siteRules: [], expert };
+    const store = new Map<string, string>();
+    const calls: { system: string; prompt: string }[] = [];
+    const out = await executeTranslate({ text: 'one\ntwo', source: 'auto', target: 'zh-CN' }, config, {
+      pageSegment: true,
+      resolveModel: () => SENTINEL_MODEL,
+      generate: (async (options: { system: string; prompt: string }) => {
+        calls.push(options);
+        return { text: reply(options.prompt) };
+      }) as unknown as Generate,
+      cache: { get: async (k) => store.get(k), set: async (k, v) => void store.set(k, v) },
+    });
+    const { key } = await pageSegmentKey('one\ntwo', llmProvider, 'auto', 'zh-CN', config);
+    return { out: out.text, sent: calls[0], cached: store.get(key), entries: store.size };
+  };
+
+  it('ignores the single templates and lands where the next page batch looks', async () => {
+    const { sent, cached, entries } = await run(
+      { single: { system: 'MY SYSTEM', user: 'Politely: {text}' } },
+      () => '译'
+    );
+    expect(sent.system).toContain('expert translator');
+    expect(sent.prompt).toBe('one\ntwo');
+    expect({ cached, entries }).toEqual({ cached: '译', entries: 1 });
+  });
+
+  const batch = { batch: { system: 'Keep [[{salt}#N]]. MY BATCH' } };
+  it('uses the batch template, and reads the reply through its marker', async () => {
+    const { out, sent, cached } = await run(batch, (prompt) => {
+      const salt = /\[\[([0-9a-f]{6})#1\]\]/.exec(prompt)![1];
+      return `Sure:\n[[${salt}#1]]一[[${salt}~n]]二`;
+    });
+    expect(sent.system).toContain('MY BATCH');
+    expect(out).toBe('一\n二');
+    expect(cached).toBe('一\n二');
+  });
+
+  it('takes the whole reply when the model leaves the marker out', async () => {
+    expect((await run(batch, () => ' 一\n二 ')).out).toBe('一\n二');
+  });
 });

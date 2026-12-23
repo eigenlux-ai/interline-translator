@@ -179,7 +179,8 @@ it('uses refreshed credentials for a batch waiting at actual admission even afte
   );
   expect(mocks.model).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ apiKeys: ['replacement-key'] }),
-    'replacement-key'
+    'replacement-key',
+    expect.any(Function)
   );
   expect(h.events.some((event) => event.type === 'completed' && event.subscriptionId === 'one')).toBe(false);
   releases.forEach((release) => release());

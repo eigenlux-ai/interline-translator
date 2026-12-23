@@ -78,6 +78,30 @@ describe('subtitle actual execution', () => {
     expect(await executeSubtitleBatch(input())).toEqual(new Map([['one', '你好']]));
     expect(sharedAdmission.activeCount).toBe(0);
   });
+  it.each([
+    ['none by default: the provider may count reasoning towards it', undefined, undefined],
+    ['the one the user set, small', 1000, 1000],
+    ['the one the user set, large', 20_000, 20_000],
+  ])('sends an output token limit: %s', async (_name, configured, sent) => {
+    mocks.stream.mockImplementation(() => ({
+      finishReason: Promise.resolve('stop'),
+      fullStream: (async function* () {})(),
+    }));
+    const value = input();
+    if (configured) value.provider.params = { maxOutputTokens: configured };
+    await executeSubtitleBatch(value);
+    expect(mocks.stream.mock.calls[0][0].maxOutputTokens).toBe(sent);
+  });
+  it('bounds a runaway answer without a token limit', async () => {
+    mocks.stream.mockImplementation(() => ({
+      finishReason: Promise.resolve('stop'),
+      fullStream: (async function* () {
+        for (;;) yield { type: 'text-delta', text: 'x'.repeat(1000) };
+      })(),
+    }));
+    await expect(executeSubtitleBatch(input())).rejects.toThrow('exceeds budget');
+    expect(mocks.stream.mock.calls[0][0].abortSignal.aborted).toBe(true);
+  });
   it('rejects partial output from a failed or capped upstream instead of returning success', async () => {
     mocks.stream.mockImplementation((_options) => ({
       finishReason: Promise.resolve('length'),

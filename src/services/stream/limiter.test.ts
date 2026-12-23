@@ -73,6 +73,18 @@ describe('makeWatchdog', () => {
     expect(wd.timedOut()).toBe(false);
     expect(wd.signal.aborted).toBe(false);
   });
+
+  it('a response that arrives after done() or an abort arms no timer', () => {
+    const wd = makeWatchdog(new AbortController().signal, 40, 80);
+    wd.done();
+    wd.answered();
+    expect(vi.getTimerCount()).toBe(0);
+
+    const tripped = makeWatchdog(new AbortController().signal, 40, 80);
+    vi.advanceTimersByTime(40);
+    tripped.answered();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 describe('shortStopError', () => {

@@ -1,5 +1,5 @@
 /** Shared, bounded admission immediately around an actual provider invocation. */
-export type TranslationTaskKind = 'subtitle-current' | 'subtitle-prefetch' | 'page' | 'interactive';
+export type TranslationTaskKind = 'subtitle-current' | 'subtitle-prefetch' | 'page' | 'interactive' | 'overview';
 export interface AdmissionMeta {
   providerId: string;
   kind?: TranslationTaskKind;
@@ -130,6 +130,8 @@ export class SharedAdmissionController {
         if (kind === 'subtitle-current' || kind === 'interactive')
           return 10000 + (c.meta.owner !== this.lastOwner ? 5 : 0);
         if (kind === 'page' && this.prefetchStreak >= 2) return 1000 + Math.min(500, (now - c.at) / 100);
+        // Nobody waits for an overview: it only takes a lane nobody else wants.
+        if (kind === 'overview') return -1;
         return (
           (kind === 'subtitle-prefetch' ? 100 : 0) +
           Math.min(500, (now - c.at) / 100) +

@@ -32,10 +32,30 @@ export function endpointOf(raw: string | undefined, reserved: string[]): { baseU
   return { baseURL: base, fetch: withQuery };
 }
 
-/** Build a LanguageModel for a configured LLM provider + a chosen API key. */
-export async function createLlmModel(provider: ProviderConfig, apiKey: string): Promise<LanguageModel> {
+/** `send`, reporting each successful response as soon as its headers arrive. The body is left alone. */
+function reportAnswer(send: typeof fetch, onAnswer: () => void): typeof fetch {
+  return async (input, init) => {
+    const response = await send(input, init);
+    if (response.ok) onAnswer();
+    return response;
+  };
+}
+
+/**
+ * Build a LanguageModel for a configured LLM provider + a chosen API key.
+ * `onAnswer` hears of every successful HTTP response to this model. Some SDKs
+ * report nothing until the first token, so the stream cannot tell. The callback
+ * belongs to one call: build a model per call.
+ */
+export async function createLlmModel(
+  provider: ProviderConfig,
+  apiKey: string,
+  onAnswer: () => void
+): Promise<LanguageModel> {
   const kind = provider.kind as LlmProviderKind;
-  const { baseURL, fetch } = endpointOf(provider.baseURL, kind === 'google' ? ['key'] : []);
+  const endpoint = endpointOf(provider.baseURL, kind === 'google' ? ['key'] : []);
+  const { baseURL } = endpoint;
+  const fetch = reportAnswer(endpoint.fetch ?? ((input, init) => globalThis.fetch(input, init)), onAnswer);
   // Extra headers (corporate proxy / gateway auth) merged into every request.
   const headers = provider.extraHeaders;
   switch (kind) {

@@ -16,7 +16,6 @@
 
 import { registerService } from '@webext-core/proxy-service';
 import type { Browser } from '#imports';
-import { generateText } from 'ai';
 import { onMessage, sendMessage } from '@/core/messaging';
 import {
   effectiveApiKey,
@@ -31,16 +30,16 @@ import { isInputTranslationAllowed, isSiteEnabled } from '@/services/config/site
 import { getConfig } from '@/services/config/storage';
 import { assertExtensionPage, isExtensionPage } from '@/services/extension-page';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
-import { shortStopError } from '@/services/stream/limiter';
+import { makeWatchdog, shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { stableProviderFingerprint, stableStringify } from './cache/cache-key';
 import { dexieCache } from './cache/db';
 import { TRANSLATION_SERVICE_KEY, type ProviderValidation, type TranslationService } from './contract';
-import { executeTranslate } from './execute';
+import { completeText, executeTranslate } from './execute';
 import { notBeforeOf } from './fresh';
 import { inputSenderContext } from './input-sender';
 import { llmCallOptions, requireApiKey, resolveProvider } from './preflight';
-import { buildSummaryPrompt } from './prompts';
+import { buildSummaryPrompt, isValidBatchSystemTemplate } from './prompts';
 import { noticeProviderUnusable } from './provider-notice';
 import { createLlmModel } from './provider/llm';
 import { googleFreeTranslate } from './provider/mt';
@@ -164,6 +163,8 @@ const translationService: TranslationService = {
   },
 };
 
+const SUMMARY_TOTAL_MS = 120_000;
+
 /**
  * The page overview, for a page whose site allows translation: the rules of
  * both the requesting frame and the top document apply, as for page translation.
@@ -172,36 +173,40 @@ export async function summarizePageForSender(
   { text, target }: { text: string; target: LangCode },
   sender: Browser.runtime.MessageSender
 ): Promise<string> {
+  // The total covers the site check, admission wait and execution; an expired
+  // waiter must leave the queue rather than start a stale overview later.
+  const watchdog = makeWatchdog(new AbortController().signal, undefined, SUMMARY_TOTAL_MS, SUMMARY_TOTAL_MS);
+  const { signal } = watchdog;
   try {
     if (!isBoundedText(text) || typeof target !== 'string' || target.length > 100) return '';
-    // One deadline covers the site check, admission wait and execution; an
-    // expired waiter must leave the queue rather than start a stale summary later.
-    const signal = AbortSignal.timeout(30_000);
     const scope = await inputSenderContext(sender, browser.runtime.id, topSiteAsker(signal));
     const config = await getConfig();
     if (!scope?.hosts.every((host) => isSiteEnabled(config.siteControl, host))) return '';
     const provider = resolveProvider(config);
     if (provider.kind === 'google-mt') return ''; // MT can't reason — feature is inert
+    // A batch template takes the page prompt over: no overview would ever be used.
+    if (isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) return '';
     const apiKey = requireApiKey(provider);
-    const model = await createLlmModel(provider, apiKey);
+    const model = await createLlmModel(provider, apiKey, watchdog.answered);
     const { system, prompt } = buildSummaryPrompt(text.slice(0, 8000), target);
     // One-off per page and best-effort: a hung/failed summary must never
-    // block or fail the translation flow it serves.
-    const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'page', signal }, () =>
-      generateText({
-        model,
-        system,
-        prompt,
-        abortSignal: signal,
-        maxRetries: 0,
-        ...llmCallOptions(provider),
-      })
-    );
+    // block or fail the translation flow it serves. A late one still helps the
+    // texts that have not been sent yet.
+    const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'overview', signal }, () => {
+      watchdog.beat(); // the usual silence limits apply from the request on
+      return completeText({ model, system, prompt, maxRetries: 0, ...llmCallOptions(provider) }, watchdog);
+    });
     return stripThink(gen.text).trim().slice(0, 800);
   } catch {
     return '';
+  } finally {
+    watchdog.done();
   }
 }
+
+/** Silence allowed until the endpoint answers, and the whole check once it has. */
+const VALIDATION_ANSWER_MS = 15_000;
+const VALIDATION_TOTAL_MS = 60_000;
 
 export async function validateProvider(provider: ProviderConfig): Promise<ProviderValidation> {
   if (provider.kind === 'google-mt') return { ok: true }; // keyless free MT — always usable
@@ -209,28 +214,32 @@ export async function validateProvider(provider: ProviderConfig): Promise<Provid
   if (!apiKey && providerRunNeedsKey(provider.kind))
     return { ok: false, errorCode: 'missing-api-key', error: 'An API key is required.' };
   if (!provider.model.trim()) return { ok: false, errorCode: 'missing-model', error: 'A model is required.' };
+  // Someone is watching a spinner: a stalled endpoint fails soon, while a model
+  // that answered may think for a while. Waiting for a free slot counts too.
+  const watchdog = makeWatchdog(
+    new AbortController().signal,
+    VALIDATION_TOTAL_MS,
+    VALIDATION_TOTAL_MS,
+    VALIDATION_ANSWER_MS
+  );
+  const { signal } = watchdog;
   try {
-    const model = await createLlmModel(provider, apiKey ?? '');
-    // One tiny completion proves the key + model + endpoint all resolve.
-    // Hard timeout: a stalled endpoint left the settings' Validate button
-    // spinning forever (nothing upstream ever aborted this call).
+    const model = await createLlmModel(provider, apiKey ?? '', watchdog.answered);
+    // One tiny completion proves the key + model + endpoint all resolve. It is
+    // streamed because translations are: an endpoint that cannot stream fails both.
     // Engine settings ride along on purpose: the OpenAI reasoning line rejects
     // a temperature other than 1, so a knob the model refuses must fail HERE,
     // at the button the user just pressed — not later, on every translation.
-    const signal = AbortSignal.timeout(15_000);
     // Whether the check got past the shared queue. A wait that expires, or a
     // full queue, means nothing reached the engine: "busy", never a verdict.
     let started = false;
     const gen = await sharedAdmission
       .run({ providerId: provider.id, kind: 'interactive', signal }, () => {
         started = true;
-        return generateText({
-          model,
-          prompt: 'Reply with the single word: ok',
-          abortSignal: signal,
-          maxRetries: 0,
-          ...llmCallOptions(provider),
-        });
+        return completeText(
+          { model, prompt: 'Reply with the single word: ok', maxRetries: 0, ...llmCallOptions(provider) },
+          watchdog
+        );
       })
       .catch((e: unknown) => {
         if (!started) throw new ValidationNotRun();
@@ -252,10 +261,12 @@ export async function validateProvider(provider: ProviderConfig): Promise<Provid
     if (e instanceof ValidationNotRun) {
       return { ok: false, errorCode: 'busy', error: 'Translation is busy; the check did not run.' };
     }
-    if (e instanceof DOMException && e.name === 'TimeoutError') {
-      return { ok: false, errorCode: 'timeout', error: 'Validation timed out after 15 seconds.' };
+    if (watchdog.timedOut()) {
+      return { ok: false, errorCode: 'timeout', error: 'The engine took too long to respond.' };
     }
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  } finally {
+    watchdog.done();
   }
 }
 

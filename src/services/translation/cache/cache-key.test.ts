@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { Config, ProviderConfig } from '@/data/models';
-import { computeCacheKey, singleTranslationKey, stableProviderFingerprint, type CacheKeyInput } from './cache-key';
+import type { Config, PromptExpertConfig, ProviderConfig } from '@/data/models';
+import { buildTranslatePrompt } from '../prompts';
+import {
+  computeCacheKey,
+  pageSegmentKey,
+  singleTranslationKey,
+  stableProviderFingerprint,
+  type CacheKeyInput,
+} from './cache-key';
 
 const provider: ProviderConfig = {
   id: 'p1',
@@ -136,6 +143,28 @@ describe('singleTranslationKey (the cross-path shared derivation)', () => {
     expect(unrelated2.key).toBe(unrelated1.key); // glossary growth doesn't bust unrelated cache
   });
 
+  it.each([
+    ['single', { single: { system: 'S {target} {title}' } }, singleTranslationKey],
+    ['batch', { batch: { system: 'Keep [[{salt}#N]] {title}' } }, pageSegmentKey],
+  ])('a %s system template is followed by the matching glossary and nothing else', async (_name, expert, keyOf) => {
+    const prompt = { styles: [], siteRules: [], activeStyleId: 'builtin:academic', expert };
+    const glossary = [{ id: 'g', name: 'G', enabled: true, entries: [{ source: 'Pod', target: '容器组' }] }];
+    const context = { title: 'T', summary: 'OVERVIEW', neighbors: ['NEXT'] };
+    const built = async (text: string, sets: typeof glossary) => {
+      const { key, built } = await keyOf(text, provider, 'en', 'zh-CN', { prompt, glossary: sets }, context);
+      return { key, system: built.system.replaceAll(/\[\[[0-9a-f]{6}/g, '[[SALT') };
+    };
+    const without = await built('Restart the pod', []);
+    const matched = await built('Restart the pod', glossary);
+    expect(matched.system).toBe(
+      `${without.system}\n\nReference (context only — do NOT translate, echo, or mention any of this):\n` +
+        'Glossary (use these exact translations):\n- Pod → 容器组'
+    );
+    expect(matched.key).not.toBe(without.key);
+    expect(without.system).not.toMatch(/OVERVIEW|NEXT|Style directives|Reference/);
+    expect(await built('Hello', glossary)).toEqual(await built('Hello', []));
+  });
+
   it('the page overview (Whole-page context) enters the key through the system prompt', async () => {
     const plain = await singleTranslationKey('Hello', provider, 'auto', 'zh-CN', cfg);
     const withOverview = await singleTranslationKey('Hello', provider, 'auto', 'zh-CN', cfg, { summary: '概览' });
@@ -194,4 +223,42 @@ it('header values count byte for byte; only names ignore case', () => {
   expect(stableProviderFingerprint({ ...base, extraHeaders: { 'X-Route': 'A\u00a0' } })).not.toBe(
     stableProviderFingerprint({ ...base, extraHeaders: { 'X-Route': 'A' } })
   );
+});
+
+describe('entries released versions wrote under a user-only single template', () => {
+  // Keys as every release up to 1.3.1 derived them.
+  const released = (expert: PromptExpertConfig | undefined) => {
+    const prompt = { styles: [], siteRules: [], expert };
+    const built = buildTranslatePrompt('Hello', 'auto', 'zh-CN', prompt);
+    return computeCacheKey({
+      preparedText: 'Hello',
+      provider,
+      source: 'auto',
+      target: 'zh-CN',
+      systemPrompt: built.system,
+      userPrompt: built.prompt,
+    });
+  };
+  const current = async (expert: PromptExpertConfig | undefined) =>
+    (
+      await singleTranslationKey('Hello', provider, 'auto', 'zh-CN', {
+        prompt: { styles: [], siteRules: [], expert },
+        glossary: [],
+      })
+    ).key;
+
+  it('are out of reach, because page batches wrote there too', async () => {
+    const expert = { single: { user: 'Politely: {text}' } };
+    expect(await current(expert)).not.toBe(await released(expert));
+  });
+
+  it.each([
+    ['no template', undefined],
+    ['a system template', { single: { system: 'S {target}' } }],
+    ['both single templates', { single: { system: 'S', user: 'Politely: {text}' } }],
+    ['a user template without {text}', { single: { user: 'unusable' } }],
+    ['a batch template', { batch: { system: 'Keep [[{salt}#N]]' } }],
+  ])('stay valid for everyone else: %s', async (_name, expert) => {
+    expect(await current(expert)).toBe(await released(expert));
+  });
 });
