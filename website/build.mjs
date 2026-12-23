@@ -8,6 +8,8 @@ const root = new URL('../', import.meta.url);
 const output = new URL('./dist/', import.meta.url);
 const repo = 'https://github.com/eigenlux-ai/interline-translator';
 const chromeStore = 'https://chromewebstore.google.com/detail/mcefogikngeheopmdmaapfgpnnlgcoid';
+const firefoxStore = ({ firefox }) =>
+  `https://addons.mozilla.org/${firefox}/firefox/addon/interline-%E8%A1%8C%E9%97%B4/`;
 const escape = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
@@ -35,8 +37,9 @@ if (!['http:', 'https:'].includes(site.protocol) || site.search || site.hash) {
   throw new Error('SITE_URL must be an absolute HTTP(S) URL without a query or fragment');
 }
 if (!site.pathname.endsWith('/')) site.pathname += '/';
+const english = locales.find((locale) => locale.code === 'en');
 const canonical = (locale) => escape(new URL(locale.path, site).href);
-const alternates = [...locales, { lang: 'x-default', path: '' }].map(
+const alternates = [...locales, { lang: 'x-default', path: english.path }].map(
   (locale) => `rel="alternate" hreflang="${locale.lang}" href="${canonical(locale)}"`
 );
 
@@ -50,11 +53,33 @@ ${pages.join('\n')}
 `;
 }
 
+// Facts only: search engines and assistants read this, visitors do not see it.
+function structuredData(c, locale) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Interline',
+    alternateName: '行间',
+    description: c.description,
+    url: new URL(locale.path, site).href,
+    image: new URL(`assets/${locale.shareImage}`, site).href,
+    applicationCategory: 'BrowserApplication',
+    operatingSystem: 'Windows, macOS, Linux',
+    softwareRequirements: 'Chrome 116+ or Firefox 140+ (desktop)',
+    inLanguage: locales.map(({ lang }) => lang),
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    license: `${repo}/blob/main/LICENSE`,
+    installUrl: chromeStore,
+    sameAs: [repo, chromeStore, firefoxStore(english)],
+  };
+  return JSON.stringify(data).replaceAll('<', '\\u003c');
+}
+
 function installButtons(c, locale, text) {
-  const firefoxStore = `https://addons.mozilla.org/${locale.firefox}/firefox/addon/interline-%E8%A1%8C%E9%97%B4/`;
   return `<div class="button-row">
   <a class="button button-primary" href="${chromeStore}?hl=${locale.lang}"><span>${text(c.installChrome)}</span>${external}</a>
-  <a class="button button-secondary" href="${firefoxStore}"><span>${text(c.installFirefox)}</span>${external}</a>
+  <a class="button button-secondary" href="${firefoxStore(locale)}"><span>${text(c.installFirefox)}</span>${external}</a>
 </div>
 <p class="install-note">
   <span class="desktop-note">${text(c.note)}</span>
@@ -75,8 +100,9 @@ function languagePicker(c, current, base) {
 </details>`;
 }
 
-function page(locale, c) {
-  const base = locale.path ? '../' : './';
+/** `atRoot` builds the entry page: the same content, served one folder up. */
+function page(locale, c, atRoot = false) {
+  const base = atRoot ? './' : '../';
   const text = locale.dir === 'rtl' ? rtlText : escape;
   const brand = `<a class="brand" href="#top" aria-label="Interline · 行间" dir="ltr">
   <img src="${base}assets/icon.png" width="36" height="36" alt="">
@@ -104,13 +130,18 @@ function page(locale, c) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="${base}language.js" data-locale="${locale.code}" data-locales="${locales.map((entry) => entry.code).join(' ')}"></script>
+<script src="${base}language.js" data-locale="${atRoot ? '' : locale.code}" data-locales="${locales.map((entry) => entry.code).join(' ')}"></script>
 <title>${escape(c.title)}</title>
 <meta name="description" content="${escape(c.description)}">
 <meta name="theme-color" content="#fcfaf7">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escape(c.title)}">
 <meta property="og:description" content="${escape(c.description)}">
+<meta property="og:site_name" content="Interline">
+<meta property="og:image" content="${escape(new URL(`assets/${locale.shareImage}`, site).href)}">
+<meta property="og:image:width" content="1400">
+<meta property="og:image:height" content="560">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="${base}assets/icon.png">
 <meta property="og:url" content="${canonical(locale)}">
 <link rel="canonical" href="${canonical(locale)}">
@@ -120,6 +151,7 @@ ${alternates.map((attributes) => `<link ${attributes}>`).join('\n')}
 <link rel="stylesheet" href="${base}style.css">
 <link rel="stylesheet" href="${base}hero.css">
 <script src="${base}site.js" defer></script>
+<script type="application/ld+json">${structuredData(c, locale)}</script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">${escape(c.skip)}</a>
@@ -147,9 +179,11 @@ for (const locale of locales) {
   for (const file of locale.screenshots) {
     await cp(new URL(file, images), new URL(`assets/${file}`, output));
   }
+  await cp(new URL(`assets/store/chrome/${locale.shareImage}`, root), new URL(`assets/${locale.shareImage}`, output));
   const folder = new URL(locale.path, output);
   await mkdir(folder, { recursive: true });
   await writeFile(new URL('index.html', folder), page(locale, copy));
+  if (locale === english) await writeFile(new URL('index.html', output), page(locale, copy, true));
 }
 await writeFile(new URL('sitemap.xml', output), sitemap());
 await writeFile(new URL('.nojekyll', output), '');

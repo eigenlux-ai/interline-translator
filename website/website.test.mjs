@@ -10,7 +10,7 @@ const language = await read('language.js');
 const root = 'https://example.org/project/';
 
 function visit({ path = '', saved, languages, query = '', blocked = false }) {
-  const code = locales.find((entry) => entry.path === path).code;
+  const code = locales.find((entry) => entry.path === path)?.code ?? '';
   const dataset = { locale: code, locales: locales.map(({ code }) => code).join(' ') };
   let href = root + path + '?ref=test' + query + '#panel-1';
   runInNewContext(language, {
@@ -45,8 +45,8 @@ test('regional preferences, unsupported tags and blocked storage', () => {
     ['zh_HK', 'zh-TW/'],
     ['zh-MO', 'zh-TW/'],
     ['zh-Hant-CN', 'zh-TW/'],
-    ['zh-Hans-HK', ''],
-    ['zh-SG', ''],
+    ['zh-Hans-HK', 'zh-CN/'],
+    ['zh-SG', 'zh-CN/'],
     ['pt-BR', 'pt/'],
     ['ja-JP', 'ja/'],
     ['ar-SA', 'ar/'],
@@ -61,7 +61,7 @@ test('explicit choices win, saved preferences affect the root only', () => {
   for (const { code, path } of locales) {
     const saved = visit({ saved: code, languages: ['it'] });
     assert.deepEqual(saved, { href: root + path + '?ref=test#panel-1', saved: code });
-    if (path) assert.equal(visit({ path, saved: 'zh', languages: ['zh'] }).href, saved.href);
+    assert.equal(visit({ path, saved: 'zh', languages: ['zh'] }).href, saved.href);
     const query = '&lang=' + code;
     const result = visit({ path: 'en/', query, saved: 'it' });
     assert.deepEqual(result, { href: root + path + '?ref=test' + query + '#panel-1', saved: code });
@@ -85,7 +85,7 @@ test('all four examples link to localized panels with three screenshots and a na
   for (const { code, path, screenshots } of locales) {
     const { default: copy } = await import(`./locales/${code}.mjs`);
     const html = await read(path + 'index.html');
-    const base = path ? '../' : './';
+    const base = '../';
     const panels = html.split('<div class="experience-panel"').slice(1);
     assert.equal(copy.tabs.length, 4);
     assert.equal(html.match(/class="experience-tab"/g).length, copy.tabs.length);
@@ -121,7 +121,10 @@ test('all four examples link to localized panels with three screenshots and a na
 
 test('all static pages have complete copy, localized links and reciprocal alternates', async () => {
   const map = await read('sitemap.xml');
-  const home = (await read('index.html')).match(/<link rel="canonical" href="([^"]+)"/)[1];
+  const entry = await read('index.html');
+  const home = entry.match(/<link rel="canonical" href="([^"]+)en\/"/)[1];
+  assert(entry.includes('data-locale=""'));
+  assert(!map.includes(`<loc>${home}</loc>`));
   for (const locale of locales) {
     const { code, lang, path, dir } = locale;
     const { default: copy } = await import(`./locales/${code}.mjs`);
@@ -132,13 +135,18 @@ test('all static pages have complete copy, localized links and reciprocal altern
     assert(html.includes(`<link rel="canonical" href="${home}${path}">`));
     assert(html.includes(`data-locale="${code}" aria-current="page"`));
     assert.equal(html.match(/aria-current="page"/g).length, 1);
-    assert(html.includes(`<link rel="alternate" hreflang="x-default" href="${home}">`));
+    assert(html.includes(`<link rel="alternate" hreflang="x-default" href="${home}en/">`));
     assert(map.includes(`<loc>${home}${path}</loc>`));
-    assert.equal(html.match(/<details>/g).length, 5);
+    assert.equal(html.match(/<details>/g).length, 6);
     assert(!html.includes('undefined'));
+    const image = html.match(/<meta property="og:image" content="([^"]+)"/)[1];
+    assert((await stat(new URL('./dist/' + image.slice(home.length), import.meta.url))).size > 0);
+    const app = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.deepEqual([app['@type'], app.url, app.image], ['SoftwareApplication', home + path, image]);
+    assert.equal(app.description, copy.description);
     for (const other of locales) {
       assert(html.includes(`<link rel="alternate" hreflang="${other.lang}" href="${home}${other.path}">`));
-      assert(html.includes(`href="${path ? '../' : './'}${other.path}?lang=${other.code}"`));
+      assert(html.includes(`href="../${other.path}?lang=${other.code}"`));
     }
   }
 });

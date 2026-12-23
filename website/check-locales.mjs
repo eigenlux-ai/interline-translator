@@ -7,7 +7,7 @@ import { locales } from './content.mjs';
 const project = JSON.parse(await readFile(new URL('../project.inlang/settings.json', import.meta.url), 'utf8'));
 const codes = locales.map(({ code }) => code);
 assert.deepEqual(codes, project.locales, 'Update the website when the Inlang locales change');
-assert.equal(project.baseLocale, locales.find(({ path }) => !path).code);
+assert.equal(project.baseLocale, locales[0].code);
 assert.deepEqual(codes, UI_LANGS, 'Website and extension language pickers must agree');
 assert.deepEqual(
   locales

@@ -17,7 +17,7 @@
 
 行间是一款开源的 Chrome 和 Firefox 翻译扩展。阅读网页时，译文排在每段原文下方。你也可以划词查句，在输入框里翻译写好的回复，或看带双语字幕的 YouTube 视频。
 
-**[安装到 Chrome](https://chromewebstore.google.com/detail/mcefogikngeheopmdmaapfgpnnlgcoid?hl=zh-CN)** · **[安装到 Firefox](https://addons.mozilla.org/zh-CN/firefox/addon/interline-%E8%A1%8C%E9%97%B4/)** · [官网](https://eigenlux-ai.github.io/interline-translator/?lang=zh) · [源代码](https://github.com/eigenlux-ai/interline-translator)
+**[安装到 Chrome](https://chromewebstore.google.com/detail/mcefogikngeheopmdmaapfgpnnlgcoid?hl=zh-CN)** · **[安装到 Firefox](https://addons.mozilla.org/zh-CN/firefox/addon/interline-%E8%A1%8C%E9%97%B4/)** · [官网](https://eigenlux-ai.github.io/interline-translator/zh-CN/?lang=zh) · [源代码](https://github.com/eigenlux-ai/interline-translator)
 
 Chrome 116+ · Firefox 140+ (桌面版) · [MIT License](./LICENSE)
 
@@ -29,12 +29,12 @@ Chrome 116+ · Firefox 140+ (桌面版) · [MIT License](./LICENSE)
 
 ## 四种翻译方式
 
-| 查看演示 | 操作方法 |
-| --- | --- |
-| [网页翻译](https://eigenlux-ai.github.io/interline-translator/?lang=zh#panel-0) | 翻译后可以随时切换双语对照、仅译文和仅原文，无需再次请求翻译。可选 10 种译文样式，也能更换字体、开启深色模式。 |
-| [划词翻译](https://eigenlux-ai.github.io/interline-translator/?lang=zh#panel-1) | 选中词句后点击翻译图标，即可查看、复制或朗读译文。部分 AI 引擎还能结合上下文解释词义。 |
-| [输入框翻译](https://eigenlux-ai.github.io/interline-translator/?lang=zh#panel-2) | 确认已开启**设置 → 通用 → 输入框翻译**。写好草稿，快速**连按三次空格**，译文就会替换原文。几秒内可以撤销。 |
-| [YouTube 双语字幕](https://eigenlux-ai.github.io/interline-translator/?lang=zh#panel-3) | 点击播放器中行间的 **CC** 按钮，即可为本次播放开启字幕翻译。旁边的设置按钮可调整显示方式、目标语言和翻译引擎。 |
+| 查看演示                                                                                      | 操作方法                                                                                                       |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [网页翻译](https://eigenlux-ai.github.io/interline-translator/zh-CN/?lang=zh#panel-0)         | 翻译后可以随时切换双语对照、仅译文和仅原文，无需再次请求翻译。可选 10 种译文样式，也能更换字体、开启深色模式。 |
+| [划词翻译](https://eigenlux-ai.github.io/interline-translator/zh-CN/?lang=zh#panel-1)         | 选中词句后点击翻译图标，即可查看、复制或朗读译文。部分 AI 引擎还能结合上下文解释词义。                         |
+| [输入框翻译](https://eigenlux-ai.github.io/interline-translator/zh-CN/?lang=zh#panel-2)       | 确认已开启**设置 → 通用 → 输入框翻译**。写好草稿，快速**连按三次空格**，译文就会替换原文。几秒内可以撤销。     |
+| [YouTube 双语字幕](https://eigenlux-ai.github.io/interline-translator/zh-CN/?lang=zh#panel-3) | 点击播放器中行间的 **CC** 按钮，即可为本次播放开启字幕翻译。旁边的设置按钮可调整显示方式、目标语言和翻译引擎。 |
 
 写作和阅读可以分别设置目标语言。你可以把快捷键改为连按 2–5 次空格。如果只想把这条回复译成英语，在开头加上 `/en` 或 `en:` 即可。
 
@@ -50,7 +50,7 @@ Chrome 116+ · Firefox 140+ (桌面版) · [MIT License](./LICENSE)
 
 在**设置 → 视频字幕**里可以调整字幕外观、设置请求上限或导出诊断信息。要清除已缓存的字幕译文，请打开**设置 → 缓存**。
 
-[试试字幕开关](https://eigenlux-ai.github.io/interline-translator/?lang=zh#panel-3) · 演示中的画面由 AI 生成，字幕为示例文本。
+[试试字幕开关](https://eigenlux-ai.github.io/interline-translator/zh-CN/?lang=zh#panel-3) · 演示中的画面由 AI 生成，字幕为示例文本。
 
 ## 选择翻译引擎
 
@@ -83,11 +83,11 @@ pnpm install --frozen-lockfile
 
 行间采用 WXT、React、Mantine 和 TypeScript 开发，基于 [aie-wxt-mantine-surface-template](https://github.com/AIE-Templates/aie-wxt-mantine-surface-template) 构建。
 
-| WXT | Chrome | Firefox |
-| --- | --- | --- |
-| 开发 (HMR) | `pnpm dev` | `pnpm dev:firefox` |
+| WXT        | Chrome       | Firefox              |
+| ---------- | ------------ | -------------------- |
+| 开发 (HMR) | `pnpm dev`   | `pnpm dev:firefox`   |
 | 从源码构建 | `pnpm build` | `pnpm build:firefox` |
-| ZIP | `pnpm zip` | `pnpm zip:firefox` |
+| ZIP        | `pnpm zip`   | `pnpm zip:firefox`   |
 
 ```sh
 pnpm compile

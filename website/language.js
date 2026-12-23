@@ -1,5 +1,5 @@
-// Run before paint. A dedicated locale URL is an explicit destination, while
-// the root also serves as the entry point for browser language negotiation.
+// Run before paint. A locale URL is an explicit destination and never redirects
+// on its own. The root has no locale: it only picks one for the visitor.
 (() => {
   const script = document.currentScript;
   const root = new URL('./', script.src);
@@ -30,7 +30,7 @@
     } catch {
       // The query parameter still selects the language when storage is blocked.
     }
-  } else if (current === 'zh') {
+  } else if (!current) {
     try {
       preferred = resolveLocale(window.localStorage.getItem(storageKey));
     } catch {
@@ -43,7 +43,7 @@
   }
 
   if (preferred && preferred !== current) {
-    const target = new URL(preferred === 'zh' ? './' : `${preferred}/`, root);
+    const target = new URL(preferred === 'zh' ? 'zh-CN/' : `${preferred}/`, root);
     target.search = url.search;
     target.hash = url.hash;
     window.location.replace(target.href);
