@@ -48,7 +48,7 @@ const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
  *
  * `readRich`/`writeRich` are the editor's OWN document round-trip, present only
  * on adapters whose instance exposes both halves (CKEditor's getData/setData,
- * TipTap's getHTML/setContent, Lexical's editor state…). They exist for ONE
+ * ProseMirror's JSON, Lexical's editor state…). They exist for ONE
  * caller — the undo baseline — so a translated document can be put back with its
  * bold/links/lists intact; translations themselves are always written as plain
  * text through `write`. An adapter that cannot round-trip its markup simply
@@ -442,75 +442,6 @@ function ckeditor5Adapter(editable: Element): EditorHandle | null {
   };
 }
 
-// ─────────────────────────────────── TipTap ─────────────────────────────────
-
-/** Mark the replacement itself and, only for a synchronous commit, the next boundary. */
-function isolateProseMirrorHistory(view: any, tr: any) {
-  const { state } = view;
-  if (!state.history$ && !view.closeHistory) return;
-  // Bundled prosemirror-history hosts often expose only the view.
-  const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
-  closeHistory(tr);
-  return () => {
-    // A second transaction built on stale state can roll back an async dispatch.
-    if (view.state !== state && view.state.doc === tr.doc) view.dispatch(closeHistory(view.state.tr));
-  };
-}
-
-/** Translate a ProseMirror document through its view, around embedded nodes if it has any. */
-function proseMirrorHandle(view: any): EditorHandle {
-  let pending: any;
-  const dispatch = (tr: any) => {
-    const { state } = view;
-    const finish = isolateProseMirrorHistory(view, tr);
-    view.dispatch(tr);
-    // Some hosts apply transactions later.
-    pending = view.state === state ? tr.doc : undefined;
-    finish?.();
-  };
-  const survey = () => surveyProseMirror(view, dispatch);
-  const rich = {
-    readRich: () => JSON.stringify(view.state.doc.toJSON()),
-    writeRich: (json: string) => restoreProseMirror(view, json, dispatch),
-    asWritten: () => !pending || view.state.doc.eq(pending),
-  };
-  return holdsNodes(view.state.doc)
-    ? aroundNodes(survey, rich)
-    : lineByLine(survey, (lines) => writeProseMirror(view, lines, dispatch), rich);
-}
-
-function tiptapAdapter(dom: Element): EditorHandle | null {
-  // TipTap (unlike vanilla ProseMirror) attaches its Editor to the `.ProseMirror`
-  // DOM node as `.editor`, so we get a real instance write here.
-  const editor: any = (dom as any).editor ?? null;
-  if (!editor?.commands || typeof editor.commands.setContent !== 'function') return null;
-  if (editor.view?.state?.doc && holdsNodes(editor.view.state.doc)) return proseMirrorHandle(editor.view);
-  const setContent = (html: string) => {
-    const view = editor.view;
-    if (!view?.state || !editor.chain) return editor.commands.setContent(html);
-    let finish: (() => void) | undefined;
-    editor
-      .chain()
-      .setContent(html)
-      .command(({ tr }: any) => {
-        finish = isolateProseMirrorHistory(view, tr);
-        return true;
-      })
-      .run();
-    finish?.();
-  };
-  return {
-    // Default blockSeparator is "\n\n" — ask for "\n" to round-trip with write.
-    read: () =>
-      typeof editor.getText === 'function' ? String(editor.getText({ blockSeparator: '\n' })) : blockText(dom),
-    // setContent parses string input as HTML — escape like CKEditor.
-    write: (text) => setContent(textToParagraphHtml(text)),
-    // getHTML feeds the very setter the plain write uses, so the restore path
-    // is the one TipTap itself documents for replacing a document.
-    ...richIf(typeof editor.getHTML === 'function', () => String(editor.getHTML() ?? ''), setContent),
-  };
-}
-
 // ─────────────────────────────────── TinyMCE ────────────────────────────────
 
 function tinymceAdapter(body: Element): EditorHandle | null {
@@ -607,10 +538,46 @@ function monacoAdapter(root: Element): EditorHandle | null {
 
 // ───────────────────────────────── ProseMirror ──────────────────────────────
 
+/** Mark the replacement itself and, only for a synchronous commit, the next boundary. */
+function isolateProseMirrorHistory(view: any, tr: any) {
+  const { state } = view;
+  if (!state.history$ && !view.closeHistory) return;
+  // Bundled prosemirror-history hosts often expose only the view.
+  const closeHistory = view.closeHistory ?? ((transaction: any) => transaction.setMeta('closeHistory$', true));
+  closeHistory(tr);
+  return () => {
+    // A second transaction built on stale state can roll back an async dispatch.
+    if (view.state !== state && view.state.doc === tr.doc) view.dispatch(closeHistory(view.state.tr));
+  };
+}
+
+/** Translate a ProseMirror document through its view, around embedded nodes if it has any. */
+function proseMirrorHandle(view: any): EditorHandle {
+  let pending: any;
+  const dispatch = (tr: any) => {
+    const { state } = view;
+    const finish = isolateProseMirrorHistory(view, tr);
+    view.dispatch(tr);
+    // Some hosts apply transactions later.
+    pending = view.state === state ? tr.doc : undefined;
+    finish?.();
+  };
+  const survey = () => surveyProseMirror(view, dispatch);
+  const rich = {
+    readRich: () => JSON.stringify(view.state.doc.toJSON()),
+    writeRich: (json: string) => restoreProseMirror(view, json, dispatch),
+    asWritten: () => !pending || view.state.doc.eq(pending),
+  };
+  return holdsNodes(view.state.doc)
+    ? aroundNodes(survey, rich)
+    : lineByLine(survey, (lines) => writeProseMirror(view, lines, dispatch), rich);
+}
+
 /**
  * ProseMirror does not put its EditorView on the DOM: `pmViewDesc` describes the
- * rendered document but does not refer to the view. Only a host that exposes it
- * is served here; for others the isolated world pastes into the editor.
+ * rendered document but does not refer to the view. TipTap exposes its Editor
+ * there, and a host may expose the view; for others the isolated world pastes
+ * into the editor.
  */
 function prosemirrorAdapter(pm: Element): EditorHandle | null {
   const view: any = (pm as any).pmView ?? (pm as any).editor?.view ?? null;
@@ -629,7 +596,6 @@ const ADAPTERS: Adapter[] = [
   { name: 'lexical', root: '[data-lexical-editor]', build: lexicalAdapter },
   { name: 'quill', root: '.ql-editor', build: quillAdapter },
   { name: 'ckeditor5', root: '.ck-editor__editable, .ck-content', build: ckeditor5Adapter },
-  { name: 'tiptap', root: '.ProseMirror', build: tiptapAdapter }, // before prosemirror: both match .ProseMirror
   { name: 'tinymce', root: '.mce-content-body', build: tinymceAdapter },
   { name: 'codemirror', root: '.cm-content, .CodeMirror textarea', build: codemirrorAdapter },
   { name: 'monaco', root: '.monaco-editor textarea', build: monacoAdapter },

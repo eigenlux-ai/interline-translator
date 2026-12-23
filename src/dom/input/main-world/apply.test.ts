@@ -382,26 +382,6 @@ describe("applyToEditor — multi-line verify tolerates the editor's block seria
     const hit = resolveEditor(editable);
     expect(hit?.handle.read()).toBe('line one\nline two');
   });
-
-  it('TipTap: verify survives getText\'s block separator; the adapter asks for "\\n"', async () => {
-    const dom = document.createElement('div');
-    dom.className = 'ProseMirror';
-    document.body.appendChild(dom);
-    let lines = ['hello there'];
-    const editor = {
-      getText: vi.fn(
-        (opts?: { blockSeparator?: string }) => lines.join(opts?.blockSeparator ?? '\n\n') // TipTap default is \n\n
-      ),
-      commands: {
-        setContent: vi.fn((html: string) => {
-          lines = [...html.matchAll(/<p>(.*?)<\/p>/g)].map((m) => m[1]);
-        }),
-      },
-    };
-    (dom as unknown as { editor: unknown }).editor = editor;
-    await expect(applyToEditor(dom, '你好\n再见', 'hello there')).resolves.toMatchObject({ status: 'applied' });
-    expect(editor.commands.setContent).toHaveBeenCalledOnce();
-  });
 });
 
 describe('resolveEditor — wangEditor v5 via window.wangEditor.DomEditor', () => {
@@ -592,10 +572,6 @@ describe('resolveEditor — a field nested in an editor never resolves to the ou
     },
     ckeditor5: () =>
       Object.assign(add(document.body, 'div', { class: 'ck-content' }), { ckeditorInstance: { setData() {} } }),
-    tiptap: () =>
-      Object.assign(add(document.body, 'div', { class: 'ProseMirror' }), {
-        editor: { commands: { setContent() {} } },
-      }),
     tinymce: () => {
       const root = add(document.body, 'div', { class: 'mce-content-body' });
       vi.stubGlobal('tinymce', { get: () => [{ getBody: () => root, setContent() {} }] });
@@ -607,7 +583,7 @@ describe('resolveEditor — a field nested in an editor never resolves to the ou
       }),
     prosemirror: () =>
       Object.assign(add(document.body, 'div', { class: 'ProseMirror' }), {
-        pmView: { dispatch() {}, state: { doc: { descendants() {} } } },
+        editor: { view: { dispatch() {}, state: { doc: { descendants() {} } } } },
       }),
   };
 
