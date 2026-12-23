@@ -42,6 +42,10 @@ function fixture(): VideoSubtitleView {
 const actions = () => ({ toggle: vi.fn(), fail: vi.fn(), retry: vi.fn(), more: vi.fn(), patch: vi.fn(async () => {}) });
 
 describe('player subtitle controls', () => {
+  it('lets each caption line follow its own writing direction', () => {
+    const view = render(<PlayerSubtitles view={{ ...fixture(), translation: 'مرحبا.' }} actions={actions()} />);
+    for (const line of ['Hello', 'مرحبا.']) expect(view.getByText(line).getAttribute('dir')).toBe('auto');
+  });
   it('ignores clicks scripted by the page', () => {
     const commands = actions();
     const view = render(<PlayerSubtitles view={fixture()} actions={commands} />);
