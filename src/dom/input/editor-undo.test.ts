@@ -126,7 +126,7 @@ it('keeps recent TipTap typing on host Undo with StarterKit', async () => {
 function proseMirror(initial: string, exposed = true, withHistory = false) {
   const pm = new EditorView(document.body, {
     state: EditorState.create({
-      doc: schema.node('doc', null, [schema.node('paragraph', null, [schema.text(initial)])]),
+      doc: schema.node('doc', null, [schema.node('paragraph', null, initial ? [schema.text(initial)] : [])]),
       plugins: withHistory ? [pmHistory(), pmKeymap({ 'Ctrl-z': undo })] : [],
     }),
   });
@@ -189,6 +189,59 @@ it.each([
   }
 });
 
+const paragraphs = (...lines: string[]) =>
+  schema.node('doc', null, [
+    schema.node('heading', { level: 2 }, [schema.text(lines[0])]),
+    ...lines.slice(1).map((line) => {
+      const marks = line === 'two' ? [schema.marks.strong.create()] : [];
+      return schema.node('paragraph', null, line ? [schema.text(line, marks)] : []);
+    }),
+  ]);
+
+it.each([
+  [
+    'the same lines',
+    'ONE\nTWO\n\nTHREE',
+    paragraphs('ONE', 'TWO', '', 'THREE').toString().replace('"TWO"', 'strong("TWO")'),
+  ],
+  ['fewer lines', 'ONE\nTWO THREE', 'doc(paragraph("ONE"), paragraph("TWO THREE"))'],
+])('keeps the paragraphs of a ProseMirror draft when the reply has %s', async (_name, reply, after) => {
+  const pm = proseMirror('');
+  const saved = paragraphs('one', 'two', '', 'three');
+  pm.dispatch(pm.state.tr.replaceWith(0, pm.state.doc.content.size, saved.content));
+  translate.mockResolvedValueOnce(reply);
+  try {
+    await trigger(pm.dom, () => pm.state.doc.toString(), after);
+    undoButton()!.click();
+    await vi.waitFor(() => expect(pm.state.doc.toJSON()).toEqual(saved.toJSON()));
+  } finally {
+    pm.destroy();
+  }
+});
+
+it('hands the text to a page whose browser ignores the clipboard data of a new event', async () => {
+  // Firefox. What the extension sets with its own rights stays hidden from the page.
+  class FirefoxEvent extends ClipboardEvent {
+    readonly visible = new DataTransfer();
+    override get clipboardData() {
+      return this.visible;
+    }
+    get wrappedJSObject() {
+      return this;
+    }
+  }
+  vi.stubGlobal('ClipboardEvent', FirefoxEvent);
+  const pm = proseMirror('original', false);
+  try {
+    const pasted: string[] = [];
+    pm.dom.addEventListener('paste', (event) => pasted.push(event.clipboardData!.getData('text/plain')), true);
+    await trigger(pm.dom, () => pm.state.doc.textContent);
+    expect(pasted).toEqual(['translated']);
+  } finally {
+    pm.destroy();
+  }
+});
+
 it.each(['update', 'apply'])('isolates ProseMirror history with deferred %s', async (phase) => {
   const pm = proseMirror('original', true, true);
   const errors: unknown[] = [];
@@ -243,6 +296,22 @@ it('restores a verified ProseMirror paste without an exposed view', async () => 
   }
 });
 
+it.each(['  ', '\u00a0\u00a0'])('pastes no extra paragraph on Undo after typed spaces (%j)', async (spaces) => {
+  const el = document.body.appendChild(document.createElement('div'));
+  el.className = 'ProseMirror';
+  el.contentEditable = 'true';
+  el.innerHTML = `<p>original${spaces}<br></p>`;
+  Object.defineProperty(el, 'innerText', { get: () => el.textContent + (el.querySelector('br') ? '\n' : '') });
+  const pasted: string[] = [];
+  el.addEventListener('paste', (event) => {
+    pasted.push(event.clipboardData!.getData('text/plain'));
+    el.innerHTML = `<p>${pasted.at(-1)}</p>`;
+  });
+  await trigger(el, () => el.textContent!);
+  undoButton()!.click();
+  await vi.waitFor(() => expect(pasted).toEqual(['translated', 'original']));
+});
+
 it.each(['bold', 'image'])('preserves a ProseMirror %s added before DOM Undo', async (change) => {
   const pm = proseMirror('original', false);
   try {
@@ -272,7 +341,7 @@ it('refuses DOM Undo when a ProseMirror view becomes readable after the paste', 
     const paste = vi.fn();
     pm.dom.addEventListener('paste', paste);
     Object.assign(pm.dom, { pmView: pm });
-    const read = vi.spyOn(pm.state.doc, 'textBetween');
+    const read = vi.spyOn(pm.state.doc, 'descendants');
     undoButton()!.click();
     await vi.waitFor(() => {
       expect(read).toHaveBeenCalled();
