@@ -2,22 +2,22 @@
 
 ## Uploads
 
-- Extension: `.output/interline-1.3.1-firefox.zip`.
-- Matching source: `.output/interline-1.3.1-sources.zip`.
-- Version: 1.3.1. Add-on ID: `interline@eigenlux.com`.
+- Extension: `.output/interline-1.4.0-firefox.zip`.
+- Matching source: `.output/interline-1.4.0-sources.zip`.
+- Version: 1.4.0. Add-on ID: `interline@eigenlux.com`.
 - Target: desktop Firefox 140 or later, using Manifest V3. Android is not declared supported.
 
 Submit updates to the [published Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/interline-%E8%A1%8C%E9%97%B4/) using this ID.
 
 Upload the extension ZIP to AMO, then attach the source ZIP when asked whether this extension uses a build process. The ZIP is unsigned; AMO signs it after submission. The source archive includes this file, the lockfile, local build plugins, generated translations and their editable message sources. It excludes credentials, local browser profiles, captures and dependencies.
 
-## Changes in 1.3.1
+## Changes in 1.4.0
 
-Batch validation of imported engines now asks for confirmation before contacting remote HTTP endpoints. Loopback addresses are exempt. Comment translations stay visible in height-limited containers and appear before reply forms. Disabling translation preserves the text nodes inside reply editors. The translation panel now keeps keyboard focus when screen reader users open and close it. Rewriting an editor frame no longer duplicates translation requests. Input translation leaves spaces untouched in frames whose site cannot be verified. Permissions and data collection are unchanged.
+Input translation keeps images, mentions, tables and signatures in a draft and translates the text around them. It skips revealed passwords and fields marked as one-time codes or payment cards. Page translations made with expert templates or page context are reused from the local cache, which now also stores page overviews. Engines set to reason may stay silent for up to five minutes, except for drafts, which keep a limit of 30 seconds; the background is kept alive with a port while a request waits. Importing a backup that would erase saved credentials asks first. Clicks scripted by a page no longer trigger controls that spend quota, save settings or open tabs. The name now includes the extension's purpose and is localized through `extName`. Permissions and data collection are unchanged.
 
 ## Reproduce the extension
 
-The release was built on macOS arm64 with Node.js 26.14.0 and pnpm 10.7.1. Use the same tool versions for comparison. The project requires Node.js 22.12 or later.
+The release was built on macOS arm64 with Node.js 26.15.1 and pnpm 10.7.1. Use the same tool versions for comparison. The project requires Node.js 22.12 or later.
 
 Install [Node.js](https://nodejs.org/en/download), then install the pinned package manager:
 
