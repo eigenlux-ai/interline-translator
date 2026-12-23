@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { m } from '@/paraglide/messages.js';
+import { classifyEditable } from './active-element';
 import { InputTranslator } from './index';
 
 const { translate } = vi.hoisted(() => ({ translate: vi.fn() }));
@@ -962,6 +963,36 @@ describe('InputTranslator', () => {
       await tick();
       expect(translate).not.toHaveBeenCalled();
       expect(input.value).toBe('secret');
+    } finally {
+      t.stop();
+    }
+  });
+
+  it.each(['pointerdown', 'keydown'])('remembers unfocused passwords before a %s reveals them', (type) => {
+    const root = document.body.appendChild(document.createElement('div')).attachShadow({ mode: 'open' });
+    const inner = root.appendChild(document.createElement('div')).attachShadow({ mode: 'open' });
+    const reveal = inner.appendChild(document.createElement('button'));
+    const fields = [document.body, root, inner].map((parent) => {
+      const input = parent.appendChild(document.createElement('input'));
+      input.type = 'password';
+      return input;
+    });
+    const reads = fields.map((input) => vi.spyOn(input, 'value', 'get'));
+    reveal.addEventListener(type, () => {
+      for (const input of fields) input.type = 'text';
+    });
+    const t = new InputTranslator({ defaultTarget: 'zh-CN' });
+    t.start();
+    try {
+      if (type === 'keydown') pressSpace(reveal, { key: 'Enter', composed: true });
+      else {
+        const press = new PointerEvent(type, { bubbles: true, composed: true });
+        Object.defineProperty(press, 'isTrusted', { value: true });
+        reveal.dispatchEvent(press);
+      }
+      expect(fields.map((input) => input.type)).toEqual(['text', 'text', 'text']);
+      expect(fields.map(classifyEditable)).toEqual([null, null, null]);
+      for (const read of reads) expect(read).not.toHaveBeenCalled();
     } finally {
       t.stop();
     }

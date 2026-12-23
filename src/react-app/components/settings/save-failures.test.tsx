@@ -16,7 +16,7 @@ import SiteSettings from './SiteSettings';
 
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 vi.mock('@/react-app/managers/VisualManager/context', () => ({
-  useVisual: () => ({ colorScheme: 'auto', setColorScheme: vi.fn() }),
+  useVisual: () => ({ colorScheme: 'auto', setColorScheme: refuse }),
 }));
 vi.mock('@/services/detect/model', () => ({ detectorStatus: async () => 'available', downloadDetectorModel: vi.fn() }));
 afterEach(() => {
@@ -37,6 +37,11 @@ it.each<[string, () => ReactElement, (view: RenderResult) => void]>([
     'General',
     () => <GeneralSettings config={config()} onPatch={refuse} />,
     click('switch', m.settings_rich_text_label()),
+  ],
+  [
+    'Color scheme',
+    () => <GeneralSettings config={config()} onPatch={vi.fn()} />,
+    click('radio', m.settings_appearance_dark()),
   ],
   ['Sites', () => <SiteSettings config={config()} onSave={refuse} />, click('radio', m.site_mode_never())],
   [

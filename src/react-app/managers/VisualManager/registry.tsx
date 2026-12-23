@@ -70,25 +70,21 @@ const VisualManagerRegistry = ({ persistentState, children }: VisualManagerRegis
   const setColorScheme = useCallback(
     (next: VisualColorScheme) => {
       update('colorScheme', next);
-      colorSchemePreference.setValue(next).catch((error) => {
-        console.warn('[VisualManager] failed to persist color scheme', error);
-      });
+      return colorSchemePreference.setValue(next);
     },
     [update]
   );
 
   const toggleColorScheme = useCallback(() => {
     const saved = state.colorScheme === 'auto' ? getSystemColorScheme() : state.colorScheme;
-    setColorScheme(saved === 'dark' ? 'light' : 'dark');
+    return setColorScheme(saved === 'dark' ? 'light' : 'dark');
   }, [state.colorScheme, setColorScheme]);
 
   const setPrimaryColor = useCallback(
     (next: VisualPrimaryColor) => {
       const preference = resolvePrimaryColor(next);
       update('primaryColor', preference);
-      primaryColorPreference.setValue(preference).catch((error) => {
-        console.warn('[VisualManager] failed to persist primary color', error);
-      });
+      return primaryColorPreference.setValue(preference);
     },
     [update]
   );
