@@ -385,6 +385,86 @@ describe('plain contenteditable', () => {
     }
   });
 
+  describe('when the host cancels an edit and may insert the text itself', () => {
+    /** Cancel edit `at`, then insert its text at the caret after `delay` ms, if given. */
+    const takeOver = (el: HTMLElement, at: number, delay?: number) => {
+      const asked = vi.fn();
+      const inserted = vi.fn();
+      el.addEventListener('beforeinput', (event) => {
+        asked();
+        if (asked.mock.calls.length !== at) return;
+        event.preventDefault();
+        const insert = () => {
+          const range = getSelection()!.getRangeAt(0);
+          range.deleteContents();
+          range.insertNode(document.createTextNode(event.data ?? ''));
+          range.collapse();
+          inserted();
+        };
+        if (delay) setTimeout(insert, delay);
+        else if (delay === 0) insert();
+      });
+      return { asked, inserted };
+    };
+    const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    it.each([
+      [1, 0],
+      [1, 30],
+      [3, 0],
+      [3, 30],
+    ])('keeps the draft and its nodes (edit %i, after %i ms)', async (at, delay) => {
+      const el = compose();
+      const nodes = kept(el);
+      const { asked, inserted } = takeOver(el, at, delay);
+      await run(el);
+      await settle(60);
+      expect(inserted).toHaveBeenCalledOnce();
+      expect(asked).toHaveBeenCalledTimes(at);
+      expect(failure()).toBe(m.input_failed());
+      expect(el.innerHTML).toBe(MAIL);
+      expect(kept(el).every((node, i) => node === nodes[i])).toBe(true);
+    });
+
+    it.each([0, 30])('does not claim the draft was kept when the host writes again (%i ms)', async (delay) => {
+      const el = compose();
+      takeOver(el, 1, delay);
+      el.addEventListener('input', () => setTimeout(() => el.append('again'), delay), { once: true });
+      await run(el);
+      expect(el.textContent).toContain('again');
+      expect(failure()).toBe(m.input_restore_failed());
+    });
+
+    it('hands the original draft to a user who types meanwhile, and keeps what they type', async () => {
+      const el = compose();
+      const node = el.firstChild!.firstChild!;
+      const { asked } = takeOver(el, 3);
+      el.focus();
+      getSelection()!.collapse(node, 2);
+      for (let i = 0; i < 3; i++) press(el, ' ');
+      await vi.waitFor(() => expect(asked).toHaveBeenCalledTimes(3), { interval: 1 });
+      expect(el.innerHTML).not.toBe(MAIL);
+      press(el, 'x');
+      expect(el.innerHTML).toBe(MAIL);
+      expect([getSelection()!.focusNode, getSelection()!.focusOffset]).toEqual([node, 2]);
+      (node as Text).insertData(2, 'x');
+      await vi.waitFor(() => expect(failure()).toBe(m.input_restore_failed()));
+      expect(el.innerHTML).toBe(MAIL.replace('hi', 'hix'));
+    });
+
+    it('does not take the focus back from another field', async () => {
+      const el = compose();
+      const other = document.body.appendChild(document.createElement('input'));
+      const { asked } = takeOver(el, 3);
+      el.focus();
+      for (let i = 0; i < 3; i++) press(el, ' ');
+      await vi.waitFor(() => expect(asked).toHaveBeenCalledTimes(3), { interval: 1 });
+      other.focus();
+      await vi.waitFor(() => expect(el.innerHTML).toBe(MAIL));
+      expect(document.activeElement).toBe(other);
+    });
+  });
+
   it('claims no Undo when the host edits the draft in response', async () => {
     const el = compose();
     el.addEventListener('input', () => setTimeout(() => (el.firstElementChild!.className = 'dirty')), { once: true });
