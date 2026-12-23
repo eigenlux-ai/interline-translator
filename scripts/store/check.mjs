@@ -1,7 +1,7 @@
 // Validate the store images and descriptions of every language.
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { images, locales } from './locales.mjs';
+import { images, locales, socialPreview } from './locales.mjs';
 
 const source = 'https://github.com/eigenlux-ai/interline-translator';
 
@@ -32,6 +32,9 @@ for (const [locale, { manifest }] of Object.entries(locales)) {
     assert.ok(listing.includes(term), `${locale}: missing ${term}`);
   assert.ok(listing.length < 16000, `${locale}: description length`);
 }
+const preview = await readFile(`assets/store/github/${socialPreview.file}`);
+assert.deepEqual(jpegSize(preview), [...socialPreview.size, 3], socialPreview.file);
+assert.ok(preview.length < 1_000_000, 'GitHub accepts social previews under 1 MB');
 console.log(
   `${Object.keys(locales).length} languages: ${images.length} images each, summaries and descriptions match.`
 );

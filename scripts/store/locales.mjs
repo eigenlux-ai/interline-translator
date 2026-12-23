@@ -24,3 +24,6 @@ export const images = [
   { layer: 'StoreTile', file: 'promo-small.jpg', size: [440, 280] },
   { layer: 'StoreBanner', file: 'promo-marquee.jpg', size: [1400, 560] },
 ];
+
+/** GitHub social preview, in English only. Upload it under Settings > General > Social preview. */
+export const socialPreview = { layer: 'StoreSocial', file: 'social-preview.jpg', size: [1280, 640] };

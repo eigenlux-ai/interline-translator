@@ -498,3 +498,52 @@ export StoreBanner = frame {
     }
   }
 }
+
+export StoreSocial = frame : StoreBanner {
+  doc: "GitHub social preview. English only.",
+  left: 2600px,
+  top: 1000px,
+  width: 1280px,
+  height: 640px,
+  overrides: [insert(tagline, after = StoreBanner.titleRow)],
+
+  seal {
+    left: 64px,
+    top: 96px
+  }
+
+  name {
+    left: 136px,
+    top: 102px
+  }
+
+  titleRow {
+    left: 64px,
+    top: 190px,
+    width: 480px
+  }
+
+  window {
+    left: 592px,
+    top: 104px,
+
+    shot {
+      width: 1080px,
+      height: 540px
+    }
+
+    height: 600px
+  }
+
+  tagline = text {
+    left: 64px,
+    top: 346px,
+    width: 460px,
+    fill: rgb(35.6863%, 29.8039%, 24.7059%),
+    contents: "Open source, for Chrome and Firefox",
+    font-size: 25,
+    font-family: copy.faces.body,
+    font-style: copy.faces.bodyStyle,
+    line-height: 1.4
+  }
+}
