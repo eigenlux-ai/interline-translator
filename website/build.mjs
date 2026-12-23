@@ -185,5 +185,8 @@ for (const locale of locales) {
   if (locale === english) await writeFile(new URL('index.html', output), page(locale, copy, true));
 }
 await writeFile(new URL('sitemap.xml', output), sitemap());
+// Proves ownership to Google Search Console; removing it revokes access to the site's search reports.
+const verification = 'google2d516344e10ae7d2.html';
+await writeFile(new URL(verification, output), `google-site-verification: ${verification}`);
 await writeFile(new URL('.nojekyll', output), '');
 console.log(`Website built: ${fileURLToPath(output)}`);
