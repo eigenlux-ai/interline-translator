@@ -14,6 +14,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- page-realm editor instances are untyped by nature */
 
+import { alignReply, PLACEHOLDER } from '@/core/placeholders';
 import type { EditorHandle } from './apply';
 
 /** Text between two kept nodes, at `from`..`to` in the editor's own coordinates. */
@@ -31,30 +32,17 @@ export interface Survey<R extends { text: string } = Run> {
   fill: (edits: (R & { replacement: string })[]) => void;
 }
 
-const PLACEHOLDER = /\{\{(\d+)\}\}/;
-
 /** The lines as sent: placeholders are numbered through the whole document. */
 function encode(lines: string[][]): string {
   let n = 0;
   return lines.map((runs) => runs.reduce((line, run) => `${line}{{${n++}}}${run}`)).join('\n');
 }
 
-/** The reply's text for every run, or null unless each placeholder is exactly where it was. */
-function align(lines: { text: string }[][], reply: string): string[][] | null {
-  const replies = reply.split(/\r\n?|\n/).filter((line) => line.trim());
-  if (replies.length !== lines.length) return null;
-  let n = 0;
-  const aligned: string[][] = [];
-  for (const [i, line] of replies.entries()) {
-    const parts = line.split(PLACEHOLDER); // text, number, text, number, … text
-    const runs = parts.filter((_, at) => at % 2 === 0);
-    const numbers = parts.filter((_, at) => at % 2 === 1);
-    if (runs.length !== lines[i].length || !numbers.every((id) => Number(id) === n++)) return null;
-    if (!runs.some((run) => run.trim())) return null;
-    aligned.push(runs);
-  }
-  return aligned;
-}
+const align = (lines: { text: string }[][], reply: string) =>
+  alignReply(
+    lines.map((runs) => runs.length),
+    reply
+  );
 
 /** A handle that translates around embedded nodes. `readRich`/`writeRich` must be exact. */
 export function aroundNodes<R extends { text: string }>(
@@ -68,6 +56,7 @@ export function aroundNodes<R extends { text: string }>(
   const read = () => encode(survey().lines.map((runs) => runs.map((run) => run.text)));
   return {
     ...rest,
+    exactLayout: true,
     read,
     refuses: (reply) => {
       const { lines } = survey();

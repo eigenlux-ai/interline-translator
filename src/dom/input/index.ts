@@ -285,6 +285,7 @@ export class InputTranslator {
           // The background supplies the frame domain for per-site PromptStyle rules.
           context: { title: document.title.trim().slice(0, 200) || undefined },
           ...(freshSince !== undefined ? { freshSince } : {}),
+          ...(around || model?.exactLayout ? { exactLayout: true } : {}),
         },
         budget,
         deadline

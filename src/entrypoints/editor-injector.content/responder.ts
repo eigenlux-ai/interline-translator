@@ -128,13 +128,14 @@ export function startResponder(): (() => void) | undefined {
   };
 
   const serve = (port: MessagePort, req: InjectRequest) => {
-    const reply = (status: InjectStatus, text?: string, rich?: RichSnapshot) => {
+    const reply = (status: InjectStatus, text?: string, rich?: RichSnapshot, exactLayout?: boolean) => {
       const res: InjectResponse = {
         __omni: INJECT_RES,
         id: req.id,
         status,
         ...(text !== undefined ? { text } : {}),
         ...(rich !== undefined ? { rich } : {}),
+        ...(exactLayout ? { exactLayout } : {}),
       };
       try {
         port.postMessage(res);
@@ -153,7 +154,7 @@ export function startResponder(): (() => void) | undefined {
       const model = readEditor(el);
       if (!model) reply('miss');
       else if (model === 'refused') reply('refused');
-      else reply('ok', model.text, model.rich);
+      else reply('ok', model.text, model.rich, model.exactLayout);
       return;
     }
 

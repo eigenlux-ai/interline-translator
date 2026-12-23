@@ -332,3 +332,80 @@ describe('page segment retry', () => {
     expect((await run(batch, () => ' 一\n二 ')).out).toBe('一\n二');
   });
 });
+
+describe('replies that have to fit back into the draft', () => {
+  const text = 'ask {{0}} and {{1}}\nend';
+  const good = '问 {{0}} 和 {{1}}\n完';
+  const swapped = '{{1}} 和 {{0}} 问\n完';
+  const memoryCache = () => {
+    const entries = new Map<string, string>();
+    return {
+      entries,
+      get: vi.fn(async (key: string) => entries.get(key)),
+      set: vi.fn(async (key: string, value: string) => void entries.set(key, value)),
+    };
+  };
+  const engines = (reply: { text: string }) => ({
+    llm: { config: makeConfig([llmProvider]), deps: { generate: vi.fn(async () => ({ ...reply })) } },
+    mt: { config: makeConfig([mtProvider]), deps: { mtFetch: vi.fn(async () => ({ ...reply })) } },
+  });
+  const calls = (deps: object) => Object.values(deps)[0] as ReturnType<typeof vi.fn>;
+  const request = { text, source: 'auto', target: 'zh-CN' };
+
+  it.each(['llm', 'mt'] as const)('asks again after a reply that does not fit (%s)', async (kind) => {
+    const cache = memoryCache();
+    const reply = { text: '' };
+    const { config, deps } = engines(reply)[kind];
+    const run = (exactLayout?: boolean) =>
+      executeTranslate({ ...request, exactLayout }, config, {
+        resolveModel: async () => SENTINEL_MODEL,
+        ...deps,
+        cache,
+      } as unknown as ExecuteDeps);
+    for (const bad of ['问 {{0}}\n完', '问 {{0}} {{1}} {{1}}\n完', swapped, '问 {{0}} 和 {{1}} 完']) {
+      calls(deps).mockResolvedValueOnce({ text: bad });
+      expect(await run(true)).toMatchObject({ text: bad });
+      expect(cache.set).not.toHaveBeenCalled();
+    }
+    calls(deps).mockResolvedValue({ text: good });
+    expect((await run(true)).fromCache).toBeUndefined();
+    expect(calls(deps)).toHaveBeenCalledTimes(5);
+    expect(await run(true)).toMatchObject({ text: good, fromCache: true });
+    expect(calls(deps)).toHaveBeenCalledTimes(5);
+  });
+
+  it.each(['llm', 'mt'] as const)('leaves an entry only others can use until a reply fits (%s)', async (kind) => {
+    const cache = memoryCache();
+    const { config, deps } = engines({ text: swapped })[kind];
+    const run = (exactLayout?: boolean) =>
+      executeTranslate({ ...request, exactLayout }, config, {
+        resolveModel: async () => SENTINEL_MODEL,
+        ...deps,
+        cache,
+      } as unknown as ExecuteDeps);
+    await run();
+    const [key] = cache.entries.keys();
+    calls(deps).mockResolvedValueOnce({ text: '问 {{0}}\n完' });
+    await run(true);
+    expect(calls(deps)).toHaveBeenCalledTimes(2);
+    expect(cache.entries.get(key)).toBe(swapped);
+    expect(await run()).toMatchObject({ text: swapped, fromCache: true });
+    calls(deps).mockResolvedValueOnce({ text: good });
+    await run(true);
+    expect(cache.entries.get(key)).toBe(good);
+  });
+
+  it('compares lines too, for a draft split only by block images', async () => {
+    const cache = memoryCache();
+    const mtFetch = vi.fn(async () => ({ text: '一 二' }));
+    const run = (exactLayout?: boolean) =>
+      executeTranslate({ ...request, text: 'one\ntwo', exactLayout }, makeConfig([mtProvider]), {
+        mtFetch,
+        cache,
+      });
+    await run(true);
+    expect(cache.set).not.toHaveBeenCalled();
+    await run();
+    expect(await run()).toMatchObject({ text: '一 二', fromCache: true });
+  });
+});
