@@ -68,10 +68,11 @@ export function getTranslationService() {
     /**
      * Whole-page context: one compact page overview for translation context. Returns ''
      * when the default engine can't reason (MT), the site is off or the call
-     * fails — callers treat '' as "no overview", never as an error.
+     * fails; the same text gets its cached overview unless that is older than
+     * `freshSince` — callers treat '' as "no overview", never as an error.
      */
-    summarizePage: (text: string, target: LangCode): Promise<string> =>
-      withKeepAlive(() => sendMessage('summarizePage', { text, target })),
+    summarizePage: (text: string, target: LangCode, freshSince?: number): Promise<string> =>
+      withKeepAlive(() => sendMessage('summarizePage', { text, target, freshSince })),
     /** Smoke-test a provider's key/model/endpoint with one tiny completion. Settings page only. */
     validateProvider: (provider: ProviderConfig): Promise<ProviderValidation> =>
       withKeepAlive(() => sendMessage('validateProvider', provider)),
