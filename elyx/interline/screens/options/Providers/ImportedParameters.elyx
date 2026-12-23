@@ -12,10 +12,10 @@ import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "controls/switches.elyx" as libSwitches
+import "resources/assets/chevron.svg" as artChevron
 import "screens/options/Providers/ImportedEngine.elyx" as libImportedEngine
 import "screens/options/Providers/TestFailure.elyx" as libTestFailure
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
-import "resources/assets/chevron.svg" as artChevron
 import "screens/options/Providers/EnabledEngine.elyx" as libEnabledEngine
 
 export ImportedParameters = frame {

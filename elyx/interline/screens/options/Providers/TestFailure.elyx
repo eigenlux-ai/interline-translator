@@ -12,8 +12,8 @@ import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "controls/switches.elyx" as libSwitches
-import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "resources/assets/chevron.svg" as artChevron
+import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "screens/options/Providers/ImportedParameters.elyx" as libImportedParameters
 import "resources/assets/notificationIcon.svg" as artNotificationIcon
 import "resources/assets/close2.svg" as artClose2

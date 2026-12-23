@@ -12,9 +12,9 @@ import "screens/options/Cache.elyx" as libCache
 import "screens/options/Backup.elyx" as libBackup
 import "screens/options/About.elyx" as libAbout
 import "controls/switches.elyx" as libSwitches
+import "resources/assets/chevron.svg" as artChevron
 import "screens/options/Providers/EngineMenu.elyx" as libEngineMenu
 import "screens/options/Providers/EngineDraft.elyx" as libEngineDraft
-import "resources/assets/chevron.svg" as artChevron
 
 export Parameters = frame {
   left: 0px,
