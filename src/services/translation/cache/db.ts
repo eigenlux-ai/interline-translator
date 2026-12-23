@@ -24,10 +24,13 @@ export interface CacheReadOptions {
   notBefore?: number;
 }
 
+/** One key, or several that may each hold a usable entry: the one written last is read. */
+export type CacheLookup = string | readonly string[];
+
 export interface TranslationCache {
-  get(key: string, opts?: CacheReadOptions): Promise<string | undefined>;
+  get(key: CacheLookup, opts?: CacheReadOptions): Promise<string | undefined>;
   getResult?(
-    key: string,
+    key: CacheLookup,
     opts?: CacheReadOptions
   ): Promise<Pick<TranslateResult, 'text' | 'detectedSource'> | undefined>;
   set(key: string, value: string, detectedSource?: string): Promise<void>;
@@ -79,36 +82,38 @@ function db(): OmniDatabase {
   return (_db ??= new OmniDatabase());
 }
 
-export async function getCached(key: string, opts?: CacheReadOptions): Promise<string | undefined> {
+export async function getCached(key: CacheLookup, opts?: CacheReadOptions): Promise<string | undefined> {
   return (await getCachedResult(key, opts))?.text;
 }
 
 async function getCachedResult(
-  key: string,
+  lookup: CacheLookup,
   opts?: CacheReadOptions
 ): Promise<Pick<TranslateResult, 'text' | 'detectedSource'> | undefined> {
   const config = await getCachePolicy();
   if (!config.enabled) return undefined;
   const table = db().translationCache;
-  const row = await table.get(key);
+  const rows = await table.bulkGet(typeof lookup === 'string' ? [lookup] : [...lookup]);
   const now = Date.now();
   // Alarms may be delayed while the browser is closed. Expiry is enforced
   // at read time too; do not delete here, which could race a fresh upsert.
-  if (
-    row?.protocol !== CACHE_PROTOCOL ||
-    !Number.isFinite(row.createdAt) ||
-    row.createdAt <= expiryCutoff(config, now) ||
-    typeof row.value !== 'string' ||
-    !row.value.trim()
-  )
-    return undefined;
-  // Before the cutoff (or of unknown age): a miss, and not renewed either.
-  if (opts?.notBefore !== undefined && !(row.writtenAt !== undefined && row.writtenAt >= opts.notBefore))
-    return undefined;
+  const usable = rows.filter(
+    (row) =>
+      row?.protocol === CACHE_PROTOCOL &&
+      Number.isFinite(row.createdAt) &&
+      row.createdAt > expiryCutoff(config, now) &&
+      typeof row.value === 'string' &&
+      row.value.trim() &&
+      // Before the cutoff (or of unknown age): a miss, and not renewed either.
+      (opts?.notBefore === undefined || (row.writtenAt !== undefined && row.writtenAt >= opts.notBefore))
+  ) as TranslationCacheEntity[];
+  // The last write wins, so a re-translation is never hidden by an older entry.
+  const [row] = usable.sort((a, b) => (b.writtenAt ?? 0) - (a.writtenAt ?? 0));
+  if (!row) return undefined;
   // `update` never creates a row, so a renewal cannot resurrect an entry a
   // concurrent clear just deleted.
   if (config.renewOnHit && row.createdAt < now - renewInterval(config)) {
-    void table.update(key, { createdAt: now }).catch(() => {});
+    void table.update(row.key, { createdAt: now }).catch(() => {});
   }
   return { text: row.value, detectedSource: row.detectedSource };
 }

@@ -301,7 +301,7 @@ describe('page segment retry', () => {
         calls.push(options);
         return { text: reply(options.prompt) };
       }) as unknown as Generate,
-      cache: { get: async (k) => store.get(k), set: async (k, v) => void store.set(k, v) },
+      cache: { get: async (k) => store.get(k as string), set: async (k, v) => void store.set(k, v) },
     });
     const { key } = await pageSegmentKey('one\ntwo', llmProvider, 'auto', 'zh-CN', config);
     return { out: out.text, sent: calls[0], cached: store.get(key), entries: store.size };

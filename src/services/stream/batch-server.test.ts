@@ -22,7 +22,7 @@ vi.mock('ai', () => ({ streamText: (...a: unknown[]) => streamTextMock(...a) }))
 const cacheStore = new Map<string, string>();
 vi.mock('@/services/translation/cache/db', () => ({
   dexieCache: {
-    get: vi.fn(async (k: string) => cacheStore.get(k)),
+    get: vi.fn(async (k: string | string[]) => [k].flat().flatMap((one) => cacheStore.get(one) ?? [])[0]),
     set: vi.fn(async (k: string, v: string) => void cacheStore.set(k, v)),
   },
 }));
@@ -346,6 +346,20 @@ describe('handleBatchStart — cache/prompt consistency', () => {
     expect(systems[3]).not.toContain('Reference');
   });
 
+  it.each([
+    ['without an overview', 'Overview one', undefined],
+    ['with an overview', undefined, 'Overview one'],
+    ['with another overview', 'Overview two', 'Overview one'],
+  ])('a text translated %s first is found again, whatever overview the page has now', async (_name, now, before) => {
+    getConfigMock.mockResolvedValue(makeConfig());
+    scriptStream((salt) => [`[[${salt}#1]]译文`]);
+    const start = (summary?: string) =>
+      handleBatchStart(makePort().port, { ...startMsg(['hello']), context: { title: 'T', summary } }, new Map());
+    await start(before);
+    await start(now);
+    expect(streamTextMock).toHaveBeenCalledTimes(1);
+  });
+
   it('a batch template key ignores the overview the template drops', async () => {
     getConfigMock.mockResolvedValue(withExpert({ batch: { system: BATCH_TEMPLATE } }));
     scriptStream((salt) => [`[[${salt}#1]]译文`]);
@@ -436,14 +450,14 @@ describe('handleBatchStart — re-translate cutoff', () => {
     scriptStream((salt) => [`[[${salt}#1]]一`]);
     const { port } = makePort();
     await handleBatchStart(port, { ...startMsg(['one']), freshSince: cutoff }, new Map());
-    expect(dexieCache.get).toHaveBeenCalledWith(expect.any(String), { notBefore: cutoff });
+    expect(dexieCache.get).toHaveBeenCalledWith(expect.anything(), { notBefore: cutoff });
   });
 
   it('an invalid cutoff (future) reads the cache ordinarily', async () => {
     scriptStream((salt) => [`[[${salt}#1]]一`]);
     const { port } = makePort();
     await handleBatchStart(port, { ...startMsg(['one']), freshSince: Date.now() + 60_000 }, new Map());
-    expect(dexieCache.get).toHaveBeenCalledWith(expect.any(String), { notBefore: undefined });
+    expect(dexieCache.get).toHaveBeenCalledWith(expect.anything(), { notBefore: undefined });
   });
 
   it('the dropped-segment fallback forwards the cutoff to executeTranslate', async () => {
