@@ -264,6 +264,66 @@ describe('InputHint when its dialog closes', () => {
   });
 });
 
+describe('InputHint placement', () => {
+  function place(hit: Document['elementFromPoint'], rect = new DOMRect(100, 100, 400, 200)) {
+    const field = document.body.appendChild(document.createElement('textarea'));
+    vi.spyOn(field, 'getBoundingClientRect').mockReturnValue(rect);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(160);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(32);
+    vi.spyOn(document, 'elementFromPoint').mockImplementation(hit);
+    const hint = new InputHint();
+    onTestFinished(() => hint.hide());
+    hint.undo(field, vi.fn());
+    const host = document.querySelector<HTMLElement>(`${PROJECT_PREFIX}-input-hint`)!;
+    return [host.style.left, host.style.top];
+  }
+
+  it('stays below the field when clear', () => {
+    expect(place(() => null)).toEqual(['100px', '308px']);
+  });
+
+  it('stays below inside a control that wraps the field', () => {
+    const label = document.body.appendChild(document.createElement('label'));
+    const hit = () => {
+      label.append(document.querySelector('textarea')!);
+      return label;
+    };
+    expect(place(hit)).toEqual(['100px', '308px']);
+  });
+
+  it('moves above when just a corner would cover the Send button', () => {
+    const send = document.body.appendChild(document.createElement('button'));
+    const icon = send.appendChild(document.createElement('span'));
+    expect(place((x, y) => (x < 110 && y > 330 ? icon : null))).toEqual(['100px', '60px']);
+  });
+
+  it('moves inside at the inline end when controls block both edges of the field', () => {
+    const send = document.createElement('div');
+    send.setAttribute('role', 'button');
+    const link = document.createElement('a');
+    link.href = '#';
+    expect(place((x, y) => (y > 300 && x > 250 ? send : y < 100 && Math.abs(x - 180) < 5 ? link : null))).toEqual([
+      '334px',
+      '262px',
+    ]);
+  });
+
+  it('finds a button in an open shadow root at the centre of the pill', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'open' });
+    const button = root.appendChild(document.createElement('button'));
+    root.elementFromPoint = (x, y) => (Math.abs(x - 180) < 5 && Math.abs(y - 324) < 5 ? button : null);
+    expect(place(() => host)).toEqual(['100px', '60px']);
+  });
+
+  it('falls back to the visible bottom left in RTL even if all three places are blocked', () => {
+    syncUiLocale('ar', 'ar');
+    const control = document.createElement('input');
+    const rect = new DOMRect(-50, 100, 400, window.innerHeight);
+    expect(place(() => control, rect)).toEqual(['6px', `${window.innerHeight - 38}px`]);
+  });
+});
+
 it('clamps the translated pill to the viewport and aligns its start edge in RTL', () => {
   const anchor = document.createElement('input');
   document.body.append(anchor);
