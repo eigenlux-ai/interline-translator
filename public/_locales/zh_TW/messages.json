@@ -1,6 +1,9 @@
 {
+  "extName": {
+    "message": "Interline · 行間 – 雙語網頁翻譯"
+  },
   "extDescription": {
-    "message": "開源雙語閱讀與翻譯擴充功能：整頁對照、選取文字翻譯、輸入框翻譯。內建免費引擎，不需金鑰；也可連接自己的 AI 服務。"
+    "message": "開源雙語網頁翻譯：譯文排在原文下方，也能翻譯選取文字、輸入框草稿與 YouTube 字幕。內建免費引擎，也可連接自己的 AI。"
   },
   "menuTranslatePage": {
     "message": "翻譯此頁"

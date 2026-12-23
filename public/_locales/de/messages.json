@@ -1,6 +1,9 @@
 {
+  "extName": {
+    "message": "Interline · 行间 – Zweisprachige Übersetzung"
+  },
   "extDescription": {
-    "message": "Open Source für zweisprachiges Lesen: Seiten, markierten Text und Eingaben übersetzen. Kostenlose Engine und eigene KI-Dienste."
+    "message": "Übersetzt Webseiten direkt unter dem Original, dazu markierten Text, Entwürfe und YouTube-Untertitel. Gratis oder mit eigener KI."
   },
   "menuTranslatePage": {
     "message": "Diese Seite übersetzen"

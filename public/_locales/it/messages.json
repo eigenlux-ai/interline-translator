@@ -1,6 +1,9 @@
 {
+  "extName": {
+    "message": "Interline · 行间 – Traduttore web bilingue"
+  },
   "extDescription": {
-    "message": "Lettura bilingue open source: traduci pagine, selezioni e messaggi. Motore gratuito incluso, servizi di IA a tua scelta."
+    "message": "Traduce le pagine sotto il testo originale, oltre a selezioni, bozze e sottotitoli di YouTube. Motore gratuito o la tua IA."
   },
   "menuTranslatePage": {
     "message": "Traduci questa pagina"
