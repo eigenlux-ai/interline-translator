@@ -236,6 +236,8 @@ ${OMNI_INLINE_TAG} {
   white-space: inherit;
   /* A small gap so "source and translation" don't glue together on the same line. */
   margin-inline-start: 0.375em;
+  /* Order the text by its own script, while the margin above follows the source's direction. */
+  unicode-bidi: plaintext !important;
   /* When appended inside a nav/TOC link, don't pick up its underline — the translation
      shouldn't masquerade as a second link. */
   text-decoration: none;

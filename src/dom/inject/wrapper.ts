@@ -385,7 +385,9 @@ export function ensureGlossNode(
   // `dir="auto"` lets the browser pick writing direction from the translation's own text,
   // so an RTL target (ar/he/fa) renders right-to-left even though it inherits an
   // LTR source/host. Re-evaluates as the spinner is replaced by real text.
-  node.setAttribute('dir', 'auto');
+  // An inline gloss keeps the source's direction, which decides the side of its gap;
+  // its text is ordered by `unicode-bidi: plaintext` in the stylesheet instead.
+  if (mode === 'block') node.setAttribute('dir', 'auto');
   node.setAttribute(DATA_OMNI.translated, '');
   node.setAttribute(DATA_OMNI.walkId, unit.id);
   node.setAttribute(DATA_OMNI.layout, mode);

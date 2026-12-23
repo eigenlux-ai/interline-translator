@@ -21,6 +21,10 @@ describe('generated preset stylesheet', () => {
     expect(css).toContain('text-decoration-style: wavy;');
   });
 
+  it('orders inline translation text by its own script', () => {
+    expect(css).toMatch(/aie-omt-inline \{[^}]*unicode-bidi: plaintext !important;/);
+  });
+
   it('dim, highlight, and blur match their shipped values', () => {
     const content = ':not([data-omni-state="pending"], [data-omni-state="error"])';
     expect(css).toContain(`${content}[data-omni-style="dim"] { opacity: 0.6; }`);

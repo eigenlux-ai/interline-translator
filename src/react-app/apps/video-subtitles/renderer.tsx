@@ -400,6 +400,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
               line && (
                 <div
                   key={index}
+                  dir="auto"
                   className={classes.line}
                   style={{ background: `rgba(0,0,0,${appearance.backgroundOpacity})` }}
                 >

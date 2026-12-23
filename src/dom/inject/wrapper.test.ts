@@ -139,6 +139,10 @@ describe('findGloss / dedup', () => {
     expect(ensureGlossNode(u, 'inline', 'zh-CN').getAttribute('lang')).toBe('zh-CN');
   });
 
+  it('leaves an inline gloss on the source direction, so its gap stays next to the source', () => {
+    const [u] = walkAndLabel(root('<p>Hello</p>'), seqId);
+    expect(ensureGlossNode(u!, 'inline', 'ar').hasAttribute('dir')).toBe(false);
+  });
   it('sets dir="auto" so an RTL target renders right-to-left in an LTR host', () => {
     const r = root('<p>A paragraph long enough for block injection mode here please thanks.</p>');
     const [u] = walkAndLabel(r, seqId);
@@ -190,7 +194,6 @@ describe('pending spinner (three-petal spiral)', () => {
     expect(spinner!.getAttribute('aria-label')).toBe(m.common_translating({}, { locale: 'fr' }));
     expect(spinner!.getAttribute('lang')).toBe('fr');
     expect(gloss.getAttribute('lang')).toBe('ar');
-    expect(gloss.getAttribute('dir')).toBe('auto');
     // multiple comet layers compose the cumulative fade tail
     expect(spinner!.querySelectorAll(`.${PETAL_COMET}`).length).toBeGreaterThan(1);
   });
