@@ -28,6 +28,7 @@ import { hasFocus, readEditableText, type EditableKind } from './active-element'
 import { snapshotDraft } from './draft-snapshot';
 import { confirmModelMiss, injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
 import { CODE_EDITOR_SELECTOR, squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
+import { typist } from './typist';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -100,6 +101,9 @@ function dispatchPaste(el: HTMLElement, value: string, own: (event: Event) => vo
   el.dispatchEvent(event);
 }
 
+/** What a user does next must not meet a draft we have selected whole. */
+const EDITING_EVENTS = ['keydown', 'beforeinput', 'paste', 'cut', 'compositionstart', 'blur'] as const;
+
 /** Keep the editor's throttled selection sync, but yield the selection before
  * a user's next editing event can replace the entire draft. */
 async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, verifyFallback = false) {
@@ -169,11 +173,10 @@ async function preparePasteSelection(el: HTMLElement, signal?: AbortSignal, veri
     interrupted = true;
     restore();
   };
-  const events = ['keydown', 'beforeinput', 'paste', 'cut', 'compositionstart', 'blur'] as const;
-  for (const event of events) el.addEventListener(event, interrupt, true);
+  for (const event of EDITING_EVENTS) el.addEventListener(event, interrupt, true);
   signal?.addEventListener('abort', interrupt, { once: true });
   const dispose = () => {
-    for (const event of events) el.removeEventListener(event, interrupt, true);
+    for (const event of EDITING_EVENTS) el.removeEventListener(event, interrupt, true);
     signal?.removeEventListener('abort', interrupt);
     restore();
   };
@@ -222,6 +225,7 @@ interface ReplaceOptions {
   onDomEdit?: (undo: () => boolean) => void;
   domFallback?: boolean;
   expectedRich?: RichSnapshot;
+  /** The draft changed under us, so it is unknown whether the original was kept. */
   onModelRace?: () => void;
   /** The text would replace embedded content, so nothing was written. */
   onRefused?: () => void;
@@ -324,13 +328,15 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
     /* ClipboardEvent/DataTransfer unavailable — fall through */
   }
 
-  // 2) execCommand insertText — trusted beforeinput, preserves undo, widest
+  // 2) execCommand insertText — the browser's own editing path, with the widest
   //    reach on plain/paste-less editors. Its default DOM mutation can fool the
   //    read-back on editors that ignore beforeinput — which is why it no longer
   //    leads the chain.
+  // An editor we could not reach has a document of its own: its beforeinput
+  // handler expects real typing, and Undo gives it text instead of nodes.
+  const managed = isMainWorldEditor(el);
   const commitEdit = (edits: number) => {
-    // An editor we could not reach has its own document, and restores its text itself.
-    if (!isMainWorldEditor(el) && squashWhitespace(el.textContent ?? '') === squashWhitespace(value)) {
+    if (!managed && squashWhitespace(el.textContent ?? '') === squashWhitespace(value)) {
       // Browsers may add an empty line between blocks. The nodes come back either way.
       opts.onDomEdit?.(() => draft.restore(edits));
       opts.onDomCommit?.(readEditableText(el), el.innerHTML);
@@ -341,7 +347,26 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
   try {
     selectAllContent(el);
     if (!canWrite()) return false;
-    if (el.ownerDocument.execCommand('insertText', false, value) && replaced(el, value, before)) return commitEdit(1);
+    const html = el.innerHTML;
+    const outcome = typist(el, !managed)(value);
+    if (outcome === 'typed' && replaced(el, value, before)) return commitEdit(1);
+    if (outcome === 'cancelled') {
+      // The host refused the text, or writes it itself, maybe on a later render.
+      for (const event of EDITING_EVENTS) el.addEventListener(event, draft.caretBack, true);
+      for (let i = 0; i < 6 && el.innerHTML === html; i++) await sleep(15);
+      for (const event of EDITING_EVENTS) el.removeEventListener(event, draft.caretBack, true);
+      if (el.innerHTML !== html) {
+        await sleep(15);
+        if (!signal?.aborted && replaced(el, value, before)) return commit();
+        opts.onModelRace?.();
+        return false;
+      }
+      if (signal?.aborted || !hasFocus(el)) return false;
+      if (!managed) {
+        draft.restore(0); // a paste handler may have changed it
+        return false;
+      }
+    }
   } catch {
     /* execCommand unsupported here — fall through */
   }

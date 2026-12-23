@@ -11,6 +11,7 @@
 import { snapshotDraft } from './draft-snapshot';
 import { aroundNodes, type Survey } from './main-world/embedded';
 import { KEPT_SELECTOR, squashWhitespace } from './protocol';
+import { typist } from './typist';
 
 /** Part of a text node. */
 interface Piece {
@@ -87,41 +88,6 @@ function survey(el: HTMLElement): { lines: DomRun[][]; kept: Element[] } {
 }
 
 type Type = (text: string) => void;
-
-/**
- * Type over the selection, through the browser's own editing path. Firefox
- * announces an extension's `execCommand` with beforeinput; other browsers send
- * none, so the host is asked here until a native event shows up. That first
- * native event is a duplicate, and stops before it reaches the host.
- */
-function typist(el: HTMLElement): Type {
-  const doc = el.ownerDocument;
-  const win = doc.defaultView!;
-  let native = false;
-  return (text) => {
-    const asked = !native;
-    if (asked) {
-      const inputType = text ? 'insertText' : 'deleteContentBackward';
-      const init = { bubbles: true, cancelable: true, composed: true, inputType, data: text || null };
-      if (!win.getSelection()!.focusNode!.dispatchEvent(new InputEvent('beforeinput', init)))
-        throw new Error('edit rejected');
-    }
-    let announced: Event | undefined;
-    const onBeforeInput = (event: Event) => {
-      if (!event.isTrusted) return;
-      native = true;
-      announced = event;
-      if (asked) event.stopImmediatePropagation();
-    };
-    win.addEventListener('beforeinput', onBeforeInput, true);
-    try {
-      if (!doc.execCommand(text ? 'insertText' : 'delete', false, text) || announced?.defaultPrevented)
-        throw new Error('edit rejected');
-    } finally {
-      win.removeEventListener('beforeinput', onBeforeInput, true);
-    }
-  };
-}
 
 /** Replace the text of `pieces`, which are in document order between two kept elements, with `text`. */
 function place(el: HTMLElement, type: Type, pieces: Piece[], text: string, after?: Node, before?: Node): void {
@@ -250,7 +216,10 @@ export function aroundDom(el: HTMLElement): AroundDom {
   const take = (): Survey<DomRun> => ({
     lines: survey(el).lines,
     fill: (runs) => {
-      const type = typist(el);
+      const typeOver = typist(el);
+      const type: Type = (text) => {
+        if (typeOver(text) !== 'typed') throw new Error('edit rejected');
+      };
       for (const { pieces, replacement, after, before } of runs.toReversed()) {
         if (!pieces.some(textOf) && !replacement.trim()) continue;
         edits += pieces.length + 2;

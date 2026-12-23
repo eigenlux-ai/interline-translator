@@ -490,6 +490,68 @@ describe('plain contenteditable', () => {
       await vi.waitFor(() => expect(el.innerHTML).toBe(TEXT));
       expect([...el.querySelectorAll('*')].every((node, i) => node === nodes[i])).toBe(true);
     });
+
+    it('leaves the draft alone when the host cancels beforeinput', async () => {
+      const el = compose(TEXT);
+      flatten(el);
+      el.addEventListener('paste', () => (el.innerHTML = '<p></p>'));
+      el.addEventListener('beforeinput', (event) => event.preventDefault());
+      await run(el);
+      expect(failure()).toBe(m.input_failed());
+      expect(el.innerHTML).toBe(TEXT);
+      expect(execCommand).not.toHaveBeenCalled();
+    });
+
+    it('gives the caret back to a user who types while a cancelled edit may still land', async () => {
+      const el = compose('<p>one</p>');
+      const node = el.querySelector('p')!.firstChild!;
+      const asked = new Promise<void>((resolve) =>
+        el.addEventListener('beforeinput', (event) => {
+          event.preventDefault();
+          resolve();
+        })
+      );
+      el.focus();
+      getSelection()!.collapse(node, 2);
+      for (let i = 0; i < 3; i++) press(el, ' ');
+      await asked;
+      expect(getSelection()!.isCollapsed).toBe(false);
+      press(el, 'x');
+      expect(getSelection()!.isCollapsed).toBe(true);
+      expect([getSelection()!.focusNode, getSelection()!.focusOffset]).toEqual([node, 2]);
+      await vi.waitFor(() => expect(failure()).toBe(m.input_failed()));
+    });
+
+    it.each([0, 40])(
+      'accepts a host that cancels beforeinput and applies the text itself after %i ms',
+      async (delay) => {
+        const el = compose('<p>one</p>');
+        flatten(el);
+        el.addEventListener('beforeinput', (event) => {
+          event.preventDefault();
+          const apply = () => (el.innerHTML = `<p>${event.data}</p>`);
+          if (delay) setTimeout(apply, delay);
+          else apply();
+        });
+        await run(el);
+        expect(failure()).toBeUndefined();
+        expect(el.innerHTML).toBe('<p>ONE</p>');
+        expect(execCommand).not.toHaveBeenCalled();
+      }
+    );
+
+    it('still writes to an editor it cannot reach that cancels beforeinput for good', async () => {
+      const el = compose('<p>one</p>');
+      el.className = 'ProseMirror';
+      const edit = execCommand.getMockImplementation()!;
+      execCommand.mockImplementation(() => false);
+      cleanups.push(() => execCommand.mockImplementation(edit));
+      const asked = vi.fn();
+      el.addEventListener('beforeinput', asked);
+      await run(el);
+      expect(el.textContent).toBe('ONE');
+      expect(asked).not.toHaveBeenCalled();
+    });
   });
 
   it('writes nothing when the reply swaps two images', async () => {
