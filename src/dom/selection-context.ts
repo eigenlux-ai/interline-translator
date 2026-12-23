@@ -38,6 +38,8 @@ const BLOCK_TAGS = new Set([
 /** Per-neighbor text cap — context, not content; keep the prompt lean. */
 const NEIGHBOR_MAX_CHARS = 240;
 
+const DRAFT_SELECTOR = '[contenteditable]:not([contenteditable="false"])';
+
 /** A selection longer than this carries enough of its own context already. */
 const SELECTION_SELF_SUFFICIENT_CHARS = 1000;
 
@@ -63,7 +65,8 @@ export function selectionNeighbors(selection: Selection): string[] {
   if (!block) return [];
   const out: string[] = [];
   for (const sibling of [block.previousElementSibling, block.nextElementSibling]) {
-    if (!sibling) continue;
+    // A draft beside the selected text is nobody's context.
+    if (!sibling || sibling.matches(DRAFT_SELECTOR) || sibling.querySelector(DRAFT_SELECTOR)) continue;
     const text = renderedLine(sibling, NEIGHBOR_MAX_CHARS);
     if (text) out.push(text);
   }

@@ -47,10 +47,10 @@ export async function hostWrites(el: HTMLElement, html: string, onEditing: (even
   const sleep = () => new Promise((resolve) => setTimeout(resolve, 15));
   for (const type of EDITING_EVENTS) el.addEventListener(type, onEditing, true);
   for (let i = 0; i < 6 && el.innerHTML === html; i++) await sleep();
+  const wrote = el.innerHTML !== html;
+  if (wrote) await sleep(); // the host may write in several steps
   for (const type of EDITING_EVENTS) el.removeEventListener(type, onEditing, true);
-  if (el.innerHTML === html) return false;
-  await sleep();
-  return true;
+  return wrote;
 }
 
 export interface DraftSnapshot {

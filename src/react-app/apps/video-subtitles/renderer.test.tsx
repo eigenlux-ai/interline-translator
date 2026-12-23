@@ -2,10 +2,11 @@
 import type { ReactElement } from 'react';
 import { MantineProvider } from '@mantine/core';
 import { act, cleanup, fireEvent, render as renderTree } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SurfaceProvider } from '@/surface/context';
 import * as satellites from '@/surface/satellite';
 import { SatelliteOutlet } from '@/surface/satellite';
+import { actAsUser, fromPageScript } from '@/react-app/user-events.test-util';
 import { SATELLITE_TAG } from '@/constants';
 import type { VideoSubtitleView } from '@/dom/video-subtitles/runtime';
 import { syncUiLocale } from '@/i18n';
@@ -19,6 +20,7 @@ const open = async (input: HTMLElement) => {
   fireEvent.click(input);
   await act(async () => {});
 };
+beforeEach(actAsUser);
 afterEach(cleanup);
 function fixture(): VideoSubtitleView {
   return {
@@ -40,6 +42,16 @@ function fixture(): VideoSubtitleView {
 const actions = () => ({ toggle: vi.fn(), fail: vi.fn(), retry: vi.fn(), more: vi.fn(), patch: vi.fn(async () => {}) });
 
 describe('player subtitle controls', () => {
+  it('ignores clicks scripted by the page', () => {
+    const commands = actions();
+    const view = render(<PlayerSubtitles view={fixture()} actions={commands} />);
+    const click = () => fromPageScript(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    fireEvent(view.getByRole('button', { name: m.video_subtitles_toggle() }), click());
+    fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }));
+    fireEvent(view.getByRole('switch', { name: m.video_subtitles_prefer_human() }), click());
+    fireEvent(view.getByRole('button', { name: m.video_subtitles_more() }), click());
+    for (const command of [commands.toggle, commands.patch, commands.more]) expect(command).not.toHaveBeenCalled();
+  });
   it('offers retry for a stalled buffer even when the current caption is ready', () => {
     const data = fixture();
     data.assistance = { kind: 'buffer-stalled', canBuffer: true, completed: 1, total: 2 };
@@ -352,20 +364,13 @@ describe('re-translate subtitles', () => {
     fireEvent.click(view.getByRole('button', { name: m.video_subtitles_title() }), { detail: 1 });
     return view;
   };
-  const trustedClick = (el: HTMLElement) => {
-    const e = new MouseEvent('click', { bubbles: true, cancelable: true });
-    // Constructed events are untrusted by spec; mark this one as a real click.
-    Object.defineProperty(e, 'isTrusted', { value: true });
-    act(() => void el.dispatchEvent(e));
-  };
-
   it('only a real click asks for a re-translate', () => {
     const commands = { ...actions(), retranslate: vi.fn() };
     const view = open(commands);
     const button = view.getByRole('button', { name: m.video_subtitles_retranslate() });
-    fireEvent.click(button);
+    fireEvent(button, fromPageScript(new MouseEvent('click', { bubbles: true, cancelable: true })));
     expect(commands.retranslate).not.toHaveBeenCalled();
-    trustedClick(button);
+    fireEvent.click(button);
     expect(commands.retranslate).toHaveBeenCalledOnce();
   });
 

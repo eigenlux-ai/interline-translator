@@ -53,9 +53,12 @@ function survey(el: HTMLElement): { lines: DomRun[][]; kept: Element[] } {
     run.pieces.push({ node, from, to });
   };
   const walk = (parent: Element) => {
-    const keepsBreaks = /^(?:pre|break-spaces)/.test(styleOf(parent).whiteSpace);
+    const { whiteSpace, visibility } = styleOf(parent);
+    const keepsBreaks = /^(?:pre|break-spaces)/.test(whiteSpace);
+    const unseen = /^(?:hidden|collapse)$/.test(visibility);
     for (const child of parent.childNodes) {
       if (child.nodeType === Node.TEXT_NODE) {
+        if (unseen) continue;
         const node = child as Text;
         let from = 0;
         for (let at; keepsBreaks && (at = node.data.indexOf('\n', from)) >= 0; from = at + 1) {
