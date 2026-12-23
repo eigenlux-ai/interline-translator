@@ -4,6 +4,7 @@ import { shallowEqual } from '@mantine/hooks';
 import { createSatellite } from '@/surface/satellite';
 import { isYoutubeEmbed, isYoutubeShorts } from '@/core/subtitles/youtube-url';
 import { GearIcon } from '@/react-app/components/icons';
+import { userClicksOnly } from '@/react-app/user-click';
 import { langOptions } from '@/data/models';
 import { RTL_UI_LANGS } from '@/data/models/lang';
 import { createNativeSubtitleRenderer } from '@/dom/video-subtitles/native-renderer';
@@ -143,7 +144,12 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
           ? m.video_subtitles_buffer_stalled()
           : m.video_subtitles_buffering();
   return (
-    <div ref={setBoundary} className={classes.root} dir={RTL_UI_LANGS[getUiLocale()] ? 'rtl' : 'ltr'}>
+    <div
+      {...userClicksOnly}
+      ref={setBoundary}
+      className={classes.root}
+      dir={RTL_UI_LANGS[getUiLocale()] ? 'rtl' : 'ltr'}
+    >
       <VisuallyHidden role="status">{status}</VisuallyHidden>
       <div className={classes.tools} onKeyDown={(event) => event.stopPropagation()}>
         <ActionIcon
@@ -366,16 +372,7 @@ export function PlayerSubtitles({ view, actions }: { view: VideoSubtitleView; ac
               )}
               <Group justify="flex-end" gap="xs" wrap="wrap">
                 {canRetranslate && (
-                  <Button
-                    size="xs"
-                    variant="light"
-                    onClick={(event) => {
-                      // Re-translating spends quota: only a real click may ask
-                      // (the surface's open shadow root is reachable from the page).
-                      if (!event.nativeEvent.isTrusted) return;
-                      actions.retranslate?.();
-                    }}
-                  >
+                  <Button size="xs" variant="light" onClick={() => actions.retranslate?.()}>
                     {m.video_subtitles_retranslate()}
                   </Button>
                 )}

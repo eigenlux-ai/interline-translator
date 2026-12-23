@@ -353,7 +353,10 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
     const outcome = typist(el, !managed)(value);
     if (outcome === 'typed' && replaced(el, value, before)) return commitEdit(1);
     if (outcome === 'cancelled') {
-      if (await hostWrites(el, html, draft.caretBack)) {
+      const caretBack = () => {
+        if (el.innerHTML === html) draft.caretBack(); // later the caret is the host's
+      };
+      if (await hostWrites(el, html, caretBack)) {
         if (!signal?.aborted && replaced(el, value, before)) return commit();
         opts.onModelRace?.();
         return false;

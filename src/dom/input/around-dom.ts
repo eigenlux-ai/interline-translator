@@ -33,11 +33,11 @@ interface DomRun {
 const collapse = (text: string) => text.replace(/[ \t\r\n\u00a0]+/g, ' ');
 const textOf = ({ node, from, to }: Piece) => collapse(node.data.slice(from, to)).trim();
 
-/** The rendered lines of `el`, and every element that has to survive. */
-function survey(el: HTMLElement): { lines: DomRun[][]; kept: Element[] } {
+/** The rendered lines of `el`, and every node that has to survive: kept elements and text nobody sees. */
+function survey(el: HTMLElement): { lines: DomRun[][]; kept: Node[] } {
   const styleOf = (node: Element) => el.ownerDocument.defaultView!.getComputedStyle(node);
   const lines: DomRun[][] = [];
-  const kept: Element[] = [];
+  const kept: Node[] = [];
   let line: DomRun[] = [{ text: '', pieces: [] }];
   const endLine = () => {
     for (const run of line) run.text = collapse(run.text);
@@ -53,10 +53,16 @@ function survey(el: HTMLElement): { lines: DomRun[][]; kept: Element[] } {
     run.pieces.push({ node, from, to });
   };
   const walk = (parent: Element) => {
-    const keepsBreaks = /^(?:pre|break-spaces)/.test(styleOf(parent).whiteSpace);
+    const { whiteSpace, visibility } = styleOf(parent);
+    const keepsBreaks = /^(?:pre|break-spaces)/.test(whiteSpace);
+    const unseen = /^(?:hidden|collapse)$/.test(visibility);
     for (const child of parent.childNodes) {
       if (child.nodeType === Node.TEXT_NODE) {
         const node = child as Text;
+        if (unseen) {
+          kept.push(node);
+          continue;
+        }
         let from = 0;
         for (let at; keepsBreaks && (at = node.data.indexOf('\n', from)) >= 0; from = at + 1) {
           addText(node, from, at);

@@ -71,6 +71,12 @@ describe('selectionNeighbors', () => {
     expect(selectionNeighbors(selectIn(document.getElementById('b')!))).toEqual(['Next.']);
   });
 
+  it('leaves out a neighbor that holds a draft', () => {
+    document.body.innerHTML =
+      '<div><div contenteditable="true">draft</div></div><p id="b">Sel.</p><div contenteditable="">draft</div>';
+    expect(selectionNeighbors(selectIn(document.getElementById('b')!))).toEqual([]);
+  });
+
   it('puts neighbor blocks and preformatted text on one line', () => {
     document.body.innerHTML =
       '<ul><li>One</li><li>Two</li></ul><p id="b">Sel.</p><pre style="white-space: pre">a\n    b</pre>';

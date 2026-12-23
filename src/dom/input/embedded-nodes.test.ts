@@ -507,6 +507,21 @@ describe('plain contenteditable', () => {
       expect(el.innerHTML).toBe(MAIL.replace('hi', 'hix'));
     });
 
+    it('keeps what a user types right after the host inserted its text', async () => {
+      const el = compose();
+      const node = el.firstChild!.firstChild as Text;
+      const { inserted } = takeOver(el, 1, 5);
+      el.focus();
+      getSelection()!.collapse(node, 2);
+      for (let i = 0; i < 3; i++) press(el, ' ');
+      await vi.waitFor(() => expect(inserted).toHaveBeenCalled(), { interval: 1 });
+      await settle(12);
+      press(el, 'x');
+      node.insertData(2, 'x');
+      await vi.waitFor(() => expect(failure()).toBe(m.input_restore_failed()));
+      expect(el.innerHTML).toBe(MAIL.replace('hi', 'hix'));
+    });
+
     it('does not take the focus back from another field', async () => {
       const el = compose();
       const other = document.body.appendChild(document.createElement('input'));
@@ -518,6 +533,23 @@ describe('plain contenteditable', () => {
       await vi.waitFor(() => expect(el.innerHTML).toBe(MAIL));
       expect(document.activeElement).toBe(other);
     });
+  });
+
+  it('neither sends nor changes text that is not visible', async () => {
+    const el = compose('<div>one <span style="visibility: hidden">note</span>two <img src="1"></div>');
+    await run(el);
+    expect(sentText()).toEqual(['one two {{0}}']);
+    expect(el.querySelector('span')!.textContent).toBe('note');
+    expect(el.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/^ONE TWO ?note$/);
+  });
+
+  it('puts the draft back when an edit takes unseen text with it, as in Chrome', async () => {
+    const html = '<div>one<span style="visibility: hidden">note</span> <img src="1"> two</div>';
+    const el = compose(html);
+    el.addEventListener('input', () => el.querySelector('span')?.remove(), { once: true });
+    await run(el);
+    expect(failure()).toBe(m.input_failed());
+    expect(el.innerHTML).toBe(html);
   });
 
   it('claims no Undo when the host edits the draft in response', async () => {
