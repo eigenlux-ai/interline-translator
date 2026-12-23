@@ -8,6 +8,7 @@
  * Undo takes all of them back at once.
  */
 
+import { snapshotDraft } from './draft-snapshot';
 import { aroundNodes, type Survey } from './main-world/embedded';
 import { KEPT_SELECTOR, squashWhitespace } from './protocol';
 
@@ -198,34 +199,6 @@ function place(el: HTMLElement, type: Type, pieces: Piece[], text: string, after
   }
 }
 
-/** Remember the nodes of `el`; the returned function puts exactly those back without moving any that stayed. */
-function remember(el: HTMLElement): () => void {
-  const texts: [CharacterData, string][] = [];
-  const parents: [Element, Node[]][] = [];
-  const walk = (parent: Element) => {
-    const children = [...parent.childNodes];
-    parents.push([parent, children]);
-    for (const child of children) {
-      if (child.nodeType === Node.TEXT_NODE) texts.push([child as Text, (child as Text).data]);
-      else if (child.nodeType === Node.ELEMENT_NODE && !(child as Element).matches(KEPT_SELECTOR))
-        walk(child as Element);
-    }
-  };
-  walk(el);
-  return () => {
-    for (const [parent, children] of parents) {
-      const own = new Set(children);
-      for (const child of [...parent.childNodes]) if (!own.has(child)) child.remove();
-      for (let i = children.length - 1; i >= 0; i--) {
-        const next = children[i + 1] ?? null;
-        if (children[i].parentNode !== parent || children[i].nextSibling !== next)
-          parent.insertBefore(children[i], next);
-      }
-    }
-    for (const [node, data] of texts) if (node.data !== data) node.data = data;
-  };
-}
-
 /** The translated run holding the caret, among the lines of `el` that have text. */
 function caretRun(el: HTMLElement, lines: DomRun[][], focus: Node, offset: number): [number, number] | null {
   let node = focus;
@@ -292,41 +265,12 @@ export function aroundDom(el: HTMLElement): AroundDom {
     const { kept } = survey(el);
     const lines = (text: string) => text.split('\n').map(squashWhitespace).join('\n');
     const expected = lines(handle.normalize!(reply));
-    const putBack = remember(el);
-    const { anchorNode, anchorOffset, focusNode, focusOffset } = selection();
-    const scrolled: [Element, number, number][] = [];
-    for (let up: Element | null = el; up; up = up.parentElement) scrolled.push([up, up.scrollLeft, up.scrollTop]);
-    const holdStill = () => {
-      for (const [node, left, top] of scrolled) {
-        if (node.scrollLeft !== left) node.scrollLeft = left;
-        if (node.scrollTop !== top) node.scrollTop = top;
-      }
-    };
+    const draft = snapshotDraft(el);
+    const { focusNode, focusOffset } = selection();
     const original = filled();
     const typedIn = focusNode && caretRun(el, original, focusNode, focusOffset);
     edits = 0;
-
-    const caretBack = () => {
-      if (!anchorNode?.isConnected || !focusNode?.isConnected) return;
-      try {
-        selection().setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
-      } catch {
-        /* the host normalised its text nodes: keep the caret where it is */
-      }
-    };
-
-    const undo = () => {
-      el.focus({ preventScroll: true });
-      // The browser's own steps first, so that its history stays usable.
-      for (let i = 0; i < edits && el.innerHTML !== html; i++) if (!el.ownerDocument.execCommand('undo')) break;
-      if (el.innerHTML !== html) {
-        putBack();
-        el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'historyUndo' }));
-      }
-      caretBack();
-      holdStill();
-      return el.innerHTML === html;
-    };
+    const undo = () => draft.restore(edits);
 
     let landed = false;
     try {
@@ -340,8 +284,8 @@ export function aroundDom(el: HTMLElement): AroundDom {
     if (landed) {
       const run = typedIn && filled()[typedIn[0]][typedIn[1]];
       if (run && run.text !== original[typedIn[0]][typedIn[1]].text) caretAfter(el, run);
-      else caretBack(); // on a blank line or in text that came back unchanged
-      holdStill();
+      else draft.caretBack(); // on a blank line or in text that came back unchanged
+      draft.holdStill();
     } else if (el.innerHTML !== html) undo();
     const settled = el.innerHTML;
     // Hosts may answer an edit on their next render.

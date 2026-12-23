@@ -25,6 +25,7 @@
  */
 
 import { hasFocus, readEditableText, type EditableKind } from './active-element';
+import { snapshotDraft } from './draft-snapshot';
 import { confirmModelMiss, injectViaMainWorld, isMainWorldEditor } from './injector-bridge';
 import { CODE_EDITOR_SELECTOR, squashWhitespace, stripTriggerSpaces, type RichSnapshot } from './protocol';
 
@@ -217,6 +218,8 @@ interface ReplaceOptions {
   expectedHtmlBefore?: string;
   onModelCommit?: (text: string, rich?: RichSnapshot) => void;
   onDomCommit?: (text: string, html?: string, beforePaste?: DomSnapshot) => void;
+  /** The write went into the DOM itself: `undo` restores the original markup, not only its text. */
+  onDomEdit?: (undo: () => boolean) => void;
   domFallback?: boolean;
   expectedRich?: RichSnapshot;
   onModelRace?: () => void;
@@ -242,6 +245,9 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
   // Identity no-op: the field (minus trigger-space residue) already reads as
   // the translation — success, and nothing to write.
   if (before === value || stripTriggerSpaces(before) === value) return commit();
+
+  // Before anything is written: a paste handler may already change the draft.
+  const draft = snapshotDraft(el);
 
   // 1) Simulated paste — model-managed editors route it through their model,
   //    and a synthetic paste has NO default DOM mutation, so a passing
@@ -322,10 +328,20 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
   //    reach on plain/paste-less editors. Its default DOM mutation can fool the
   //    read-back on editors that ignore beforeinput — which is why it no longer
   //    leads the chain.
+  const commitEdit = (edits: number) => {
+    // An editor we could not reach has its own document, and restores its text itself.
+    if (!isMainWorldEditor(el) && squashWhitespace(el.textContent ?? '') === squashWhitespace(value)) {
+      // Browsers may add an empty line between blocks. The nodes come back either way.
+      opts.onDomEdit?.(() => draft.restore(edits));
+      opts.onDomCommit?.(readEditableText(el), el.innerHTML);
+      return true;
+    }
+    return commit();
+  };
   try {
     selectAllContent(el);
     if (!canWrite()) return false;
-    if (el.ownerDocument.execCommand('insertText', false, value) && replaced(el, value, before)) return commit();
+    if (el.ownerDocument.execCommand('insertText', false, value) && replaced(el, value, before)) return commitEdit(1);
   } catch {
     /* execCommand unsupported here — fall through */
   }
@@ -343,7 +359,7 @@ async function replaceContentEditable(el: HTMLElement, value: string, opts: Repl
     el.textContent = value;
   }
   el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: value }));
-  return replaced(el, value, before) && commit();
+  return replaced(el, value, before) && commitEdit(0);
 }
 
 /**

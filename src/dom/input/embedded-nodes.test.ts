@@ -442,6 +442,56 @@ describe('plain contenteditable', () => {
     expect([getSelection()!.focusNode, getSelection()!.focusOffset]).toEqual([node, 3]);
   });
 
+  describe('with text only', () => {
+    const TEXT = '<p>one <b>two</b></p><p>three</p>';
+    /** The whole draft is typed over, and loses its own blocks and formats. */
+    const flatten = (el: Element) => {
+      const edit = execCommand.getMockImplementation()!;
+      execCommand.mockImplementation((command, _ui, value = '') => {
+        if (command === 'undo') return false;
+        el.innerHTML = value.replace(/.+\n?/g, (line: string) => `<div>${line.trim()}</div>`);
+        return true;
+      });
+      cleanups.push(() => execCommand.mockImplementation(edit));
+    };
+
+    it('offers Undo when the browser breaks lines differently, as Chrome does between paragraphs', async () => {
+      const el = compose(TEXT);
+      const edit = execCommand.getMockImplementation()!;
+      execCommand.mockImplementation((command) => {
+        if (command === 'undo') return false;
+        el.innerHTML = '<p>ONE</p><p>TWO</p><p>THREE</p>';
+        return true;
+      });
+      cleanups.push(() => execCommand.mockImplementation(edit));
+      await run(el);
+      hint()!.querySelector('button')!.click();
+      await vi.waitFor(() => expect(el.innerHTML).toBe(TEXT));
+    });
+
+    it('restores a draft that a paste handler emptied first', async () => {
+      // Firefox hides the clipboard data of an extension from the page.
+      const el = compose(TEXT);
+      flatten(el);
+      el.addEventListener('paste', () => (el.innerHTML = '<p></p>'), { once: true });
+      await run(el);
+      hint()!.querySelector('button')!.click();
+      await vi.waitFor(() => expect(el.innerHTML).toBe(TEXT));
+    });
+
+    it.each(['button', 'shortcut'])('restores the original markup and nodes with Undo (%s)', async (way) => {
+      const el = compose(TEXT);
+      const nodes = [...el.querySelectorAll('*')];
+      flatten(el);
+      await run(el);
+      expect(el.querySelector('p')).toBeNull();
+      if (way === 'button') hint()!.querySelector('button')!.click();
+      else press(el, 'z', { code: 'KeyZ', ctrlKey: true });
+      await vi.waitFor(() => expect(el.innerHTML).toBe(TEXT));
+      expect([...el.querySelectorAll('*')].every((node, i) => node === nodes[i])).toBe(true);
+    });
+  });
+
   it('writes nothing when the reply swaps two images', async () => {
     const html = '<p>a <img src="1"> b <img src="2"></p>';
     const el = compose(html);
