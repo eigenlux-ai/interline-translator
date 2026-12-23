@@ -69,6 +69,21 @@ describe('shared actual-request admission', () => {
     await Promise.all([first, second, page]);
     expect(order).toEqual(['page', 'prefetch']);
   });
+  it('starts a page overview only after everything else that waits, however old it is', async () => {
+    const gate = new SharedAdmissionController(1, 1);
+    const held = deferred();
+    const order: string[] = [];
+    const first = gate.run({ providerId: 'p' }, () => held.promise);
+    const waiting = (['overview', 'page', 'subtitle-prefetch', 'interactive'] as const).map((kind, i) => {
+      if (i === 1) vi.setSystemTime(Date.now() + 100_000);
+      return gate.run({ providerId: 'p', kind }, async () => {
+        order.push(kind);
+      });
+    });
+    held.resolve();
+    await Promise.all([first, ...waiting]);
+    expect(order.at(-1)).toBe('overview');
+  });
   it('ages page work ahead of prefetch on a single lane', async () => {
     const gate = new SharedAdmissionController(1, 1);
     const held = deferred();

@@ -21,7 +21,7 @@ const generate = vi.hoisted(() => vi.fn());
 vi.mock('ai', () => ({ generateText: generate }));
 vi.mock('./request', () => ({ fetchJson: vi.fn() }));
 vi.mock('./translation/provider/llm', () => ({ createLlmModel: async () => ({}) }));
-vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn() }));
+vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn(), completeText: generate }));
 vi.mock('./translation/cache/db', () => ({
   dexieCache: {},
   cacheStats: vi.fn(),

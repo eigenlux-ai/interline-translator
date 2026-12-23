@@ -40,7 +40,7 @@ type CompletionOptions = Pick<
  * Unlike the stream it reads, this throws on provider errors, abort and timeout.
  * The caller owns the watchdog, because the model reports its answer to it.
  */
-async function completeText(
+export async function completeText(
   options: CompletionOptions,
   watchdog: Watchdog
 ): Promise<{ text: string; finishReason?: string }> {

@@ -8,8 +8,9 @@ import { sharedAdmission } from './admission';
 import type { TranslationService } from './contract';
 import { registerTranslationService, summarizePageForSender, validateProvider } from './impl';
 
-const { generate, mt, readConfig, captured } = vi.hoisted(() => ({
+const { generate, complete, mt, readConfig, captured } = vi.hoisted(() => ({
   generate: vi.fn(),
+  complete: vi.fn(),
   mt: vi.fn(),
   readConfig: vi.fn(),
   captured: { service: null as TranslationService | null },
@@ -20,6 +21,7 @@ vi.mock('@webext-core/proxy-service', () => ({
   },
 }));
 vi.mock('ai', () => ({ generateText: generate }));
+vi.mock('./execute', () => ({ completeText: complete }));
 vi.mock('./provider/llm', () => ({ createLlmModel: async () => ({ modelId: 'stub' }) }));
 vi.mock('./provider/mt', () => ({ googleFreeTranslate: mt }));
 vi.mock('@/services/config/storage', () => ({ getConfig: readConfig }));
@@ -80,11 +82,11 @@ const cases = [
   },
   {
     name: 'page summary',
-    timeout: 30_000,
+    timeout: 120_000,
     call: () => summarizePageForSender({ text: 'A page to summarize.', target: 'en' }, pageSender),
-    upstream: generate,
+    upstream: complete,
     check: (out: Outcome) => expect(out.value).toBe(''),
-    upstreamSignal: () => generate.mock.calls[0][0].abortSignal as AbortSignal,
+    upstreamSignal: () => complete.mock.calls[0][1].signal as AbortSignal,
   },
   {
     name: 'language detection',
@@ -106,6 +108,7 @@ beforeEach(() => {
     return controller.signal;
   });
   generate.mockReset();
+  complete.mockReset();
   mt.mockReset();
   readConfig.mockResolvedValue(makeTestConfig({ providers: [provider] }));
   removeAllListeners();
@@ -142,6 +145,7 @@ describe.each(cases)('$name total deadline', ({ timeout, call, upstream, check, 
 
   it('passes the remaining deadline to the upstream instead of restarting its budget', async () => {
     generate.mockImplementation(({ abortSignal }: { abortSignal: AbortSignal }) => rejectOnAbort(abortSignal));
+    complete.mockImplementation((_options, { signal }: { signal: AbortSignal }) => rejectOnAbort(signal));
     mt.mockImplementation((_text, _source, _target, _timeout, signal: AbortSignal) => rejectOnAbort(signal));
     const run = vi.spyOn(sharedAdmission, 'run'); // Observe the real implementation, do not replace it.
     const release = occupyEverySlot();

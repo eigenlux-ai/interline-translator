@@ -46,11 +46,15 @@ export interface Watchdog {
  * loop the caller must ask "did my user cancel (stay silent) or did the
  * watchdog fire (a truncated result that must surface as an ERROR, not as a
  * quietly-shortened success)?"
+ *
+ * `firstMs` is the silence allowed before anything has been heard, when it
+ * differs from the ceiling that applies later.
  */
 export function makeWatchdog(
   signal: AbortSignal,
   idleMs: number = STREAM_IDLE_MS,
-  totalMs: number = STREAM_TOTAL_MS
+  totalMs: number = STREAM_TOTAL_MS,
+  firstMs: number = idleMs
 ): Watchdog {
   const ac = new AbortController();
   let fired = false;
@@ -60,7 +64,7 @@ export function makeWatchdog(
     ac.abort();
   };
   const total = setTimeout(trip, totalMs);
-  let idle = setTimeout(trip, idleMs);
+  let idle = setTimeout(trip, firstMs);
   const clear = () => {
     closed = true;
     clearTimeout(idle);

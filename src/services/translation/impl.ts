@@ -31,12 +31,12 @@ import { isInputTranslationAllowed, isSiteEnabled } from '@/services/config/site
 import { getConfig } from '@/services/config/storage';
 import { assertExtensionPage, isExtensionPage } from '@/services/extension-page';
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
-import { shortStopError } from '@/services/stream/limiter';
+import { makeWatchdog, shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { stableProviderFingerprint, stableStringify } from './cache/cache-key';
 import { dexieCache } from './cache/db';
 import { TRANSLATION_SERVICE_KEY, type ProviderValidation, type TranslationService } from './contract';
-import { executeTranslate } from './execute';
+import { completeText, executeTranslate } from './execute';
 import { notBeforeOf } from './fresh';
 import { inputSenderContext } from './input-sender';
 import { llmCallOptions, requireApiKey, resolveProvider } from './preflight';
@@ -164,6 +164,8 @@ const translationService: TranslationService = {
   },
 };
 
+const SUMMARY_TOTAL_MS = 120_000;
+
 /**
  * The page overview, for a page whose site allows translation: the rules of
  * both the requesting frame and the top document apply, as for page translation.
@@ -172,11 +174,12 @@ export async function summarizePageForSender(
   { text, target }: { text: string; target: LangCode },
   sender: Browser.runtime.MessageSender
 ): Promise<string> {
+  // The total covers the site check, admission wait and execution; an expired
+  // waiter must leave the queue rather than start a stale overview later.
+  const watchdog = makeWatchdog(new AbortController().signal, undefined, SUMMARY_TOTAL_MS, SUMMARY_TOTAL_MS);
+  const { signal } = watchdog;
   try {
     if (!isBoundedText(text) || typeof target !== 'string' || target.length > 100) return '';
-    // One deadline covers the site check, admission wait and execution; an
-    // expired waiter must leave the queue rather than start a stale summary later.
-    const signal = AbortSignal.timeout(30_000);
     const scope = await inputSenderContext(sender, browser.runtime.id, topSiteAsker(signal));
     const config = await getConfig();
     if (!scope?.hosts.every((host) => isSiteEnabled(config.siteControl, host))) return '';
@@ -185,23 +188,20 @@ export async function summarizePageForSender(
     // A batch template takes the page prompt over: no overview would ever be used.
     if (isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) return '';
     const apiKey = requireApiKey(provider);
-    const model = await createLlmModel(provider, apiKey, () => {});
+    const model = await createLlmModel(provider, apiKey, watchdog.answered);
     const { system, prompt } = buildSummaryPrompt(text.slice(0, 8000), target);
     // One-off per page and best-effort: a hung/failed summary must never
-    // block or fail the translation flow it serves.
-    const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'page', signal }, () =>
-      generateText({
-        model,
-        system,
-        prompt,
-        abortSignal: signal,
-        maxRetries: 0,
-        ...llmCallOptions(provider),
-      })
-    );
+    // block or fail the translation flow it serves. A late one still helps the
+    // texts that have not been sent yet.
+    const gen = await sharedAdmission.run({ providerId: provider.id, kind: 'overview', signal }, () => {
+      watchdog.beat(); // the usual silence limits apply from the request on
+      return completeText({ model, system, prompt, maxRetries: 0, ...llmCallOptions(provider) }, watchdog);
+    });
     return stripThink(gen.text).trim().slice(0, 800);
   } catch {
     return '';
+  } finally {
+    watchdog.done();
   }
 }
 
