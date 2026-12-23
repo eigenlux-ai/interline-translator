@@ -291,8 +291,10 @@ describe('plain contenteditable', () => {
     if (command === 'undo') return false;
     const range = getSelection()!.getRangeAt(0);
     const { startContainer: node, startOffset: at, endOffset } = range;
+    let typed = node;
     if (node instanceof Text) node.replaceData(at, endOffset - at, value);
-    else range.insertNode(document.createTextNode(value));
+    else range.insertNode((typed = document.createTextNode(value)));
+    getSelection()!.collapse(typed, typed === node ? at + value.length : value.length);
     document.activeElement!.dispatchEvent(new InputEvent('input', { bubbles: true, data: value }));
     return true;
   });
@@ -392,6 +394,164 @@ describe('plain contenteditable', () => {
     await new Promise((resolve) => setTimeout(resolve, 60));
     expect(hint()?.querySelector('.undo, .fail') ?? null).toBeNull();
     expect(el.textContent).toContain('OLD MESSAGE');
+  });
+
+  // `|` marks the caret, before and after the translation.
+  it.each([
+    ['the end', '<div>one two|</div><img src="1">', 'ONE TWO', '<div>ONE TWO|</div><img src="1">'],
+    ['the middle', '<div>one| two</div><img src="1">', 'ONE TWO', '<div>ONE TWO|</div><img src="1">'],
+    [
+      'another line',
+      '<div>one</div><div>two|</div><img src="1"><div>end</div>',
+      'ONE\nTWO\nEND',
+      '<div>ONE</div><div>TWO|</div><img src="1"><div>END</div>',
+    ],
+    ['before an image', '<p>one |<img src="1"> two</p>', 'ONE {{0}} TWO', '<p>ONE |<img src="1"> TWO</p>'],
+    [
+      'before a kept link',
+      '<p>o|ne <a href="https://a.b">A.B</a><img src="1"></p>',
+      'ONE A.B{{0}}',
+      '<p>ONE <a href="https://a.b">A.B|</a><img src="1"></p>',
+    ],
+    ['a removed piece', '<p>one <b>two|</b></p><img src="1">', 'ONE TWO', '<p>ONE TWO|<b></b></p><img src="1">'],
+    ['a run left empty', '<p><img src="1"> one|</p>', 'ONE {{0}}', '<p>ONE <img src="1">|</p>'],
+    ['a blank line', '<div>one</div><div> |</div><img src="1">', 'ONE', '<div>ONE</div><div> |</div><img src="1">'],
+  ])('leaves the caret where typing goes on: %s', async (_name, html, reply, after) => {
+    const el = compose(html);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (!walker.currentNode.nodeValue?.includes('|')) walker.nextNode();
+    const node = walker.currentNode as Text;
+    const at = node.data.indexOf('|');
+    node.deleteData(at, 1);
+    el.focus();
+    getSelection()!.collapse(node, at);
+    translate.mockResolvedValueOnce(reply);
+    await run(el);
+    getSelection()!.getRangeAt(0).cloneRange().insertNode(document.createTextNode('|'));
+    expect(el.innerHTML).toBe(after);
+  });
+
+  it('puts the caret back with Undo', async () => {
+    const el = compose('<div>one two</div><img src="1">');
+    const node = el.firstChild!.firstChild!;
+    el.focus();
+    getSelection()!.collapse(node, 3);
+    await run(el);
+    hint()!.querySelector('button')!.click();
+    await vi.waitFor(() => expect(el.textContent).toBe('one two'));
+    expect([getSelection()!.focusNode, getSelection()!.focusOffset]).toEqual([node, 3]);
+  });
+
+  describe('with text only', () => {
+    const TEXT = '<p>one <b>two</b></p><p>three</p>';
+    /** The whole draft is typed over, and loses its own blocks and formats. */
+    const flatten = (el: Element) => {
+      const edit = execCommand.getMockImplementation()!;
+      execCommand.mockImplementation((command, _ui, value = '') => {
+        if (command === 'undo') return false;
+        el.innerHTML = value.replace(/.+\n?/g, (line: string) => `<div>${line.trim()}</div>`);
+        return true;
+      });
+      cleanups.push(() => execCommand.mockImplementation(edit));
+    };
+
+    it('offers Undo when the browser breaks lines differently, as Chrome does between paragraphs', async () => {
+      const el = compose(TEXT);
+      const edit = execCommand.getMockImplementation()!;
+      execCommand.mockImplementation((command) => {
+        if (command === 'undo') return false;
+        el.innerHTML = '<p>ONE</p><p>TWO</p><p>THREE</p>';
+        return true;
+      });
+      cleanups.push(() => execCommand.mockImplementation(edit));
+      await run(el);
+      hint()!.querySelector('button')!.click();
+      await vi.waitFor(() => expect(el.innerHTML).toBe(TEXT));
+    });
+
+    it('restores a draft that a paste handler emptied first', async () => {
+      // Firefox hides the clipboard data of an extension from the page.
+      const el = compose(TEXT);
+      flatten(el);
+      el.addEventListener('paste', () => (el.innerHTML = '<p></p>'), { once: true });
+      await run(el);
+      hint()!.querySelector('button')!.click();
+      await vi.waitFor(() => expect(el.innerHTML).toBe(TEXT));
+    });
+
+    it.each(['button', 'shortcut'])('restores the original markup and nodes with Undo (%s)', async (way) => {
+      const el = compose(TEXT);
+      const nodes = [...el.querySelectorAll('*')];
+      flatten(el);
+      await run(el);
+      expect(el.querySelector('p')).toBeNull();
+      if (way === 'button') hint()!.querySelector('button')!.click();
+      else press(el, 'z', { code: 'KeyZ', ctrlKey: true });
+      await vi.waitFor(() => expect(el.innerHTML).toBe(TEXT));
+      expect([...el.querySelectorAll('*')].every((node, i) => node === nodes[i])).toBe(true);
+    });
+
+    it('leaves the draft alone when the host cancels beforeinput', async () => {
+      const el = compose(TEXT);
+      flatten(el);
+      el.addEventListener('paste', () => (el.innerHTML = '<p></p>'));
+      el.addEventListener('beforeinput', (event) => event.preventDefault());
+      await run(el);
+      expect(failure()).toBe(m.input_failed());
+      expect(el.innerHTML).toBe(TEXT);
+      expect(execCommand).not.toHaveBeenCalled();
+    });
+
+    it('gives the caret back to a user who types while a cancelled edit may still land', async () => {
+      const el = compose('<p>one</p>');
+      const node = el.querySelector('p')!.firstChild!;
+      const asked = new Promise<void>((resolve) =>
+        el.addEventListener('beforeinput', (event) => {
+          event.preventDefault();
+          resolve();
+        })
+      );
+      el.focus();
+      getSelection()!.collapse(node, 2);
+      for (let i = 0; i < 3; i++) press(el, ' ');
+      await asked;
+      expect(getSelection()!.isCollapsed).toBe(false);
+      press(el, 'x');
+      expect(getSelection()!.isCollapsed).toBe(true);
+      expect([getSelection()!.focusNode, getSelection()!.focusOffset]).toEqual([node, 2]);
+      await vi.waitFor(() => expect(failure()).toBe(m.input_failed()));
+    });
+
+    it.each([0, 40])(
+      'accepts a host that cancels beforeinput and applies the text itself after %i ms',
+      async (delay) => {
+        const el = compose('<p>one</p>');
+        flatten(el);
+        el.addEventListener('beforeinput', (event) => {
+          event.preventDefault();
+          const apply = () => (el.innerHTML = `<p>${event.data}</p>`);
+          if (delay) setTimeout(apply, delay);
+          else apply();
+        });
+        await run(el);
+        expect(failure()).toBeUndefined();
+        expect(el.innerHTML).toBe('<p>ONE</p>');
+        expect(execCommand).not.toHaveBeenCalled();
+      }
+    );
+
+    it('still writes to an editor it cannot reach that cancels beforeinput for good', async () => {
+      const el = compose('<p>one</p>');
+      el.className = 'ProseMirror';
+      const edit = execCommand.getMockImplementation()!;
+      execCommand.mockImplementation(() => false);
+      cleanups.push(() => execCommand.mockImplementation(edit));
+      const asked = vi.fn();
+      el.addEventListener('beforeinput', asked);
+      await run(el);
+      expect(el.textContent).toBe('ONE');
+      expect(asked).not.toHaveBeenCalled();
+    });
   });
 
   it('writes nothing when the reply swaps two images', async () => {
