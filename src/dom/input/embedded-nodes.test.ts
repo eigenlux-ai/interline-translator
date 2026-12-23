@@ -543,6 +543,15 @@ describe('plain contenteditable', () => {
     expect(el.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/^ONE TWO ?note$/);
   });
 
+  it('puts the draft back when an edit takes unseen text with it, as in Chrome', async () => {
+    const html = '<div>one<span style="visibility: hidden">note</span> <img src="1"> two</div>';
+    const el = compose(html);
+    el.addEventListener('input', () => el.querySelector('span')?.remove(), { once: true });
+    await run(el);
+    expect(failure()).toBe(m.input_failed());
+    expect(el.innerHTML).toBe(html);
+  });
+
   it('claims no Undo when the host edits the draft in response', async () => {
     const el = compose();
     el.addEventListener('input', () => setTimeout(() => (el.firstElementChild!.className = 'dirty')), { once: true });
