@@ -32,7 +32,7 @@ import { assertExtensionPage, isExtensionPage } from '@/services/extension-page'
 import { INPUT_TRANSLATION_TIMEOUT_MS } from '@/services/stream';
 import { firstSilenceMs, makeWatchdog, shortStopError } from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
-import { stableProviderFingerprint, stableStringify } from './cache/cache-key';
+import { computeCacheKey, stableProviderFingerprint, stableStringify } from './cache/cache-key';
 import { dexieCache } from './cache/db';
 import { TRANSLATION_SERVICE_KEY, type ProviderValidation, type TranslationService } from './contract';
 import { completeText, executeTranslate } from './execute';
@@ -172,7 +172,7 @@ const SUMMARY_TOTAL_MS = 120_000;
  * both the requesting frame and the top document apply, as for page translation.
  */
 export async function summarizePageForSender(
-  { text, target }: { text: string; target: LangCode },
+  { text, target, freshSince }: { text: string; target: LangCode; freshSince?: number },
   sender: Browser.runtime.MessageSender
 ): Promise<string> {
   // The total covers the site check, admission wait and execution; an expired
@@ -188,9 +188,20 @@ export async function summarizePageForSender(
     if (provider.kind === 'google-mt') return ''; // MT can't reason — feature is inert
     // A batch template takes the page prompt over: no overview would ever be used.
     if (isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) return '';
+    const { system, prompt } = buildSummaryPrompt(text.slice(0, 8000), target);
+    // Kept like a translation, under a hash of the text it describes.
+    const key = await computeCacheKey({
+      preparedText: prompt,
+      provider,
+      source: 'auto',
+      target,
+      systemPrompt: system,
+      userPrompt: prompt,
+    });
+    const cached = await dexieCache.get(key, { notBefore: notBeforeOf(freshSince) }).catch(() => undefined);
+    if (cached) return cached;
     const apiKey = requireApiKey(provider);
     const model = await createLlmModel(provider, apiKey, watchdog.answered);
-    const { system, prompt } = buildSummaryPrompt(text.slice(0, 8000), target);
     // One-off per page and best-effort: a hung/failed summary must never
     // block or fail the translation flow it serves. A late one still helps the
     // texts that have not been sent yet.
@@ -198,7 +209,9 @@ export async function summarizePageForSender(
       watchdog.beat(firstSilenceMs(provider)); // the usual silence limits apply from the request on
       return completeText({ model, system, prompt, maxRetries: 0, ...llmCallOptions(provider) }, watchdog);
     });
-    return stripThink(gen.text).trim().slice(0, 800);
+    const overview = stripThink(gen.text).trim().slice(0, 800);
+    if (overview && !shortStopError(gen.finishReason)) void dexieCache.set(key, overview).catch(() => {});
+    return overview;
   } catch {
     return '';
   } finally {

@@ -36,7 +36,7 @@ interface ProtocolMap {
   /** Sender-scoped input translation; the background supplies the admission owner. */
   translate(request: TranslateRequest): TranslateResult;
   /** One compact overview of the sender's page; '' when unavailable or its site is off. */
-  summarizePage(request: { text: string; target: LangCode }): string;
+  summarizePage(request: { text: string; target: LangCode; freshSince?: number }): string;
   /** Trusted extension settings only: one tiny completion against the given engine. */
   validateProvider(provider: ProviderConfig): ProviderValidation;
   /** Trusted extension settings only: model ids the given endpoint offers. */

@@ -95,8 +95,8 @@ export class InputTranslator {
     domAfter: string;
     htmlAfter?: string;
     rich?: RichSnapshot;
-    /** Takes back an edit made around embedded content. */
-    undoAround?: () => boolean;
+    /** Takes back an edit made in the DOM itself, markup included. */
+    undoDom?: () => boolean;
     onHostUndo: () => void;
   } | null = null;
 
@@ -320,13 +320,13 @@ export class InputTranslator {
       let beforePaste: DomSnapshot | undefined;
       let raced = false;
       let refused = false;
-      let undoAround: (() => boolean) | undefined;
+      let undoDom: (() => boolean) | undefined;
       const writeAround = async (dom: AroundDom) => {
         refused = dom.refuses(translated);
         if (refused) return false;
         const written = await dom.write(translated);
-        undoAround = written?.undo;
-        if (undoAround) {
+        undoDom = written?.undo;
+        if (undoDom) {
           domCommit = readEditableText(el);
           htmlAfter = el.innerHTML;
         }
@@ -347,6 +347,9 @@ export class InputTranslator {
               domCommit = text;
               htmlAfter = html;
               beforePaste = before;
+            },
+            onDomEdit: (undo) => {
+              undoDom = undo;
             },
             onModelRace: () => {
               raced = true;
@@ -387,7 +390,7 @@ export class InputTranslator {
           domAfter,
           htmlAfter,
           rich: model?.rich,
-          undoAround,
+          undoDom,
           onHostUndo: () => {
             endConfirmation();
             if (modelAfter !== undefined) checkDraft();
@@ -488,9 +491,9 @@ export class InputTranslator {
       if (restored || this.stopFn !== session || this.busy || this.lastEdit) return;
       this.hint.fail(e.el, m.input_restore_failed());
     };
-    const { undoAround } = e;
-    const restored = undoAround
-      ? Promise.resolve(matchesDom(e.el, e.domAfter, e.htmlAfter)).then((unedited) => unedited && undoAround())
+    const { undoDom } = e;
+    const restored = undoDom
+      ? Promise.resolve(matchesDom(e.el, e.domAfter, e.htmlAfter)).then((unedited) => unedited && undoDom())
       : replaceEditableText(e.el, e.kind, e.original, {
           expectedBefore: e.modelAfter,
           expectedDomBefore: e.domAfter,

@@ -284,7 +284,7 @@ export class PageTranslator {
     // An in-page anchor stays on the same view; only a hash route (#/, #!) is another page.
     const url = this.root.ownerDocument.location?.href.replace(/#(?![/!]).*$/, '');
     this.contextScope = this.opts.pageContext
-      ? JSON.stringify([url, this.contextTitle, this.opts.source, this.opts.target])
+      ? JSON.stringify([url, this.contextTitle, this.opts.source, this.opts.target, this.opts.freshSince?.()])
       : null;
   }
 
@@ -296,7 +296,7 @@ export class PageTranslator {
       // translation must not generate a new paraphrase.
       const text = sampleText(this.root as HTMLElement, 8000);
       if (text.length < 600) return '';
-      return getTranslationService().summarizePage(text, this.opts.target);
+      return getTranslationService().summarizePage(text, this.opts.target, this.opts.freshSince?.());
     });
     return this.pageContext;
   }

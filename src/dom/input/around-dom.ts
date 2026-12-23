@@ -8,8 +8,10 @@
  * Undo takes all of them back at once.
  */
 
+import { snapshotDraft } from './draft-snapshot';
 import { aroundNodes, type Survey } from './main-world/embedded';
 import { KEPT_SELECTOR, squashWhitespace } from './protocol';
+import { typist } from './typist';
 
 /** Part of a text node. */
 interface Piece {
@@ -87,41 +89,6 @@ function survey(el: HTMLElement): { lines: DomRun[][]; kept: Element[] } {
 
 type Type = (text: string) => void;
 
-/**
- * Type over the selection, through the browser's own editing path. Firefox
- * announces an extension's `execCommand` with beforeinput; other browsers send
- * none, so the host is asked here until a native event shows up. That first
- * native event is a duplicate, and stops before it reaches the host.
- */
-function typist(el: HTMLElement): Type {
-  const doc = el.ownerDocument;
-  const win = doc.defaultView!;
-  let native = false;
-  return (text) => {
-    const asked = !native;
-    if (asked) {
-      const inputType = text ? 'insertText' : 'deleteContentBackward';
-      const init = { bubbles: true, cancelable: true, composed: true, inputType, data: text || null };
-      if (!win.getSelection()!.focusNode!.dispatchEvent(new InputEvent('beforeinput', init)))
-        throw new Error('edit rejected');
-    }
-    let announced: Event | undefined;
-    const onBeforeInput = (event: Event) => {
-      if (!event.isTrusted) return;
-      native = true;
-      announced = event;
-      if (asked) event.stopImmediatePropagation();
-    };
-    win.addEventListener('beforeinput', onBeforeInput, true);
-    try {
-      if (!doc.execCommand(text ? 'insertText' : 'delete', false, text) || announced?.defaultPrevented)
-        throw new Error('edit rejected');
-    } finally {
-      win.removeEventListener('beforeinput', onBeforeInput, true);
-    }
-  };
-}
-
 /** Replace the text of `pieces`, which are in document order between two kept elements, with `text`. */
 function place(el: HTMLElement, type: Type, pieces: Piece[], text: string, after?: Node, before?: Node): void {
   const selection = el.ownerDocument.defaultView!.getSelection()!;
@@ -198,32 +165,37 @@ function place(el: HTMLElement, type: Type, pieces: Piece[], text: string, after
   }
 }
 
-/** Remember the nodes of `el`; the returned function puts exactly those back without moving any that stayed. */
-function remember(el: HTMLElement): () => void {
-  const texts: [CharacterData, string][] = [];
-  const parents: [Element, Node[]][] = [];
-  const walk = (parent: Element) => {
-    const children = [...parent.childNodes];
-    parents.push([parent, children]);
-    for (const child of children) {
-      if (child.nodeType === Node.TEXT_NODE) texts.push([child as Text, (child as Text).data]);
-      else if (child.nodeType === Node.ELEMENT_NODE && !(child as Element).matches(KEPT_SELECTOR))
-        walk(child as Element);
-    }
-  };
-  walk(el);
-  return () => {
-    for (const [parent, children] of parents) {
-      const own = new Set(children);
-      for (const child of [...parent.childNodes]) if (!own.has(child)) child.remove();
-      for (let i = children.length - 1; i >= 0; i--) {
-        const next = children[i + 1] ?? null;
-        if (children[i].parentNode !== parent || children[i].nextSibling !== next)
-          parent.insertBefore(children[i], next);
-      }
-    }
-    for (const [node, data] of texts) if (node.data !== data) node.data = data;
-  };
+/** The translated run holding the caret, among the lines of `el` that have text. */
+function caretRun(el: HTMLElement, lines: DomRun[][], focus: Node, offset: number): [number, number] | null {
+  let node = focus;
+  let at = offset;
+  // Browsers may report a caret behind a text node as a position in its parent.
+  while (node.nodeType === Node.ELEMENT_NODE && el.contains(node) && node.hasChildNodes()) {
+    const child: Node = node.childNodes[Math.max(at - 1, 0)];
+    at = at > 0 ? (child.nodeValue ?? child.childNodes).length : 0;
+    node = child;
+  }
+  for (const [i, line] of lines.entries()) {
+    const j = line.findIndex(({ pieces }) => pieces.some((p) => p.node === node && at >= p.from && at <= p.to));
+    if (j >= 0) return line[j].text.trim() ? [i, j] : null;
+  }
+  return null;
+}
+
+/** Place the caret where typing continues `run`. */
+function caretAfter(el: HTMLElement, { pieces, after, before }: DomRun): void {
+  const caret = el.ownerDocument.createRange();
+  const last = pieces.filter(textOf).pop();
+  if (last) {
+    const text = last.node.data.slice(last.from, last.to);
+    // Spaces before an element are part of the text; at the end of a line they are not shown.
+    caret.setStart(last.node, last.from + (before ? text : text.trimEnd()).length);
+  } else if (after) caret.setStartAfter(after);
+  else if (before) caret.setStartBefore(before);
+  else return;
+  const selection = el.ownerDocument.defaultView!.getSelection()!;
+  selection.removeAllRanges();
+  selection.addRange(caret);
 }
 
 export interface AroundDom {
@@ -239,19 +211,19 @@ export interface AroundDom {
 
 export function aroundDom(el: HTMLElement): AroundDom {
   let edits = 0;
-  let caret: Range | null = null;
   const selection = () => el.ownerDocument.defaultView!.getSelection()!;
+  const filled = () => survey(el).lines.filter((runs) => runs.some((run) => run.text.trim()));
   const take = (): Survey<DomRun> => ({
     lines: survey(el).lines,
     fill: (runs) => {
-      const typedIn = selection().focusNode;
-      const type = typist(el);
+      const typeOver = typist(el);
+      const type: Type = (text) => {
+        if (typeOver(text) !== 'typed') throw new Error('edit rejected');
+      };
       for (const { pieces, replacement, after, before } of runs.toReversed()) {
         if (!pieces.some(textOf) && !replacement.trim()) continue;
         edits += pieces.length + 2;
-        const here = pieces.some(({ node }) => node === typedIn);
         place(el, type, pieces, replacement, after, before);
-        if (here || !caret) caret = selection().getRangeAt(0).cloneRange();
       }
     },
   });
@@ -262,37 +234,12 @@ export function aroundDom(el: HTMLElement): AroundDom {
     const { kept } = survey(el);
     const lines = (text: string) => text.split('\n').map(squashWhitespace).join('\n');
     const expected = lines(handle.normalize!(reply));
-    const putBack = remember(el);
-    const { anchorNode, anchorOffset, focusNode, focusOffset } = selection();
-    const scrolled: [Element, number, number][] = [];
-    for (let up: Element | null = el; up; up = up.parentElement) scrolled.push([up, up.scrollLeft, up.scrollTop]);
-    const holdStill = () => {
-      for (const [node, left, top] of scrolled) {
-        if (node.scrollLeft !== left) node.scrollLeft = left;
-        if (node.scrollTop !== top) node.scrollTop = top;
-      }
-    };
+    const draft = snapshotDraft(el);
+    const { focusNode, focusOffset } = selection();
+    const original = filled();
+    const typedIn = focusNode && caretRun(el, original, focusNode, focusOffset);
     edits = 0;
-    caret = null;
-
-    const undo = () => {
-      el.focus({ preventScroll: true });
-      // The browser's own steps first, so that its history stays usable.
-      for (let i = 0; i < edits && el.innerHTML !== html; i++) if (!el.ownerDocument.execCommand('undo')) break;
-      if (el.innerHTML !== html) {
-        putBack();
-        el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'historyUndo' }));
-      }
-      if (anchorNode?.isConnected && focusNode?.isConnected) {
-        try {
-          selection().setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
-        } catch {
-          /* the host normalised its text nodes: keep the caret where it is */
-        }
-      }
-      holdStill();
-      return el.innerHTML === html;
-    };
+    const undo = () => draft.restore(edits);
 
     let landed = false;
     try {
@@ -304,11 +251,10 @@ export function aroundDom(el: HTMLElement): AroundDom {
       /* the host rejected an edit */
     }
     if (landed) {
-      if (caret) {
-        selection().removeAllRanges();
-        selection().addRange(caret);
-      }
-      holdStill();
+      const run = typedIn && filled()[typedIn[0]][typedIn[1]];
+      if (run && run.text !== original[typedIn[0]][typedIn[1]].text) caretAfter(el, run);
+      else draft.caretBack(); // on a blank line or in text that came back unchanged
+      draft.holdStill();
     } else if (el.innerHTML !== html) undo();
     const settled = el.innerHTML;
     // Hosts may answer an edit on their next render.

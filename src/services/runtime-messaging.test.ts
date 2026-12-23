@@ -22,7 +22,7 @@ vi.mock('./request', () => ({ fetchJson: vi.fn() }));
 vi.mock('./translation/provider/llm', () => ({ createLlmModel: async () => ({}) }));
 vi.mock('./translation/execute', () => ({ executeTranslate: vi.fn(), completeText: generate }));
 vi.mock('./translation/cache/db', () => ({
-  dexieCache: {},
+  dexieCache: { get: vi.fn(async () => undefined), set: vi.fn(async () => {}) },
   cacheStats: vi.fn(),
   clearPageCache: vi.fn(),
   setCachePolicy: vi.fn(),

@@ -47,6 +47,23 @@ describe('translation cache (Dexie)', () => {
     expect(await dexieCache.getResult!('k2')).toEqual({ text: 'hello', detectedSource: 'en' });
   });
 
+  it('reads the entry written last among several keys', async () => {
+    const write = async (key: string, at: number) => {
+      vi.mocked(Date.now).mockReturnValue(at);
+      await dexieCache.set(key, `${key} at ${at}`);
+    };
+    await write('a', 100);
+    await write('b', 200);
+    vi.mocked(Date.now).mockReturnValue(400);
+    expect(await dexieCache.get(['a', 'b'])).toBe('b at 200');
+    expect(await dexieCache.get(['b', 'a'])).toBe('b at 200');
+    expect(await dexieCache.get(['missing', 'a'])).toBe('a at 100');
+    expect(await dexieCache.get(['a', 'b'], { notBefore: 300 })).toBeUndefined();
+    await write('a', 300); // re-translated
+    expect(await dexieCache.get(['b', 'a'])).toBe('a at 300');
+    expect(await dexieCache.get(['a', 'b'], { notBefore: 300 })).toBe('a at 300');
+  });
+
   it('a pre-protocol (or older-protocol) entry reads as a MISS — poison is never served', async () => {
     // The truncation-poisoned entries written before the ~n token hardening
     // carry no protocol field at all; a future bump must also invalidate.

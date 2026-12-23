@@ -22,6 +22,12 @@ vi.mock('@webext-core/proxy-service', () => ({
 vi.mock('./execute', () => ({ completeText: complete }));
 vi.mock('./provider/llm', () => ({ createLlmModel: async () => ({ modelId: 'stub' }) }));
 vi.mock('./provider/mt', () => ({ googleFreeTranslate: mt }));
+// Hashing and IndexedDB settle outside the fake clock.
+vi.mock('./cache/cache-key', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./cache/cache-key')>()),
+  computeCacheKey: async () => 'key',
+}));
+vi.mock('./cache/db', () => ({ dexieCache: { get: async () => undefined, set: async () => {} } }));
 vi.mock('@/services/config/storage', () => ({ getConfig: readConfig }));
 
 const provider: ProviderConfig = {
