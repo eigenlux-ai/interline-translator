@@ -372,37 +372,27 @@ function quillAdapter(body: Element): EditorHandle | null {
   // (global-less) Quill builds rely on.
   const quill: any =
     (typeof Quill?.find === 'function' ? Quill.find(container) : null) ?? (container as any)?.__quill ?? null;
-  if (!quill || typeof quill.setText !== 'function') return null;
-  if (holdsEmbeds(quill.getContents?.().ops)) {
-    return aroundNodes(() => surveyQuill(quill), {
-      readRich: () => JSON.stringify(quill.getContents().ops),
-      writeRich: (json) => restoreQuill(quill, json),
-      cutHistory: () => quill.history?.cutoff?.(),
-    });
-  }
-  return {
-    // Quill terminates every document with one structural newline.
-    read: () =>
-      typeof quill.getText === 'function' ? String(quill.getText()).replace(/\n$/, '') : (body.textContent ?? ''),
-    write: (text) => quill.setText(text, 'user'), // replaces the whole document
-    normalize: (text) => text.replace(/\r\n?/g, '\n').replace(/\n$/, ''),
-    // getText omits embeds and attributes added by synchronous text-change listeners.
-    asWritten: (text) => {
-      const ops = quill.getContents?.().ops;
-      return ops?.length === 1 && ops[0].insert === text + '\n' && !ops[0].attributes;
-    },
-    cutHistory: () => quill.history?.cutoff?.(),
-    // dangerouslyPasteHTML(html) replaces the whole document through the
-    // clipboard matchers, so Quill re-parses its own markup into deltas — the
-    // one HTML entry point that keeps its model in sync. `getSemanticHTML` is
-    // Quill 2 only; on 1.x the `.ql-editor` innerHTML IS the document markup
-    // (the matchers normalise its cursor/`<br>` artefacts on the way back in).
-    ...richIf(
-      typeof quill.clipboard?.dangerouslyPasteHTML === 'function',
-      () => (typeof quill.getSemanticHTML === 'function' ? String(quill.getSemanticHTML()) : body.innerHTML),
-      (html) => quill.clipboard.dangerouslyPasteHTML(html, 'user')
-    ),
+  if (typeof quill?.updateContents !== 'function') return null;
+  let planned: any;
+  const update = (delta: { ops: object[] }) => {
+    planned = quill.getContents().compose(delta);
+    quill.updateContents(delta, 'user');
   };
+  const survey = () => surveyQuill(quill, update);
+  const rest = {
+    readRich: () => JSON.stringify(quill.getContents().ops),
+    writeRich: (json: string) => restoreQuill(quill, json),
+    // Listeners of text-change may add formats or embeds at once.
+    asWritten: () => !planned || !planned.diff(quill.getContents()).length(),
+    cutHistory: () => quill.history?.cutoff?.(),
+  };
+  if (holdsEmbeds(quill.getContents().ops)) return aroundNodes(survey, rest);
+  const writeWhole = (lines: string[]) => {
+    const text = lines.join('\n');
+    update({ ops: [{ insert: `${text}\n` }, { delete: quill.getLength() }] });
+    quill.setSelection(text.length, 0, 'user');
+  };
+  return lineByLine(survey, writeWhole, rest);
 }
 
 // ───────────────────────────────── CKEditor 5 ───────────────────────────────

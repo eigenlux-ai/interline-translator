@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import Quill from 'quill';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   applyToEditor,
@@ -148,16 +149,12 @@ describe('textToParagraphHtml', () => {
   });
 });
 
-/** A fake Quill instance driven through the real adapter contract. */
-function fakeQuill(initial: string) {
-  let doc = `${initial}\n`; // Quill keeps a trailing newline
-  return {
-    setText: vi.fn((text: string) => {
-      doc = `${text}\n`;
-    }),
-    getText: () => doc,
-    getContents: () => ({ ops: [{ insert: doc }] }),
-  };
+/** A Quill instance whose writes are counted. */
+function wiredQuill(initial: string) {
+  const quill = new Quill(document.createElement('div'));
+  quill.setText(initial);
+  vi.spyOn(quill, 'updateContents');
+  return quill;
 }
 
 function mountQuillDom(): { body: HTMLElement; container: HTMLElement } {
@@ -174,7 +171,7 @@ function mountQuillDom(): { body: HTMLElement; container: HTMLElement } {
 describe('resolveEditor — Quill anchoring and instance lookup', () => {
   it('reaches a bundled Quill (no window.Quill global) through the __quill expando', () => {
     const { body, container } = mountQuillDom();
-    (container as unknown as { __quill: unknown }).__quill = fakeQuill('hello');
+    (container as unknown as { __quill: unknown }).__quill = wiredQuill('hello');
     const hit = resolveEditor(body);
     expect(hit?.name).toBe('quill');
     expect(hit?.handle.read()).toBe('hello');
@@ -182,7 +179,7 @@ describe('resolveEditor — Quill anchoring and instance lookup', () => {
 
   it('does NOT claim elements outside the content body (e.g. the link-tooltip input)', () => {
     const { container } = mountQuillDom();
-    (container as unknown as { __quill: unknown }).__quill = fakeQuill('hello');
+    (container as unknown as { __quill: unknown }).__quill = wiredQuill('hello');
     const tooltipInput = document.createElement('input');
     container.appendChild(tooltipInput); // inside .ql-container but NOT .ql-editor
     expect(resolveEditor(tooltipInput)).toBeNull();
@@ -308,7 +305,7 @@ describe('applyToEditor — atomic apply semantics', () => {
   function mountWiredQuill(initial: string) {
     const { body, container } = mountQuillDom();
     body.textContent = initial;
-    const quill = fakeQuill(initial);
+    const quill = wiredQuill(initial);
     (container as unknown as { __quill: unknown }).__quill = quill;
     return { body, quill };
   }
@@ -316,35 +313,35 @@ describe('applyToEditor — atomic apply semantics', () => {
   it('applies and verifies against the model', async () => {
     const { body, quill } = mountWiredQuill('hello');
     await expect(applyToEditor(body, '你好', 'hello')).resolves.toMatchObject({ status: 'applied' });
-    expect(quill.setText).toHaveBeenCalledWith('你好', 'user');
+    expect(quill.getText()).toBe('你好\n');
   });
 
   it('accepts the committed translation as the Undo baseline despite Quill’s required final newline', async () => {
     const { body, quill } = mountWiredQuill('original');
-    await expect(applyToEditor(body, 'translated', 'original')).resolves.toEqual({
+    await expect(applyToEditor(body, 'translated', 'original')).resolves.toMatchObject({
       status: 'applied',
       text: 'translated',
     });
-    quill.setText('translated\n');
+    quill.insertText(10, '\n');
     await expect(applyToEditor(body, 'original', 'translated', undefined, true)).resolves.toEqual({ status: 'raced' });
     expect(quill.getText()).toBe('translated\n\n');
     quill.setText('translated');
     await expect(applyToEditor(body, 'original', 'translated', undefined, true)).resolves.toMatchObject({
       status: 'applied',
     });
-    expect(quill.setText).toHaveBeenLastCalledWith('original', 'user');
+    expect(quill.getText()).toBe('original\n');
   });
 
   it('reports an identity translation as applied WITHOUT writing (no destructive escalation)', async () => {
     const { body, quill } = mountWiredQuill('already target');
     await expect(applyToEditor(body, 'already target')).resolves.toMatchObject({ status: 'applied' });
-    expect(quill.setText).not.toHaveBeenCalled();
+    expect(quill.updateContents).not.toHaveBeenCalled();
   });
 
   it("reports 'raced' WITHOUT writing when the model drifted from expectedBefore", async () => {
     const { body, quill } = mountWiredQuill('hello\nuser kept typing');
     await expect(applyToEditor(body, '你好', 'hello')).resolves.toMatchObject({ status: 'raced' });
-    expect(quill.setText).not.toHaveBeenCalled();
+    expect(quill.updateContents).not.toHaveBeenCalled();
   });
 
   it("reports 'miss' when no adapter reaches an instance", async () => {
@@ -555,7 +552,7 @@ describe('rich undo snapshots — Undo must not flatten the document', () => {
 });
 
 describe('resolveEditor — a field nested in an editor never resolves to the outer one', () => {
-  const instance = () => ({ setText() {}, getText: () => 'outer\n' });
+  const instance = () => ({ updateContents() {}, getContents: () => ({ ops: [{ insert: 'outer\n' }] }) });
   const add = (parent: Element, tag: string, attrs: Record<string, string> = {}) => {
     const el = document.createElement(tag);
     for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);

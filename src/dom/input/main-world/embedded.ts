@@ -222,7 +222,7 @@ export function holdsEmbeds(ops: any[] = []): boolean {
   return ops.some((op) => typeof op.insert !== 'string' || (/^\n+$/.test(op.insert) && !isTextualLine(op.attributes)));
 }
 
-export function surveyQuill(quill: any): Survey {
+export function surveyQuill(quill: any, update: (delta: { ops: object[] }) => void): Survey {
   const lines: Run[][] = [];
   let index = 0;
   const run = (): Run => ({ text: '', from: index, to: index });
@@ -263,7 +263,7 @@ export function surveyQuill(quill: any): Survey {
         if (to > from) ops.push({ delete: to - from });
         at = to;
       }
-      quill.updateContents({ ops }, 'user');
+      update({ ops });
     },
   };
 }
@@ -283,9 +283,20 @@ export function restoreQuill(quill: any, json: string): void {
     }
     return found;
   };
+  /** Line ends with their formats, and embeds. */
+  const between = (all: any[]) =>
+    JSON.stringify(
+      all.flatMap((op) =>
+        (typeof op.insert === 'string' ? (op.insert.match(/\n/g) ?? []) : [op.insert]).map((end: any) => [
+          end,
+          op.attributes,
+        ])
+      )
+    );
+  const { ops: current } = quill.getContents();
   const before = texts(saved);
-  const now = texts(quill.getContents().ops);
-  if (before.length !== now.length) {
+  const now = texts(current);
+  if (between(saved) !== between(current)) {
     quill.setContents(saved, 'user');
     return;
   }
