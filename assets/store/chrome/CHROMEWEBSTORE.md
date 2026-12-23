@@ -1,12 +1,12 @@
 # Chrome Web Store — Interline · 行间
 
-Last updated: 2026-12-17
+Last updated: 2026-12-23
 
 ## Release
 
-Version **1.3.1**, tag **v1.3.1**. Run `pnpm zip` to build the Chrome upload at `.output/interline-1.3.1-chrome.zip`.
+Version **1.4.0**, tag **v1.4.0**. Run `pnpm zip` to build the Chrome upload at `.output/interline-1.4.0-chrome.zip`.
 
-Interline asks for confirmation before validating imported engines that use remote HTTP connections. Translated comments stay visible in height-limited containers and appear before reply boxes. Turning off translation preserves the editor's text nodes. The translation panel now keeps keyboard focus when screen reader users open and close it. Rewriting an editor frame no longer duplicates translation requests. Input translation leaves spaces untouched in frames whose site cannot be verified. No new browser permissions are required. See the [changelog](../../../CHANGELOG.md) for release history.
+Input translation keeps images, mentions, tables and signatures in a draft and translates the text around them; when it cannot, the draft stays unchanged and a notice says why. It skips revealed passwords and fields marked as one-time codes or payment cards. Pages visited again reuse cached translations when expert templates or page context are in use. Reasoning models get more time to think. Importing a backup that would erase saved credentials asks first. No new permissions.
 
 ## Listing and assets
 
@@ -47,6 +47,7 @@ Dashboard disclosures must reflect website content and authentication informatio
 
 | Version | Date       | Changes                                                                       | Status              |
 | ------- | ---------- | ----------------------------------------------------------------------------- | ------------------- |
+| 1.4.0   | 2026-12-23 | Drafts with images, cache reuse with templates, reasoning model timeouts      | Prepared for upload |
 | 1.3.1   | 2026-12-17 | Remote HTTP confirmation for imported engines and comment translation fixes   | Prepared for upload |
 | 1.3.0   | 2026-12-12 | Frame translation, re-translate, cache settings, editor Undo, UI refinements  | Published           |
 | 1.2.1   | 2026-11-26 | Stable translated navigation tabs, theme updates and keyboard focus fixes     | Prepared for upload |

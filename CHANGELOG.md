@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.4.0 — 2026-12-23
+
+- Translate drafts that contain images, mentions, embeds, tables or a mail signature. The text is translated around them, and Undo restores the original draft. When an editor or a reply cannot keep them, the draft stays unchanged and a notice says why.
+- Translate only the focused field when it sits inside a rich editor. Keep line breaks and paragraphs in Lexical, Slate, TipTap, Quill and ProseMirror, translate ProseMirror drafts in Firefox, and leave the caret behind the translation.
+- Recognize and skip revealed passwords, including autofilled ones, and fields marked as one-time codes or payment cards.
+- Keep the input hint and Undo working in modal dialogs, editable frames and scrolled pages. Undo restores paragraphs as well as text, and says so when it cannot restore the original.
+- Keep the input hint and Undo button off the page's own controls. In Gmail's full-window composer they covered Send.
+- Reuse cached page translations when expert templates or page context are in use, so visiting a page again no longer pays for the same text.
+- Apply the glossary together with expert templates, and retry skipped paragraphs with the page's own prompt.
+- Give reasoning models time to think: up to five minutes of silence once the engine has answered, and up to a minute when validating an engine. In Firefox, turn on reasoning for the engine to get the longer wait. Draft translation keeps its limit of 30 seconds.
+- Remove Interline's own output token limit for subtitles. Retry failed subtitles within limits, and follow the `Retry-After` of AI engines.
+- Translate streamed text as whole paragraphs, and wait for constantly changing text to settle instead of sending every value.
+- Tell Simplified from Traditional Chinese when deciding what to skip, and keep the original visible when a translation fails in translation-only mode.
+- Keep translations on pages that mark their root element as not translatable.
+- Ask before importing a backup that would erase saved API keys, headers or address parameters, naming the engines.
+- Ignore clicks scripted by a page on controls that spend quota, save settings or open tabs, and check who asks the background to call an engine.
+- Leave unsent drafts next to a selection out of the context sent with it.
+- Copy from the selection card on http pages, read aloud in the language of the text, and report settings that could not be saved.
+- Say what the extension does in its name, in every language. The short name stays Interline.
+- Keep the gap between an inline translation and its source when they run in opposite directions, and keep punctuation in place in captions of either direction.
+- Restore YouTube captions that Interline turned on when the video changes, and keep the player overlay in place.
+
+No new browser permissions. Existing settings remain compatible. Page overviews are now stored in the local translation cache. Some cached translations made with a user template or page context are requested once more. Engines that cannot stream replies no longer pass validation.
+
 ## 1.3.1 — 2026-12-17
 
 - Ask before validating imported engines that use remote HTTP connections. The warning lists the servers without revealing paths or query parameters. Local loopback addresses are exempt.
