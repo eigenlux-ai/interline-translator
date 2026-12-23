@@ -1,25 +1,34 @@
 /**
  * @module services/translation/execute
  *
- * The single non-streaming translation entry point. Preflight (provider /
+ * The single completed-text translation entry point. Preflight (provider /
  * languages / mode / key) comes from `./preflight`, the cache key + prompt
  * from `cache/cache-key` — both shared with the streaming paths so the three
  * pipelines cannot drift. Dispatch: `google-mt` → free MT fetch; any LLM kind
- * → ai-sdk generateText. BACKGROUND-ONLY (imports ai-sdk + provider factories).
+ * → one ai-sdk completion. BACKGROUND-ONLY (imports ai-sdk + provider factories).
  *
  * Dependencies (model factory, MT fetcher, generate fn, cache) are injectable
  * so the dispatch logic is unit-testable with a stub generate + in-memory
  * cache — no real keys, no network, no IndexedDB.
  */
 
-import { generateText, type LanguageModel } from 'ai';
+import { streamText, type LanguageModel } from 'ai';
+import { fitsLayout } from '@/core/placeholders';
 import type { Config, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
-import { shortStopError } from '@/services/stream/limiter';
+import {
+  firstSilenceMs,
+  makeWatchdog,
+  shortStopError,
+  textDeltas,
+  watchdogError,
+  type Watchdog,
+} from '@/services/stream/limiter';
 import { sharedAdmission, type AdmissionMeta } from './admission';
-import { computeCacheKey, singleTranslationKey } from './cache/cache-key';
+import { readBatchReply } from './batch/protocol';
+import { computeCacheKey, pageSegmentKey, singleTranslationKey } from './cache/cache-key';
 import type { TranslationCache } from './cache/db';
 import { notBeforeOf } from './fresh';
-import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider } from './preflight';
+import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider, type LlmCallOptions } from './preflight';
 import type { BuiltPrompt } from './prompts';
 import { createLlmModel } from './provider/llm';
 import { googleFreeTranslate } from './provider/mt';
@@ -27,22 +36,51 @@ import { stripThink } from './reasoning';
 
 export { resolveProvider };
 
+type CompletionOptions = Pick<
+  Parameters<typeof streamText>[0],
+  'model' | 'system' | 'maxRetries' | keyof LlmCallOptions
+> & { prompt: string };
+
 /**
- * Hard ceiling on one non-streaming LLM call. Without it a wedged endpoint
- * (connection accepted, response never sent) holds a RequestQueue slot forever
- * — six of those starve every proxy-path translation until the SW dies, and
- * the panel's keep-alive makes sure it doesn't. Generous: a single segment
- * completes in seconds; only a hang ever gets near this.
+ * One whole completion, read as a stream so that the watchdog can tell a slow
+ * model from a wedged endpoint. Without a ceiling the latter would hold a
+ * RequestQueue slot forever; a fixed time limit would fail long reasoning.
+ * Unlike the stream it reads, this throws on provider errors, abort and timeout.
+ * The caller owns the watchdog, because the model reports its answer to it.
  */
-const EXECUTE_TIMEOUT_MS = 90_000;
+export async function completeText(
+  options: CompletionOptions,
+  watchdog: Watchdog
+): Promise<{ text: string; finishReason?: string }> {
+  let streamError: unknown = null;
+  const result = streamText({
+    ...options,
+    abortSignal: watchdog.signal,
+    onError: ({ error }) => {
+      streamError = error;
+    },
+  });
+  // Attached at once: a failed stream rejects this promise too.
+  const finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
+  let text = '';
+  for await (const delta of textDeltas(result.fullStream, watchdog)) text += delta;
+  if (streamError) throw streamError;
+  if (watchdog.timedOut()) throw watchdogError();
+  watchdog.signal.throwIfAborted();
+  return { text, finishReason: await finishReason };
+}
 
 export interface ExecuteDeps {
   /** Resolve an ai-sdk model for an LLM provider + key. Default: createLlmModel. */
-  resolveModel?: (provider: ProviderConfig, apiKey: string) => Promise<LanguageModel> | LanguageModel;
+  resolveModel?: (
+    provider: ProviderConfig,
+    apiKey: string,
+    onAnswer: () => void
+  ) => Promise<LanguageModel> | LanguageModel;
   /** Free MT fetcher. Default: googleFreeTranslate. */
   mtFetch?: typeof googleFreeTranslate;
-  /** generateText override (for tests). Default: ai-sdk generateText. */
-  generate?: typeof generateText;
+  /** Completion override (for tests). Default: `completeText`. */
+  generate?: typeof completeText;
   /** Translation cache. When omitted, caching is skipped entirely. */
   cache?: TranslationCache;
   /** Caller's cancellation, propagated to both LLM and free MT requests. */
@@ -50,6 +88,8 @@ export interface ExecuteDeps {
   /** Recheck caller policy after queueing, before contacting a provider. */
   beforeRequest?: () => Promise<void>;
   admission?: Omit<AdmissionMeta, 'providerId'>;
+  /** The text is a whole-page segment: prompt and cache key are the page pipeline's, not a selection's. */
+  pageSegment?: boolean;
 }
 
 export async function executeTranslate(
@@ -68,7 +108,7 @@ export async function executeTranslate(
   // streaming/batch paths — see singleTranslationKey). MT uses no prompt but
   // still caches, keyed on empty prompts (its output depends on text+pair only).
   let cacheKey: string | undefined;
-  let built: BuiltPrompt = { system: '', prompt: '' };
+  let built: BuiltPrompt & { salt?: string } = { system: '', prompt: '' };
   if (useMt) {
     cacheKey = await computeCacheKey({
       preparedText: text,
@@ -79,8 +119,12 @@ export async function executeTranslate(
       userPrompt: '',
     });
   } else {
-    ({ key: cacheKey, built } = await singleTranslationKey(text, provider, source, target, config, req.context));
+    const prepare = deps.pageSegment ? pageSegmentKey : singleTranslationKey;
+    ({ key: cacheKey, built } = await prepare(text, provider, source, target, config, req.context));
   }
+
+  // Page and selection texts share these entries, and may reorder placeholders.
+  const usable = (reply: string) => req.exactLayout !== true || fitsLayout(text, reply);
 
   if (deps.cache && cacheKey) {
     // Cache read is best-effort: storage issues degrade to cache-miss rather than failure.
@@ -92,7 +136,7 @@ export async function executeTranslate(
         : deps.cache.get(cacheKey, read).then((text) => (text === undefined ? undefined : { text }))
     ).catch(() => undefined);
     signal?.throwIfAborted();
-    if (hit?.text) return { ...hit, providerId: provider.id, fromCache: true };
+    if (hit?.text && usable(hit.text)) return { ...hit, providerId: provider.id, fromCache: true };
   }
 
   // Translate.
@@ -109,25 +153,41 @@ export async function executeTranslate(
       } else {
         const apiKey = requireApiKey(provider);
         const resolveModel = deps.resolveModel ?? createLlmModel;
-        const generate = deps.generate ?? generateText;
-        const model = await resolveModel(provider, apiKey);
-        await deps.beforeRequest?.();
-        signal?.throwIfAborted();
-        const timeout = AbortSignal.timeout(EXECUTE_TIMEOUT_MS);
-        const gen = await generate({
-          model,
-          system: built.system,
-          prompt: built.prompt,
-          abortSignal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-          maxRetries: 0,
-          ...llmCallOptions(provider),
-        });
+        const generate = deps.generate ?? completeText;
+        const watchdog = makeWatchdog(
+          signal ?? new AbortController().signal,
+          undefined,
+          undefined,
+          firstSilenceMs(provider)
+        );
+        let gen: Awaited<ReturnType<typeof generate>>;
+        try {
+          const model = await resolveModel(provider, apiKey, watchdog.answered);
+          await deps.beforeRequest?.();
+          signal?.throwIfAborted();
+          gen = await generate(
+            {
+              model,
+              system: built.system,
+              prompt: built.prompt,
+              maxRetries: 0,
+              ...llmCallOptions(provider),
+            },
+            watchdog
+          );
+        } finally {
+          watchdog.done();
+        }
         // A capped or content-filtered completion is a HALF translation. Returning
         // it would render a broken sentence and (below) cache it for 30 days —
         // the streaming paths reject the same finishReason for the same reason.
         const shortStop = shortStopError(gen.finishReason);
         if (shortStop) throw shortStop;
-        result = { text: stripThink(gen.text).trim(), providerId: provider.id };
+        const reply = stripThink(gen.text);
+        result = {
+          text: (built.salt ? readBatchReply(reply, built.salt) : reply).trim(),
+          providerId: provider.id,
+        };
       }
 
       return result;
@@ -136,7 +196,7 @@ export async function executeTranslate(
 
   // Store (best-effort; a cache write must never fail the translation).
   signal?.throwIfAborted();
-  if (deps.cache && cacheKey && result.text) {
+  if (deps.cache && cacheKey && result.text && usable(result.text)) {
     await deps.cache.set(cacheKey, result.text, result.detectedSource).catch(() => {});
   }
   return result;

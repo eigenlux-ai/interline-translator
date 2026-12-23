@@ -125,7 +125,9 @@ describe('llmCallOptions — the reasoning toggle fans out per vendor & model ca
     }
     for (const model of ['gemini-2.5-flash', 'gemini-2.5-flash-lite-preview', 'google/gemini-2.5-flash:batch']) {
       expect(withReasoning('google', false, model)).toEqual({ google: { thinkingConfig: { thinkingBudget: 0 } } });
-      expect(withReasoning('google', true, model)).toEqual({ google: { thinkingConfig: { thinkingBudget: -1 } } });
+      expect(withReasoning('google', true, model)).toEqual({
+        google: { thinkingConfig: { thinkingBudget: -1, includeThoughts: true } },
+      });
     }
     expect(withReasoning('google', false, 'gemini-2.5-pro-preview-05-06')).toEqual({
       google: { thinkingConfig: { thinkingBudget: 128 } },
@@ -134,13 +136,13 @@ describe('llmCallOptions — the reasoning toggle fans out per vendor & model ca
       google: { thinkingConfig: { thinkingBudget: 128 } },
     });
     expect(withReasoning('google', true, 'gemini-2.5-pro')).toEqual({
-      google: { thinkingConfig: { thinkingBudget: -1 } },
+      google: { thinkingConfig: { thinkingBudget: -1, includeThoughts: true } },
     });
     expect(withReasoning('google', false, 'gemini-3-flash-preview')).toEqual({
       google: { thinkingConfig: { thinkingLevel: 'low' } },
     });
     expect(withReasoning('google', true, 'gemini-3-pro-preview')).toEqual({
-      google: { thinkingConfig: { thinkingLevel: 'high' } },
+      google: { thinkingConfig: { thinkingLevel: 'high', includeThoughts: true } },
     });
   });
 

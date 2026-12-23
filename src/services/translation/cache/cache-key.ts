@@ -14,8 +14,16 @@
  */
 
 import type { Config, LangCode, ProviderConfig, SourceLang, TranslateContext } from '@/data/models';
+import { buildBatchPrompt } from '../batch/protocol';
 import { resolveGlossary, withGlossary } from '../glossary';
-import { buildTranslatePrompt, resolvePromptStyle, type BuiltPrompt } from '../prompts';
+import {
+  buildTranslatePrompt,
+  isValidBatchSystemTemplate,
+  isValidSingleUserTemplate,
+  resolvePromptStyle,
+  withoutExpert,
+  type BuiltPrompt,
+} from '../prompts';
 
 export interface CacheKeyInput {
   /** Text after placeholder preparation (the exact string sent to the engine). */
@@ -25,6 +33,8 @@ export interface CacheKeyInput {
   target: LangCode;
   systemPrompt: string;
   userPrompt: string;
+  /** Separates entries whose other inputs match but must not be shared. */
+  variant?: string;
 }
 
 /**
@@ -100,16 +110,16 @@ export async function computeCacheKey(input: CacheKeyInput): Promise<string> {
     input.target,
     input.systemPrompt,
     input.userPrompt,
+    ...(input.variant ? [input.variant] : []),
   ];
   return sha256Hex(JSON.stringify(parts));
 }
 
 /**
  * Key + prompt for ONE text under the SINGLE-translation prompt shape — the
- * shared-cache invariant lives here: `executeTranslate`, the streaming single
- * path AND the batch path (which prompts the model differently but keys each
- * segment as if translated alone) must all derive their per-text key from this
- * one function, or a prompt change silently forks the cache between paths.
+ * shared-cache invariant lives here: `executeTranslate` and the streaming single
+ * path use it directly, and the page batch through `pageSegmentKey`, or a prompt
+ * change silently forks the cache between paths.
  *
  * The PromptStyle AND the on-demand glossary are resolved INTERNALLY (site
  * rules / term-in-text filtering via `context.domain`) so the key and the
@@ -127,6 +137,11 @@ export async function singleTranslationKey(
   const style = resolvePromptStyle(config.prompt, context?.domain);
   const ctx = withGlossary(context, resolveGlossary(config.glossary, context?.domain, text));
   const built = buildTranslatePrompt(text, source, target, config.prompt, ctx, style);
+  // Up to 1.3.1, page batches stored their own output under the key of a user
+  // template that had no system template beside it. Those entries cannot be told
+  // from genuine ones, so exactly that combination moves to a new key.
+  const { system: expertSystem, user: expertUser } = config.prompt.expert?.single ?? {};
+  const mixed = !expertSystem && isValidSingleUserTemplate(expertUser);
   const key = await computeCacheKey({
     preparedText: text,
     provider,
@@ -134,6 +149,44 @@ export async function singleTranslationKey(
     target,
     systemPrompt: built.system,
     userPrompt: built.prompt,
+    ...(mixed ? { variant: 'user-template-2' } : {}),
   });
   return { key, built };
+}
+
+/**
+ * Key + prompt for ONE segment of a whole page, for the batch cache and for
+ * translating a segment the batch dropped. Both describe what the page pipeline
+ * uses, so the single-translation templates never enter them:
+ *
+ *   - by default a segment is keyed as if translated alone, and shares its entry
+ *     with selections that use no single template;
+ *   - a usable batch template takes the system prompt over (no style or
+ *     overview), so the key is that filled template plus the glossary entries
+ *     matching this segment. The salt changes per request and stays a literal
+ *     placeholder. The prompt is a batch of one, read back with `readBatchReply`.
+ */
+export async function pageSegmentKey(
+  text: string,
+  provider: ProviderConfig,
+  source: SourceLang,
+  target: LangCode,
+  config: Pick<Config, 'prompt' | 'glossary'>,
+  context?: TranslateContext
+): Promise<{ key: string; built: BuiltPrompt & { salt?: string } }> {
+  if (!isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) {
+    const plain = { ...config, prompt: withoutExpert(config.prompt) };
+    return singleTranslationKey(text, provider, source, target, plain, context);
+  }
+  const ctx = withGlossary(context, resolveGlossary(config.glossary, context?.domain, text));
+  const stable = buildBatchPrompt([text], source, target, config.prompt, ctx, '{salt}');
+  const key = await computeCacheKey({
+    preparedText: text,
+    provider,
+    source,
+    target,
+    systemPrompt: stable.system,
+    userPrompt: stable.prompt,
+  });
+  return { key, built: buildBatchPrompt([text], source, target, config.prompt, ctx) };
 }

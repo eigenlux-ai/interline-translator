@@ -29,12 +29,14 @@ import {
 } from './protocol';
 
 export type { InjectStatus } from './protocol';
-export type InjectOutcome = 'applied' | 'raced' | 'miss';
+export type InjectOutcome = 'applied' | 'raced' | 'refused' | 'miss';
 
 /** One read of a main-world editor: its model text, plus the undo snapshot when it has one. */
 export interface EditorSnapshot {
   text: string;
   rich?: RichSnapshot;
+  /** A translation has to come back with the lines and placeholders of `text`. */
+  exactLayout?: boolean;
 }
 
 /** Does this element stand for an editor the main-world injector handles? */
@@ -111,17 +113,19 @@ function request(
 
 /**
  * Read the target editor's MODEL text (virtualization-safe) plus its rich undo
- * snapshot, or null when the main world can't resolve it — callers fall back to
- * the DOM read (which has no rich half: see replace.ts's chain). `timeoutMs`
+ * snapshot, 'refused' when translating it would lose embedded content, or null
+ * when the main world can't resolve it — callers fall back to the DOM read
+ * (which has no rich half: see replace.ts's chain). `timeoutMs`
  * bounds the WHOLE call, a late handshake included: one gesture's budget is the
  * unit the caller cares about, and a handshake that ate it is already stashed
  * for the next one.
  */
-export async function readViaMainWorld(el: Element, timeoutMs = 600): Promise<EditorSnapshot | null> {
+export async function readViaMainWorld(el: Element, timeoutMs = 600): Promise<EditorSnapshot | 'refused' | null> {
   const res = await request('read', el, {}, timeoutMs);
+  if (res?.status === 'refused') return 'refused';
   if (res?.status !== 'ok' || typeof res.text !== 'string') return null;
   const rich = asRichSnapshot(res.rich);
-  return { text: res.text, ...(rich ? { rich } : {}) };
+  return { text: res.text, ...(rich ? { rich } : {}), ...(res.exactLayout === true ? { exactLayout: true } : {}) };
 }
 
 /** A timeout cannot confirm that the DOM still has no backing model. */
@@ -133,7 +137,9 @@ export async function confirmModelMiss(el: Element): Promise<boolean> {
  * Ask the main-world injector to replace the target editor's document.
  * `expectedBefore` (trigger-space-stripped) makes the write atomic: the
  * injector re-reads at the last moment and reports 'raced' — without writing —
- * if the user kept typing. 'miss' → the caller may degrade to the DOM chain.
+ * if the user kept typing. 'refused' → the reply would lose embedded content:
+ * nothing was written and the DOM chain must not try. 'miss' → the caller may
+ * degrade to the DOM chain.
  * `rich` restores a snapshot from an earlier read instead of writing `text`
  * (undo), with the committed translation as its expected value.
  */
@@ -163,5 +169,5 @@ export async function injectViaMainWorld(
   );
   const status: InjectStatus | undefined = res?.status;
   if (status === 'applied' && typeof res?.text === 'string') opts.onModelCommit?.(res.text, asRichSnapshot(res.rich));
-  return status === 'applied' || status === 'raced' ? status : 'miss';
+  return status === 'applied' || status === 'raced' || status === 'refused' ? status : 'miss';
 }

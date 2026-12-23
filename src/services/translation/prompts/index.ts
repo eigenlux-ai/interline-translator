@@ -138,6 +138,11 @@ export function buildReference(source: SourceLang, context?: TranslateContext): 
   return `\n\nReference (context only — do NOT translate, echo, or mention any of this):\n${lines.join('\n')}`;
 }
 
+/** All that follows an expert SYSTEM template: the matching glossary entries, or nothing. */
+export function buildTemplateReference(context?: TranslateContext): string {
+  return buildReference('auto', { glossary: context?.glossary });
+}
+
 export function buildTranslatePrompt(
   text: string,
   source: SourceLang,
@@ -151,10 +156,11 @@ export function buildTranslatePrompt(
   const values = templateValues(source, targetName, context);
 
   // The two expert templates apply independently:
-  //   - a SYSTEM template takes over the system prompt (without style slot or reference block);
+  //   - a SYSTEM template takes over the system prompt; of the style slot and the reference
+  //     block only the matching glossary is appended;
   //   - a USER template wraps the text (validated to require `{text}`).
-  const system = expert?.system
-    ? fillTemplate(expert.system, values)
+  const system = expert?.system?.trim()
+    ? fillTemplate(expert.system, values) + buildTemplateReference(context)
     : DEFAULT_SYSTEM.replaceAll('{target}', targetName) + styleBlock(style) + buildReference(source, context);
   const userPrompt = isValidSingleUserTemplate(expert?.user)
     ? fillTemplate(expert.user!, { ...values, text })
@@ -198,15 +204,9 @@ export function validateExpertTemplates(expert: PromptExpertConfig): ExpertTempl
   return null;
 }
 
-/**
- * Does the active expert config keep the BATCH pipeline out of the shared
- * per-segment cache? A usable batch template does: it changes batch output
- * without re-keying. A single SYSTEM template does too. A single USER template
- * does not: batch prompts never use it, and the batch server derives its keys
- * without it.
- */
-export function expertDivergesBatchCache(prompt: PromptConfig): boolean {
-  return Boolean(prompt.expert?.single?.system) || isValidBatchSystemTemplate(prompt.expert?.batch?.system);
+/** The prompt settings as seen by a pipeline that applies no expert template. */
+export function withoutExpert({ expert: _expert, ...prompt }: PromptConfig): PromptConfig {
+  return prompt;
 }
 
 /**

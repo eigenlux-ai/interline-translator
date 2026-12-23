@@ -25,10 +25,11 @@ import {
   readEditableText,
   type EditableKind,
 } from './active-element';
+import { aroundDom, type AroundDom } from './around-dom';
 import { InputHint } from './indicator';
 import { isMainWorldEditor, readViaMainWorld } from './injector-bridge';
 import { editorMessageOrigin } from './message-origin';
-import { CODE_EDITOR_SELECTOR, stripTriggerSpaces, type RichSnapshot } from './protocol';
+import { CODE_EDITOR_SELECTOR, holdsEmbeddedContent, stripTriggerSpaces, type RichSnapshot } from './protocol';
 import { matchesDom, needsDomCheck, replaceEditableText, type DomSnapshot } from './replace';
 import { parseInputCommand, SpaceTrigger, type SpaceTriggerOptions } from './triggers';
 
@@ -94,6 +95,8 @@ export class InputTranslator {
     domAfter: string;
     htmlAfter?: string;
     rich?: RichSnapshot;
+    /** Takes back an edit made around embedded content. */
+    undoAround?: () => boolean;
     onHostUndo: () => void;
   } | null = null;
 
@@ -246,7 +249,21 @@ export class InputTranslator {
       const mainWorld = isMainWorldEditor(el);
       const model = mainWorld ? await readViaMainWorld(el) : null;
       if (signal.aborted || (mainWorld && !matchesDom(el, localRaw, localHtml))) return;
-      const baseline = stripTriggerSpaces(model?.text ?? localRaw);
+      if (model === 'refused') {
+        this.hint.fail(el, m.input_not_kept());
+        return;
+      }
+      // The DOM chain replaces everything the field holds. Images and other
+      // embedded content are translated around, or keep the draft as it is
+      // when the field has an editor we cannot reach.
+      const embedded =
+        !model && kind === 'contenteditable' && !el.matches(CODE_EDITOR_SELECTOR) && holdsEmbeddedContent(el);
+      const around = embedded && !mainWorld ? aroundDom(el as HTMLElement) : null;
+      if (embedded && (!around || around.refuses())) {
+        this.hint.fail(el, m.input_not_kept());
+        return;
+      }
+      const baseline = stripTriggerSpaces(model?.text ?? around?.read() ?? localRaw);
       const { target, text } = parseInputCommand(baseline);
       if (!text.trim()) return;
 
@@ -268,6 +285,7 @@ export class InputTranslator {
           // The background supplies the frame domain for per-site PromptStyle rules.
           context: { title: document.title.trim().slice(0, 200) || undefined },
           ...(freshSince !== undefined ? { freshSince } : {}),
+          ...(around || model?.exactLayout ? { exactLayout: true } : {}),
         },
         budget,
         deadline
@@ -301,24 +319,42 @@ export class InputTranslator {
       let htmlAfter: string | undefined;
       let beforePaste: DomSnapshot | undefined;
       let raced = false;
-      const applied = await replaceEditableText(el, kind, translated, {
-        expectedBefore: baseline,
-        expectedRich: model?.rich,
-        expectedHtmlBefore: localHtml,
-        signal,
-        onModelCommit: (text, rich) => {
-          modelAfter = text;
-          richAfter = rich;
-        },
-        onDomCommit: (text, html, before) => {
-          domCommit = text;
-          htmlAfter = html;
-          beforePaste = before;
-        },
-        onModelRace: () => {
-          raced = true;
-        },
-      });
+      let refused = false;
+      let undoAround: (() => boolean) | undefined;
+      const writeAround = async (dom: AroundDom) => {
+        refused = dom.refuses(translated);
+        if (refused) return false;
+        const written = await dom.write(translated);
+        undoAround = written?.undo;
+        if (undoAround) {
+          domCommit = readEditableText(el);
+          htmlAfter = el.innerHTML;
+        }
+        return !!written;
+      };
+      const applied = around
+        ? await writeAround(around)
+        : await replaceEditableText(el, kind, translated, {
+            expectedBefore: baseline,
+            expectedRich: model?.rich,
+            expectedHtmlBefore: localHtml,
+            signal,
+            onModelCommit: (text, rich) => {
+              modelAfter = text;
+              richAfter = rich;
+            },
+            onDomCommit: (text, html, before) => {
+              domCommit = text;
+              htmlAfter = html;
+              beforePaste = before;
+            },
+            onModelRace: () => {
+              raced = true;
+            },
+            onRefused: () => {
+              refused = true;
+            },
+          });
       if (signal.aborted) return;
       if (raced) {
         // The translation may already have landed. Don't claim the original was kept.
@@ -351,6 +387,7 @@ export class InputTranslator {
           domAfter,
           htmlAfter,
           rich: model?.rich,
+          undoAround,
           onHostUndo: () => {
             endConfirmation();
             if (modelAfter !== undefined) checkDraft();
@@ -367,6 +404,7 @@ export class InputTranslator {
           modelCheck = undefined;
           if (this.lastEdit !== edit) return;
           if (
+            current === 'refused' ||
             current?.text !== modelAfter ||
             (richAfter && (current?.rich?.adapter !== richAfter.adapter || current.rich.data !== richAfter.data))
           ) {
@@ -425,7 +463,7 @@ export class InputTranslator {
       } else {
         // The write didn't land (editor fought every strategy). The draft is
         // intact — say so briefly instead of vanishing the spinner wordlessly.
-        this.hint.fail(el);
+        this.hint.fail(el, refused ? m.input_not_kept() : undefined);
       }
     } catch {
       if (signal.aborted) return;
@@ -450,14 +488,18 @@ export class InputTranslator {
       if (restored || this.stopFn !== session || this.busy || this.lastEdit) return;
       this.hint.fail(e.el, m.input_restore_failed());
     };
-    void replaceEditableText(e.el, e.kind, e.original, {
-      expectedBefore: e.modelAfter,
-      expectedDomBefore: e.domAfter,
-      expectedHtmlBefore: e.htmlAfter,
-      domFallback: e.domFallback,
-      expectedRich: e.richAfter,
-      rich: e.rich,
-    }).then(report, () => report(false));
+    const { undoAround } = e;
+    const restored = undoAround
+      ? Promise.resolve(matchesDom(e.el, e.domAfter, e.htmlAfter)).then((unedited) => unedited && undoAround())
+      : replaceEditableText(e.el, e.kind, e.original, {
+          expectedBefore: e.modelAfter,
+          expectedDomBefore: e.domAfter,
+          expectedHtmlBefore: e.htmlAfter,
+          domFallback: e.domFallback,
+          expectedRich: e.richAfter,
+          rich: e.rich,
+        });
+    void restored.then(report, () => report(false));
     this.lastEdit = null;
     this.hint.hide();
   }

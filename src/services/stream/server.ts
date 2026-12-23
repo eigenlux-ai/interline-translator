@@ -13,8 +13,14 @@
  * selection replays instantly instead of paying a second LLM call.
  */
 
-import { streamText, type LanguageModel } from 'ai';
-import type { AnnotateStart, InputStreamStart, StreamClientMessage, TranslateRequest } from '@/data/models';
+import { streamText } from 'ai';
+import type {
+  AnnotateStart,
+  InputStreamStart,
+  ProviderConfig,
+  StreamClientMessage,
+  TranslateRequest,
+} from '@/data/models';
 import { getConfig } from '@/services/config/storage';
 import { sharedAdmission } from '@/services/translation/admission';
 import { singleTranslationKey } from '@/services/translation/cache/cache-key';
@@ -22,20 +28,14 @@ import { dexieCache } from '@/services/translation/cache/db';
 import { executeTranslate } from '@/services/translation/execute';
 import { notBeforeOf } from '@/services/translation/fresh';
 import { translateInputForSender } from '@/services/translation/impl';
-import {
-  llmCallOptions,
-  requireApiKey,
-  resolveCallEnv,
-  resolveProvider,
-  type LlmCallOptions,
-} from '@/services/translation/preflight';
+import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider } from '@/services/translation/preflight';
 import { buildAnnotatePrompt } from '@/services/translation/prompts';
 import { createLlmModel } from '@/services/translation/provider/llm';
 import { createThinkStripper } from '@/services/translation/reasoning';
 import { handleBatchStart } from './batch-server';
 import { runStreamHandler } from './handler';
 import { INPUT_TRANSLATION_TIMEOUT_MS, STREAM_PORT_NAME, type StreamServerMessage } from './index';
-import { makeWatchdog, shortStopError, textDeltas, watchdogError } from './limiter';
+import { firstSilenceMs, makeWatchdog, shortStopError, textDeltas, watchdogError } from './limiter';
 
 /** The runtime Port type, extracted from the onConnect listener signature. */
 type RuntimePort = Parameters<Parameters<typeof browser.runtime.onConnect.addListener>[0]>[0];
@@ -58,20 +58,9 @@ async function pumpModelStream(
   post: (m: StreamServerMessage) => void,
   requestId: string,
   signal: AbortSignal,
-  input: { model: LanguageModel; system: string; prompt: string } & LlmCallOptions
+  { provider, apiKey, system, prompt }: { provider: ProviderConfig; apiKey: string; system: string; prompt: string }
 ): Promise<string | null> {
   let streamError: unknown = null;
-  const watchdog = makeWatchdog(signal);
-  const result = streamText({
-    ...input,
-    maxRetries: 0,
-    abortSignal: watchdog.signal,
-    onError: ({ error }) => {
-      streamError = error;
-    },
-  });
-  // Attach catch handler immediately to prevent unhandled rejections if the stream fails.
-  const finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
   // Suppress a leading inline <think>…</think> block (DeepSeek-R1 etc.).
   const strip = createThinkStripper();
   const chunks: string[] = [];
@@ -80,7 +69,22 @@ async function pumpModelStream(
     chunks.push(delta);
     post({ type: 'chunk', requestId, delta });
   };
+  let finishReason: Promise<string | undefined>;
+  const watchdog = makeWatchdog(signal, undefined, undefined, firstSilenceMs(provider));
   try {
+    const result = streamText({
+      model: await createLlmModel(provider, apiKey, watchdog.answered),
+      system,
+      prompt,
+      ...llmCallOptions(provider),
+      maxRetries: 0,
+      abortSignal: watchdog.signal,
+      onError: ({ error }) => {
+        streamError = error;
+      },
+    });
+    // Attach catch handler immediately to prevent unhandled rejections if the stream fails.
+    finishReason = Promise.resolve(result.finishReason).catch(() => undefined);
     for await (const delta of textDeltas(result.fullStream, watchdog)) {
       emit(strip.push(delta));
     }
@@ -218,7 +222,6 @@ export async function handleStart(
         return;
       }
 
-      const model = await createLlmModel(provider, apiKey);
       const full = await sharedAdmission.run(
         {
           providerId: provider.id,
@@ -228,10 +231,10 @@ export async function handleStart(
         },
         () =>
           pumpModelStream(post, requestId, ac.signal, {
-            model,
+            provider,
+            apiKey,
             system: built.system,
             prompt: built.prompt,
-            ...llmCallOptions(provider),
           })
       );
       const trimmed = full?.trim();
@@ -265,7 +268,6 @@ async function handleAnnotate(
       const provider = resolveProvider(config, msg.providerId);
       if (provider.kind === 'google-mt') throw new Error('annotation needs an LLM engine');
       const apiKey = requireApiKey(provider);
-      const model = await createLlmModel(provider, apiKey);
       const { system, prompt } = buildAnnotatePrompt(msg.text, msg.translation, msg.target || config.translate.target);
       await sharedAdmission.run(
         {
@@ -276,10 +278,10 @@ async function handleAnnotate(
         },
         () =>
           pumpModelStream(post, requestId, ac.signal, {
-            model,
+            provider,
+            apiKey,
             system,
             prompt,
-            ...llmCallOptions(provider),
           })
       );
     },

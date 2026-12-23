@@ -220,6 +220,8 @@ interface ReplaceOptions {
   domFallback?: boolean;
   expectedRich?: RichSnapshot;
   onModelRace?: () => void;
+  /** The text would replace embedded content, so nothing was written. */
+  onRefused?: () => void;
   rich?: RichSnapshot;
   signal?: AbortSignal;
 }
@@ -397,6 +399,10 @@ export async function replaceEditableText(
     if (outcome === 'raced') {
       opts.onModelRace?.();
       return false; // never clobber, never fall back
+    }
+    if (outcome === 'refused') {
+      opts.onRefused?.();
+      return false;
     }
     // 'miss': a native field matching the main-world list is a hidden conduit
     // (Monaco/CM5) — writing IT would change nothing visible while reporting

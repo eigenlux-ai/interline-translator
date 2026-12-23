@@ -169,6 +169,7 @@
   "sel_notes_loading": "Annotation…",
   "sel_notes_failed": "Impossible de produire les notes",
   "input_failed": "Traduction impossible — votre texte est intact",
+  "input_not_kept": "Des images ou d’autres éléments ne peuvent pas être conservés — votre texte est intact",
   "input_undo": "Rétablir l'original",
   "error_no_key": "Ce moteur n’a pas de clé API. Ajoutez-en une dans les réglages.",
   "error_timeout": "Le moteur a mis trop de temps à répondre. Veuillez réessayer plus tard.",

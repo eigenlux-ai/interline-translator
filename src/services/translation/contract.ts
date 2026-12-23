@@ -14,6 +14,7 @@
 import { createProxyService, type ProxyServiceKey } from '@webext-core/proxy-service';
 import { sendMessage } from '@/core/messaging';
 import type { LangCode, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
+import { withKeepAlive } from '@/services/keep-alive';
 
 /** Outcome of a provider "Validate" check (real key/model/endpoint round-trip). */
 export interface ProviderValidation {
@@ -56,6 +57,8 @@ export const TRANSLATION_SERVICE_KEY = 'TranslationService' as ProxyServiceKey<T
  */
 export function getTranslationService() {
   const proxy = createProxyService(TRANSLATION_SERVICE_KEY);
+  // Firefox stops its background after 30 s even while a message waits for its
+  // answer, so the calls that may take longer hold a keep-alive port.
   return {
     /** Translate one string. LLM primary, MT fallback (unless `mode` forces one). */
     translate(req: TranslateRequest): Promise<TranslateResult> {
@@ -67,9 +70,10 @@ export function getTranslationService() {
      * when the default engine can't reason (MT), the site is off or the call
      * fails — callers treat '' as "no overview", never as an error.
      */
-    summarizePage: (text: string, target: LangCode): Promise<string> => sendMessage('summarizePage', { text, target }),
+    summarizePage: (text: string, target: LangCode): Promise<string> =>
+      withKeepAlive(() => sendMessage('summarizePage', { text, target })),
     /** Smoke-test a provider's key/model/endpoint with one tiny completion. Settings page only. */
     validateProvider: (provider: ProviderConfig): Promise<ProviderValidation> =>
-      sendMessage('validateProvider', provider),
+      withKeepAlive(() => sendMessage('validateProvider', provider)),
   };
 }

@@ -169,6 +169,7 @@
   "sel_notes_loading": "正在生成注释…",
   "sel_notes_failed": "无法生成注释",
   "input_failed": "翻译失败，已保留原文。",
+  "input_not_kept": "内容含有无法保留的图片或其他元素，未作改动。",
   "input_undo": "还原原文",
   "error_no_key": "此引擎尚未设置 API 密钥，请前往设置添加。",
   "error_timeout": "引擎响应超时，请稍后重试。",

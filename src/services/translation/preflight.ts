@@ -169,10 +169,20 @@ function reasoningProviderOptions(kind: ProviderKind, model: string, on: boolean
 
     case 'google':
       if (!isGoogleThinkingModel(model)) return {};
+      // Thoughts are asked for because the stream has no other sign of life while
+      // Gemini thinks (stream/limiter); they never reach a translation.
       if (/^gemini-2\.5-/.test(cleanModelName(model))) {
-        return { google: { thinkingConfig: { thinkingBudget: on ? -1 : caps.reasoning === 'mandatory' ? 128 : 0 } } };
+        return {
+          google: {
+            thinkingConfig: on
+              ? { thinkingBudget: -1, includeThoughts: true }
+              : { thinkingBudget: caps.reasoning === 'mandatory' ? 128 : 0 },
+          },
+        };
       }
-      return { google: { thinkingConfig: { thinkingLevel: on ? 'high' : 'low' } } };
+      return {
+        google: { thinkingConfig: on ? { thinkingLevel: 'high', includeThoughts: true } : { thinkingLevel: 'low' } },
+      };
 
     case 'openrouter':
       // Gemini and mandatory reasoning models on OpenRouter don't accept { enabled: false }.
