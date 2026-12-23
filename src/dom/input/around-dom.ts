@@ -8,7 +8,8 @@
  * Undo takes all of them back at once.
  */
 
-import { snapshotDraft } from './draft-snapshot';
+import { hasFocus } from './active-element';
+import { hostWrites, snapshotDraft } from './draft-snapshot';
 import { aroundNodes, type Survey } from './main-world/embedded';
 import { KEPT_SELECTOR, squashWhitespace } from './protocol';
 import { typist } from './typist';
@@ -203,14 +204,16 @@ export interface AroundDom {
   read: () => string;
   refuses: (reply?: string) => boolean;
   /**
-   * Write the reply. Null when the draft is back to, or still at, its original;
-   * otherwise `undo`, unless the host edited the draft as well.
+   * Write the reply. Null when the draft is back to, or still at, its original,
+   * and `uncertain` when that failed; otherwise `undo`, unless the host edited
+   * the draft as well.
    */
-  write: (reply: string) => Promise<{ undo?: () => boolean } | null>;
+  write: (reply: string) => Promise<{ undo?: () => boolean } | 'uncertain' | null>;
 }
 
 export function aroundDom(el: HTMLElement): AroundDom {
   let edits = 0;
+  let cancelled = false;
   const selection = () => el.ownerDocument.defaultView!.getSelection()!;
   const filled = () => survey(el).lines.filter((runs) => runs.some((run) => run.text.trim()));
   const take = (): Survey<DomRun> => ({
@@ -218,11 +221,13 @@ export function aroundDom(el: HTMLElement): AroundDom {
     fill: (runs) => {
       const typeOver = typist(el);
       const type: Type = (text) => {
-        if (typeOver(text) !== 'typed') throw new Error('edit rejected');
+        const outcome = typeOver(text);
+        cancelled = outcome === 'cancelled';
+        if (outcome !== 'typed') throw new Error('edit rejected');
+        edits++;
       };
       for (const { pieces, replacement, after, before } of runs.toReversed()) {
         if (!pieces.some(textOf) && !replacement.trim()) continue;
-        edits += pieces.length + 2;
         place(el, type, pieces, replacement, after, before);
       }
     },
@@ -239,6 +244,7 @@ export function aroundDom(el: HTMLElement): AroundDom {
     const original = filled();
     const typedIn = focusNode && caretRun(el, original, focusNode, focusOffset);
     edits = 0;
+    cancelled = false;
     const undo = () => draft.restore(edits);
 
     let landed = false;
@@ -255,13 +261,31 @@ export function aroundDom(el: HTMLElement): AroundDom {
       if (run && run.text !== original[typedIn[0]][typedIn[1]].text) caretAfter(el, run);
       else draft.caretBack(); // on a blank line or in text that came back unchanged
       draft.holdStill();
+    } else if (cancelled) {
+      let typing = false;
+      // Give a user who goes on typing the original draft to type in.
+      const onEditing = (event: Event) => {
+        if (typing || !event.isTrusted || event.type === 'blur') return;
+        typing = true;
+        undo();
+      };
+      await hostWrites(el, el.innerHTML, onEditing);
+      const changed = el.innerHTML !== html;
+      if (!typing) {
+        if (hasFocus(el)) undo();
+        else draft.putBack();
+      }
+      // The host may write once more, over the restored draft.
+      if (changed || typing) await hostWrites(el, html, () => {});
+      return el.innerHTML === html ? null : 'uncertain';
     } else if (el.innerHTML !== html) undo();
     const settled = el.innerHTML;
     // Hosts may answer an edit on their next render.
     await new Promise((resolve) => setTimeout(resolve, 15));
     // A reply equal to the draft needs no edit, and is no failure.
     if (el.innerHTML === html && !(landed && !edits)) return null;
-    return landed && el.innerHTML === settled ? { undo } : {};
+    if (!landed) return 'uncertain';
+    return el.innerHTML === settled ? { undo } : {};
   };
   return { read: handle.read, refuses: handle.refuses!, write };
 }

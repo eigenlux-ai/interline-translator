@@ -35,9 +35,29 @@ function remember(el: HTMLElement): () => void {
   };
 }
 
+/** What a user does next must not meet a draft we have selected or edited. */
+export const EDITING_EVENTS = ['keydown', 'beforeinput', 'paste', 'cut', 'compositionstart', 'blur'] as const;
+
+/**
+ * A host that cancels an edit refuses the text, or writes it itself, maybe on a
+ * later render. Resolves to whether `el` came to differ from `html`; a host that
+ * takes longer than this wait goes unnoticed.
+ */
+export async function hostWrites(el: HTMLElement, html: string, onEditing: (event: Event) => void): Promise<boolean> {
+  const sleep = () => new Promise((resolve) => setTimeout(resolve, 15));
+  for (const type of EDITING_EVENTS) el.addEventListener(type, onEditing, true);
+  for (let i = 0; i < 6 && el.innerHTML === html; i++) await sleep();
+  for (const type of EDITING_EVENTS) el.removeEventListener(type, onEditing, true);
+  if (el.innerHTML === html) return false;
+  await sleep();
+  return true;
+}
+
 export interface DraftSnapshot {
   /** Take back up to `edits` steps of the browser's history, then whatever still differs. */
   restore: (edits: number) => boolean;
+  /** Put the nodes back without taking the focus or the caret. */
+  putBack: () => void;
   caretBack: () => void;
   /** Undo the scrolling that editing commands do to show the caret. */
   holdStill: () => void;
@@ -46,7 +66,12 @@ export interface DraftSnapshot {
 export function snapshotDraft(el: HTMLElement): DraftSnapshot {
   const selection = () => el.ownerDocument.defaultView!.getSelection()!;
   const html = el.innerHTML;
-  const putBack = remember(el);
+  const reset = remember(el);
+  const putBack = () => {
+    if (el.innerHTML === html) return;
+    reset();
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'historyUndo' }));
+  };
   const { anchorNode, anchorOffset, focusNode, focusOffset } = selection();
   const scrolled: [Element, number, number][] = [];
   for (let up: Element | null = el; up; up = up.parentElement) scrolled.push([up, up.scrollLeft, up.scrollTop]);
@@ -69,13 +94,10 @@ export function snapshotDraft(el: HTMLElement): DraftSnapshot {
     el.focus({ preventScroll: true });
     // The browser's own steps first, so that its history stays usable.
     for (let i = 0; i < edits && el.innerHTML !== html; i++) if (!el.ownerDocument.execCommand('undo')) break;
-    if (el.innerHTML !== html) {
-      putBack();
-      el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'historyUndo' }));
-    }
+    putBack();
     caretBack();
     holdStill();
     return el.innerHTML === html;
   };
-  return { restore, caretBack, holdStill };
+  return { restore, putBack, caretBack, holdStill };
 }

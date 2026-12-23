@@ -320,17 +320,20 @@ export class InputTranslator {
       let beforePaste: DomSnapshot | undefined;
       let raced = false;
       let refused = false;
+      let uncertain = false;
       let undoDom: (() => boolean) | undefined;
       const writeAround = async (dom: AroundDom) => {
         refused = dom.refuses(translated);
         if (refused) return false;
         const written = await dom.write(translated);
-        undoDom = written?.undo;
+        uncertain = written === 'uncertain';
+        if (!written || written === 'uncertain') return false;
+        undoDom = written.undo;
         if (undoDom) {
           domCommit = readEditableText(el);
           htmlAfter = el.innerHTML;
         }
-        return !!written;
+        return true;
       };
       const applied = around
         ? await writeAround(around)
@@ -464,9 +467,9 @@ export class InputTranslator {
           !mainWorld
         );
       } else {
-        // The write didn't land (editor fought every strategy). The draft is
-        // intact — say so briefly instead of vanishing the spinner wordlessly.
-        this.hint.fail(el, refused ? m.input_not_kept() : undefined);
+        // The write didn't land (editor fought every strategy). Say briefly
+        // whether the draft is intact instead of vanishing the spinner wordlessly.
+        this.hint.fail(el, refused ? m.input_not_kept() : uncertain ? m.input_restore_failed() : undefined);
       }
     } catch {
       if (signal.aborted) return;
