@@ -165,6 +165,18 @@ describe('singleTranslationKey (the cross-path shared derivation)', () => {
     expect(await built('Hello', glossary)).toEqual(await built('Hello', []));
   });
 
+  it('a page segment keeps the overview wording out of its key, but not out of its prompt', async () => {
+    const keyed = (summary?: string) =>
+      pageSegmentKey('Hello', provider, 'auto', 'zh-CN', cfg, { title: 'T', ...(summary ? { summary } : {}) });
+    const [none, one, two] = [await keyed(), await keyed('Overview one'), await keyed('Overview two')];
+    expect(one.key).toBe(two.key);
+    expect(one.key).not.toBe(none.key); // an entry says whether an overview took part
+    expect(none.key).toBe((await singleTranslationKey('Hello', provider, 'auto', 'zh-CN', cfg, { title: 'T' })).key);
+    expect(two.built.system).toContain('Overview two');
+    expect(new Set(none.lookup)).toEqual(new Set([none.key, one.key]));
+    expect(new Set(one.lookup)).toEqual(new Set([none.key, one.key]));
+  });
+
   it('the page overview (Whole-page context) enters the key through the system prompt', async () => {
     const plain = await singleTranslationKey('Hello', provider, 'auto', 'zh-CN', cfg);
     const withOverview = await singleTranslationKey('Hello', provider, 'auto', 'zh-CN', cfg, { summary: '概览' });

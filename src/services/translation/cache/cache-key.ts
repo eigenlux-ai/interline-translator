@@ -160,7 +160,10 @@ export async function singleTranslationKey(
  * uses, so the single-translation templates never enter them:
  *
  *   - by default a segment is keyed as if translated alone, and shares its entry
- *     with selections that use no single template;
+ *     with selections that use no single template. If a page overview took part,
+ *     the key says so but leaves its wording out: an engine words it differently
+ *     each time, and which texts go out before it arrives is chance. `lookup`
+ *     therefore covers both keys;
  *   - a usable batch template takes the system prompt over (no style or
  *     overview), so the key is that filled template plus the glossary entries
  *     matching this segment. The salt changes per request and stays a literal
@@ -173,10 +176,24 @@ export async function pageSegmentKey(
   target: LangCode,
   config: Pick<Config, 'prompt' | 'glossary'>,
   context?: TranslateContext
-): Promise<{ key: string; built: BuiltPrompt & { salt?: string } }> {
+): Promise<{ key: string; lookup: readonly string[]; built: BuiltPrompt & { salt?: string } }> {
   if (!isValidBatchSystemTemplate(config.prompt.expert?.batch?.system)) {
     const plain = { ...config, prompt: withoutExpert(config.prompt) };
-    return singleTranslationKey(text, provider, source, target, plain, context);
+    const { summary, ...rest } = context ?? {};
+    const bare = await singleTranslationKey(text, provider, source, target, plain, rest);
+    const overviewKey = await computeCacheKey({
+      preparedText: text,
+      provider,
+      source,
+      target,
+      systemPrompt: bare.built.system,
+      userPrompt: bare.built.prompt,
+      variant: 'overview',
+    });
+    const lookup = [bare.key, overviewKey];
+    if (!summary) return { ...bare, lookup };
+    const { built } = await singleTranslationKey(text, provider, source, target, plain, context);
+    return { key: overviewKey, lookup, built };
   }
   const ctx = withGlossary(context, resolveGlossary(config.glossary, context?.domain, text));
   const stable = buildBatchPrompt([text], source, target, config.prompt, ctx, '{salt}');
@@ -188,5 +205,5 @@ export async function pageSegmentKey(
     systemPrompt: stable.system,
     userPrompt: stable.prompt,
   });
-  return { key, built: buildBatchPrompt([text], source, target, config.prompt, ctx) };
+  return { key, lookup: [key], built: buildBatchPrompt([text], source, target, config.prompt, ctx) };
 }

@@ -145,9 +145,10 @@ export async function handleBatchStart(
           // Reserve the group SYNCHRONOUSLY-ish per text: compute the key once.
           const item: UniqueItem = { text, origs: [i], key: '', cacheable: true };
           groups.set(text, item);
-          item.key = (await pageSegmentKey(text, provider, source, target, config, msg.context)).key;
+          const { key, lookup } = await pageSegmentKey(text, provider, source, target, config, msg.context);
+          item.key = key;
           // An empty string in cache is treated as a miss — never serve empty content.
-          const hit = await dexieCache.get(item.key, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
+          const hit = await dexieCache.get(lookup, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
           if (hit) {
             for (const orig of item.origs) {
               post({ type: 'seg', requestId, index: orig + 1, delta: hit });

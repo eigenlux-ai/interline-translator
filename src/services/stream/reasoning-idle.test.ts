@@ -29,7 +29,7 @@ vi.mock('@/services/translation/provider/llm', async (importOriginal) => {
 vi.mock('@/services/config/storage', () => ({ getConfig: async () => mocks.config() }));
 vi.mock('@/services/translation/cache/db', () => ({
   dexieCache: {
-    get: async (key: string) => mocks.cache.get(key),
+    get: async (key: string | string[]) => [key].flat().flatMap((one) => mocks.cache.get(one) ?? [])[0],
     set: async (key: string, value: string) => void mocks.cache.set(key, value),
   },
 }));

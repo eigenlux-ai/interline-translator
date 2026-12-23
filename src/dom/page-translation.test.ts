@@ -452,6 +452,27 @@ describe('PageTranslator', () => {
     }
   });
 
+  it('Whole-page context on: re-translating asks for a fresh overview', async () => {
+    summarizePage.mockResolvedValue('Overview');
+    document.body.innerHTML = `<p>${'Reference manual text '.repeat(50)}</p>`;
+    const run = async (freshSince?: number) => {
+      const pt = new PageTranslator(document.body, {
+        source: 'auto',
+        target: 'zh-CN',
+        flushDelayMs: 0,
+        pageContext: true,
+        freshSince: () => freshSince,
+      });
+      pt.start();
+      await waitForDone(1);
+      pt.stop();
+    };
+    await run();
+    await run(1234);
+    await run(1234); // the same re-translation, toggled
+    expect(summarizePage.mock.calls.map((args) => args[2])).toEqual([undefined, 1234]);
+  });
+
   it('Whole-page context on: a view with nothing to translate never sends its text', async () => {
     // An editor frame: every block is editable, so no unit is ever translated.
     document.body.innerHTML = `<div contenteditable="true"><p>${'Private draft text '.repeat(50)}</p></div>`;
@@ -504,7 +525,7 @@ describe('PageTranslator', () => {
     });
     pt.start();
     await waitFor(() => summarizePage.mock.calls.length > 0);
-    expect(summarizePage).toHaveBeenCalledWith(prose, 'zh-CN');
+    expect(summarizePage).toHaveBeenCalledWith(prose, 'zh-CN', undefined);
     expect(translateBatch.mock.calls.flatMap(([r]) => r.items)).toEqual([prose]);
   });
 

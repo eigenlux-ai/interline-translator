@@ -26,7 +26,7 @@ import {
 import { sharedAdmission, type AdmissionMeta } from './admission';
 import { readBatchReply } from './batch/protocol';
 import { computeCacheKey, pageSegmentKey, singleTranslationKey } from './cache/cache-key';
-import type { TranslationCache } from './cache/db';
+import type { CacheLookup, TranslationCache } from './cache/db';
 import { notBeforeOf } from './fresh';
 import { llmCallOptions, requireApiKey, resolveCallEnv, resolveProvider, type LlmCallOptions } from './preflight';
 import type { BuiltPrompt } from './prompts';
@@ -108,6 +108,7 @@ export async function executeTranslate(
   // streaming/batch paths — see singleTranslationKey). MT uses no prompt but
   // still caches, keyed on empty prompts (its output depends on text+pair only).
   let cacheKey: string | undefined;
+  let lookup: CacheLookup | undefined;
   let built: BuiltPrompt & { salt?: string } = { system: '', prompt: '' };
   if (useMt) {
     cacheKey = await computeCacheKey({
@@ -119,21 +120,23 @@ export async function executeTranslate(
       userPrompt: '',
     });
   } else {
-    const prepare = deps.pageSegment ? pageSegmentKey : singleTranslationKey;
-    ({ key: cacheKey, built } = await prepare(text, provider, source, target, config, req.context));
+    const args = [text, provider, source, target, config, req.context] as const;
+    if (deps.pageSegment) ({ key: cacheKey, lookup, built } = await pageSegmentKey(...args));
+    else ({ key: cacheKey, built } = await singleTranslationKey(...args));
   }
+  lookup ??= cacheKey;
 
   // Page and selection texts share these entries, and may reorder placeholders.
   const usable = (reply: string) => req.exactLayout !== true || fitsLayout(text, reply);
 
-  if (deps.cache && cacheKey) {
+  if (deps.cache && lookup) {
     // Cache read is best-effort: storage issues degrade to cache-miss rather than failure.
     // An empty hit is also treated as a miss — empty strings are never served as valid translations.
     const read = { notBefore: notBeforeOf(req.freshSince) };
     const hit = await (
       deps.cache.getResult
-        ? deps.cache.getResult(cacheKey, read)
-        : deps.cache.get(cacheKey, read).then((text) => (text === undefined ? undefined : { text }))
+        ? deps.cache.getResult(lookup, read)
+        : deps.cache.get(lookup, read).then((text) => (text === undefined ? undefined : { text }))
     ).catch(() => undefined);
     signal?.throwIfAborted();
     if (hit?.text && usable(hit.text)) return { ...hit, providerId: provider.id, fromCache: true };

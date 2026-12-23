@@ -8,7 +8,17 @@ import { sharedAdmission } from './admission';
 import { summarizePageForSender, validateProvider } from './impl';
 
 const readConfig = vi.hoisted(() => vi.fn());
+const cache = vi.hoisted(() => new Map<string, { value: string; at: number }>());
 vi.mock('@/services/config/storage', () => ({ getConfig: readConfig }));
+vi.mock('./cache/db', () => ({
+  dexieCache: {
+    get: async (key: string, { notBefore = 0 } = {}) => {
+      const entry = cache.get(key);
+      return entry && entry.at >= notBefore ? entry.value : undefined;
+    },
+    set: async (key: string, value: string) => void cache.set(key, { value, at: Date.now() }),
+  },
+}));
 
 const SECOND = 1000;
 const provider: ProviderConfig = {
@@ -60,6 +70,7 @@ async function begin<T>(call: () => Promise<T>) {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
   calls = 0;
+  cache.clear();
   readConfig.mockResolvedValue(
     makeTestConfig({ providers: [provider], translate: { defaultProviderId: 'slow', target: 'zh-CN' } as never })
   );
@@ -147,7 +158,32 @@ describe('summarizePageForSender', () => {
     frameId: 0,
     tab: { id: 1 } as Browser.tabs.Tab,
   };
-  const summarize = () => summarizePageForSender({ text: 'A page.', target: 'zh-CN' }, sender);
+  const summarize = (request: { text?: string; freshSince?: number } = {}) =>
+    summarizePageForSender({ text: 'A page.', target: 'zh-CN', ...request }, sender);
+
+  it('asks the engine once for an unchanged page, and again to re-translate or for other text', async () => {
+    let n = 0;
+    const ask = async (request?: Parameters<typeof summarize>[0]) => {
+      engine(0, 0, reply(`overview ${++n}`));
+      calls = 0;
+      const run = await begin(() => summarize(request));
+      await vi.advanceTimersByTimeAsync(SECOND);
+      return [run.value, calls];
+    };
+    expect(await ask()).toEqual(['overview 1', 1]);
+    expect(await ask()).toEqual(['overview 1', 0]);
+    expect(await ask({ freshSince: Date.now() })).toEqual(['overview 3', 1]);
+    expect(await ask()).toEqual(['overview 3', 0]);
+    expect(await ask({ text: 'Another page.' })).toEqual(['overview 5', 1]);
+  });
+
+  it('does not keep an overview that was cut short', async () => {
+    engine(0, 0, chunk({ content: 'half' }, 'length'));
+    const run = await begin(summarize);
+    await vi.advanceTimersByTimeAsync(SECOND);
+    expect(run.value).toBe('half');
+    expect(cache.size).toBe(0);
+  });
 
   it('waits for an engine that answered and thinks', async () => {
     engine(50 * SECOND, 65 * SECOND, reply('overview'));
