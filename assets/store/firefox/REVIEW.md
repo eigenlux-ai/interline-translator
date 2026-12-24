@@ -2,18 +2,18 @@
 
 ## Uploads
 
-- Extension: `.output/interline-1.4.0-firefox.zip`.
-- Matching source: `.output/interline-1.4.0-sources.zip`.
-- Version: 1.4.0. Add-on ID: `interline@eigenlux.com`.
+- Extension: `.output/interline-1.4.1-firefox.zip`.
+- Matching source: `.output/interline-1.4.1-sources.zip`.
+- Version: 1.4.1. Add-on ID: `interline@eigenlux.com`.
 - Target: desktop Firefox 140 or later, using Manifest V3. Android is not declared supported.
 
 Submit updates to the [published Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/interline-%E8%A1%8C%E9%97%B4/) using this ID.
 
 Upload the extension ZIP to AMO, then attach the source ZIP when asked whether this extension uses a build process. The ZIP is unsigned; AMO signs it after submission. The source archive includes this file, the lockfile, local build plugins, generated translations and their editable message sources. It excludes credentials, local browser profiles, captures and dependencies.
 
-## Changes in 1.4.0
+## Changes in 1.4.1
 
-Input translation keeps images, mentions, tables and signatures in a draft and translates the text around them. It skips revealed passwords and fields marked as one-time codes or payment cards. Page translations made with expert templates or page context are reused from the local cache, which now also stores page overviews. Engines set to reason may stay silent for up to five minutes, except for drafts, which keep a limit of 30 seconds; the background is kept alive with a port while a request waits. Importing a backup that would erase saved credentials asks first. Clicks scripted by a page no longer trigger controls that spend quota, save settings or open tabs. The name now includes the extension's purpose and is localized through `extName`. Permissions and data collection are unchanged.
+Placeholders such as `{{0}}` that an AI engine adds to plain text are removed before a translation is cached or shown, and from entries already in the local cache. Formatting placeholders are hidden while a page translation streams. Permissions and data collection are unchanged.
 
 ## Reproduce the extension
 
