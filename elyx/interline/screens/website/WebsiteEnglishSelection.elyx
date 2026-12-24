@@ -2,10 +2,10 @@ import "tokens/metrics.elyx" as metric
 import "blocks/site-print.elyx" as print
 import "tokens/website.elyx" as site
 import "blocks/site-english.elyx" as libSiteEnglish
+import "resources/assets/global/screenshot-2-selection.png" as artScreenshot2SelectionEnglish
 import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
 import "screens/website/WebsiteEnglishWriting.elyx" as libWebsiteEnglishWriting
 import "screens/website/WebsiteEnglishSubtitles.elyx" as libWebsiteEnglishSubtitles
-import "resources/assets/global/screenshot-2-selection.png" as artScreenshot2SelectionEnglish
 
 export WebsiteEnglishSelection = frame {
   left: 0px,

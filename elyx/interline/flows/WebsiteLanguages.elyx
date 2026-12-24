@@ -2,10 +2,10 @@ import "screens/website/Website.elyx" as libWebsite
 import "screens/website/WebsiteLanguages.elyx" as libWebsiteLanguages
 import "screens/website/WebsiteMobile.elyx" as libWebsiteMobile
 import "screens/website/WebsiteMobileLanguages.elyx" as libWebsiteMobileLanguages
-import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
 import "screens/website/WebsiteEnglishLanguages.elyx" as libWebsiteEnglishLanguages
-import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
+import "screens/website/WebsiteEnglish.elyx" as libWebsiteEnglish
 import "screens/website/WebsiteMobileEnglishLanguages.elyx" as libWebsiteMobileEnglishLanguages
+import "screens/website/WebsiteMobileEnglish.elyx" as libWebsiteMobileEnglish
 import "screens/website/WebsiteGerman.elyx" as libWebsiteGerman
 import "screens/website/WebsiteMobileGerman.elyx" as libWebsiteMobileGerman
 import "screens/website/WebsiteJapanese.elyx" as libWebsiteJapanese

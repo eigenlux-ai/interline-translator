@@ -128,6 +128,18 @@ pnpm store:render   # Store images from the Elyx layouts; needs the Elyx CLI and
 pnpm store:check    # Files, dimensions and descriptions
 ```
 
+## Format Elyx designs
+
+Normalize each `.elyx` file you changed before committing, then check the whole design project:
+
+```sh
+cd elyx/interline
+elyx normalize -w path/to/file.elyx
+elyx diagnostics
+```
+
+Import order can depend on the files a design imports. Normalize files one at a time, and repeat until a pass makes no changes. The Elyx app may also reorder imports in ways `normalize` keeps, so review the diff and leave out files with only unrelated reordering.
+
 ## Verify the change
 
 Choose checks that exercise the behavior you changed. For documentation-only edits, review wording, relative links, commands and language consistency; there is no need to add implementation-mirroring tests. For UI changes, include a screenshot and check the relevant light/dark and language states.
