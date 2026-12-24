@@ -14,6 +14,7 @@
  */
 
 import { streamText } from 'ai';
+import { dropInventedPlaceholders } from '@/core/placeholders';
 import type {
   AnnotateStart,
   InputStreamStart,
@@ -215,7 +216,8 @@ export async function handleStart(
 
       const apiKey = requireApiKey(provider);
       const { key, built } = await singleTranslationKey(text, provider, source, target, config, request.context);
-      const hit = await dexieCache.get(key, { notBefore: notBeforeOf(request.freshSince) }).catch(() => undefined); // broken IndexedDB → miss
+      const stored = await dexieCache.get(key, { notBefore: notBeforeOf(request.freshSince) }).catch(() => undefined); // broken IndexedDB → miss
+      const hit = stored && dropInventedPlaceholders(stored, text);
       if (hit) {
         post({ type: 'chunk', requestId, delta: hit });
         post({ type: 'done', requestId });
@@ -237,8 +239,8 @@ export async function handleStart(
             prompt: built.prompt,
           })
       );
-      const trimmed = full?.trim();
-      if (trimmed) void dexieCache.set(key, trimmed).catch(() => {});
+      const reply = full && dropInventedPlaceholders(full, text);
+      if (reply) void dexieCache.set(key, reply).catch(() => {});
     },
     'selection'
   );

@@ -24,6 +24,7 @@
  */
 
 import { streamText } from 'ai';
+import { dropInventedPlaceholders } from '@/core/placeholders';
 import type { BatchStreamServerMessage, BatchStreamStart } from '@/data/models';
 import { getConfig } from '@/services/config/storage';
 import { buildBatchPrompt, createBatchParser, decodeNewlineTokens } from '@/services/translation/batch/protocol';
@@ -148,7 +149,8 @@ export async function handleBatchStart(
           const { key, lookup } = await pageSegmentKey(text, provider, source, target, config, msg.context);
           item.key = key;
           // An empty string in cache is treated as a miss — never serve empty content.
-          const hit = await dexieCache.get(lookup, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
+          const stored = await dexieCache.get(lookup, { notBefore }).catch(() => undefined); // broken IndexedDB → miss
+          const hit = stored && dropInventedPlaceholders(stored, text);
           if (hit) {
             for (const orig of item.origs) {
               post({ type: 'seg', requestId, index: orig + 1, delta: hit });
@@ -206,7 +208,7 @@ export async function handleBatchStart(
             // Decode the salted paragraph-break tokens BEFORE trim/cache/post —
             // the cache must hold real newlines (poison-free for the interleave
             // gate) and the page must never see token syntax.
-            const text = decodeNewlineTokens((acc.get(e.index) ?? '').trim(), salt);
+            const text = dropInventedPlaceholders(decodeNewlineTokens((acc.get(e.index) ?? '').trim(), salt), u.text);
             done.add(e.index);
             // Empty output is a MODEL FAILURE for this segment, not a result:
             // never cache it (it would resolve as a permanent blank on every

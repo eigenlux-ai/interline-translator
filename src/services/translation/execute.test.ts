@@ -168,6 +168,29 @@ describe('executeTranslate — cache', () => {
   });
 });
 
+describe('executeTranslate — placeholders the engine invented', () => {
+  it.each([undefined, true])('drops them from replies and cached entries (exactLayout=%s)', async (exactLayout) => {
+    const entries = new Map<string, string>();
+    const cache = {
+      get: async (key: string) => entries.get(key),
+      set: async (key: string, value: string) => void entries.set(key, value),
+    };
+    const generate = stubGenerate('{{0}}你好{{1}}');
+    const run = () =>
+      executeTranslate({ text: 'hello', source: 'auto', target: 'zh-CN', exactLayout }, makeConfig([llmProvider]), {
+        resolveModel: async () => SENTINEL_MODEL,
+        generate,
+        cache,
+      } as unknown as ExecuteDeps);
+    expect((await run()).text).toBe('你好');
+    expect([...entries.values()]).toEqual(['你好']);
+
+    entries.set([...entries.keys()][0], '{{0}}你好{{1}}');
+    expect(await run()).toMatchObject({ text: '你好', fromCache: true });
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('executeTranslate — empty input', () => {
   it('short-circuits empty text without calling a provider', async () => {
     const mtFetch = vi.fn();

@@ -21,7 +21,7 @@
 import { DATA_OMNI } from '@/constants';
 import type { BilingualStyle, DisplayMode, LangCode, SourceLang } from '@/data/models';
 import { streamBatchTranslate, type BatchStreamHandle } from '@/services/stream/batch-client';
-import { sweepNewlineTokensForDisplay } from '@/services/translation/batch/nl-token';
+import { sweepTokensForDisplay } from '@/services/translation/batch/nl-token';
 import { getTranslationService } from '@/services/translation/contract';
 import { inSkippedAncestry, isInlineElement, isSkippedElement } from './filter';
 import { restoreInline, splitHtmlByBreaks } from './inject/placeholder';
@@ -227,10 +227,8 @@ export class PageTranslator {
    * What the engine sees for a unit — the single seam of formatted translation. Rich (default):
    * the placeholder serialization, restored to inline markup on fill. Plain: the
    * visible text with NO tags — cache keys derive from the sent text, so the two
-   * modes never share cache entries. Plain mode sends no placeholders, so the
-   * engine has no reason to emit `{{n}}`; if it hallucinates one anyway, it lands
-   * as harmless literal text (restoreInline can't index empty tags — index 0 is
-   * out of range, ok:false, and the fallback escapes it).
+   * modes never share cache entries. The background drops any `{{n}}` an engine
+   * adds to text sent without it (see dropInventedPlaceholders).
    */
   private payload(unit: TranslationUnit): { text: string; tags: string[] } {
     return this.richText ? unit.serialized : { text: unit.text, tags: [] };
@@ -1398,8 +1396,8 @@ export class PageTranslator {
       },
       batch.map((u) => this.payload(u).text),
       {
-        // Progressive: append the raw stream to the node (RAF-buffered). Inline
-        // {{n}} placeholders briefly show literally; segDone renders for real.
+        // Progressive: append the stream to the node (RAF-buffered), without its
+        // protocol tokens; segDone renders for real.
         onSeg: (index, delta) => {
           if (!this.active || epoch !== this.epoch) return;
           const unit = batch[index - 1];
@@ -1524,10 +1522,10 @@ export class PageTranslator {
   private streamWrite(unit: TranslationUnit, raw: string): void {
     const node = this.glossFor(unit);
     node.setAttribute(DATA_OMNI.state, 'streaming');
-    // Mid-stream text still carries the protocol's salted ~n tokens — the
-    // background decodes only at segDone — so sweep them at this display seam
-    // or a multi-paragraph unit flashes `[[a1b2c3~n]]` literals while streaming.
-    node.textContent = sweepNewlineTokensForDisplay(raw);
+    // Mid-stream text still carries the protocol's salted ~n tokens (the
+    // background decodes them only at segDone) and the inline {{n}} placeholders.
+    // Sweep both at this display seam or they flash as literals.
+    node.textContent = sweepTokensForDisplay(raw);
   }
 
   private fill(unit: TranslationUnit, translated: string): void {

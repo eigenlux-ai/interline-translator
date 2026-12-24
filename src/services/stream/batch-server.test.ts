@@ -249,6 +249,29 @@ describe('handleBatchStart — cache hygiene', () => {
   });
 });
 
+describe('handleBatchStart — placeholders the model invented', () => {
+  const done = (posted: Posted[]) => posted.filter((m) => m.type === 'segDone').map((m) => m.text);
+  const items = ['Ada Lovelace', 'See {{0}}docs{{1}}'];
+
+  it('drops them from the page and the cache, and keeps the real ones', async () => {
+    scriptStream((salt) => [`[[${salt}#1]]{{0}}Ada Lovelace{{1}}[[${salt}#2]]见{{0}}文档{{1}}`]);
+    const { port, posted } = makePort();
+    await handleBatchStart(port, startMsg(items), new Map());
+    expect(done(posted)).toEqual(['Ada Lovelace', '见{{0}}文档{{1}}']);
+    expect([...cacheStore.values()]).toEqual(['Ada Lovelace', '见{{0}}文档{{1}}']);
+  });
+
+  it('cleans entries cached by earlier versions', async () => {
+    scriptStream((salt) => [`[[${salt}#1]]阿达`]);
+    await handleBatchStart(makePort().port, startMsg(['Ada Lovelace']), new Map());
+    cacheStore.set([...cacheStore.keys()][0], '{{0}}阿达{{1}}');
+    const { port, posted } = makePort();
+    await handleBatchStart(port, startMsg(['Ada Lovelace']), new Map());
+    expect(streamTextMock).toHaveBeenCalledTimes(1);
+    expect(posted.map((m) => m.delta ?? m.text)).toEqual(['阿达', '阿达', undefined]);
+  });
+});
+
 describe('handleBatchStart — dedup fan-out', () => {
   it('duplicate texts share one upstream marker and fan out to every index', async () => {
     scriptStream((salt, opts) => {

@@ -29,6 +29,7 @@ import {
 } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { useSurfaceColorScheme } from '@/surface/use-color-scheme';
+import { dropInventedPlaceholders } from '@/core/placeholders';
 import { showProviderNotice } from '@/react-app/apps/provider-notice/App';
 import {
   CheckIcon,
@@ -482,7 +483,7 @@ export default function SelectionApp() {
           signal
         ),
       controller.signal,
-      setTranslation
+      (state) => setTranslation({ ...state, text: dropInventedPlaceholders(state.text, sel.text) })
     );
   };
 
