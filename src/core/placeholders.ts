@@ -1,12 +1,30 @@
 /**
  * @module core/placeholders
  *
- * The rule for a reply that has to fit back around `{{n}}` placeholders: the
- * same lines, each with the same placeholders in the same order. The editor
- * applies it before writing, the background before caching. No DOM here.
+ * What a reply may do with `{{n}}` placeholders. It never adds one the sent text
+ * did not have. A reply that has to fit back around them (`exactLayout`) keeps
+ * the same lines, each with the same placeholders in the same order. The editor
+ * applies that before writing, the background before caching. No DOM here.
  */
 
 export const PLACEHOLDER = /\{\{(\d+)\}\}/;
+
+/** Also the spaced form engines rewrite it to: `{{ 0 }}`. */
+const ANY_PLACEHOLDER = /\{\{\s*(\d+)\s*\}\}/g;
+
+/**
+ * Remove the `{{n}}` tokens an engine invented: ones `sent` never contained. In
+ * a batch, a model copies the pattern of neighbouring segments onto plain text
+ * (`Ada Lovelace` → `{{0}}Ada Lovelace{{1}}`). A token the page itself wrote (a
+ * template tutorial) is in `sent`, so it stays.
+ *
+ * Page, selection and draft translations share cache entries, so the background
+ * applies this to whatever it stores, and to entries stored before it did.
+ */
+export function dropInventedPlaceholders(reply: string, sent: string): string {
+  const known = new Set(Array.from(sent.matchAll(ANY_PLACEHOLDER), (m) => Number(m[1])));
+  return reply.replace(ANY_PLACEHOLDER, (token, n) => (known.has(Number(n)) ? token : '')).trim();
+}
 
 export const filledLines = (text: string) => text.split(/\r\n?|\n/).filter((line) => line.trim());
 

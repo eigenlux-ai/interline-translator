@@ -171,6 +171,22 @@ describe('SelectionApp', () => {
     expect(write).toHaveBeenLastCalledWith('译文');
   });
 
+  it('shows and copies a translation without the placeholders a model invented', async () => {
+    const { streamTranslate } = await import('@/services/stream/client');
+    vi.mocked(streamTranslate).mockImplementationOnce(async function* () {
+      yield '{{0}}干净的';
+      yield '译文{{1}}';
+    });
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValueOnce(undefined);
+    onTestFinished(() => write.mockRestore());
+    const { baseElement } = await mountWithSelection();
+    await openCard(baseElement);
+    await waitFor(() => expect(baseElement.textContent).toContain('干净的译文'));
+    expect(baseElement.textContent).not.toContain('{{');
+    await act(async () => baseElement.querySelector<HTMLElement>(`[aria-label="${m.sel_copy()}"]`)!.click());
+    expect(write).toHaveBeenLastCalledWith('干净的译文');
+  });
+
   it('ignores a late copy confirmation after re-translating the same selection', async () => {
     const { streamTranslate } = await import('@/services/stream/client');
     const translate = vi.mocked(streamTranslate).mockClear();

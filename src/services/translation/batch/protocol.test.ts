@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PromptConfig } from '@/data/models';
-import { sweepNewlineTokensForDisplay } from './nl-token';
+import { sweepTokensForDisplay } from './nl-token';
 import { buildBatchPrompt, createBatchParser, decodeNewlineTokens, type SegEvent } from './protocol';
 
 const CFG: PromptConfig = { styles: [], siteRules: [] };
@@ -134,16 +134,20 @@ describe('newline tokens — in-item paragraph breaks survive the batch protocol
     expect(decodeNewlineTokens('keep [[this]] intact', 'abc123')).toBe('keep [[this]] intact');
   });
 
-  it('sweepNewlineTokensForDisplay: whole tokens break, a trailing half-token hides', () => {
-    expect(sweepNewlineTokensForDisplay('a[[ab12cd~n]]b')).toBe('a\nb');
+  it('sweepTokensForDisplay: whole tokens break, a trailing half-token hides', () => {
+    expect(sweepTokensForDisplay('a[[ab12cd~n]]b')).toBe('a\nb');
     // The parser's hold-back releases `[[salt~…` as ordinary delta text —
     // every truncation point after the `~` must vanish from the display.
-    expect(sweepNewlineTokensForDisplay('b[[ab12cd~')).toBe('b');
-    expect(sweepNewlineTokensForDisplay('b[[ab12cd~n')).toBe('b');
-    expect(sweepNewlineTokensForDisplay('b[[ab12cd~n]')).toBe('b');
+    expect(sweepTokensForDisplay('b[[ab12cd~')).toBe('b');
+    expect(sweepTokensForDisplay('b[[ab12cd~n')).toBe('b');
+    expect(sweepTokensForDisplay('b[[ab12cd~n]')).toBe('b');
     // Without the `~` it could be legitimate text (or a held marker) — keep it.
-    expect(sweepNewlineTokensForDisplay('wiki [[link')).toBe('wiki [[link');
-    expect(sweepNewlineTokensForDisplay('ends in hex cafe')).toBe('ends in hex cafe');
+    expect(sweepTokensForDisplay('wiki [[link')).toBe('wiki [[link');
+    expect(sweepTokensForDisplay('ends in hex cafe')).toBe('ends in hex cafe');
+    // inline placeholders hide too, whole or still arriving
+    expect(sweepTokensForDisplay('{{0}}你好{{1}} 世界')).toBe('你好 世界');
+    for (const tail of ['{{', '{{1', '{{1}']) expect(sweepTokensForDisplay(`你好${tail}`)).toBe('你好');
+    expect(sweepTokensForDisplay('写 {{ name }} 和 {a}')).toBe('写 {{ name }} 和 {a}');
   });
 });
 

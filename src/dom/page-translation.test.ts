@@ -1449,6 +1449,9 @@ describe('PageTranslator — dynamic content (reveal / text change / node pool)'
     const gloss = document.querySelector(`[${DATA_OMNI.translated}]`)!;
     expect(gloss.getAttribute(DATA_OMNI.state)).toBe('streaming');
     expect(gloss.textContent).toBe('第一段\n第二段'); // token → break, half-token hidden
+    emit(1, 'n]]{{0}}第三段{{1');
+    await waitFor(() => gloss.textContent!.includes('第三段'));
+    expect(gloss.textContent).toBe('第一段\n第二段\n第三段'); // inline placeholders hidden too
 
     release({ items: ['[t]final text'] });
     await waitForDone();

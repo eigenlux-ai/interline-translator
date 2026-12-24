@@ -114,6 +114,18 @@ describe('handleStart (single stream) — shared cache', () => {
     expect(c2.posted.filter((m) => m.type === 'chunk').map((m) => m.delta)).toEqual(['你好']);
   });
 
+  it('drops invented placeholders before caching, and from entries cached by earlier versions', async () => {
+    scriptStream(['{{0}}你', '好{{1}}']);
+    await makeClient().start('a', req('hello'));
+    expect([...cacheStore.values()]).toEqual(['你好']);
+
+    cacheStore.set([...cacheStore.keys()][0], '{{0}}你好{{1}}');
+    const c = makeClient();
+    await c.start('b', req('hello'));
+    expect(streamTextMock).toHaveBeenCalledTimes(1);
+    expect(c.posted.filter((m) => m.type === 'chunk').map((m) => m.delta)).toEqual(['你好']);
+  });
+
   it('does not cache an empty stream result', async () => {
     scriptStream(['']);
     const c = makeClient();

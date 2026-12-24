@@ -13,7 +13,7 @@
  */
 
 import { streamText, type LanguageModel } from 'ai';
-import { fitsLayout } from '@/core/placeholders';
+import { dropInventedPlaceholders, fitsLayout } from '@/core/placeholders';
 import type { Config, ProviderConfig, TranslateRequest, TranslateResult } from '@/data/models';
 import {
   firstSilenceMs,
@@ -139,7 +139,8 @@ export async function executeTranslate(
         : deps.cache.get(lookup, read).then((text) => (text === undefined ? undefined : { text }))
     ).catch(() => undefined);
     signal?.throwIfAborted();
-    if (hit?.text && usable(hit.text)) return { ...hit, providerId: provider.id, fromCache: true };
+    const stored = hit && dropInventedPlaceholders(hit.text, text);
+    if (stored && usable(stored)) return { ...hit, text: stored, providerId: provider.id, fromCache: true };
   }
 
   // Translate.
@@ -193,7 +194,7 @@ export async function executeTranslate(
         };
       }
 
-      return result;
+      return { ...result, text: dropInventedPlaceholders(result.text, text) };
     }
   );
 
