@@ -1,12 +1,12 @@
 # Chrome Web Store — Interline · 行间
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## Release
 
-Version **1.4.0**, tag **v1.4.0**. Run `pnpm zip` to build the Chrome upload at `.output/interline-1.4.0-chrome.zip`.
+Version **1.4.1**, tag **v1.4.1**. Run `pnpm zip` to build the Chrome upload at `.output/interline-1.4.1-chrome.zip`.
 
-Input translation keeps images, mentions, tables and signatures in a draft and translates the text around them; when it cannot, the draft stays unchanged and a notice says why. It skips revealed passwords and fields marked as one-time codes or payment cards. Pages visited again reuse cached translations when expert templates or page context are in use. Reasoning models get more time to think. Importing a backup that would erase saved credentials asks first. No new permissions.
+Fixes placeholders such as `{{0}}` that AI engines sometimes added to plain text, for example around author names on X. Formatting placeholders no longer show while a page translation is streaming. No new permissions.
 
 ## Listing and assets
 
@@ -47,6 +47,7 @@ Dashboard disclosures must reflect website content and authentication informatio
 
 | Version | Date       | Changes                                                                       | Status              |
 | ------- | ---------- | ----------------------------------------------------------------------------- | ------------------- |
+| 1.4.1   | 2026-12-24 | Stray placeholders in page, selection and draft translations                  | Prepared for upload |
 | 1.4.0   | 2026-12-23 | Drafts with images, cache reuse with templates, reasoning model timeouts      | Prepared for upload |
 | 1.3.1   | 2026-12-17 | Remote HTTP confirmation for imported engines and comment translation fixes   | Prepared for upload |
 | 1.3.0   | 2026-12-12 | Frame translation, re-translate, cache settings, editor Undo, UI refinements  | Published           |

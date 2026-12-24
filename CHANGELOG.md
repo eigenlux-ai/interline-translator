@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 — 2026-12-24
+
+- Remove placeholders such as `{{0}}` that an AI engine adds to plain text. They appeared around author names on X, next to a repeated name. Translations already in the cache are cleaned when used.
+- Hide formatting placeholders while a page translation is still streaming.
+
+No new browser permissions. Existing settings and cached translations remain compatible.
+
 ## 1.4.0 — 2026-12-23
 
 - Translate drafts that contain images, mentions, embeds, tables or a mail signature. The text is translated around them, and Undo restores the original draft. When an editor or a reply cannot keep them, the draft stays unchanged and a notice says why.
